@@ -269,9 +269,9 @@ function renderCatalog() {
         <span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span>
       </div>
       <div class="info-card-meta">
-        <div><span>Batería:</span> <strong>${fmtNum(v.cap, 2)} kWh</strong></div>
-        <div><span>Autonomía:</span> <span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></div>
-        <div style="grid-column: 1 / -1;"><span>Tope AC / Bat.:</span> <strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></div>
+        <div><span>Batería</span><strong>${fmtNum(v.cap, 2)} kWh</strong></div>
+        <div><span>Autonomía ref.</span><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></div>
+        <div style="grid-column: 1 / -1;"><span>Tope AC / Bat.</span><strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></div>
       </div>
       ${v.notes ? `<div class="info-card-notes">${v.notes}</div>` : ''}
     </article>

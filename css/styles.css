@@ -108,6 +108,12 @@ h1 {
 }
 
 .btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -116,6 +122,8 @@ h1 {
   font-weight: 600;
   cursor: pointer;
   font-size: 0.88rem;
+  font-family: inherit;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
 .btn:hover {
@@ -397,29 +405,46 @@ select {
 }
 
 .catalog-controls input {
-  width: 240px;
+  width: 250px;
 }
 
 .filter-group {
-  display: flex;
-  gap: 6px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 
 .filter-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
-  padding: 8px 12px;
-  border-radius: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 700;
+  line-height: 1.2;
   cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.filter-btn:hover {
+  border-color: var(--accent-2);
+  transform: translateY(-1px);
 }
 
 .filter-btn.active {
-  background: var(--accent-2);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
   color: #051018;
   border-color: transparent;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
 }
 
 .table-wrap {
@@ -447,72 +472,105 @@ th {
 }
 
 .pill-type {
-  display: inline-block;
-  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
 .pill-bev {
   background: var(--bev-bg);
   color: var(--bev-fg);
+  border: 1px solid rgba(56, 189, 248, 0.28);
 }
 
 .pill-phev {
   background: var(--phev-bg);
   color: var(--phev-fg);
+  border: 1px solid rgba(250, 204, 21, 0.28);
 }
 
 .pill-autonomy {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
   font-weight: 700;
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.28);
+}
+
+[data-theme="light"] .pill-autonomy {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.25);
 }
 
 .catalog-cards {
   display: none;
-  gap: 10px;
+  gap: 12px;
 }
 
 .info-card-item {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .info-card-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  gap: 8px;
+  font-size: 0.98rem;
 }
 
 .info-card-meta {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
   font-size: 0.84rem;
+}
+
+.info-card-meta > div {
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+[data-theme="light"] .info-card-meta > div {
+  background: #ffffff;
 }
 
 .info-card-meta span {
   color: var(--muted);
+  font-size: 0.75rem;
 }
 
 .info-card-notes {
-  margin-top: 8px;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--muted);
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
 }
 
-@media (max-width: 860px) {
+/* Tablet y móvil: convertir el catálogo en cards y acomodar controles */
+@media (max-width: 1024px) {
   .grid-main {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .form-grid,
-  .results-grid {
     grid-template-columns: 1fr;
   }
   .table-wrap {
@@ -520,8 +578,34 @@ th {
   }
   .catalog-cards {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .catalog-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .catalog-controls input {
+    flex: 1 1 220px;
+    width: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .form-grid,
+  .results-grid,
+  .catalog-cards {
+    grid-template-columns: 1fr;
+  }
+  .catalog-controls {
+    flex-direction: column;
+    align-items: stretch;
   }
   .catalog-controls input {
     width: 100%;
+  }
+  .filter-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
