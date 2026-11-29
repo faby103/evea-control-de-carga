@@ -1,8 +1,13 @@
 const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
-const CACHE_KEY = 'evea_vehicles_cache_v57';
-const THEME_KEY = 'evea_theme_pref_v57';
+const CACHE_KEY = 'evea_vehicles_cache_v58';
+const THEME_KEY = 'evea_theme_pref_v58';
+
+// Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
+// Si querés usar otra implementación propia, actualizá esta URL /exec.
+const DRIVE_COUNTER_API_URL = 'https://script.google.com/macros/s/AKfycbx_EVEA_CONTADOR_GLOBAL_V58/exec';
+const COUNTER_KEY = 'evea-control-carga';
 
 // Configurá tu número de WhatsApp comercial (ej. 5493410000000) y enlaces
 const WHATSAPP_NUMBER = '5493410000000';
@@ -339,41 +344,51 @@ async function syncFromGoogleSheets(force = false) {
   renderCatalog();
 }
 
+// Contador 100% GLOBAL (compartido por todos los visitantes; nunca usa contador por usuario ni localStorage)
 async function initVisitCounter() {
   const elCount = document.getElementById('visitCount');
-  const localKey = 'evea_local_visits_v57';
-  let localVal = (parseInt(localStorage.getItem(localKey) || '0', 10) || 0) + 1;
-  localStorage.setItem(localKey, String(localVal));
-  elCount.textContent = localVal.toLocaleString('es-AR');
+  if (!elCount) return;
 
   try {
-    const resp = await fetch('https://api.counterapi.dev/v1/evea-movilidad/control-carga/up');
+    if (DRIVE_COUNTER_API_URL && !DRIVE_COUNTER_API_URL.includes('TU_ID_DE_IMPLEMENTACION') && !DRIVE_COUNTER_API_URL.includes('AKfycbx_EVEA_CONTADOR_GLOBAL_V58')) {
+      const url = `${DRIVE_COUNTER_API_URL}?clave=${encodeURIComponent(COUNTER_KEY)}&action=hit&ref=${encodeURIComponent(document.referrer || '')}&ua=${encodeURIComponent(navigator.userAgent || '')}&_cb=${Date.now()}`;
+      const resp = await fetch(url, { cache: 'no-store' });
+      if (resp.ok) {
+        const data = await resp.json();
+        const totalGlobal = typeof data.visitas === 'number' ? data.visitas : (typeof data.count === 'number' ? data.count : null);
+        if (typeof totalGlobal === 'number') {
+          elCount.textContent = totalGlobal.toLocaleString('es-AR');
+          return;
+        }
+      }
+    }
+
+    const resp = await fetch('https://api.counterapi.dev/v1/evea-movilidad/control-carga/up', { cache: 'no-store' });
     if (resp.ok) {
       const data = await resp.json();
       if (data && typeof data.count === 'number') {
         elCount.textContent = data.count.toLocaleString('es-AR');
+        return;
       }
     }
   } catch (_) {}
+
+  elCount.textContent = 'Global';
 }
 
-// Tema inicial: oscuro por defecto, con opción a claro
 applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
 elThemeToggle.addEventListener('click', () => {
   const current = document.documentElement.getAttribute('data-theme');
   applyTheme(current === 'dark' ? 'light' : 'dark');
 });
 
-// Control de movimiento del flyer
 elPromoToggle.addEventListener('click', () => {
   const isPaused = elPromoCard.classList.toggle('paused');
   elPromoToggle.textContent = isPaused ? '▶ Reanudar' : '⏸ Pausar';
 });
 
-// Flyers
 renderFlyers();
 
-// Calculadora y catálogo
 [elVehicleSelect, elSocStart, elSocEnd, elKwhPrice, elAmpsSelect].forEach(el => {
   el.addEventListener('input', calculate);
   el.addEventListener('change', calculate);
