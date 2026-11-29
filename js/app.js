@@ -368,7 +368,7 @@ async function syncFromGoogleSheets(force = false) {
   renderCatalog();
 }
 
-// Contador 100% GLOBAL (compartido por todos los visitantes; nunca usa contador por usuario ni localStorage)
+// Contador 100% GLOBAL (compartido por todos los visitantes)
 function parseVisitNumber(val) {
   if (typeof val === 'number' && Number.isFinite(val)) return Math.round(val);
   if (typeof val === 'string') {
@@ -380,22 +380,46 @@ function parseVisitNumber(val) {
 }
 
 function extractGlobalCountFromPayload(data) {
+  if (typeof data === 'number' || typeof data === 'string') {
+    return parseVisitNumber(data);
+  }
   if (!data || typeof data !== 'object') return null;
   const candidates = [
     data.visitas,
     data.count,
     data.total,
     data.value,
+    data.visits,
     data.data && data.data.visitas,
     data.data && data.data.count,
     data.data && data.data.total,
-    data.data && data.data.value
+    data.data && data.data.value,
+    data.data && data.data.visits
   ];
   for (const c of candidates) {
     const num = parseVisitNumber(c);
     if (num !== null) return num;
   }
   return null;
+}
+
+async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const resp = await fetch(url, { cache: 'no-store', signal: controller.signal });
+    if (!resp.ok) return null;
+    const text = await resp.text();
+    try {
+      return JSON.parse(text);
+    } catch (_) {
+      return text;
+    }
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function initVisitCounter() {
@@ -408,47 +432,32 @@ async function initVisitCounter() {
     !DRIVE_COUNTER_API_URL.includes('AKfycbx_EVEA_CONTADOR_GLOBAL_V60');
 
   if (hasCustomDriveUrl) {
-    try {
-      const url = `${DRIVE_COUNTER_API_URL}?clave=${encodeURIComponent(COUNTER_KEY)}&action=hit&ref=${encodeURIComponent(document.referrer || '')}&ua=${encodeURIComponent(navigator.userAgent || '')}&_cb=${Date.now()}`;
-      const resp = await fetch(url, { cache: 'no-store' });
-      if (resp.ok) {
-        const text = await resp.text();
-        let data = null;
-        try {
-          data = JSON.parse(text);
-        } catch (_) {
-          const num = parseVisitNumber(text);
-          if (num !== null) {
-            elCount.textContent = num.toLocaleString('es-AR');
-            return;
-          }
-        }
-        const totalGlobal = extractGlobalCountFromPayload(data);
-        if (totalGlobal !== null) {
-          elCount.textContent = totalGlobal.toLocaleString('es-AR');
-          return;
-        }
-      }
-    } catch (_) {}
+    const sep = DRIVE_COUNTER_API_URL.includes('?') ? '&' : '?';
+    const url = `${DRIVE_COUNTER_API_URL}${sep}clave=${encodeURIComponent(COUNTER_KEY)}&action=hit&ref=${encodeURIComponent(document.referrer || '')}&ua=${encodeURIComponent(navigator.userAgent || '')}&_cb=${Date.now()}`;
+    const payload = await fetchJsonWithTimeout(url);
+    const totalGlobal = extractGlobalCountFromPayload(payload);
+    if (totalGlobal !== null) {
+      elCount.textContent = totalGlobal.toLocaleString('es-AR');
+      return;
+    }
   }
 
-  const endpoints = [
+  // Servicios públicos globales con incremento real por visita
+  const publicCounters = [
     'https://api.counterapi.dev/v1/evea-movilidad/control-carga/up',
-    'https://api.counterapi.dev/v1/evea-movilidad/control-carga'
+    'https://api.counterapi.dev/v1/evea-movilidad/control-carga',
+    'https://counter.dev/api/evea-movilidad-control-carga/up',
+    'https://counter.dev/api/evea-movilidad-control-carga'
   ];
 
-  for (const endpoint of endpoints) {
-    try {
-      const resp = await fetch(`${endpoint}?_cb=${Date.now()}`, { cache: 'no-store' });
-      if (resp.ok) {
-        const data = await resp.json();
-        const totalGlobal = extractGlobalCountFromPayload(data);
-        if (totalGlobal !== null) {
-          elCount.textContent = totalGlobal.toLocaleString('es-AR');
-          return;
-        }
-      }
-    } catch (_) {}
+  for (const baseEndpoint of publicCounters) {
+    const sep = baseEndpoint.includes('?') ? '&' : '?';
+    const payload = await fetchJsonWithTimeout(`${baseEndpoint}${sep}_cb=${Date.now()}`);
+    const totalGlobal = extractGlobalCountFromPayload(payload);
+    if (totalGlobal !== null) {
+      elCount.textContent = totalGlobal.toLocaleString('es-AR');
+      return;
+    }
   }
 
   elCount.textContent = '0';
