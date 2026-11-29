@@ -1,0 +1,493 @@
+const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
+const SHEET_GID = '2079314614';
+const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
+const CACHE_KEY = 'evea_vehicles_cache_v59';
+const THEME_KEY = 'evea_theme_pref_v59';
+
+// Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
+// Si querés usar otra implementación propia, actualizá esta URL /exec.
+const DRIVE_COUNTER_API_URL = 'https://script.google.com/macros/s/AKfycbx_EVEA_CONTADOR_GLOBAL_V59/exec';
+const COUNTER_KEY = 'evea-control-carga';
+
+// Configurá tu número de WhatsApp comercial (ej. 5493410000000) y enlaces
+const WHATSAPP_NUMBER = '5493410000000';
+const INSTAGRAM_URL = 'https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53';
+
+// Flyers configurables (reemplazá images/0001.jpeg, images/0002.jpeg, etc.)
+const FLYERS = [
+  {
+    id: 'ad-sponsor',
+    img: 'images/0001.jpeg',
+    title: '¿Querés publicitar en EVEA?',
+    desc: 'Mostrá tu marca, cargadores, seguros o concesionaria frente a conductores EV y PHEV.',
+    ctaText: 'Consultar por WhatsApp',
+    ctaType: 'wa',
+    href: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola! Vi el espacio de publicidad en EVEA Control de Carga y quiero consultar tarifas y disponibilidad.')}`
+  },
+  {
+    id: 'ig-promo',
+    img: 'images/0002.jpeg',
+    title: 'Seguí @evea.movilidad en Instagram',
+    desc: 'Novedades de autos eléctricos e híbridos enchufables, pruebas y contenido diario.',
+    ctaText: 'Ir a Instagram',
+    ctaType: 'ig',
+    href: INSTAGRAM_URL
+  },
+  {
+    id: 'ad-chargers',
+    img: 'images/0001.jpeg',
+    title: 'Wallboxes y cargadores domiciliarios',
+    desc: 'Espacio ideal para marcas de cargadores de 3.5 kW a 7.4 kW y tableros de protección.',
+    ctaText: 'Reservar espacio',
+    ctaType: 'primary',
+    href: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola! Me interesa publicitar cargadores / soluciones EV en EVEA.')}`
+  }
+];
+
+const FALLBACK_VEHICLES = [
+  { id: 'byd-dolphin-mini', name: 'BYD Dolphin Mini', type: 'BEV', cap: 30.08, autonomy: 280, maxAcKw: 7.0, maxBattKw: 6.6, notes: 'Líder BEV en Argentina (versión GS 43,2 kWh; AC doméstico monofásico habitual hasta ~6,6-7 kW)' },
+  { id: 'byd-yuan-pro', name: 'BYD Yuan Pro', type: 'BEV', cap: 45.12, autonomy: 380, maxAcKw: 7.0, maxBattKw: 6.6, notes: 'Top BEV Argentina; admitiría hasta ~7 kW en AC' },
+  { id: 'chevrolet-spark-euv', name: 'Chevrolet Spark EUV', type: 'BEV', cap: 42.0, autonomy: 360, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Top BEV Argentina; cargador AC de referencia ~6,6 kW' },
+  { id: 'jmev-easy3', name: 'JMEV Easy 3', type: 'BEV', cap: 30.24, autonomy: 330, maxAcKw: 3.2, maxBattKw: 3.0, notes: 'Tope real en batería ~3,0 kW' },
+  { id: 'arcfox-t1', name: 'Arcfox T1', type: 'BEV', cap: 33.4, autonomy: 320, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Top BEV Argentina; verificar ficha AC exacta según versión' },
+  { id: 'arcfox-s5', name: 'Arcfox S5', type: 'BEV', cap: 65.0, autonomy: 520, maxAcKw: 7.4, maxBattKw: 7.0, notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
+  { id: 'arcfox-t5', name: 'Arcfox T5', type: 'BEV', cap: 65.0, autonomy: 520, maxAcKw: 7.4, maxBattKw: 7.0, notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
+  { id: 'gac-aion-ut', name: 'GAC Aion UT Premium', type: 'BEV', cap: 60.0, autonomy: 500, maxAcKw: 7.4, maxBattKw: 7.0, notes: 'Batería 60 kWh; aprovecha carga monofásica hasta ~7,0 kW (32 A)' },
+  { id: 'dongfeng-box', name: 'Dongfeng Box', type: 'BEV', cap: 42.3, autonomy: 340, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
+  { id: 'geely-ex5', name: 'Geely EX5', type: 'BEV', cap: 60.22, autonomy: 430, maxAcKw: 7.4, maxBattKw: 7.0, notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
+  { id: 'byd-atto-2', name: 'BYD Atto 2 PHEV', type: 'PHEV', cap: 18.3, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Líder PHEV Argentina; batería chica de híbrido enchufable, ajustar kWh y kW exactos' },
+  { id: 'byd-song-pro', name: 'BYD Song Pro DM-i', type: 'PHEV', cap: 18.3, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Top PHEV Argentina; ajustar capacidad y tope AC de la versión comercializada' },
+  { id: 'chevrolet-captiva-phev', name: 'Chevrolet Captiva PHEV', type: 'PHEV', cap: 20.5, autonomy: 95, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
+  { id: 'changan-cs55-plus-phev', name: 'Changan CS55 Plus PHEV', type: 'PHEV', cap: 18.4, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
+  { id: 'jetour-t1-phev', name: 'Jetour T1 PHEV', type: 'PHEV', cap: 26.7, autonomy: 130, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
+  { id: 'byd-shark', name: 'BYD Shark', type: 'PHEV', cap: 29.58, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Pickup PHEV top en Argentina; ajustar tope AC según ficha oficial' },
+  { id: 'byd-seal-u-dmi', name: 'BYD Seal U DM-i', type: 'PHEV', cap: 18.3, autonomy: 80, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según versión' },
+  { id: 'chery-tiggo-7-phev', name: 'Chery Tiggo 7 PHEV', type: 'PHEV', cap: 19.27, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
+  { id: 'chery-arrizo-8-phev', name: 'Chery Arrizo 8 PHEV', type: 'PHEV', cap: 18.7, autonomy: 105, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
+  { id: 'jac-js6-phev', name: 'JAC JS6 PHEV', type: 'PHEV', cap: 21.6, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
+  { id: 'leapmotor-b10-phev', name: 'Leapmotor B10 REEV (PHEV)', type: 'PHEV', cap: 18.8, autonomy: 105, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Híbrido enchufable de autonomía extendida (EREV/REEV); batería LFP 18,8 kWh y carga AC hasta ~6,6 kW' },
+  { id: 'leapmotor-c10-phev', name: 'Leapmotor C10 REEV (PHEV)', type: 'PHEV', cap: 28.4, autonomy: 145, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Híbrido enchufable de autonomía extendida (REEV); batería LFP 28,4 kWh y carga AC OBC hasta 6,6 kW' },
+  { id: 'baic-bj30-phev', name: 'BAIC BJ30 Híbrido / Enchufable', type: 'PHEV', cap: 18.0, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'SUV enchufable/híbrido de referencia; ajustar capacidad kWh y tope AC según ficha técnica local' },
+  { id: 'baic-bj40-phev', name: 'BAIC BJ40 Enchufable', type: 'PHEV', cap: 20.5, autonomy: 95, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'Todoterreno enchufable de referencia; ajustar capacidad kWh y tope AC según ficha técnica local' },
+  { id: 'smart-1-bev', name: 'Smart #1 Eléctrico (BEV)', type: 'BEV', cap: 66.0, autonomy: 440, maxAcKw: 7.4, maxBattKw: 7.0, notes: 'SUV compacto 100% eléctrico de referencia (batería ~66 kWh; carga AC monofásica hasta ~7,4 kW según versión)' },
+  { id: 'dfsk-e5-plus-phev', name: 'DFSK E5 Plus (PHEV)', type: 'PHEV', cap: 18.0, autonomy: 97, maxAcKw: 6.6, maxBattKw: 6.6, notes: 'SUV PHEV 7 plazas; batería LiFePO4 ~18 kWh, hasta 97 km WLTC eléctrico y carga AC hasta 6,6 kW' },
+  { id: 'ds7-e-tense-phev', name: 'DS 7 E-Tense (PHEV)', type: 'PHEV', cap: 14.2, autonomy: 63, maxAcKw: 7.4, maxBattKw: 7.4, notes: 'SUV PHEV 4x4 300 CV; batería 14,2 kWh, hasta 63 km WLTP eléctrico y cargador AC hasta 7,4 kW (32 A)' },
+  { id: 'renault-megane-e-tech-bev', name: 'Renault Megane E-Tech (BEV)', type: 'BEV', cap: 60.0, autonomy: 450, maxAcKw: 7.4, maxBattKw: 7.0, notes: '100% eléctrico (220 CV, 450 km WLTP); batería 60 kWh, carga AC hasta 7,4 kW y rápida DC hasta 130 kW' }
+];
+
+const AUTONOMY_BY_ID = Object.fromEntries(FALLBACK_VEHICLES.map(v => [v.id, v.autonomy]));
+
+let vehicles = [];
+let currentFilter = 'ALL';
+
+const elVehicleSelect = document.getElementById('vehicleSelect');
+const elSocStart = document.getElementById('socStart');
+const elSocEnd = document.getElementById('socEnd');
+const elKwhPrice = document.getElementById('kwhPrice');
+const elAmpsSelect = document.getElementById('ampsSelect');
+const elSpecBanner = document.getElementById('vehicleSpecBanner');
+const elCatalogBody = document.getElementById('catalogBody');
+const elCatalogCards = document.getElementById('catalogCards');
+const elCatalogCountLabel = document.getElementById('catalogCountLabel');
+const elSyncStatus = document.getElementById('syncStatus');
+const elSearchInput = document.getElementById('searchInput');
+const elThemeToggle = document.getElementById('themeToggle');
+const elPromoCard = document.getElementById('promoCard');
+const elPromoToggle = document.getElementById('promoToggle');
+const elPromoTrack = document.getElementById('promoTrack');
+
+function sortVehiclesAlphabetically(list) {
+  return [...list].sort((a, b) =>
+    String(a.name || '').localeCompare(String(b.name || ''), 'es', { sensitivity: 'base' })
+  );
+}
+
+function applyTheme(theme) {
+  const mode = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', mode);
+  localStorage.setItem(THEME_KEY, mode);
+  elThemeToggle.textContent = mode === 'dark' ? '☀️ Tema claro' : '🌙 Tema oscuro';
+}
+
+function renderFlyers() {
+  const loopList = [...FLYERS, ...FLYERS];
+  elPromoTrack.innerHTML = loopList.map(item => `
+    <article class="flyer-slide">
+      <a class="flyer-img-link" href="${item.href}" target="_blank" rel="noopener">
+        <img src="${item.img}" alt="${item.title}" loading="lazy" />
+      </a>
+      <div class="flyer-body">
+        <div class="flyer-title">${item.title}</div>
+        <p class="flyer-desc">${item.desc}</p>
+        <div class="flyer-cta-row">
+          <a class="cta-btn ${item.ctaType}" href="${item.href}" target="_blank" rel="noopener">${item.ctaText}</a>
+          <a class="cta-btn ig" href="${INSTAGRAM_URL}" target="_blank" rel="noopener">@evea.movilidad</a>
+          <a class="cta-btn wa" href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola! Quiero info sobre ' + item.title)}" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function parseNum(val) {
+  if (val === null || val === undefined || val === '') return NaN;
+  if (typeof val === 'number') return val;
+  const cleaned = String(val).replace(/[^0-9.,-]/g, '').replace(',', '.');
+  return parseFloat(cleaned);
+}
+
+function extractAutonomyFromNotes(notes) {
+  if (!notes) return null;
+  const match = String(notes).match(/(\d{2,3})\s*km/i);
+  return match ? parseInt(match[1], 10) : null;
+}
+
+function resolveAutonomy(rowObj) {
+  for (const key of ['autonomy', 'autonomia', 'km', 'range', 'wltp', 'nedc']) {
+    if (rowObj[key] !== undefined && rowObj[key] !== null && rowObj[key] !== '') {
+      const n = parseNum(rowObj[key]);
+      if (!isNaN(n) && n > 0) return Math.round(n);
+    }
+  }
+  const fromNotes = extractAutonomyFromNotes(rowObj.notes);
+  if (fromNotes) return fromNotes;
+  if (rowObj.id && AUTONOMY_BY_ID[rowObj.id]) return AUTONOMY_BY_ID[rowObj.id];
+  const cap = parseNum(rowObj.cap) || 0;
+  const type = String(rowObj.type || 'BEV').toUpperCase();
+  return type === 'PHEV' ? Math.round(cap * 5.0) : Math.round(cap * 7.5);
+}
+
+function fmtNum(n, dec = 1) {
+  return Number(n).toLocaleString('es-AR', {
+    minimumFractionDigits: dec,
+    maximumFractionDigits: dec
+  });
+}
+
+function populateVehicleSelect() {
+  const prevId = elVehicleSelect.value;
+  elVehicleSelect.innerHTML = '';
+
+  const sorted = sortVehiclesAlphabetically(vehicles);
+  const bevGroup = document.createElement('optgroup');
+  bevGroup.label = '100% Eléctricos (BEV)';
+  const phevGroup = document.createElement('optgroup');
+  phevGroup.label = 'Híbridos Enchufables (PHEV)';
+
+  sorted.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v.id;
+    const autTxt = v.autonomy ? ` • ~${v.autonomy} km` : '';
+    opt.textContent = `${v.name} (${fmtNum(v.cap, 1)} kWh${autTxt})`;
+    if (v.type === 'PHEV') phevGroup.appendChild(opt);
+    else bevGroup.appendChild(opt);
+  });
+
+  if (bevGroup.children.length) elVehicleSelect.appendChild(bevGroup);
+  if (phevGroup.children.length) elVehicleSelect.appendChild(phevGroup);
+
+  if (prevId && sorted.some(v => v.id === prevId)) {
+    elVehicleSelect.value = prevId;
+  } else if (sorted.some(v => v.id === 'gac-aion-ut')) {
+    elVehicleSelect.value = 'gac-aion-ut';
+  }
+}
+
+function calculate() {
+  const v = vehicles.find(item => item.id === elVehicleSelect.value) || vehicles[0];
+  if (!v) return;
+
+  let start = Math.max(0, Math.min(99, parseFloat(elSocStart.value) || 0));
+  let end = Math.max(1, Math.min(100, parseFloat(elSocEnd.value) || 0));
+  if (end <= start) end = Math.min(100, start + 1);
+
+  const price = Math.max(0, parseFloat(elKwhPrice.value) || 0);
+  const amps = parseFloat(elAmpsSelect.value) || 32;
+  const chargerKw = (amps * 220) / 1000;
+
+  const deltaPct = (end - start) / 100;
+  const netKwh = v.cap * deltaPct;
+  const gridKwh = netKwh / 0.90;
+  const cost = gridKwh * price;
+
+  const effectiveKw = Math.min(chargerKw, v.maxAcKw || chargerKw, v.maxBattKw || chargerKw);
+  const hours = effectiveKw > 0 ? (netKwh / effectiveKw) : 0;
+  const totalMins = Math.round(hours * 60);
+  const hh = Math.floor(totalMins / 60);
+  const mm = totalMins % 60;
+
+  const baseAutonomy = v.autonomy || 0;
+  const gainedKm = Math.round(baseAutonomy * deltaPct);
+
+  elSpecBanner.innerHTML = `
+    <span><strong>${v.name}</strong> (${v.type})</span>
+    <span>Batería: <strong>${fmtNum(v.cap, 2)} kWh</strong></span>
+    <span>Autonomía ref.: <strong>${baseAutonomy ? baseAutonomy + ' km' : '—'}</strong></span>
+    <span>Tope AC / Bat.: <strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></span>
+  `;
+
+  document.getElementById('resGridKwh').textContent = `${fmtNum(gridKwh, 1)} kWh`;
+  document.getElementById('resNetKwh').textContent = `${fmtNum(netKwh, 1)} kWh netos a batería`;
+
+  document.getElementById('resCost').textContent = `$ ${Math.round(cost).toLocaleString('es-AR')}`;
+  document.getElementById('resCostPerKm').textContent = gainedKm > 0
+    ? `~$ ${fmtNum(cost / gainedKm, 1)} por km cargado`
+    : 'Tarifa aplicada';
+
+  document.getElementById('resTime').textContent = hh > 0 ? `${hh} h ${mm} min` : `${mm} min`;
+  document.getElementById('resEffPower').textContent = `Potencia efectiva: ${fmtNum(effectiveKw, 1)} kW`;
+
+  document.getElementById('resRangeGain').textContent = baseAutonomy ? `+${gainedKm} km` : '—';
+  document.getElementById('resRangeTotal').textContent = baseAutonomy
+    ? `Ref. 100 %: ${baseAutonomy} km (${v.type === 'PHEV' ? 'modo eléctrico' : 'BEV'})`
+    : 'Sin dato de autonomía';
+}
+
+function updateFilterButtons() {
+  const bevCount = vehicles.filter(v => v.type === 'BEV').length;
+  const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
+
+  const btnAll = document.querySelector('[data-filter="ALL"]');
+  const btnBev = document.querySelector('[data-filter="BEV"]');
+  const btnPhev = document.querySelector('[data-filter="PHEV"]');
+
+  if (btnAll) btnAll.textContent = 'Todos';
+  if (btnBev) btnBev.textContent = `⚡ Eléctricos BEV (${bevCount})`;
+  if (btnPhev) btnPhev.textContent = `🔌⚡ Enchufables PHEV (${phevCount})`;
+}
+
+function renderCatalog() {
+  updateFilterButtons();
+
+  const q = (elSearchInput.value || '').trim().toLowerCase();
+  const filtered = sortVehiclesAlphabetically(
+    vehicles.filter(v => {
+      const matchType = currentFilter === 'ALL' || v.type === currentFilter;
+      const matchQuery = !q ||
+        v.name.toLowerCase().includes(q) ||
+        v.type.toLowerCase().includes(q) ||
+        (v.notes && v.notes.toLowerCase().includes(q));
+      return matchType && matchQuery;
+    })
+  );
+
+  const bevCount = vehicles.filter(v => v.type === 'BEV').length;
+  const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
+  elCatalogCountLabel.textContent = `Base activa: ${vehicles.length} vehículos (${bevCount} BEV + ${phevCount} PHEV) • Mostrando ${filtered.length} • Orden alfabético A–Z`;
+
+  elCatalogBody.innerHTML = filtered.map(v => `
+    <tr>
+      <td><strong>${v.name}</strong></td>
+      <td><span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span></td>
+      <td>${fmtNum(v.cap, 2)} kWh</td>
+      <td><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></td>
+      <td>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</td>
+      <td style="color: var(--muted); font-size: 0.82rem;">${v.notes || ''}</td>
+    </tr>
+  `).join('');
+
+  elCatalogCards.innerHTML = filtered.map(v => `
+    <article class="info-card-item">
+      <div class="info-card-top">
+        <strong>${v.name}</strong>
+        <span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span>
+      </div>
+      <div class="info-card-meta">
+        <div><span>Batería</span><strong>${fmtNum(v.cap, 2)} kWh</strong></div>
+        <div><span>Autonomía ref.</span><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></div>
+        <div style="grid-column: 1 / -1;"><span>Tope AC / Bat.</span><strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></div>
+      </div>
+      ${v.notes ? `<div class="info-card-notes">${v.notes}</div>` : ''}
+    </article>
+  `).join('');
+}
+
+async function syncFromGoogleSheets(force = false) {
+  elSyncStatus.textContent = 'Fuente: consultando Google Sheets en vivo...';
+  try {
+    const res = await fetch(GVIZ_URL, { cache: force ? 'no-store' : 'default' });
+    const text = await res.text();
+    const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
+    const data = JSON.parse(jsonStr);
+
+    const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
+    const rows = data.table.rows || [];
+
+    const parsed = rows.map(r => {
+      const obj = {};
+      (r.c || []).forEach((cell, cIdx) => {
+        const key = cols[cIdx] || `col_${cIdx}`;
+        obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
+      });
+
+      const name = String(obj.name || obj.vehiculo || obj.modelo || '').trim();
+      if (!name) return null;
+
+      const id = String(obj.id || name.toLowerCase().replace(/[^a-z0-9]+/g, '-')).trim();
+      const type = String(obj.type || obj.tipo || 'BEV').trim().toUpperCase() === 'PHEV' ? 'PHEV' : 'BEV';
+      const cap = parseNum(obj.cap || obj.bateria || obj.kwh) || 0;
+      const maxAcKw = parseNum(obj.maxackw || obj.ac) || 6.6;
+      const maxBattKw = parseNum(obj.maxbattkw || obj.bat) || maxAcKw;
+      const plugInVal = obj.plugin;
+      const isPlugIn = plugInVal === '' || plugInVal === undefined || plugInVal === true || String(plugInVal).toUpperCase() === 'TRUE';
+      if (!isPlugIn) return null;
+
+      const notes = String(obj.notes || obj.observacion || '').trim();
+      const autonomy = resolveAutonomy({ ...obj, id, name, type, cap, notes });
+
+      return { id, name, type, cap, autonomy, maxAcKw, maxBattKw, notes };
+    }).filter(Boolean);
+
+    if (parsed.length > 0) {
+      vehicles = sortVehiclesAlphabetically(parsed);
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), vehicles }));
+      const nowStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+      elSyncStatus.textContent = `Fuente: sincronizado en vivo con Google Sheets (${vehicles.length} vehículos • ${nowStr})`;
+    } else {
+      throw new Error('Sin filas válidas');
+    }
+  } catch (err) {
+    const cachedRaw = localStorage.getItem(CACHE_KEY);
+    if (cachedRaw) {
+      try {
+        const cached = JSON.parse(cachedRaw);
+        if (Array.isArray(cached.vehicles) && cached.vehicles.length) {
+          vehicles = sortVehiclesAlphabetically(cached.vehicles);
+          elSyncStatus.textContent = `Fuente: caché local (${vehicles.length} vehículos)`;
+        }
+      } catch (_) {}
+    }
+    if (!vehicles.length) {
+      vehicles = sortVehiclesAlphabetically(FALLBACK_VEHICLES);
+      elSyncStatus.textContent = `Fuente: respaldo local integrado (${vehicles.length} vehículos)`;
+    }
+  }
+
+  populateVehicleSelect();
+  calculate();
+  renderCatalog();
+}
+
+// Contador 100% GLOBAL (compartido por todos los visitantes; nunca usa contador por usuario ni localStorage)
+function parseVisitNumber(val) {
+  if (typeof val === 'number' && Number.isFinite(val)) return Math.round(val);
+  if (typeof val === 'string') {
+    const cleaned = val.replace(/[^0-9-]/g, '');
+    const n = parseInt(cleaned, 10);
+    if (!Number.isNaN(n)) return n;
+  }
+  return null;
+}
+
+function extractGlobalCountFromPayload(data) {
+  if (!data || typeof data !== 'object') return null;
+  const candidates = [
+    data.visitas,
+    data.count,
+    data.total,
+    data.value,
+    data.data && data.data.visitas,
+    data.data && data.data.count,
+    data.data && data.data.total,
+    data.data && data.data.value
+  ];
+  for (const c of candidates) {
+    const num = parseVisitNumber(c);
+    if (num !== null) return num;
+  }
+  return null;
+}
+
+async function initVisitCounter() {
+  const elCount = document.getElementById('visitCount');
+  if (!elCount) return;
+
+  const hasCustomDriveUrl =
+    DRIVE_COUNTER_API_URL &&
+    !DRIVE_COUNTER_API_URL.includes('TU_ID_DE_IMPLEMENTACION') &&
+    !DRIVE_COUNTER_API_URL.includes('AKfycbx_EVEA_CONTADOR_GLOBAL_V59');
+
+  if (hasCustomDriveUrl) {
+    try {
+      const url = `${DRIVE_COUNTER_API_URL}?clave=${encodeURIComponent(COUNTER_KEY)}&action=hit&ref=${encodeURIComponent(document.referrer || '')}&ua=${encodeURIComponent(navigator.userAgent || '')}&_cb=${Date.now()}`;
+      const resp = await fetch(url, { cache: 'no-store' });
+      if (resp.ok) {
+        const text = await resp.text();
+        let data = null;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          const num = parseVisitNumber(text);
+          if (num !== null) {
+            elCount.textContent = num.toLocaleString('es-AR');
+            return;
+          }
+        }
+        const totalGlobal = extractGlobalCountFromPayload(data);
+        if (totalGlobal !== null) {
+          elCount.textContent = totalGlobal.toLocaleString('es-AR');
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+
+  const endpoints = [
+    'https://api.counterapi.dev/v1/evea-movilidad/control-carga/up',
+    'https://api.counterapi.dev/v1/evea-movilidad/control-carga'
+  ];
+
+  for (const endpoint of endpoints) {
+    try {
+      const resp = await fetch(`${endpoint}?_cb=${Date.now()}`, { cache: 'no-store' });
+      if (resp.ok) {
+        const data = await resp.json();
+        const totalGlobal = extractGlobalCountFromPayload(data);
+        if (totalGlobal !== null) {
+          elCount.textContent = totalGlobal.toLocaleString('es-AR');
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+
+  elCount.textContent = '0';
+}
+
+applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+elThemeToggle.addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+});
+
+elPromoToggle.addEventListener('click', () => {
+  const isPaused = elPromoCard.classList.toggle('paused');
+  elPromoToggle.textContent = isPaused ? '▶ Reanudar' : '⏸ Pausar';
+});
+
+renderFlyers();
+
+[elVehicleSelect, elSocStart, elSocEnd, elKwhPrice, elAmpsSelect].forEach(el => {
+  el.addEventListener('input', calculate);
+  el.addEventListener('change', calculate);
+});
+
+elSearchInput.addEventListener('input', renderCatalog);
+
+document.querySelectorAll('[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.getAttribute('data-filter');
+    renderCatalog();
+  });
+});
+
+document.getElementById('syncBtn').addEventListener('click', () => syncFromGoogleSheets(true));
+
+vehicles = sortVehiclesAlphabetically(FALLBACK_VEHICLES);
+populateVehicleSelect();
+calculate();
+renderCatalog();
+syncFromGoogleSheets(false);
+initVisitCounter();
