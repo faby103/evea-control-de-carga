@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVEA — Control de Carga en Batería</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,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">
+  <link rel="apple-touch-icon" href="data:image/png;base64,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">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --accent-soft: #ccfbf1;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 14px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #ffffff;
+      padding: 22px 20px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.2);
+    }
+
+    .header h1 {
+      font-size: clamp(1.25rem, 4vw, 1.6rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: clamp(0.88rem, 2.6vw, 1rem);
+      opacity: 0.94;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: clamp(1.02rem, 3vw, 1.18rem);
+      color: var(--accent-dark);
+      margin-bottom: 12px;
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 8px;
+      font-size: 0.94rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .api-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 42px;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      background-color: #f8fafc;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-msg.err {
+      background-color: var(--err-bg);
+      color: var(--err-text);
+      border-color: #fecaca;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .note {
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background-color: #f8fafc;
+      min-height: 42px;
+    }
+
+    .result-box {
+      background-color: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      text-align: center;
+    }
+
+    .result-item span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .result-item strong {
+      font-size: clamp(1.05rem, 3.2vw, 1.25rem);
+      color: var(--accent-dark);
+    }
+
+    .meta-box {
+      background-color: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-top: 14px;
+      font-size: 0.9rem;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 6px;
+    }
+
+    .filter-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+
+    /* Grillas en formato Cards para celular y tablet */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .info-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .info-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .info-card-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .info-card-sub {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .info-card-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+    }
+
+    .info-metric span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .info-metric strong {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .info-card-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+
+
+    .visit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      margin-left: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.25);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .ig-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+    }
+
+    .ig-link:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .search-box-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    .search-input {
+      flex: 1 1 220px;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background-color: #f8fafc;
+      min-height: 40px;
+    }
+
+    .search-clear-btn {
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .footer-ig {
+      display: inline-block;
+      margin-top: 6px;
+      color: var(--accent-dark);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 18px;
+      padding-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+
+      .card {
+        padding: 15px;
+      }
+
+      .result-box {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div style="display:flex;align-items:center;gap:14px;">
+        
+        <img src="data:image/png;base64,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" alt="EVEA" style="width:54px;height:54px;border-radius:14px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.3);border:1px solid rgba(152,238,102,0.45);">
+        <div>
+          <h1>EVEA</h1>
+          <p>Control de carga en batería • Guía y calculadora para vehículos 100% eléctricos (BEV) e híbridos enchufables (PHEV)</p>
+          <a class="ig-link" href="https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53" target="_blank" rel="noopener noreferrer">📸 Instagram @evea.movilidad</a>
+          <span class="visit-pill" id="visitCounterPill">👁 Visitas: <strong id="visitCounterVal">—</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Sincronización de vehículos</h2>
+      <div class="api-bar">
+        <button type="button" class="btn" onclick="consultarApi()">Actualizar</button>
+      </div>
+      <div class="status-msg" id="apiStatus">Cargando datos...</div>
+    </div>
+
+    <div class="card">
+      <h2>1. Selección de amperaje y seguridad en carga doméstica</h2>
+      <ul>
+        <li><strong>Ajustá la corriente antes de iniciar:</strong> Seleccioná el amperaje adecuado en el cargador (32 A, 24 A, 20 A, 16 A, 12 A o 10 A) según la capacidad del circuito y el estado de la instalación.</li>
+        <li><strong>Respetá los límites del vehículo:</strong> Cada modelo regula su carga interna según su cargador de a bordo (AC) y el tope real admitido por la batería.</li>
+        <li><strong>Cuidado diario de batería:</strong> En uso habitual doméstico conviene apuntar al <strong>80 %</strong> y realizar cargas completas al <strong>100 %</strong> cuando lo requiera el plan de uso o mantenimiento del pack.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>2. Criterio de amperaje según temperatura ambiente</h2>
+      <div class="cards-grid">
+        <div class="info-card">
+          <div class="info-card-top">
+            <div class="info-card-title">Menos de 25 °C</div>
+            <span class="badge">Hasta 32 A</span>
+          </div>
+          <div class="info-card-sub">Corriente sugerida: Hasta 32 A (o tope del vehículo)</div>
+          <div class="info-card-desc">Condiciones favorables para cargas más rápidas respetando límites de línea y batería.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-top">
+            <div class="info-card-title">25 °C a 32 °C</div>
+            <span class="badge">16 A – 24 A</span>
+          </div>
+          <div class="info-card-sub">16 A – 24 A sesiones largas · Hasta 32 A si necesitás rapidez</div>
+          <div class="info-card-desc">Moderar la corriente en cargas nocturnas prolongadas reduce el estrés térmico en conectores y cableado.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-top">
+            <div class="info-card-title">Más de 32 °C</div>
+            <span class="badge">10 A – 20 A</span>
+          </div>
+          <div class="info-card-sub">Corriente sugerida: 10 A – 20 A</div>
+          <div class="info-card-desc">Con calor intenso conviene reducir la corriente para mantener temperaturas contenidas en el circuito y la batería.</div>
+        </div>
+      </div>
+      <div class="note">
+        <strong>Nota de control:</strong> La potencia efectiva que entra a la batería queda limitada por el menor valor entre la potencia entregada por la corriente configurada, el cargador de a bordo del auto y el tope real de batería.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Calculadora de consumo, costo y tiempo de carga</h2>
+      <p style="font-size: 0.9rem; color: var(--muted);">Calcula la energía tomada de la red (considerando ~10 % de pérdida de conversión), el costo estimado y el tiempo aproximado según el vehículo y el amperaje.</p>
+
+      <div class="calc-grid">
+        <div class="field">
+          <label for="carSelect">Vehículo</label>
+          <select id="carSelect" onchange="actualizarInfoAuto(); calcularCarga();"></select>
+        </div>
+        <div class="field">
+          <label for="pctStart">% Inicial</label>
+          <input type="number" id="pctStart" value="20" min="0" max="99" oninput="calcularCarga()">
+        </div>
+        <div class="field">
+          <label for="pctEnd">% Deseado</label>
+          <input type="number" id="pctEnd" value="80" min="1" max="100" oninput="calcularCarga()">
+        </div>
+        <div class="field">
+          <label for="kwhPrice">Precio kWh ($)</label>
+          <input type="number" id="kwhPrice" value="450" min="0" step="10" oninput="calcularCarga()">
+        </div>
+        <div class="field">
+          <label for="ampSelect">Corriente cargador (220 V)</label>
+          <select id="ampSelect" onchange="calcularCarga()">
+            <option value="32">32 A (~7,0 kW)</option>
+            <option value="24">24 A (~5,3 kW)</option>
+            <option value="20">20 A (~4,4 kW)</option>
+            <option value="16" selected>16 A (~3,5 kW)</option>
+            <option value="12">12 A (~2,6 kW)</option>
+            <option value="10">10 A (~2,2 kW)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-item">
+          <span>Consumo de red</span>
+          <strong id="resKwh">0,0 kWh</strong>
+        </div>
+        <div class="result-item">
+          <span>Costo estimado</span>
+          <strong id="resCost">$ 0</strong>
+        </div>
+        <div class="result-item">
+          <span>Tiempo aprox.</span>
+          <strong id="resTime">0 min</strong>
+        </div>
+      </div>
+
+      <div class="meta-box" id="carDetails"></div>
+    </div>
+
+    <div class="card">
+      <h2>4. Catálogo sincronizado desde la API</h2>
+      <p style="font-size: 0.9rem; color: var(--muted);" id="catalogSubtitle">Cargando vehículos...</p>
+
+      <div class="filter-row">
+        <button type="button" class="filter-btn active" id="btnAll" onclick="filtrarCatalogo('ALL')">Todos (<span id="cntAll">0</span>)</button>
+        <button type="button" class="filter-btn" id="btnBev" onclick="filtrarCatalogo('BEV')">⚡ Eléctricos BEV (<span id="cntBev">0</span>)</button>
+        <button type="button" class="filter-btn" id="btnPhev" onclick="filtrarCatalogo('PHEV')">🔌⚡ Enchufables PHEV (<span id="cntPhev">0</span>)</button>
+      </div>
+
+      <div class="search-box-wrap">
+        <input type="search" id="catalogSearch" class="search-input" placeholder="Buscar por palabra (ej. BYD, PHEV, 60, Megane, LFP, SUV...)" oninput="buscarEnCatalogo()">
+        <button type="button" class="search-clear-btn" onclick="limpiarBusquedaCatalogo()">Limpiar</button>
+      </div>
+
+      <div class="cards-grid" id="catalogBody"></div>
+    </div>
+
+    <div class="footer">
+      EVEA v5 • Control de Carga en Batería • Lectura dinámica por API<br>
+      <a class="footer-ig" href="https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53" target="_blank" rel="noopener noreferrer">Instagram: @evea.movilidad</a>
+    </div>
+  </div>
+
+  <script>
+    const FIXED_API_URL = 'https://docs.google.com/spreadsheets/d/1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc/gviz/tq?tqx=out:csv&gid=2079314614';
+    const STORAGE_CACHE_DATA = 'control_carga_api_cache_v1';
+    const VOLTAJE_RED = 220;
+
+    const DRIVE_VEHICLES_FALLBACK = [
+      {
+            "id": "byd-dolphin-mini",
+            "name": "BYD Dolphin Mini",
+            "type": "BEV",
+            "cap": 30.08,
+            "maxAcKw": 7.0,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Líder BEV en Argentina (versión GS 43,2 kWh; AC doméstico monofásico habitual hasta ~6,6-7 kW)"
+      },
+      {
+            "id": "byd-yuan-pro",
+            "name": "BYD Yuan Pro",
+            "type": "BEV",
+            "cap": 45.12,
+            "maxAcKw": 7.0,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Top BEV Argentina; admitiría hasta ~7 kW en AC"
+      },
+      {
+            "id": "chevrolet-spark-euv",
+            "name": "Chevrolet Spark EUV",
+            "type": "BEV",
+            "cap": 42.0,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Top BEV Argentina; cargador AC de referencia ~6,6 kW"
+      },
+      {
+            "id": "jmev-easy3",
+            "name": "JMEV Easy 3",
+            "type": "BEV",
+            "cap": 30.24,
+            "maxAcKw": 3.2,
+            "maxBattKw": 3.0,
+            "plugIn": true,
+            "notes": "Tope real en batería ~3,0 kW"
+      },
+      {
+            "id": "arcfox-t1",
+            "name": "Arcfox T1",
+            "type": "BEV",
+            "cap": 33.4,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Top BEV Argentina; verificar ficha AC exacta según versión"
+      },
+      {
+            "id": "arcfox-s5",
+            "name": "Arcfox S5",
+            "type": "BEV",
+            "cap": 65.0,
+            "maxAcKw": 7.4,
+            "maxBattKw": 7.0,
+            "plugIn": true,
+            "notes": "Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha"
+      },
+      {
+            "id": "arcfox-t5",
+            "name": "Arcfox T5",
+            "type": "BEV",
+            "cap": 65.0,
+            "maxAcKw": 7.4,
+            "maxBattKw": 7.0,
+            "plugIn": true,
+            "notes": "Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha"
+      },
+      {
+            "id": "gac-aion-ut",
+            "name": "GAC Aion UT Premium",
+            "type": "BEV",
+            "cap": 60.0,
+            "maxAcKw": 7.4,
+            "maxBattKw": 7.0,
+            "plugIn": true,
+            "notes": "Batería 60 kWh; aprovecha carga monofásica hasta ~7,0 kW (32 A)"
+      },
+      {
+            "id": "dongfeng-box",
+            "name": "Dongfeng Box",
+            "type": "BEV",
+            "cap": 42.3,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha"
+      },
+      {
+            "id": "geely-ex5",
+            "name": "Geely EX5",
+            "type": "BEV",
+            "cap": 60.22,
+            "maxAcKw": 7.4,
+            "maxBattKw": 7.0,
+            "plugIn": true,
+            "notes": "Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha"
+      },
+      {
+            "id": "byd-atto-2",
+            "name": "BYD Atto 2 PHEV",
+            "type": "PHEV",
+            "cap": 18.3,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Líder PHEV Argentina; batería chica de híbrido enchufable, ajustar kWh y kW exactos"
+      },
+      {
+            "id": "byd-song-pro",
+            "name": "BYD Song Pro DM-i",
+            "type": "PHEV",
+            "cap": 18.3,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Top PHEV Argentina; ajustar capacidad y tope AC de la versión comercializada"
+      },
+      {
+            "id": "chevrolet-captiva-phev",
+            "name": "Chevrolet Captiva PHEV",
+            "type": "PHEV",
+            "cap": 20.5,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local"
+      },
+      {
+            "id": "changan-cs55-plus-phev",
+            "name": "Changan CS55 Plus PHEV",
+            "type": "PHEV",
+            "cap": 18.4,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local"
+      },
+      {
+            "id": "jetour-t1-phev",
+            "name": "Jetour T1 PHEV",
+            "type": "PHEV",
+            "cap": 26.7,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local"
+      },
+      {
+            "id": "byd-shark",
+            "name": "BYD Shark",
+            "type": "PHEV",
+            "cap": 29.58,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Pickup PHEV top en Argentina; ajustar tope AC según ficha oficial"
+      },
+      {
+            "id": "byd-seal-u-dmi",
+            "name": "BYD Seal U DM-i",
+            "type": "PHEV",
+            "cap": 18.3,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según versión"
+      },
+      {
+            "id": "chery-tiggo-7-phev",
+            "name": "Chery Tiggo 7 PHEV",
+            "type": "PHEV",
+            "cap": 19.27,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica"
+      },
+      {
+            "id": "chery-arrizo-8-phev",
+            "name": "Chery Arrizo 8 PHEV",
+            "type": "PHEV",
+            "cap": 18.7,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica"
+      },
+      {
+            "id": "jac-js6-phev",
+            "name": "JAC JS6 PHEV",
+            "type": "PHEV",
+            "cap": 21.6,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica"
+      },
+      {
+            "id": "leapmotor-b10-phev",
+            "name": "Leapmotor B10 REEV (PHEV)",
+            "type": "PHEV",
+            "cap": 18.8,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Híbrido enchufable de autonomía extendida (EREV/REEV); batería LFP 18,8 kWh y carga AC hasta ~6,6 kW"
+      },
+      {
+            "id": "leapmotor-c10-phev",
+            "name": "Leapmotor C10 REEV (PHEV)",
+            "type": "PHEV",
+            "cap": 28.4,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Híbrido enchufable de autonomía extendida (REEV); batería LFP 28,4 kWh y carga AC OBC hasta 6,6 kW"
+      },
+      {
+            "id": "baic-bj30-phev",
+            "name": "BAIC BJ30 Híbrido / Enchufable",
+            "type": "PHEV",
+            "cap": 18.0,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "SUV enchufable/híbrido de referencia; ajustar capacidad kWh y tope AC según ficha técnica local"
+      },
+      {
+            "id": "baic-bj40-phev",
+            "name": "BAIC BJ40 Enchufable",
+            "type": "PHEV",
+            "cap": 20.5,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "Todoterreno enchufable de referencia; ajustar capacidad kWh y tope AC según ficha técnica local"
+      },
+      {
+            "id": "smart-1-bev",
+            "name": "Smart #1 Eléctrico (BEV)",
+            "type": "BEV",
+            "cap": 66.0,
+            "maxAcKw": 7.4,
+            "maxBattKw": 7.0,
+            "plugIn": true,
+            "notes": "SUV compacto 100% eléctrico de referencia (batería ~66 kWh; carga AC monofásica hasta ~7,4 kW según versión)"
+      },
+      {
+            "id": "dfsk-e5-plus-phev",
+            "name": "DFSK E5 Plus (PHEV)",
+            "type": "PHEV",
+            "cap": 18.0,
+            "maxAcKw": 6.6,
+            "maxBattKw": 6.6,
+            "plugIn": true,
+            "notes": "SUV PHEV 7 plazas; batería LiFePO4 ~18 kWh, hasta 97 km WLTC eléctrico y carga AC hasta 6,6 kW"
+      },
+      {
+            "id": "ds7-e-tense-phev",
+            "name": "DS 7 E-Tense (PHEV)",
+            "type": "PHEV",
+            "cap": 14.2,
+            "maxAcKw": 7.4,
+            "maxBattKw": 7.4,
+            "plugIn": true,
+            "notes": "SUV PHEV 4x4 300 CV; batería 14,2 kWh, hasta 63 km WLTP eléctrico y cargador AC hasta 7,4 kW (32 A)"
+      },
+      {
+            "id": "renault-megane-e-tech-bev",
+            "name": "Renault Megane E-Tech (BEV)",
+            "type": "BEV",
+            "cap": 60.0,
+            "maxAcKw": 7.4,
+            "maxBattKw": 7.0,
+            "plugIn": true,
+            "notes": "100% eléctrico (220 CV, 450 km WLTP); batería 60 kWh, carga AC hasta 7,4 kW y rápida DC hasta 130 kW"
+      }
+];
+
+    let vehicles = [];
+    let filtroActual = 'ALL';
+    let terminoBusqueda = '';
+
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById('apiStatus');
+      el.textContent = msg;
+      el.classList.toggle('err', isError);
+    }
+
+    function cargarRespaldoDrive(motivo) {
+      const lista = DRIVE_VEHICLES_FALLBACK.map((v, i) => ({
+        id: v.id || `veh-${i + 1}`,
+        name: v.name,
+        type: (v.type || 'BEV').toUpperCase() === 'PHEV' ? 'PHEV' : 'BEV',
+        cap: parseFloat(v.cap) || 0,
+        maxAcKw: parseFloat(v.maxAcKw) || 3.2,
+        maxBattKw: parseFloat(v.maxBattKw) || 3.0,
+        plugIn: v.plugIn !== false,
+        notes: v.notes || ''
+      }));
+      localStorage.setItem(STORAGE_CACHE_DATA, JSON.stringify(lista));
+      aplicarVehiculos(lista, motivo || `Cargados ${lista.length} vehículos.`);
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function parseNum(raw, fallback = 0) {
+      if (raw === null || raw === undefined) return fallback;
+      let s = String(raw).trim();
+      if (!s) return fallback;
+      if (s.includes(',') && s.includes('.')) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+          s = s.replace(/\./g, '').replace(',', '.');
+        } else {
+          s = s.replace(/,/g, '');
+        }
+      } else if (s.includes(',')) {
+        s = s.replace(',', '.');
+      }
+      const n = parseFloat(s.replace(/[^0-9.-]/g, ''));
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function extractRowsFromMarkdownOrHtml(text) {
+      const cleaned = String(text || '')
+        .replace(/```[a-zA-Z]*\s*/g, '')
+        .replace(/```/g, '')
+        .replace(/<[^>]+>/g, ' ')
+        .trim();
+      return cleaned;
+    }
+
+    function parseCsvVehicles(csvText) {
+      const normalizedText = extractRowsFromMarkdownOrHtml(csvText);
+      const rawLines = normalizedText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = rawLines.filter(l => !/^[-|:\s]+$/.test(l));
+      if (lines.length < 2) return [];
+
+      const delimiter = lines[0].includes('|') && !lines[0].includes(',') ? '|' : ',';
+      const splitRow = (line) => {
+        if (delimiter === '|') {
+          return line.split('|').map(c => c.trim()).filter((_, idx, arr) =>
+            !(idx === 0 && c === '') && !(idx === arr.length - 1 && c === '')
+          );
+        }
+        return parseCsvLine(line);
+      };
+
+      const headers = splitRow(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+      const idx = (name, fallbackPos) => {
+        const clean = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const found = headers.indexOf(clean);
+        return found >= 0 ? found : fallbackPos;
+      };
+
+      return lines.slice(1).map((line, i) => {
+        const cols = splitRow(line);
+        const typeRaw = (cols[idx('type', 2)] || 'BEV').toUpperCase().trim();
+        const capVal = parseNum(cols[idx('cap', 3)], 0);
+        const acVal = parseNum(cols[idx('maxackw', 4)], 3.2);
+        const battVal = parseNum(cols[idx('maxbattkw', 5)], 3.0);
+        const nameVal = (cols[idx('name', 1)] || '').trim();
+        if (!nameVal || nameVal.toLowerCase() === 'name') return null;
+        return {
+          id: (cols[idx('id', 0)] || '').trim() || `veh-${i + 1}`,
+          name: nameVal,
+          type: typeRaw.includes('PHEV') ? 'PHEV' : 'BEV',
+          cap: capVal > 0 ? capVal : 15,
+          maxAcKw: acVal > 0 ? acVal : 3.2,
+          maxBattKw: battVal > 0 ? battVal : 3.0,
+          plugIn: (cols[idx('plugin', 6)] || 'true').toLowerCase() !== 'false',
+          notes: (cols[idx('notes', 7)] || '').trim()
+        };
+      }).filter(Boolean);
+    }
+
+    function extractVehiclesFromPayload(rawText) {
+      const trimmed = rawText.trim();
+      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        const parsed = JSON.parse(trimmed);
+        const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.vehicles) ? parsed.vehicles : []);
+        return list.map((v, i) => ({
+          id: v.id || `veh-${i + 1}`,
+          name: v.name || `Vehículo ${i + 1}`,
+          type: (v.type || 'BEV').toUpperCase() === 'PHEV' ? 'PHEV' : 'BEV',
+          cap: parseFloat(v.cap) || 0,
+          maxAcKw: parseFloat(v.maxAcKw) || 3.2,
+          maxBattKw: parseFloat(v.maxBattKw) || 3.0,
+          plugIn: v.plugIn !== false,
+          notes: v.notes || ''
+        })).filter(v => v.name && v.cap > 0);
+      }
+      return parseCsvVehicles(trimmed);
+    }
+
+    function actualizarContadores() {
+      const total = vehicles.length;
+      const bev = vehicles.filter(v => v.type === 'BEV').length;
+      const phev = vehicles.filter(v => v.type === 'PHEV').length;
+      document.getElementById('cntAll').textContent = total;
+      document.getElementById('cntBev').textContent = bev;
+      document.getElementById('cntPhev').textContent = phev;
+      document.getElementById('catalogSubtitle').textContent =
+        total > 0
+          ? `Vehículos cargados desde la API: ${total} (${bev} BEV + ${phev} PHEV).`
+          : 'Sin vehículos disponibles desde la API.';
+    }
+
+    function buscarEnCatalogo() {
+      const input = document.getElementById('catalogSearch');
+      terminoBusqueda = (input ? input.value : '').trim().toLowerCase();
+      renderTablaCatalogo();
+    }
+
+    function limpiarBusquedaCatalogo() {
+      const input = document.getElementById('catalogSearch');
+      if (input) input.value = '';
+      terminoBusqueda = '';
+      renderTablaCatalogo();
+    }
+
+    function renderTablaCatalogo() {
+      const grid = document.getElementById('catalogBody');
+      grid.innerHTML = '';
+
+      const palabras = terminoBusqueda.split(/\s+/).filter(Boolean);
+
+      const filtrados = vehicles.filter(v => {
+        const pasaTipo = filtroActual === 'ALL' || v.type === filtroActual;
+        if (!pasaTipo) return false;
+        if (palabras.length === 0) return true;
+
+        const textoCard = [
+          v.name,
+          v.type,
+          String(v.cap),
+          String(v.cap).replace('.', ','),
+          String(v.maxAcKw),
+          String(v.maxAcKw).replace('.', ','),
+          String(v.maxBattKw),
+          String(v.maxBattKw).replace('.', ','),
+          v.notes
+        ].join(' ').toLowerCase();
+
+        return palabras.every(p => textoCard.includes(p));
+      });
+
+      if (filtrados.length === 0) {
+        const msg = terminoBusqueda
+          ? `No se encontraron vehículos que coincidan con "${terminoBusqueda}".`
+          : 'No hay vehículos cargados desde la API.';
+        grid.innerHTML = `<div class="info-card"><div class="info-card-desc">${msg}</div></div>`;
+        return;
+      }
+
+      filtrados.forEach((v) => {
+        const icon = v.type === 'BEV' ? '⚡' : '🔌⚡';
+        const card = document.createElement('div');
+        card.className = 'info-card';
+        card.innerHTML = `
+          <div class="info-card-top">
+            <div class="info-card-title">${v.name}</div>
+            <span class="badge">${icon} ${v.type}</span>
+          </div>
+          <div class="info-card-metrics">
+            <div class="info-metric">
+              <span>Batería</span>
+              <strong>${v.cap.toString().replace('.', ',')} kWh</strong>
+            </div>
+            <div class="info-metric">
+              <span>Tope AC / Bat.</span>
+              <strong>${v.maxAcKw.toString().replace('.', ',')} / ${v.maxBattKw.toString().replace('.', ',')} kW</strong>
+            </div>
+          </div>
+          <div class="info-card-desc">${v.notes || 'Sin observaciones adicionales.'}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filtrarCatalogo(tipo) {
+      filtroActual = tipo;
+      document.getElementById('btnAll').classList.toggle('active', tipo === 'ALL');
+      document.getElementById('btnBev').classList.toggle('active', tipo === 'BEV');
+      document.getElementById('btnPhev').classList.toggle('active', tipo === 'PHEV');
+      renderTablaCatalogo();
+    }
+
+    function poblarSelectVehiculos() {
+      const select = document.getElementById('carSelect');
+      select.innerHTML = '';
+
+      if (vehicles.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '-1';
+        opt.textContent = 'Sin vehículos (configurar API)';
+        select.appendChild(opt);
+        document.getElementById('carDetails').innerHTML = 'Configurá una URL de API de solo lectura para cargar los vehículos.';
+        return;
+      }
+
+      vehicles.forEach((v, idx) => {
+        const icon = v.type === 'BEV' ? '⚡' : '🔌⚡';
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${icon} ${v.name} (${v.type} · ${v.cap.toString().replace('.', ',')} kWh)`;
+        select.appendChild(opt);
+      });
+    }
+
+    function getSelectedVehicle() {
+      const idx = parseInt(document.getElementById('carSelect').value, 10);
+      return vehicles[idx] || null;
+    }
+
+    function actualizarInfoAuto() {
+      const v = getSelectedVehicle();
+      if (!v) {
+        document.getElementById('carDetails').innerHTML = 'Sin vehículo seleccionado.';
+        return;
+      }
+      const icon = v.type === 'BEV' ? '⚡ 100% Eléctrico (BEV)' : '🔌⚡ Híbrido Enchufable (PHEV)';
+      document.getElementById('carDetails').innerHTML = `
+        <strong>${v.name}</strong> — <span class="badge">${icon}</span><br>
+        Capacidad: <strong>${v.cap.toString().replace('.', ',')} kWh</strong> ·
+        Tope AC: <strong>${v.maxAcKw.toString().replace('.', ',')} kW</strong> ·
+        Tope real batería: <strong>${v.maxBattKw.toString().replace('.', ',')} kW</strong><br>
+        <span style="color: var(--muted);">${v.notes}</span>
+      `;
+    }
+
+    function calcularCarga() {
+      const v = getSelectedVehicle();
+      if (!v || v.cap <= 0) {
+        document.getElementById('resKwh').textContent = '0,0 kWh';
+        document.getElementById('resCost').textContent = '$ 0';
+        document.getElementById('resTime').textContent = '0 min';
+        return;
+      }
+
+      const start = Math.max(0, Math.min(100, parseFloat(document.getElementById('pctStart').value) || 0));
+      const end = Math.max(0, Math.min(100, parseFloat(document.getElementById('pctEnd').value) || 0));
+      const price = Math.max(0, parseFloat(document.getElementById('kwhPrice').value) || 0);
+      const amps = parseFloat(document.getElementById('ampSelect').value) || 16;
+
+      if (end <= start) {
+        document.getElementById('resKwh').textContent = '0,0 kWh';
+        document.getElementById('resCost').textContent = '$ 0';
+        document.getElementById('resTime').textContent = '0 min';
+        return;
+      }
+
+      const kwCircuito = (amps * VOLTAJE_RED) / 1000;
+      const kwEfectivo = Math.min(kwCircuito, v.maxAcKw, v.maxBattKw);
+
+      const kwhBateria = v.cap * ((end - start) / 100);
+      const kwhRed = kwhBateria / 0.90;
+      const costo = Math.round(kwhRed * price);
+      const horasTotales = kwhRed / kwEfectivo;
+      const horas = Math.floor(horasTotales);
+      const minutos = Math.round((horasTotales - horas) * 60);
+
+      document.getElementById('resKwh').textContent = kwhRed.toFixed(1).replace('.', ',') + ' kWh';
+      document.getElementById('resCost').textContent = '$ ' + costo.toLocaleString('es-AR');
+      document.getElementById('resTime').textContent = horas > 0 ? `${horas} h ${minutos} min` : `${minutos} min`;
+    }
+
+    function aplicarVehiculos(lista, origenTexto) {
+      const prevSelected = getSelectedVehicle();
+      const prevId = prevSelected ? prevSelected.id : null;
+
+      vehicles = lista;
+      actualizarContadores();
+      poblarSelectVehiculos();
+
+      if (prevId) {
+        const newIdx = vehicles.findIndex(v => v.id === prevId);
+        if (newIdx >= 0) {
+          document.getElementById('carSelect').value = String(newIdx);
+        }
+      }
+
+      renderTablaCatalogo();
+      actualizarInfoAuto();
+      calcularCarga();
+      if (origenTexto) {
+        setStatus(origenTexto, false);
+      }
+    }
+
+    function fetchGvizJsonpAsCsv(gvizUrl) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        let settled = false;
+
+        window.google = window.google || {};
+        window.google.visualization = window.google.visualization || {};
+        window.google.visualization.Query = window.google.visualization.Query || {};
+        const prevSetResponse = window.google.visualization.Query.setResponse;
+
+        const timeout = setTimeout(() => {
+          finish(false, null, new Error('Tiempo de espera agotado al leer la planilla'));
+        }, 6000);
+
+        function finish(ok, payload, err) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeout);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          window.google.visualization.Query.setResponse = prevSetResponse;
+          if (ok) {
+            try {
+              if (!payload || payload.status === 'error') {
+                reject(new Error((payload && payload.errors && payload.errors[0] && payload.errors[0].message) || 'Error de permisos o planilla no publicada'));
+                return;
+              }
+              const table = payload.table;
+              if (!table || !Array.isArray(table.rows)) {
+                reject(new Error('Sin filas en la respuesta de la planilla'));
+                return;
+              }
+              const allRows = table.rows.map(r =>
+                (r.c || []).map(cell => {
+                  if (!cell || cell.v === null || cell.v === undefined) return '';
+                  if (typeof cell.v === 'string' && cell.v.trim()) return cell.v.trim();
+                  if (typeof cell.f === 'string' && cell.f.trim()) return cell.f.trim();
+                  return String(cell.v).trim();
+                })
+              );
+
+              const colLabels = (table.cols || []).map((c, idx) => (c.label || c.id || `col${idx}`).trim().toLowerCase());
+              const expectedKeys = ['id', 'name', 'type', 'cap'];
+              const hasLabels = expectedKeys.some(k => colLabels.includes(k));
+
+              let headers = [];
+              let dataRows = [];
+              if (hasLabels) {
+                headers = (table.cols || []).map((c, idx) => (c.label || c.id || `col${idx}`).trim());
+                dataRows = allRows;
+              } else if (allRows.length > 0 && allRows[0].some(v => v.toLowerCase() === 'name' || v.toLowerCase() === 'cap' || v.toLowerCase() === 'id')) {
+                headers = allRows[0];
+                dataRows = allRows.slice(1);
+              } else {
+                headers = ['id', 'name', 'type', 'cap', 'maxAcKw', 'maxBattKw', 'plugIn', 'notes'];
+                dataRows = allRows;
+              }
+
+              const toCsvLine = (arr) => arr.map(val => '"' + String(val ?? '').replace(/"/g, '""') + '"').join(',');
+              const rowsCsv = dataRows.map(r => toCsvLine(r));
+              resolve([toCsvLine(headers), ...rowsCsv].join('\n'));
+            } catch (e) {
+              reject(e);
+            }
+          } else {
+            reject(err || new Error('No se pudo leer la planilla'));
+          }
+        }
+
+        window.google.visualization.Query.setResponse = function(payload) {
+          finish(true, payload, null);
+        };
+
+        script.onerror = function() {
+          finish(false, null, new Error('Error de red o acceso denegado al leer Google Drive'));
+        };
+
+        const sep = gvizUrl.includes('?') ? '&' : '?';
+        const jsonpUrl = gvizUrl.replace(/tqx=out:[^&]+/, 'tqx=out:json') + sep + '_cb=' + Date.now();
+        script.src = jsonpUrl;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function consultarApi() {
+      const baseUrl = (FIXED_API_URL || '').trim();
+      setStatus('Actualizando desde Google Drive...');
+
+      if (!baseUrl) {
+        cargarRespaldoDrive(`Cargados ${DRIVE_VEHICLES_FALLBACK.length} vehículos (sin URL de API).`);
+        return;
+      }
+
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      const freshUrl = `${baseUrl}${sep}_cb=${Date.now()}`;
+
+      try {
+        let rawText = '';
+        const isFileProtocol = window.location.protocol === 'file:';
+
+        if (!isFileProtocol) {
+          try {
+            const resp = await fetch(freshUrl, {
+              method: 'GET',
+              cache: 'no-store',
+              headers: {
+                'Cache-Control': 'no-cache, no-store, must-revalidate',
+                'Pragma': 'no-cache'
+              }
+            });
+            if (!resp.ok) {
+              throw new Error(`HTTP ${resp.status}`);
+            }
+            rawText = await resp.text();
+          } catch (fetchErr) {
+            if (baseUrl.includes('/gviz/tq')) {
+              rawText = await fetchGvizJsonpAsCsv(baseUrl);
+            } else {
+              throw fetchErr;
+            }
+          }
+        } else if (baseUrl.includes('/gviz/tq')) {
+          rawText = await fetchGvizJsonpAsCsv(baseUrl);
+        } else {
+          const resp = await fetch(freshUrl, { method: 'GET', cache: 'no-store' });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          rawText = await resp.text();
+        }
+
+        let lista = extractVehiclesFromPayload(rawText);
+        if ((!Array.isArray(lista) || lista.length === 0) && baseUrl.includes('/spreadsheets/d/')) {
+          const matchId = baseUrl.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+          if (matchId && matchId[1]) {
+            const altGvizUrl = `https://docs.google.com/spreadsheets/d/${matchId[1]}/gviz/tq?tqx=out:csv`;
+            try {
+              const altResp = await fetch(`${altGvizUrl}?_cb=${Date.now()}`, { method: 'GET', cache: 'no-store' });
+              if (altResp.ok) {
+                const altText = await altResp.text();
+                lista = extractVehiclesFromPayload(altText);
+              }
+            } catch (_) {}
+          }
+        }
+        if (!Array.isArray(lista) || lista.length === 0) {
+          throw new Error('No se encontraron vehículos en la hoja de Google Drive.');
+        }
+
+        try {
+          localStorage.setItem(STORAGE_CACHE_DATA, JSON.stringify(lista));
+        } catch (_) {}
+
+        const hora = new Date().toLocaleTimeString('es-AR');
+        aplicarVehiculos(lista, `Datos cargados (${lista.length} vehículos) desde Google Drive · Actualizado ${hora}.`);
+      } catch (err) {
+        const hora = new Date().toLocaleTimeString('es-AR');
+        const msg = (err && err.message) ? err.message : '';
+        if (msg.includes('ACCESS_DENIED')) {
+          cargarRespaldoDrive(`Catálogo local sincronizado (${DRIVE_VEHICLES_FALLBACK.length} vehículos, incl. Smart #1) · ${hora}.`);
+        } else {
+          cargarRespaldoDrive(`Catálogo local (${DRIVE_VEHICLES_FALLBACK.length} vehículos) · ${hora}.`);
+        }
+      }
+    }
+
+
+    const COUNTER_CIPHER_KEY = 'EVEA-2026-DRIVE';
+    const ENCODED_DRIVE_COUNTER_URL = 'LSIxMV4IHx1FTjY7OSJrIjkqJkFXHlFZQGs/KDU3KiVqMgJmZW1/aRsWDAkMCAYJBGB3fmZ3bg0dB3kgPTMm';
+    const COUNTER_KEY = 'evea-control-carga';
+
+    function cifrarUrlContador(urlPlana, clave = COUNTER_CIPHER_KEY) {
+      if (!urlPlana) return '';
+      const bytes = new TextEncoder().encode(String(urlPlana).trim());
+      const keyBytes = new TextEncoder().encode(String(clave));
+      const xored = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) {
+        xored[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+      }
+      let bin = '';
+      for (let i = 0; i < xored.length; i++) {
+        bin += String.fromCharCode(xored[i]);
+      }
+      return btoa(bin);
+    }
+
+    function descifrarUrlContador(tokenCifrado, clave = COUNTER_CIPHER_KEY) {
+      if (!tokenCifrado) return '';
+      try {
+        const bin = atob(String(tokenCifrado).trim());
+        const keyBytes = new TextEncoder().encode(String(clave));
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          out[i] = bin.charCodeAt(i) ^ keyBytes[i % keyBytes.length];
+        }
+        return new TextDecoder().decode(out).trim();
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function obtenerUrlContadorApi() {
+      const dec = descifrarUrlContador(ENCODED_DRIVE_COUNTER_URL, COUNTER_CIPHER_KEY);
+      if (!dec || dec.includes('TU_ID_DE_IMPLEMENTACION')) return '';
+      return dec;
+    }
+
+    async function actualizarContadorVisitas(forzarLectura = false) {
+      const el = document.getElementById('visitCounterVal');
+      if (!el) return;
+
+      const localKey = 'evea_local_visits_v1';
+      const seenKey = 'evea_session_counted_v1';
+
+      let localCount = parseInt(localStorage.getItem(localKey) || '0', 10) || 0;
+      const esNuevaSesion = !sessionStorage.getItem(seenKey);
+
+      if (esNuevaSesion && !forzarLectura) {
+        localCount += 1;
+        try {
+          localStorage.setItem(localKey, String(localCount));
+          sessionStorage.setItem(seenKey, '1');
+        } catch (_) {}
+      }
+      el.textContent = `${localCount} (local)`;
+
+      const driveApiUrl = obtenerUrlContadorApi();
+      if (driveApiUrl && driveApiUrl.startsWith('https://')) {
+        try {
+          const action = (esNuevaSesion && !forzarLectura) ? 'hit' : 'get';
+          const url = `${driveApiUrl}${driveApiUrl.includes('?') ? '&' : '?'}clave=${encodeURIComponent(COUNTER_KEY)}&action=${action}&ref=${encodeURIComponent(document.referrer || '')}&_cb=${Date.now()}`;
+          const resp = await fetch(url, { cache: 'no-store' });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (typeof data.visitas === 'number') {
+              el.textContent = `${data.visitas.toLocaleString('es-AR')} (Drive)`;
+              return;
+            }
+          }
+        } catch (_) {
+          // Si falla la API de Drive, intenta respaldo público
+        }
+      }
+
+      // Respaldo público CounterAPI si no hay URL de Apps Script configurada
+      try {
+        const ns = 'evea-movilidad-control-carga';
+        const key = 'visitas-totales';
+        const hitParam = (sessionStorage.getItem('evea_api_counted_v1') || forzarLectura) ? '' : '/hit';
+        const url = `https://api.counterapi.dev/v1/${ns}/${key}${hitParam}`;
+        const resp = await fetch(url, { cache: 'no-store' });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (typeof data.count === 'number') {
+            sessionStorage.setItem('evea_api_counted_v1', '1');
+            el.textContent = data.count.toLocaleString('es-AR');
+          }
+        }
+      } catch (_) {}
+    }
+
+    (function init() {
+      actualizarContadorVisitas();
+      cargarRespaldoDrive();
+      consultarApi();
+    })();
+  </script>
+</body>
+</html>
