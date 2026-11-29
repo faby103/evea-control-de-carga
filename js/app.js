@@ -379,11 +379,13 @@ function extractGlobalCountFromPayload(data) {
     data.total,
     data.value,
     data.visits,
+    data.hits,
     data.data && data.data.visitas,
     data.data && data.data.count,
     data.data && data.data.total,
     data.data && data.data.value,
-    data.data && data.data.visits
+    data.data && data.data.visits,
+    data.data && data.data.hits
   ];
   for (const c of candidates) {
     const num = parseVisitNumber(c);
@@ -411,6 +413,49 @@ async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
   }
 }
 
+function fetchJsonpWithTimeout(baseUrl, timeoutMs = 5000) {
+  return new Promise((resolve) => {
+    const cbName = `eveaCounterCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+    const sep = baseUrl.includes('?') ? '&' : '?';
+    const script = document.createElement('script');
+    let settled = false;
+
+    const cleanup = () => {
+      if (script.parentNode) script.parentNode.removeChild(script);
+      try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+    };
+
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        cleanup();
+        resolve(null);
+      }
+    }, timeoutMs);
+
+    window[cbName] = (payload) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        cleanup();
+        resolve(payload);
+      }
+    };
+
+    script.src = `${baseUrl}${sep}callback=${encodeURIComponent(cbName)}`;
+    script.async = true;
+    script.onerror = () => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        cleanup();
+        resolve(null);
+      }
+    };
+    document.head.appendChild(script);
+  });
+}
+
 async function initVisitCounter() {
   const elCount = document.getElementById('visitCount');
   if (!elCount) return;
@@ -421,10 +466,18 @@ async function initVisitCounter() {
     !DRIVE_COUNTER_API_URL.includes('AKfycbx_EVEA_CONTADOR_GLOBAL_V60');
 
   if (hasCustomDriveUrl) {
+    const query = `clave=${encodeURIComponent(COUNTER_KEY)}&action=hit&ref=${encodeURIComponent(document.referrer || '')}&ua=${encodeURIComponent(navigator.userAgent || '')}&_cb=${Date.now()}`;
     const sep = DRIVE_COUNTER_API_URL.includes('?') ? '&' : '?';
-    const url = `${DRIVE_COUNTER_API_URL}${sep}clave=${encodeURIComponent(COUNTER_KEY)}&action=hit&ref=${encodeURIComponent(document.referrer || '')}&ua=${encodeURIComponent(navigator.userAgent || '')}&_cb=${Date.now()}`;
-    const payload = await fetchJsonWithTimeout(url);
-    const totalGlobal = extractGlobalCountFromPayload(payload);
+    const url = `${DRIVE_COUNTER_API_URL}${sep}${query}`;
+
+    let payload = await fetchJsonWithTimeout(url);
+    let totalGlobal = extractGlobalCountFromPayload(payload);
+
+    if (totalGlobal === null) {
+      payload = await fetchJsonpWithTimeout(url);
+      totalGlobal = extractGlobalCountFromPayload(payload);
+    }
+
     if (totalGlobal !== null) {
       elCount.textContent = totalGlobal.toLocaleString('es-AR');
       return;
@@ -432,11 +485,22 @@ async function initVisitCounter() {
   }
 
   // Fallback global público compatible con navegador (sin 410 ni bloqueo CORS)
-  const hitUrl = `https://hits.sh/${encodeURIComponent(window.location.hostname || 'faby103.github.io')}/${encodeURIComponent(COUNTER_KEY)}.json?_cb=${Date.now()}`;
+  const ns = encodeURIComponent(window.location.hostname || 'faby103.github.io');
+  const key = encodeURIComponent(COUNTER_KEY);
+
+  const hitUrl = `https://hits.sh/${ns}/${key}.json?_cb=${Date.now()}`;
   const hitPayload = await fetchJsonWithTimeout(hitUrl);
   const hitCount = extractGlobalCountFromPayload(hitPayload);
   if (hitCount !== null) {
     elCount.textContent = hitCount.toLocaleString('es-AR');
+    return;
+  }
+
+  const counterApiUrl = `https://api.counterapi.dev/v1/${ns}/${key}/up?_cb=${Date.now()}`;
+  const caPayload = await fetchJsonWithTimeout(counterApiUrl);
+  const caCount = extractGlobalCountFromPayload(caPayload);
+  if (caCount !== null) {
+    elCount.textContent = caCount.toLocaleString('es-AR');
     return;
   }
 
