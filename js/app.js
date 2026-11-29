@@ -442,22 +442,13 @@ async function initVisitCounter() {
     }
   }
 
-  // Servicios públicos globales con incremento real por visita
-  const publicCounters = [
-    'https://api.counterapi.dev/v1/evea-movilidad/control-carga/up',
-    'https://api.counterapi.dev/v1/evea-movilidad/control-carga',
-    'https://counter.dev/api/evea-movilidad-control-carga/up',
-    'https://counter.dev/api/evea-movilidad-control-carga'
-  ];
-
-  for (const baseEndpoint of publicCounters) {
-    const sep = baseEndpoint.includes('?') ? '&' : '?';
-    const payload = await fetchJsonWithTimeout(`${baseEndpoint}${sep}_cb=${Date.now()}`);
-    const totalGlobal = extractGlobalCountFromPayload(payload);
-    if (totalGlobal !== null) {
-      elCount.textContent = totalGlobal.toLocaleString('es-AR');
-      return;
-    }
+  // Fallback global público compatible con navegador (sin 410 ni bloqueo CORS)
+  const hitUrl = `https://hits.sh/${encodeURIComponent(window.location.hostname || 'faby103.github.io')}/${encodeURIComponent(COUNTER_KEY)}.json?_cb=${Date.now()}`;
+  const hitPayload = await fetchJsonWithTimeout(hitUrl);
+  const hitCount = extractGlobalCountFromPayload(hitPayload);
+  if (hitCount !== null) {
+    elCount.textContent = hitCount.toLocaleString('es-AR');
+    return;
   }
 
   elCount.textContent = '0';
