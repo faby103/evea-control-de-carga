@@ -113,18 +113,7 @@ function renderFlyers() {
   const loopList = [...FLYERS, ...FLYERS];
   elPromoTrack.innerHTML = loopList.map(item => `
     <article class="flyer-slide">
-      <a class="flyer-img-link" href="${item.href}" target="_blank" rel="noopener">
-        <img src="${item.img}" alt="${item.title}" loading="lazy" />
-      </a>
-      <div class="flyer-body">
-        <div class="flyer-title">${item.title}</div>
-        <p class="flyer-desc">${item.desc}</p>
-        <div class="flyer-cta-row">
-          <a class="cta-btn ${item.ctaType}" href="${item.href}" target="_blank" rel="noopener">${item.ctaText}</a>
-          <a class="cta-btn ig" href="${INSTAGRAM_URL}" target="_blank" rel="noopener">@evea.movilidad</a>
-          <a class="cta-btn wa" href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola! Quiero info sobre ' + item.title)}" target="_blank" rel="noopener">WhatsApp</a>
-        </div>
-      </div>
+      <img src="${item.img}" alt="${item.title || 'Flyer EVEA'}" loading="lazy" />
     </article>
   `).join('');
 }
