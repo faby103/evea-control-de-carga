@@ -1,11 +1,11 @@
-# EVEA — Control de Carga en Batería (v5.8)
+# EVEA — Control de Carga en Batería (v5.9)
 
 Paquete completo listo para subir a GitHub o abrir en el navegador.
 
 ## Estructura
 - `index.html`: interfaz principal de calculadora, sincronización y catálogo.
 - `css/styles.css`: estilos responsivos en modo oscuro y claro, con vista de tarjetas en tablet y móvil y botones de filtro estilizados.
-- `js/app.js`: cálculo de carga/costo/autonomía, sincronización con Google Sheets y contador 100 % global compartido.
+- `js/app.js`: cálculo de carga/costo/autonomía, orden alfabético automático, botones de filtro con íconos y cantidades dinámicas, sincronización con Google Sheets y contador 100 % global compartido.
 - `images/`: colocá acá `0001.jpeg`, `0002.jpeg`, etc. para los flyers.
 
 ## Conexión del contador global a Google Sheets / Apps Script

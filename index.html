@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVEA — Control de Carga en Batería (v5.8)</title>
+  <title>EVEA — Control de Carga en Batería (v5.9)</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div class="container">
     <header class="topbar">
       <div class="brand-wrap">
-        <div class="brand-badge">EVEA • v5.8</div>
+        <div class="brand-badge">EVEA • v5.9</div>
         <div>
           <h1>Control de Carga en Batería</h1>
           <p class="subtitle">Calculadora de tiempo, kWh y costo de carga para vehículos BEV y PHEV • @evea.movilidad</p>
@@ -39,7 +39,7 @@
       <section class="card calc-card">
         <div class="card-head">
           <h2>Calculadora de carga</h2>
-          <span class="version-pill">Versión 5.8</span>
+          <span class="version-pill">Versión 5.9</span>
         </div>
 
         <div id="vehicleSpecBanner" class="spec-banner"></div>
@@ -127,10 +127,10 @@
         </div>
         <div class="catalog-controls">
           <input id="searchInput" type="search" placeholder="Buscar modelo, BEV, PHEV, kWh..." />
-          <div class="filter-group" role="group" aria-label="Filtrar por tipo de vehículo">
+          <div id="filterGroup" class="filter-group" role="group" aria-label="Filtrar por tipo de vehículo">
             <button type="button" class="filter-btn active" data-filter="ALL">Todos</button>
-            <button type="button" class="filter-btn" data-filter="BEV">BEV</button>
-            <button type="button" class="filter-btn" data-filter="PHEV">PHEV</button>
+            <button type="button" class="filter-btn" data-filter="BEV">⚡ Eléctricos BEV</button>
+            <button type="button" class="filter-btn" data-filter="PHEV">🔌⚡ Enchufables PHEV</button>
           </div>
         </div>
       </div>

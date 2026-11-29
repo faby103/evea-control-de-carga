@@ -405,7 +405,7 @@ select {
 }
 
 .catalog-controls input {
-  width: 250px;
+  width: 240px;
 }
 
 .filter-group {
@@ -421,6 +421,7 @@ select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
@@ -429,6 +430,7 @@ select {
   font-size: 0.82rem;
   font-weight: 700;
   line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   font-family: inherit;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
@@ -605,7 +607,8 @@ th {
   }
   .filter-group {
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 }

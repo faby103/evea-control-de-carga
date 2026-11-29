@@ -1,12 +1,12 @@
 const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
-const CACHE_KEY = 'evea_vehicles_cache_v58';
-const THEME_KEY = 'evea_theme_pref_v58';
+const CACHE_KEY = 'evea_vehicles_cache_v59';
+const THEME_KEY = 'evea_theme_pref_v59';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
 // Si querés usar otra implementación propia, actualizá esta URL /exec.
-const DRIVE_COUNTER_API_URL = 'https://script.google.com/macros/s/AKfycbx_EVEA_CONTADOR_GLOBAL_V58/exec';
+const DRIVE_COUNTER_API_URL = 'https://script.google.com/macros/s/AKfycbx_EVEA_CONTADOR_GLOBAL_V59/exec';
 const COUNTER_KEY = 'evea-control-carga';
 
 // Configurá tu número de WhatsApp comercial (ej. 5493410000000) y enlaces
@@ -96,6 +96,12 @@ const elPromoCard = document.getElementById('promoCard');
 const elPromoToggle = document.getElementById('promoToggle');
 const elPromoTrack = document.getElementById('promoTrack');
 
+function sortVehiclesAlphabetically(list) {
+  return [...list].sort((a, b) =>
+    String(a.name || '').localeCompare(String(b.name || ''), 'es', { sensitivity: 'base' })
+  );
+}
+
 function applyTheme(theme) {
   const mode = theme === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', mode);
@@ -162,12 +168,13 @@ function populateVehicleSelect() {
   const prevId = elVehicleSelect.value;
   elVehicleSelect.innerHTML = '';
 
+  const sorted = sortVehiclesAlphabetically(vehicles);
   const bevGroup = document.createElement('optgroup');
   bevGroup.label = '100% Eléctricos (BEV)';
   const phevGroup = document.createElement('optgroup');
   phevGroup.label = 'Híbridos Enchufables (PHEV)';
 
-  vehicles.forEach(v => {
+  sorted.forEach(v => {
     const opt = document.createElement('option');
     opt.value = v.id;
     const autTxt = v.autonomy ? ` • ~${v.autonomy} km` : '';
@@ -179,9 +186,9 @@ function populateVehicleSelect() {
   if (bevGroup.children.length) elVehicleSelect.appendChild(bevGroup);
   if (phevGroup.children.length) elVehicleSelect.appendChild(phevGroup);
 
-  if (prevId && vehicles.some(v => v.id === prevId)) {
+  if (prevId && sorted.some(v => v.id === prevId)) {
     elVehicleSelect.value = prevId;
-  } else if (vehicles.some(v => v.id === 'gac-aion-ut')) {
+  } else if (sorted.some(v => v.id === 'gac-aion-ut')) {
     elVehicleSelect.value = 'gac-aion-ut';
   }
 }
@@ -236,20 +243,37 @@ function calculate() {
     : 'Sin dato de autonomía';
 }
 
+function updateFilterButtons() {
+  const bevCount = vehicles.filter(v => v.type === 'BEV').length;
+  const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
+
+  const btnAll = document.querySelector('[data-filter="ALL"]');
+  const btnBev = document.querySelector('[data-filter="BEV"]');
+  const btnPhev = document.querySelector('[data-filter="PHEV"]');
+
+  if (btnAll) btnAll.textContent = 'Todos';
+  if (btnBev) btnBev.textContent = `⚡ Eléctricos BEV (${bevCount})`;
+  if (btnPhev) btnPhev.textContent = `🔌⚡ Enchufables PHEV (${phevCount})`;
+}
+
 function renderCatalog() {
+  updateFilterButtons();
+
   const q = (elSearchInput.value || '').trim().toLowerCase();
-  const filtered = vehicles.filter(v => {
-    const matchType = currentFilter === 'ALL' || v.type === currentFilter;
-    const matchQuery = !q ||
-      v.name.toLowerCase().includes(q) ||
-      v.type.toLowerCase().includes(q) ||
-      (v.notes && v.notes.toLowerCase().includes(q));
-    return matchType && matchQuery;
-  });
+  const filtered = sortVehiclesAlphabetically(
+    vehicles.filter(v => {
+      const matchType = currentFilter === 'ALL' || v.type === currentFilter;
+      const matchQuery = !q ||
+        v.name.toLowerCase().includes(q) ||
+        v.type.toLowerCase().includes(q) ||
+        (v.notes && v.notes.toLowerCase().includes(q));
+      return matchType && matchQuery;
+    })
+  );
 
   const bevCount = vehicles.filter(v => v.type === 'BEV').length;
   const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
-  elCatalogCountLabel.textContent = `Base activa: ${vehicles.length} vehículos (${bevCount} BEV + ${phevCount} PHEV) • Mostrando ${filtered.length}`;
+  elCatalogCountLabel.textContent = `Base activa: ${vehicles.length} vehículos (${bevCount} BEV + ${phevCount} PHEV) • Mostrando ${filtered.length} • Orden alfabético A–Z`;
 
   elCatalogBody.innerHTML = filtered.map(v => `
     <tr>
@@ -315,7 +339,7 @@ async function syncFromGoogleSheets(force = false) {
     }).filter(Boolean);
 
     if (parsed.length > 0) {
-      vehicles = parsed;
+      vehicles = sortVehiclesAlphabetically(parsed);
       localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), vehicles }));
       const nowStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
       elSyncStatus.textContent = `Fuente: sincronizado en vivo con Google Sheets (${vehicles.length} vehículos • ${nowStr})`;
@@ -328,13 +352,13 @@ async function syncFromGoogleSheets(force = false) {
       try {
         const cached = JSON.parse(cachedRaw);
         if (Array.isArray(cached.vehicles) && cached.vehicles.length) {
-          vehicles = cached.vehicles;
+          vehicles = sortVehiclesAlphabetically(cached.vehicles);
           elSyncStatus.textContent = `Fuente: caché local (${vehicles.length} vehículos)`;
         }
       } catch (_) {}
     }
     if (!vehicles.length) {
-      vehicles = [...FALLBACK_VEHICLES];
+      vehicles = sortVehiclesAlphabetically(FALLBACK_VEHICLES);
       elSyncStatus.textContent = `Fuente: respaldo local integrado (${vehicles.length} vehículos)`;
     }
   }
@@ -350,7 +374,7 @@ async function initVisitCounter() {
   if (!elCount) return;
 
   try {
-    if (DRIVE_COUNTER_API_URL && !DRIVE_COUNTER_API_URL.includes('TU_ID_DE_IMPLEMENTACION') && !DRIVE_COUNTER_API_URL.includes('AKfycbx_EVEA_CONTADOR_GLOBAL_V58')) {
+    if (DRIVE_COUNTER_API_URL && !DRIVE_COUNTER_API_URL.includes('TU_ID_DE_IMPLEMENTACION') && !DRIVE_COUNTER_API_URL.includes('AKfycbx_EVEA_CONTADOR_GLOBAL_V59')) {
       const url = `${DRIVE_COUNTER_API_URL}?clave=${encodeURIComponent(COUNTER_KEY)}&action=hit&ref=${encodeURIComponent(document.referrer || '')}&ua=${encodeURIComponent(navigator.userAgent || '')}&_cb=${Date.now()}`;
       const resp = await fetch(url, { cache: 'no-store' });
       if (resp.ok) {
@@ -407,7 +431,7 @@ document.querySelectorAll('[data-filter]').forEach(btn => {
 
 document.getElementById('syncBtn').addEventListener('click', () => syncFromGoogleSheets(true));
 
-vehicles = [...FALLBACK_VEHICLES];
+vehicles = sortVehiclesAlphabetically(FALLBACK_VEHICLES);
 populateVehicleSelect();
 calculate();
 renderCatalog();
