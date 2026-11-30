@@ -1,887 +1,169 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EVEA — Control de Carga en Batería (v 6.0.0.8)</title>
-  <style>
-    :root {
-      --bg: #070d19;
-      --panel: #0f172a;
-      --panel-2: #131f36;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-2: #34d399;
-      --border: rgba(148, 163, 184, 0.18);
-      --radius: 16px;
-    }
-    body.light-theme {
-      --bg: #f1f5f9;
-      --panel: #ffffff;
-      --panel-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #059669;
-      --accent-2: #10b981;
-      --border: rgba(15, 23, 42, 0.14);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      padding: 20px;
-    }
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-    }
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 20px;
-      margin-bottom: 18px;
-    }
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .badge-ver {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--accent-2);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .topbar h1 {
-      margin: 0;
-      font-size: 1.45rem;
-    }
-    .topbar p {
-      margin: 2px 0 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .pill-stat {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-    .btn {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: #042016;
-      border-color: transparent;
-    }
-    .grid-main {
-      display: grid;
-      grid-template-columns: 1.35fr 0.85fr;
-      gap: 18px;
-    }
-    @media (max-width: 900px) {
-      .grid-main {
-        grid-template-columns: 1fr;
-      }
-    }
-    .card-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-    }
-    .card-box h2 {
-      margin: 0 0 14px;
-      font-size: 1.18rem;
-    }
-
-    /* Vehicle Preview Card: compact thumb on desktop/notebook, full prominent image above info on mobile/tablet */
-    .vehicle-card {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 16px;
-    }
-    .vehicle-card__media {
-      position: relative;
-      flex: 0 0 132px;
-      height: 78px;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #0b1322;
-      border: 1px solid var(--border);
-    }
-    .vehicle-card__media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .vehicle-card__type {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      background: rgba(16, 185, 129, 0.92);
-      color: #052e16;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-    .vehicle-card__body {
-      flex: 1;
-      min-width: 0;
-    }
-    .vehicle-card__title-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 6px;
-    }
-    .vehicle-card__title {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-    .vehicle-card__meta {
-      font-size: 0.85rem;
-      color: var(--accent-2);
-      font-weight: 600;
-    }
-    .vehicle-card__caps {
-      margin: 4px 0 0;
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-    .vehicle-card__notes {
-      margin: 4px 0 0;
-      font-size: 0.84rem;
-      color: var(--text);
-      opacity: 0.88;
-    }
-
-    @media (max-width: 900px) {
-      .vehicle-card {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 0;
-        overflow: hidden;
-      }
-      .vehicle-card__media {
-        flex: none;
-        width: 100%;
-        height: auto;
-        aspect-ratio: 16 / 9;
-        border-radius: 0;
-        border: none;
-        border-bottom: 1px solid var(--border);
-      }
-      .vehicle-card__body {
-        padding: 14px 16px 16px;
-      }
-      .vehicle-card__title {
-        font-size: 1.18rem;
-      }
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    @media (max-width: 600px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .field label {
-      font-size: 0.86rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .field select,
-    .field input {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-    }
-    .results-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 8px;
-    }
-    @media (max-width: 600px) {
-      .results-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-    .stat-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .stat-box span {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .stat-box strong {
-      font-size: 1.2rem;
-      color: var(--accent-2);
-    }
-    .sync-status {
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-  </style>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div class="container">
     <header class="topbar">
-      <div class="brand-row">
-        <span class="badge-ver">EVEA • v 6.0.0.8</span>
+      <div class="brand-wrap">
+        <div class="brand-badge">EVEA • v 6.0.0.8</div>
         <div>
           <h1>Control de Carga en Batería</h1>
-          <p>Calculadora de tiempo, kWh y costo de carga para vehículos BEV y PHEV • @evea.movilidad</p>
+          <p class="subtitle">Calculadora de tiempo, kWh y costo de carga para vehículos BEV y PHEV • @evea.movilidad</p>
         </div>
       </div>
       <div class="topbar-actions">
-        <div class="pill-stat">Visitas globales: <span id="globalVisits">0</span></div>
-        <button id="themeToggle" class="btn" type="button">Tema claro / oscuro</button>
+        <div class="visit-pill" title="Contador global compartido de visitas">
+          <span>Visitas globales:</span>
+          <strong id="visitCount">...</strong>
+        </div>
+        <button id="themeToggle" class="btn btn-ghost" type="button">☀️ Tema claro</button>
       </div>
     </header>
 
-    <main class="grid-main">
-      <section class="card-box">
-        <h2>Calculadora de carga</h2>
+    <section id="promoCard" class="promo-card">
+      <div class="promo-header">
+        <span class="promo-tag">Espacio EVEA • Movilidad Eléctrica</span>
+        <button id="promoToggle" class="btn btn-small" type="button">⏸ Pausar</button>
+      </div>
+      <div class="promo-viewport">
+        <div id="promoTrack" class="promo-track"></div>
+      </div>
+    </section>
 
-        <div id="vehicleCard" class="vehicle-card">
-          <div class="vehicle-card__media">
-            <img id="vehicleImg" src="images/citycar.jpeg" alt="Vehículo eléctrico" />
-            <span id="vehicleTypeBadge" class="vehicle-card__type">BEV</span>
-          </div>
-          <div class="vehicle-card__body">
-            <div class="vehicle-card__title-row">
-              <h3 id="vehicleTitle" class="vehicle-card__title">Cargando vehículo...</h3>
-              <span id="vehicleMeta" class="vehicle-card__meta"></span>
-            </div>
-            <p id="vehicleCaps" class="vehicle-card__caps"></p>
-            <p id="vehicleNotes" class="vehicle-card__notes"></p>
-          </div>
+    <main class="grid-main">
+      <section class="card calc-card">
+        <div class="card-head">
+          <h2>Calculadora de carga</h2>
+          <span class="version-pill">v 6.0.0.8</span>
         </div>
 
-        <div class="field">
-          <label for="vehicleSelect">Vehículo (BEV / PHEV)</label>
-          <select id="vehicleSelect"></select>
+        <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
+          <div class="vehicle-card__media">
+            <img id="vehicleCardImg" src="images/citycar.jpeg" alt="Vehículo eléctrico" />
+            <span id="vehicleCardType" class="vehicle-card__badge">BEV</span>
+          </div>
+          <div class="vehicle-card__content">
+            <div id="vehicleSpecBanner" class="spec-banner"></div>
+            <p id="vehicleCardNotes" class="vehicle-card__notes"></p>
+          </div>
         </div>
 
         <div class="form-grid">
+          <div class="field field-full">
+            <label for="vehicleSelect">Vehículo (BEV / PHEV)</label>
+            <select id="vehicleSelect"></select>
+          </div>
+
           <div class="field">
             <label for="socStart">Carga inicial (%)</label>
-            <input id="socStart" type="number" min="0" max="99" value="20" />
+            <input id="socStart" type="number" min="0" max="99" step="1" value="20" />
           </div>
+
           <div class="field">
-            <label for="socTarget">Carga objetivo (%)</label>
-            <input id="socTarget" type="number" min="1" max="100" value="80" />
+            <label for="socEnd">Carga objetivo (%)</label>
+            <input id="socEnd" type="number" min="1" max="100" step="1" value="80" />
           </div>
+
           <div class="field">
-            <label for="tariffInput">Tarifa eléctrica ($ / kWh)</label>
-            <input id="tariffInput" type="number" min="0" step="1" value="180" />
+            <label for="kwhPrice">Tarifa eléctrica ($ / kWh)</label>
+            <input id="kwhPrice" type="number" min="0" step="1" value="180" />
           </div>
+
           <div class="field">
-            <label for="chargerSelect">Corriente / Enchufe (220 V)</label>
-            <select id="chargerSelect">
-              <option value="2.2">10 A (~2,2 kW • Enchufe doméstico)</option>
-              <option value="3.7">16 A (~3,7 kW • Reforzado)</option>
-              <option value="7.4" selected>32 A (~7,0–7,4 kW • Wallbox / Steck 32A)</option>
-              <option value="11.0">16 A Trifásico (~11,0 kW)</option>
-              <option value="22.0">32 A Trifásico (~22,0 kW)</option>
+            <label for="ampsSelect">Corriente / Enchufe (220 V)</label>
+            <select id="ampsSelect">
+              <option value="10">10 A (~2,2 kW • Toma común)</option>
+              <option value="16">16 A (~3,5 kW • Reforzado)</option>
+              <option value="20">20 A (~4,4 kW)</option>
+              <option value="32" selected>32 A (~7,0–7,4 kW • Wallbox / Steck 32A)</option>
             </select>
           </div>
         </div>
 
         <div class="results-grid">
-          <div class="stat-box">
-            <span>Energía desde red (~90% ef.)</span>
-            <strong id="resEnergy">0,0 kWh</strong>
+          <div class="result-box">
+            <span class="res-label">Energía desde red</span>
+            <strong id="resGridKwh" class="res-val">0,0 kWh</strong>
+            <span id="resNetKwh" class="res-sub">0,0 kWh netos a batería</span>
           </div>
-          <div class="stat-box">
-            <span>Tiempo estimado</span>
-            <strong id="resTime">0h 00m</strong>
+
+          <div class="result-box">
+            <span class="res-label">Costo estimado</span>
+            <strong id="resCost" class="res-val">$ 0</strong>
+            <span id="resCostPerKm" class="res-sub">Tarifa aplicada</span>
           </div>
-          <div class="stat-box">
-            <span>Costo estimado</span>
-            <strong id="resCost">$ 0</strong>
+
+          <div class="result-box">
+            <span class="res-label">Tiempo estimado</span>
+            <strong id="resTime" class="res-val">0 min</strong>
+            <span id="resEffPower" class="res-sub">Potencia efectiva: 0,0 kW</span>
+          </div>
+
+          <div class="result-box">
+            <span class="res-label">Autonomía recuperada</span>
+            <strong id="resRangeGain" class="res-val">+0 km</strong>
+            <span id="resRangeTotal" class="res-sub">Ref. 100 %</span>
           </div>
         </div>
       </section>
 
-      <aside class="card-box">
+      <aside class="card side-card">
         <h2>Sincronización y datos</h2>
-        <p id="syncStatus" class="sync-status">
-          Fuente: planilla oficial EVEA (columna <code>imageUrl</code> activa con respaldo en <code>images/citycar.jpeg</code>).
+        <p id="syncStatus" class="sync-status">Fuente: iniciando...</p>
+        <p class="hint-text">
+          Calcula energía de red asumiendo ~90 % de eficiencia de carga y limitando la potencia al mínimo entre el cargador (220 V), el cargador a bordo (AC) y el límite de batería.
         </p>
-        <div class="field">
-          <label for="sheetCsvUrl">URL pública CSV de Google Sheets (opcional para sincronizar en vivo)</label>
-          <input id="sheetCsvUrl" type="text" placeholder="https://docs.google.com/spreadsheets/d/.../export?format=csv" />
+        <div class="side-actions">
+          <button id="syncBtn" class="btn btn-primary" type="button">🔄 Sincronizar Google Sheets</button>
         </div>
-        <button id="syncBtn" class="btn btn-primary" type="button">Sincronizar Google Sheets</button>
+        <div class="social-links">
+          <a id="igLink" class="cta-btn ig" href="https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53" target="_blank" rel="noopener">Instagram @evea.movilidad</a>
+          <a id="waLink" class="cta-btn wa" href="https://wa.me/5493410000000" target="_blank" rel="noopener">WhatsApp EVEA</a>
+        </div>
       </aside>
     </main>
+
+    <section class="card catalog-card">
+      <div class="catalog-head">
+        <div>
+          <h2>Catálogo de vehículos</h2>
+          <p id="catalogCountLabel" class="muted-label">Base activa...</p>
+        </div>
+        <div class="catalog-controls">
+          <input id="searchInput" type="search" placeholder="Buscar modelo, BEV, PHEV, kWh..." />
+          <div id="filterGroup" class="filter-group" role="group" aria-label="Filtrar por tipo de vehículo">
+            <button type="button" class="filter-btn active" data-filter="ALL">Todos</button>
+            <button type="button" class="filter-btn" data-filter="BEV">⚡ Eléctricos BEV</button>
+            <button type="button" class="filter-btn" data-filter="PHEV">🔌⚡ Enchufables PHEV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Vehículo</th>
+              <th>Tipo</th>
+              <th>Batería</th>
+              <th>Autonomía ref.</th>
+              <th>Tope AC / Bat.</th>
+              <th>Notas</th>
+            </tr>
+          </thead>
+          <tbody id="catalogBody"></tbody>
+        </table>
+      </div>
+
+      <div id="catalogCards" class="catalog-cards"></div>
+    </section>
   </div>
 
-  <script>
-    const DEFAULT_CITYCAR_IMAGE = "images/citycar.jpeg";
-
-    const FALLBACK_VEHICLES = [
-  {
-    "id": "byd-dolphin-mini",
-    "name": "BYD Dolphin Mini",
-    "type": "BEV",
-    "cap": 30.08,
-    "maxAcKw": 7.0,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 280,
-    "notes": "Líder BEV en Argentina (versión GS 43,2 kWh; AC doméstico monofásico habitual hasta ~6,6-7 kW)",
-    "imageUrl": ""
-  },
-  {
-    "id": "byd-yuan-pro",
-    "name": "BYD Yuan Pro",
-    "type": "BEV",
-    "cap": 45.12,
-    "maxAcKw": 7.0,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 380,
-    "notes": "Top BEV Argentina; admitiría hasta ~7 kW en AC",
-    "imageUrl": ""
-  },
-  {
-    "id": "chevrolet-spark-euv",
-    "name": "Chevrolet Spark EUV",
-    "type": "BEV",
-    "cap": 42.0,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 360,
-    "notes": "Top BEV Argentina; cargador AC de referencia ~6,6 kW",
-    "imageUrl": ""
-  },
-  {
-    "id": "jmev-easy3",
-    "name": "JMEV Easy 3",
-    "type": "BEV",
-    "cap": 30.24,
-    "maxAcKw": 3.2,
-    "maxBattKw": 3.0,
-    "plugIn": 1.0,
-    "autonomy": 330,
-    "notes": "Tope real en batería ~3,0 kW",
-    "imageUrl": ""
-  },
-  {
-    "id": "arcfox-t1",
-    "name": "Arcfox T1",
-    "type": "BEV",
-    "cap": 33.4,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 320,
-    "notes": "Top BEV Argentina; verificar ficha AC exacta según versión",
-    "imageUrl": ""
-  },
-  {
-    "id": "arcfox-s5",
-    "name": "Arcfox S5",
-    "type": "BEV",
-    "cap": 65.0,
-    "maxAcKw": 7.4,
-    "maxBattKw": 7.0,
-    "plugIn": 1.0,
-    "autonomy": 520,
-    "notes": "Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha",
-    "imageUrl": ""
-  },
-  {
-    "id": "arcfox-t5",
-    "name": "Arcfox T5",
-    "type": "BEV",
-    "cap": 65.0,
-    "maxAcKw": 7.4,
-    "maxBattKw": 7.0,
-    "plugIn": 1.0,
-    "autonomy": 520,
-    "notes": "Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha",
-    "imageUrl": ""
-  },
-  {
-    "id": "gac-aion-ut",
-    "name": "GAC Aion UT Premium",
-    "type": "BEV",
-    "cap": 60.0,
-    "maxAcKw": 7.4,
-    "maxBattKw": 7.0,
-    "plugIn": 1.0,
-    "autonomy": 500,
-    "notes": "Batería 60 kWh; aprovecha carga monofásica hasta ~7,0 kW (32 A)",
-    "imageUrl": ""
-  },
-  {
-    "id": "dongfeng-box",
-    "name": "Dongfeng Box",
-    "type": "BEV",
-    "cap": 42.3,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 340,
-    "notes": "Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha",
-    "imageUrl": ""
-  },
-  {
-    "id": "geely-ex5",
-    "name": "Geely EX5",
-    "type": "BEV",
-    "cap": 60.22,
-    "maxAcKw": 7.4,
-    "maxBattKw": 7.0,
-    "plugIn": 1.0,
-    "autonomy": 430,
-    "notes": "Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha",
-    "imageUrl": ""
-  },
-  {
-    "id": "byd-atto-2",
-    "name": "BYD Atto 2 PHEV",
-    "type": "PHEV",
-    "cap": 18.3,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 90,
-    "notes": "Líder PHEV Argentina; batería chica de híbrido enchufable, ajustar kWh y kW exactos",
-    "imageUrl": ""
-  },
-  {
-    "id": "byd-song-pro",
-    "name": "BYD Song Pro DM-i",
-    "type": "PHEV",
-    "cap": 18.3,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 100,
-    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC de la versión comercializada",
-    "imageUrl": ""
-  },
-  {
-    "id": "chevrolet-captiva-phev",
-    "name": "Chevrolet Captiva PHEV",
-    "type": "PHEV",
-    "cap": 20.5,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 95,
-    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local",
-    "imageUrl": ""
-  },
-  {
-    "id": "changan-cs55-plus-phev",
-    "name": "Changan CS55 Plus PHEV",
-    "type": "PHEV",
-    "cap": 18.4,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 100,
-    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local",
-    "imageUrl": ""
-  },
-  {
-    "id": "jetour-t1-phev",
-    "name": "Jetour T1 PHEV",
-    "type": "PHEV",
-    "cap": 26.7,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 130,
-    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local",
-    "imageUrl": ""
-  },
-  {
-    "id": "byd-shark",
-    "name": "BYD Shark",
-    "type": "PHEV",
-    "cap": 29.58,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 100,
-    "notes": "Pickup PHEV top en Argentina; ajustar tope AC según ficha oficial",
-    "imageUrl": ""
-  },
-  {
-    "id": "byd-seal-u-dmi",
-    "name": "BYD Seal U DM-i",
-    "type": "PHEV",
-    "cap": 18.3,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 80,
-    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según versión",
-    "imageUrl": ""
-  },
-  {
-    "id": "chery-tiggo-7-phev",
-    "name": "Chery Tiggo 7 PHEV",
-    "type": "PHEV",
-    "cap": 19.27,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 90,
-    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica",
-    "imageUrl": ""
-  },
-  {
-    "id": "chery-arrizo-8-phev",
-    "name": "Chery Arrizo 8 PHEV",
-    "type": "PHEV",
-    "cap": 18.7,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 105,
-    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica",
-    "imageUrl": ""
-  },
-  {
-    "id": "jac-js6-phev",
-    "name": "JAC JS6 PHEV",
-    "type": "PHEV",
-    "cap": 21.6,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 100,
-    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica",
-    "imageUrl": ""
-  },
-  {
-    "id": "leapmotor-b10-phev",
-    "name": "Leapmotor B10 REEV (PHEV)",
-    "type": "PHEV",
-    "cap": 18.8,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 105,
-    "notes": "Híbrido enchufable de autonomía extendida (EREV/REEV); batería LFP 18,8 kWh y carga AC hasta ~6,6 kW",
-    "imageUrl": ""
-  },
-  {
-    "id": "leapmotor-c10-phev",
-    "name": "Leapmotor C10 REEV (PHEV)",
-    "type": "PHEV",
-    "cap": 28.4,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 145,
-    "notes": "Híbrido enchufable de autonomía extendida (REEV); batería LFP 28,4 kWh y carga AC OBC hasta 6,6 kW",
-    "imageUrl": ""
-  },
-  {
-    "id": "baic-bj30-phev",
-    "name": "BAIC BJ30 Híbrido / Enchufable",
-    "type": "PHEV",
-    "cap": 18.0,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 90,
-    "notes": "SUV enchufable/híbrido de referencia; ajustar capacidad kWh y tope AC según ficha técnica local",
-    "imageUrl": ""
-  },
-  {
-    "id": "baic-bj40-phev",
-    "name": "BAIC BJ40 Enchufable",
-    "type": "PHEV",
-    "cap": 20.5,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 95,
-    "notes": "Todoterreno enchufable de referencia; ajustar capacidad kWh y tope AC según ficha técnica local",
-    "imageUrl": ""
-  },
-  {
-    "id": "smart-1-bev",
-    "name": "Smart #1 Eléctrico (BEV)",
-    "type": "BEV",
-    "cap": 66.0,
-    "maxAcKw": 7.4,
-    "maxBattKw": 7.0,
-    "plugIn": 1.0,
-    "autonomy": 440,
-    "notes": "SUV compacto 100% eléctrico de referencia (batería ~66 kWh; carga AC monofásica hasta ~7,4 kW según versión)",
-    "imageUrl": ""
-  },
-  {
-    "id": "dfsk-e5-plus-phev",
-    "name": "DFSK E5 Plus (PHEV)",
-    "type": "PHEV",
-    "cap": 18.0,
-    "maxAcKw": 6.6,
-    "maxBattKw": 6.6,
-    "plugIn": 1.0,
-    "autonomy": 97,
-    "notes": "SUV PHEV 7 plazas; batería LiFePO4 ~18 kWh, hasta 97 km WLTC eléctrico y carga AC hasta 6,6 kW",
-    "imageUrl": ""
-  },
-  {
-    "id": "ds7-e-tense-phev",
-    "name": "DS 7 E-Tense (PHEV)",
-    "type": "PHEV",
-    "cap": 14.2,
-    "maxAcKw": 7.4,
-    "maxBattKw": 7.4,
-    "plugIn": 1.0,
-    "autonomy": 63,
-    "notes": "SUV PHEV 4x4 300 CV; batería 14,2 kWh, hasta 63 km WLTP eléctrico y cargador AC hasta 7,4 kW (32 A)",
-    "imageUrl": ""
-  },
-  {
-    "id": "renault-megane-e-tech-bev",
-    "name": "Renault Megane E-Tech (BEV)",
-    "type": "BEV",
-    "cap": 60.0,
-    "maxAcKw": 7.4,
-    "maxBattKw": 7.0,
-    "plugIn": 1.0,
-    "autonomy": 450,
-    "notes": "100% eléctrico (220 CV, 450 km WLTP); batería 60 kWh, carga AC hasta 7,4 kW y rápida DC hasta 130 kW",
-    "imageUrl": ""
-  }
-];
-
-    let vehicles = [...FALLBACK_VEHICLES];
-
-    function normalizeImageUrl(rawUrl) {
-      const clean = (rawUrl || "").trim();
-      if (!clean) return DEFAULT_CITYCAR_IMAGE;
-
-      const driveMatch =
-        clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
-        clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (clean.includes("drive.google.com") && driveMatch) {
-        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}=w1200`;
-      }
-      return clean;
-    }
-
-    function renderVehicleSelect() {
-      const select = document.getElementById("vehicleSelect");
-      const currentVal = select.value;
-      select.innerHTML = "";
-      vehicles.forEach((v, idx) => {
-        const opt = document.createElement("option");
-        opt.value = String(idx);
-        opt.textContent = `${v.name} (${Number(v.cap).toFixed(2).replace(".", ",")} kWh • ~${v.autonomy} km)`;
-        select.appendChild(opt);
-      });
-      const defaultIdx = vehicles.findIndex((v) => v.id === "gac-aion-ut");
-      select.value = currentVal || (defaultIdx >= 0 ? String(defaultIdx) : "0");
-    }
-
-    function updateCalculationAndCard() {
-      const select = document.getElementById("vehicleSelect");
-      const v = vehicles[Number(select.value)] || vehicles[0];
-      if (!v) return;
-
-      const imgEl = document.getElementById("vehicleImg");
-      const targetSrc = normalizeImageUrl(v.imageUrl);
-      imgEl.onerror = () => {
-        if (imgEl.getAttribute("src") !== DEFAULT_CITYCAR_IMAGE) {
-          imgEl.src = DEFAULT_CITYCAR_IMAGE;
-        }
-      };
-      imgEl.src = targetSrc;
-      imgEl.alt = v.name || "Vehículo eléctrico";
-
-      document.getElementById("vehicleTypeBadge").textContent = v.type || "EV";
-      document.getElementById("vehicleTitle").textContent = v.name;
-      document.getElementById("vehicleMeta").textContent =
-        `${Number(v.cap).toFixed(2).replace(".", ",")} kWh • ~${v.autonomy} km`;
-      document.getElementById("vehicleCaps").textContent =
-        `Tope AC / Bat.: ${String(v.maxAcKw).replace(".", ",")} / ${String(v.maxBattKw).replace(".", ",")} kW`;
-      document.getElementById("vehicleNotes").textContent = v.notes || "";
-
-      const socStart = Math.max(0, Math.min(99, Number(document.getElementById("socStart").value) || 0));
-      const socTarget = Math.max(socStart + 1, Math.min(100, Number(document.getElementById("socTarget").value) || 80));
-      const tariff = Math.max(0, Number(document.getElementById("tariffInput").value) || 0);
-      const chargerKw = Number(document.getElementById("chargerSelect").value) || 7.4;
-
-      const deltaPct = Math.max(0, socTarget - socStart) / 100;
-      const battKwhNeeded = Number(v.cap) * deltaPct;
-      const effPowerKw = Math.max(0.5, Math.min(chargerKw, Number(v.maxAcKw) || chargerKw, Number(v.maxBattKw) || chargerKw));
-      const hours = battKwhNeeded / effPowerKw;
-      const gridKwh = battKwhNeeded / 0.9;
-      const cost = gridKwh * tariff;
-
-      const totalMinutes = Math.round(hours * 60);
-      const hh = Math.floor(totalMinutes / 60);
-      const mm = totalMinutes % 60;
-
-      document.getElementById("resEnergy").textContent = `${gridKwh.toFixed(1).replace(".", ",")} kWh`;
-      document.getElementById("resTime").textContent = `${hh}h ${String(mm).padStart(2, "0")}m`;
-      document.getElementById("resCost").textContent = `$ ${Math.round(cost).toLocaleString("es-AR")}`;
-    }
-
-    function parseCsvRows(csvText) {
-      const rows = [];
-      let row = [];
-      let field = "";
-      let inQuotes = false;
-
-      for (let i = 0; i < csvText.length; i++) {
-        const ch = csvText[i];
-        const next = csvText[i + 1];
-        if (ch === '"' && inQuotes && next === '"') {
-          field += '"';
-          i++;
-        } else if (ch === '"') {
-          inQuotes = !inQuotes;
-        } else if (ch === "," && !inQuotes) {
-          row.push(field);
-          field = "";
-        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
-          if (ch === "\r" && next === "\n") i++;
-          row.push(field);
-          if (row.some((c) => c.trim() !== "")) rows.push(row);
-          row = [];
-          field = "";
-        } else {
-          field += ch;
-        }
-      }
-      if (field.length > 0 || row.length > 0) {
-        row.push(field);
-        if (row.some((c) => c.trim() !== "")) rows.push(row);
-      }
-      return rows;
-    }
-
-    async function syncFromGoogleSheets() {
-      const urlInput = document.getElementById("sheetCsvUrl");
-      const statusEl = document.getElementById("syncStatus");
-      const csvUrl = (urlInput.value || "").trim();
-      if (!csvUrl) {
-        statusEl.textContent = "Ingresá una URL CSV pública de Google Sheets para sincronizar.";
-        return;
-      }
-      try {
-        statusEl.textContent = "Sincronizando con Google Sheets...";
-        const res = await fetch(csvUrl);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
-        const rows = parseCsvRows(text);
-        if (rows.length < 2) throw new Error("Sin filas de datos");
-
-        const headers = rows[0].map((h) => h.trim());
-        const idxOf = (col) => headers.indexOf(col);
-        const imgIdx = idxOf("imageUrl");
-
-        const parsed = rows.slice(1).map((r) => ({
-          id: (r[idxOf("id")] || "").trim(),
-          name: (r[idxOf("name")] || "").trim(),
-          type: (r[idxOf("type")] || "BEV").trim(),
-          cap: Number(String(r[idxOf("cap")] || "0").replace(",", ".")) || 0,
-          maxAcKw: Number(String(r[idxOf("maxAcKw")] || "7.4").replace(",", ".")) || 7.4,
-          maxBattKw: Number(String(r[idxOf("maxBattKw")] || "7.0").replace(",", ".")) || 7.0,
-          plugIn: Number(String(r[idxOf("plugIn")] || "7.4").replace(",", ".")) || 7.4,
-          autonomy: Number(String(r[idxOf("autonomy")] || "0").replace(",", ".")) || 0,
-          notes: (r[idxOf("notes")] || "").trim(),
-          imageUrl: imgIdx >= 0 ? (r[imgIdx] || "").trim() : ""
-        })).filter((v) => v.name);
-
-        if (parsed.length > 0) {
-          vehicles = parsed;
-          renderVehicleSelect();
-          updateCalculationAndCard();
-          statusEl.textContent = `Sincronizado en vivo (${vehicles.length} vehículos • columna imageUrl activa).`;
-        }
-      } catch (err) {
-        statusEl.textContent = `No se pudo sincronizar CSV (${err.message}). Usando datos locales.`;
-      }
-    }
-
-    document.getElementById("vehicleSelect").addEventListener("change", updateCalculationAndCard);
-    document.getElementById("socStart").addEventListener("input", updateCalculationAndCard);
-    document.getElementById("socTarget").addEventListener("input", updateCalculationAndCard);
-    document.getElementById("tariffInput").addEventListener("input", updateCalculationAndCard);
-    document.getElementById("chargerSelect").addEventListener("change", updateCalculationAndCard);
-    document.getElementById("syncBtn").addEventListener("click", syncFromGoogleSheets);
-    document.getElementById("themeToggle").addEventListener("click", () => {
-      document.body.classList.toggle("light-theme");
-    });
-
-    renderVehicleSelect();
-    updateCalculationAndCard();
-  </script>
+  <script src="js/app.js?v=6.0.0.8"></script>
 </body>
 </html>
