@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVEA — Control de Carga en Batería (v 6.0.1.5)</title>
+  <title>EVEA — Control de Carga en Batería (v 6.0.1.6)</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div class="container">
     <header class="topbar">
       <div class="brand-wrap">
-        <div class="brand-badge">EVEA • v 6.0.1.5</div>
+        <div class="brand-badge">EVEA • v 6.0.1.6</div>
         <div>
           <h1>Control de Carga en Batería</h1>
           <p class="subtitle">Calculadora de tiempo, kWh y costo de carga para vehículos BEV y PHEV • @evea.movilidad</p>
@@ -39,7 +39,7 @@
       <section class="card calc-card">
         <div class="card-head">
           <h2>Calculadora de carga</h2>
-          <span class="version-pill">v 6.0.1.5</span>
+          <span class="version-pill">v 6.0.1.6</span>
         </div>
 
         <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
@@ -153,6 +153,7 @@
               <th>Batería</th>
               <th>Autonomía ref.</th>
               <th>Tope AC / Bat.</th>
+              <th>Ciclos de carga</th>
               <th>Notas</th>
             </tr>
           </thead>
@@ -162,8 +163,21 @@
 
       <div id="catalogCards" class="catalog-cards"></div>
     </section>
+
+    <section id="dudasSection" class="card dudas-card" aria-label="Dudas frecuentes sobre carga">
+      <div class="dudas-head">
+        <div>
+          <h2>Dudas frecuentes</h2>
+          <p id="dudasCountLabel" class="muted-label">Preguntas y respuestas sobre carga de vehículos eléctricos e híbridos enchufables</p>
+        </div>
+        <div class="dudas-controls">
+          <input id="dudasSearchInput" type="search" placeholder="Buscar en dudas..." />
+        </div>
+      </div>
+      <div id="dudasList" class="dudas-list"></div>
+    </section>
   </div>
 
-  <script src="js/app.js?v=6.0.1.5"></script>
+  <script src="js/app.js?v=6.0.1.6"></script>
 </body>
 </html>

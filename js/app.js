@@ -1,19 +1,18 @@
 const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
-const CACHE_KEY = 'evea_vehicles_cache_v6014';
+const DUDAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('Dudas')}`;
+const CACHE_KEY = 'evea_vehicles_cache_v6016';
+const DUDAS_CACHE_KEY = 'evea_dudas_cache_v6016';
 const THEME_KEY = 'evea_theme_pref_v60';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
-// Pegá aquí tu URL pública /exec desplegada desde Apps Script (ver google_apps_script_counter.gs).
 const DRIVE_COUNTER_API_URL = 'https://script.google.com/macros/s/AKfycbxbTEUnkR_wLzDGz3ST3KUcoWkaw9rmK14N9eZzPNJ2ORbz5LtbkAjOK51yQsjyIUjcjA/exec';
 const COUNTER_KEY = 'evea-control-carga';
 
-// Configurá tu número de WhatsApp comercial (ej. 5493410000000) y enlaces
 const WHATSAPP_NUMBER = '5493410000000';
 const INSTAGRAM_URL = 'https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53';
 
-// Flyers configurables (reemplazá images/0001.jpeg, images/0002.jpeg, etc.)
 const FLYERS = [
   {
     id: 'ad-sponsor',
@@ -45,37 +44,66 @@ const FLYERS = [
 ];
 
 const FALLBACK_VEHICLES = [
-  { id: 'byd-dolphin-mini', name: 'BYD Dolphin Mini', type: 'BEV', cap: 30.08, autonomy: 280, maxAcKw: 7.0, maxBattKw: 6.6, imageUrl: '', notes: 'Líder BEV en Argentina (versión GS 43,2 kWh; AC doméstico monofásico habitual hasta ~6,6-7 kW)' },
-  { id: 'byd-yuan-pro', name: 'BYD Yuan Pro', type: 'BEV', cap: 45.12, autonomy: 380, maxAcKw: 7.0, maxBattKw: 6.6, imageUrl: '', notes: 'Top BEV Argentina; admitiría hasta ~7 kW en AC' },
-  { id: 'chevrolet-spark-euv', name: 'Chevrolet Spark EUV', type: 'BEV', cap: 42.0, autonomy: 360, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Top BEV Argentina; cargador AC de referencia ~6,6 kW' },
-  { id: 'jmev-easy3', name: 'JMEV Easy 3', type: 'BEV', cap: 30.24, autonomy: 330, maxAcKw: 3.2, maxBattKw: 3.0, imageUrl: '', notes: 'Tope real en batería ~3,0 kW' },
-  { id: 'arcfox-t1', name: 'Arcfox T1', type: 'BEV', cap: 33.4, autonomy: 320, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Top BEV Argentina; verificar ficha AC exacta según versión' },
-  { id: 'arcfox-s5', name: 'Arcfox S5', type: 'BEV', cap: 65.0, autonomy: 520, maxAcKw: 7.4, maxBattKw: 7.0, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
-  { id: 'arcfox-t5', name: 'Arcfox T5', type: 'BEV', cap: 65.0, autonomy: 520, maxAcKw: 7.4, maxBattKw: 7.0, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
-  { id: 'gac-aion-ut', name: 'GAC Aion UT Premium', type: 'BEV', cap: 60.0, autonomy: 500, maxAcKw: 7.4, maxBattKw: 7.0, imageUrl: '', notes: 'Batería 60 kWh; aprovecha carga monofásica hasta ~7,0 kW (32 A)' },
-  { id: 'dongfeng-box', name: 'Dongfeng Box', type: 'BEV', cap: 42.3, autonomy: 340, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
-  { id: 'geely-ex5', name: 'Geely EX5', type: 'BEV', cap: 60.22, autonomy: 430, maxAcKw: 7.4, maxBattKw: 7.0, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
-  { id: 'byd-atto-2', name: 'BYD Atto 2 PHEV', type: 'PHEV', cap: 18.3, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Líder PHEV Argentina; batería chica de híbrido enchufable, ajustar kWh y kW exactos' },
-  { id: 'byd-song-pro', name: 'BYD Song Pro DM-i', type: 'PHEV', cap: 18.3, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC de la versión comercializada' },
-  { id: 'chevrolet-captiva-phev', name: 'Chevrolet Captiva PHEV', type: 'PHEV', cap: 20.5, autonomy: 95, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
-  { id: 'changan-cs55-plus-phev', name: 'Changan CS55 Plus PHEV', type: 'PHEV', cap: 18.4, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
-  { id: 'jetour-t1-phev', name: 'Jetour T1 PHEV', type: 'PHEV', cap: 26.7, autonomy: 130, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
-  { id: 'byd-shark', name: 'BYD Shark', type: 'PHEV', cap: 29.58, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Pickup PHEV top en Argentina; ajustar tope AC según ficha oficial' },
-  { id: 'byd-seal-u-dmi', name: 'BYD Seal U DM-i', type: 'PHEV', cap: 18.3, autonomy: 80, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según versión' },
-  { id: 'chery-tiggo-7-phev', name: 'Chery Tiggo 7 PHEV', type: 'PHEV', cap: 19.27, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
-  { id: 'chery-arrizo-8-phev', name: 'Chery Arrizo 8 PHEV', type: 'PHEV', cap: 18.7, autonomy: 105, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
-  { id: 'jac-js6-phev', name: 'JAC JS6 PHEV', type: 'PHEV', cap: 21.6, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
-  { id: 'leapmotor-b10-phev', name: 'Leapmotor B10 REEV (PHEV)', type: 'PHEV', cap: 18.8, autonomy: 105, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Híbrido enchufable de autonomía extendida (EREV/REEV); batería LFP 18,8 kWh y carga AC hasta ~6,6 kW' },
-  { id: 'leapmotor-c10-phev', name: 'Leapmotor C10 REEV (PHEV)', type: 'PHEV', cap: 28.4, autonomy: 145, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Híbrido enchufable de autonomía extendida (REEV); batería LFP 28,4 kWh y carga AC OBC hasta 6,6 kW' },
-  { id: 'baic-bj30-phev', name: 'BAIC BJ30 Híbrido / Enchufable', type: 'PHEV', cap: 18.0, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'SUV enchufable/híbrido de referencia; ajustar capacidad kWh y tope AC según ficha técnica local' },
-  { id: 'baic-bj40-phev', name: 'BAIC BJ40 Enchufable', type: 'PHEV', cap: 20.5, autonomy: 95, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'Todoterreno enchufable de referencia; ajustar capacidad kWh y tope AC según ficha técnica local' },
-  { id: 'smart-1-bev', name: 'Smart #1 Eléctrico (BEV)', type: 'BEV', cap: 66.0, autonomy: 440, maxAcKw: 7.4, maxBattKw: 7.0, imageUrl: '', notes: 'SUV compacto 100% eléctrico de referencia (batería ~66 kWh; carga AC monofásica hasta ~7,4 kW según versión)' },
-  { id: 'dfsk-e5-plus-phev', name: 'DFSK E5 Plus (PHEV)', type: 'PHEV', cap: 18.0, autonomy: 97, maxAcKw: 6.6, maxBattKw: 6.6, imageUrl: '', notes: 'SUV PHEV 7 plazas; batería LiFePO4 ~18 kWh, hasta 97 km WLTC eléctrico y carga AC hasta 6,6 kW' },
-  { id: 'ds7-e-tense-phev', name: 'DS 7 E-Tense (PHEV)', type: 'PHEV', cap: 14.2, autonomy: 63, maxAcKw: 7.4, maxBattKw: 7.4, imageUrl: '', notes: 'SUV PHEV 4x4 300 CV; batería 14,2 kWh, hasta 63 km WLTP eléctrico y cargador AC hasta 7,4 kW (32 A)' },
-  { id: 'renault-megane-e-tech-bev', name: 'Renault Megane E-Tech (BEV)', type: 'BEV', cap: 60.0, autonomy: 450, maxAcKw: 7.4, maxBattKw: 7.0, imageUrl: '', notes: '100% eléctrico (220 CV, 450 km WLTP); batería 60 kWh, carga AC hasta 7,4 kW y rápida DC hasta 130 kW' }
+  { id: 'byd-dolphin-mini', name: 'BYD Dolphin Mini', type: 'BEV', cap: 30.08, autonomy: 280, maxAcKw: 7.0, maxBattKw: 6.6, chargeCycles: 3500, imageUrl: '', notes: 'Líder BEV en Argentina (versión GS 43,2 kWh; AC doméstico monofásico habitual hasta ~6,6-7 kW)' },
+  { id: 'byd-yuan-pro', name: 'BYD Yuan Pro', type: 'BEV', cap: 45.12, autonomy: 380, maxAcKw: 7.0, maxBattKw: 6.6, chargeCycles: 3500, imageUrl: '', notes: 'Top BEV Argentina; admitiría hasta ~7 kW en AC' },
+  { id: 'chevrolet-spark-euv', name: 'Chevrolet Spark EUV', type: 'BEV', cap: 42.0, autonomy: 360, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top BEV Argentina; cargador AC de referencia ~6,6 kW' },
+  { id: 'jmev-easy3', name: 'JMEV Easy 3', type: 'BEV', cap: 30.24, autonomy: 330, maxAcKw: 3.2, maxBattKw: 3.0, chargeCycles: 2500, imageUrl: '', notes: 'Tope real en batería ~3,0 kW' },
+  { id: 'arcfox-t1', name: 'Arcfox T1', type: 'BEV', cap: 33.4, autonomy: 320, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top BEV Argentina; verificar ficha AC exacta según versión' },
+  { id: 'arcfox-s5', name: 'Arcfox S5', type: 'BEV', cap: 65.0, autonomy: 520, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 2500, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
+  { id: 'arcfox-t5', name: 'Arcfox T5', type: 'BEV', cap: 65.0, autonomy: 520, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 2500, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
+  { id: 'gac-aion-ut', name: 'GAC Aion UT Premium', type: 'BEV', cap: 60.0, autonomy: 500, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 3500, imageUrl: '', notes: 'Batería 60 kWh; aprovecha carga monofásica hasta ~7,0 kW (32 A)' },
+  { id: 'dongfeng-box', name: 'Dongfeng Box', type: 'BEV', cap: 42.3, autonomy: 340, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
+  { id: 'geely-ex5', name: 'Geely EX5', type: 'BEV', cap: 60.22, autonomy: 430, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 3500, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
+  { id: 'byd-atto-2', name: 'BYD Atto 2 PHEV', type: 'PHEV', cap: 18.3, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Líder PHEV Argentina; batería chica de híbrido enchufable, ajustar kWh y kW exactos' },
+  { id: 'byd-song-pro', name: 'BYD Song Pro DM-i', type: 'PHEV', cap: 18.3, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC de la versión comercializada' },
+  { id: 'chevrolet-captiva-phev', name: 'Chevrolet Captiva PHEV', type: 'PHEV', cap: 20.5, autonomy: 95, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
+  { id: 'changan-cs55-plus-phev', name: 'Changan CS55 Plus PHEV', type: 'PHEV', cap: 18.4, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
+  { id: 'jetour-t1-phev', name: 'Jetour T1 PHEV', type: 'PHEV', cap: 26.7, autonomy: 130, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
+  { id: 'byd-shark', name: 'BYD Shark', type: 'PHEV', cap: 29.58, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Pickup PHEV top en Argentina; ajustar tope AC según ficha oficial' },
+  { id: 'byd-seal-u-dmi', name: 'BYD Seal U DM-i', type: 'PHEV', cap: 18.3, autonomy: 80, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según versión' },
+  { id: 'chery-tiggo-7-phev', name: 'Chery Tiggo 7 PHEV', type: 'PHEV', cap: 19.27, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 2000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
+  { id: 'chery-arrizo-8-phev', name: 'Chery Arrizo 8 PHEV', type: 'PHEV', cap: 18.7, autonomy: 105, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 2000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
+  { id: 'jac-js6-phev', name: 'JAC JS6 PHEV', type: 'PHEV', cap: 21.6, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
+  { id: 'leapmotor-b10-phev', name: 'Leapmotor B10 REEV (PHEV)', type: 'PHEV', cap: 18.8, autonomy: 105, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Híbrido enchufable de autonomía extendida (EREV/REEV); batería LFP 18,8 kWh y carga AC hasta ~6,6 kW' },
+  { id: 'leapmotor-c10-phev', name: 'Leapmotor C10 REEV (PHEV)', type: 'PHEV', cap: 28.4, autonomy: 145, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Híbrido enchufable de autonomía extendida (REEV); batería LFP 28,4 kWh y carga AC OBC hasta 6,6 kW' },
+  { id: 'baic-bj30-phev', name: 'BAIC BJ30 Híbrido / Enchufable', type: 'PHEV', cap: 18.0, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 1800, imageUrl: '', notes: 'SUV enchufable/híbrido de referencia; ajustar capacidad kWh y tope AC según ficha técnica local' },
+  { id: 'baic-bj40-phev', name: 'BAIC BJ40 Enchufable', type: 'PHEV', cap: 20.5, autonomy: 95, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 1800, imageUrl: '', notes: 'Todoterreno enchufable de referencia; ajustar capacidad kWh y tope AC según ficha técnica local' },
+  { id: 'smart-1-bev', name: 'Smart #1 Eléctrico (BEV)', type: 'BEV', cap: 66.0, autonomy: 440, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 2000, imageUrl: '', notes: 'SUV compacto 100% eléctrico de referencia (batería ~66 kWh; carga AC monofásica hasta ~7,4 kW según versión)' },
+  { id: 'dfsk-e5-plus-phev', name: 'DFSK E5 Plus (PHEV)', type: 'PHEV', cap: 18.0, autonomy: 97, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'SUV PHEV 7 plazas; batería LiFePO4 ~18 kWh, hasta 97 km WLTC eléctrico y carga AC hasta 6,6 kW' },
+  { id: 'ds7-e-tense-phev', name: 'DS 7 E-Tense (PHEV)', type: 'PHEV', cap: 14.2, autonomy: 63, maxAcKw: 7.4, maxBattKw: 7.4, chargeCycles: 1500, imageUrl: '', notes: 'SUV PHEV 4x4 300 CV; batería 14,2 kWh, hasta 63 km WLTP eléctrico y cargador AC hasta 7,4 kW (32 A)' },
+  { id: 'renault-megane-e-tech-bev', name: 'Renault Megane E-Tech (BEV)', type: 'BEV', cap: 60.0, autonomy: 450, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 1800, imageUrl: '', notes: '100% eléctrico (220 CV, 450 km WLTP); batería 60 kWh, carga AC hasta 7,4 kW y rápida DC hasta 130 kW' }
 ];
 
 const AUTONOMY_BY_ID = Object.fromEntries(FALLBACK_VEHICLES.map(v => [v.id, v.autonomy]));
+const CYCLES_BY_ID = Object.fromEntries(FALLBACK_VEHICLES.map(v => [v.id, v.chargeCycles]));
+
+const FALLBACK_DUDAS = [
+  {
+    id: 'duda-1',
+    pregunta: '¿Qué significa un ciclo de carga en la batería?',
+    respuesta: 'Un ciclo equivale a utilizar y recargar el 100 % de la capacidad total de la batería, aunque sea en cargas parciales (por ejemplo, dos cargas del 50 % suman 1 ciclo). Al cumplir los ciclos estimados, la batería suele conservar alrededor del 70–80 % de su salud original.'
+  },
+  {
+    id: 'duda-2',
+    pregunta: '¿Conviene cargar todos los días al 80 % o al 100 %?',
+    respuesta: 'Para uso diario se recomienda cargar hasta el 80 % para reducir el estrés químico y prolongar la vida útil. En baterías LFP (como BYD Blade o Aion) conviene hacer una carga completa al 100 % una vez por semana o cada 15 días para calibrar el BMS.'
+  },
+  {
+    id: 'duda-3',
+    pregunta: '¿Por qué el auto carga a menos potencia que mi cargador de 7,4 kW (32 A)?',
+    respuesta: 'La velocidad real la define el valor más bajo entre el cargador de pared, el cargador interno del auto (OBC en AC) y el límite que admite la batería según temperatura y porcentaje de carga.'
+  },
+  {
+    id: 'duda-4',
+    pregunta: '¿Por qué la energía tomada de la red es mayor que los kWh que entran a la batería?',
+    respuesta: 'Durante la conversión de corriente alterna (220 V AC) a corriente continua (DC) y la gestión térmica del vehículo se pierde aproximadamente un 10 % de energía, por eso la calculadora estima ~90 % de eficiencia.'
+  },
+  {
+    id: 'duda-5',
+    pregunta: '¿Puedo cargar con un toma común de 10 A?',
+    respuesta: 'Sí, para cargas ocasionales o nocturnas lentas (~2,2 kW), siempre que el tomacorriente y el cableado estén en buen estado y con puesta a tierra. Para uso diario en baterías grandes se recomienda un circuito dedicado de 32 A con protecciones térmicas y disyuntor.'
+  }
+];
 
 const DEFAULT_VEHICLE_IMAGE = 'images/citycar.jpeg';
 
@@ -92,8 +120,8 @@ function normalizeVehicleImageUrl(rawUrl) {
   return clean;
 }
 
-
 let vehicles = [];
+let dudas = [];
 let currentFilter = 'ALL';
 
 const elVehicleSelect = document.getElementById('vehicleSelect');
@@ -111,6 +139,9 @@ const elThemeToggle = document.getElementById('themeToggle');
 const elPromoCard = document.getElementById('promoCard');
 const elPromoToggle = document.getElementById('promoToggle');
 const elPromoTrack = document.getElementById('promoTrack');
+const elDudasList = document.getElementById('dudasList');
+const elDudasSearchInput = document.getElementById('dudasSearchInput');
+const elDudasCountLabel = document.getElementById('dudasCountLabel');
 
 function sortVehiclesAlphabetically(list) {
   return [...list].sort((a, b) =>
@@ -160,6 +191,18 @@ function resolveAutonomy(rowObj) {
   const cap = parseNum(rowObj.cap) || 0;
   const type = String(rowObj.type || 'BEV').toUpperCase();
   return type === 'PHEV' ? Math.round(cap * 5.0) : Math.round(cap * 7.5);
+}
+
+function resolveChargeCycles(rowObj) {
+  for (const key of ['chargecycles', 'ciclos', 'ciclosdecarga', 'ciclos_carga', 'cycles']) {
+    if (rowObj[key] !== undefined && rowObj[key] !== null && rowObj[key] !== '') {
+      const n = parseNum(rowObj[key]);
+      if (!isNaN(n) && n > 0) return Math.round(n);
+    }
+  }
+  if (rowObj.id && CYCLES_BY_ID[rowObj.id]) return CYCLES_BY_ID[rowObj.id];
+  const type = String(rowObj.type || 'BEV').toUpperCase();
+  return type === 'PHEV' ? 3000 : 2500;
 }
 
 function fmtNum(n, dec = 1) {
@@ -223,6 +266,7 @@ function calculate() {
 
   const baseAutonomy = v.autonomy || 0;
   const gainedKm = Math.round(baseAutonomy * deltaPct);
+  const cyclesVal = resolveChargeCycles(v);
 
   const cardImgEl = document.getElementById('vehicleCardImg');
   const cardTypeEl = document.getElementById('vehicleCardType');
@@ -246,6 +290,7 @@ function calculate() {
     <span>Batería: <strong>${fmtNum(v.cap, 2)} kWh</strong></span>
     <span>Autonomía ref.: <strong>${baseAutonomy ? baseAutonomy + ' km' : '—'}</strong></span>
     <span>Tope AC / Bat.: <strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></span>
+    <span>Ciclos de carga: <strong>~${cyclesVal.toLocaleString('es-AR')} ciclos</strong></span>
   `;
 
   document.getElementById('resGridKwh').textContent = `${fmtNum(gridKwh, 1)} kWh`;
@@ -297,19 +342,24 @@ function renderCatalog() {
   const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
   elCatalogCountLabel.textContent = `Base activa: ${vehicles.length} vehículos (${bevCount} BEV + ${phevCount} PHEV) • Mostrando ${filtered.length} • Orden alfabético A–Z`;
 
-  elCatalogBody.innerHTML = filtered.map(v => `
-    <tr data-vehicle-id="${v.id}" title="Clic para calcular carga de ${v.name}">
-      <td><strong>${v.name}</strong></td>
-      <td><span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span></td>
-      <td>${fmtNum(v.cap, 2)} kWh</td>
-      <td><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></td>
-      <td>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</td>
-      <td style="color: var(--muted); font-size: 0.82rem;">${v.notes || ''}</td>
-    </tr>
-  `).join('');
+  elCatalogBody.innerHTML = filtered.map(v => {
+    const cycles = resolveChargeCycles(v);
+    return `
+      <tr data-vehicle-id="${v.id}" title="Clic para calcular carga de ${v.name}">
+        <td><strong>${v.name}</strong></td>
+        <td><span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span></td>
+        <td>${fmtNum(v.cap, 2)} kWh</td>
+        <td><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></td>
+        <td>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</td>
+        <td><span class="pill-cycles">~${cycles.toLocaleString('es-AR')}</span></td>
+        <td style="color: var(--muted); font-size: 0.82rem;">${v.notes || ''}</td>
+      </tr>
+    `;
+  }).join('');
 
   elCatalogCards.innerHTML = filtered.map(v => {
     const imgSrc = normalizeVehicleImageUrl(v.imageUrl);
+    const cycles = resolveChargeCycles(v);
     return `
       <article class="info-card-item" data-vehicle-id="${v.id}" title="Clic para calcular carga de ${v.name}">
         <div class="info-card-media">
@@ -327,7 +377,8 @@ function renderCatalog() {
           <div class="info-card-meta">
             <div><span>Batería</span><strong>${fmtNum(v.cap, 2)} kWh</strong></div>
             <div><span>Autonomía ref.</span><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></div>
-            <div style="grid-column: 1 / -1;"><span>Tope AC / Bat.</span><strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></div>
+            <div><span>Tope AC / Bat.</span><strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></div>
+            <div><span>Ciclos de carga</span><strong>~${cycles.toLocaleString('es-AR')} ciclos</strong></div>
           </div>
           ${v.notes ? `<div class="info-card-notes">${v.notes}</div>` : ''}
         </div>
@@ -371,8 +422,9 @@ async function syncFromGoogleSheets(force = false) {
         obj.imageurl || obj.image_url || obj.imagen || obj.img || obj.foto || obj.url || ''
       ).trim();
       const autonomy = resolveAutonomy({ ...obj, id, name, type, cap, notes });
+      const chargeCycles = resolveChargeCycles({ ...obj, id, name, type, cap, notes });
 
-      return { id, name, type, cap, autonomy, maxAcKw, maxBattKw, notes, imageUrl };
+      return { id, name, type, cap, autonomy, maxAcKw, maxBattKw, chargeCycles, notes, imageUrl };
     }).filter(Boolean);
 
     if (parsed.length > 0) {
@@ -403,6 +455,94 @@ async function syncFromGoogleSheets(force = false) {
   populateVehicleSelect();
   calculate();
   renderCatalog();
+  await syncDudasFromGoogleSheets(force);
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderDudas() {
+  if (!elDudasList) return;
+  const q = (elDudasSearchInput ? elDudasSearchInput.value : '').trim().toLowerCase();
+  const filtered = dudas.filter(item =>
+    !q ||
+    String(item.id || '').toLowerCase().includes(q) ||
+    String(item.pregunta || '').toLowerCase().includes(q) ||
+    String(item.respuesta || '').toLowerCase().includes(q)
+  );
+
+  if (elDudasCountLabel) {
+    elDudasCountLabel.textContent = `Base de conocimiento EVEA: ${dudas.length} consultas • Mostrando ${filtered.length}`;
+  }
+
+  if (!filtered.length) {
+    elDudasList.innerHTML = `<p class="muted-label">No se encontraron dudas que coincidan con tu búsqueda.</p>`;
+    return;
+  }
+
+  elDudasList.innerHTML = filtered.map((item, idx) => `
+    <details class="duda-item"${idx === 0 && !q ? ' open' : ''}>
+      <summary class="duda-question">
+        <span class="duda-badge">${escapeHtml(item.id || `#${idx + 1}`)}</span>
+        <span class="duda-title">${escapeHtml(item.pregunta)}</span>
+        <span class="duda-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="duda-answer">${escapeHtml(item.respuesta)}</div>
+    </details>
+  `).join('');
+}
+
+async function syncDudasFromGoogleSheets(force = false) {
+  try {
+    const res = await fetch(DUDAS_GVIZ_URL, { cache: force ? 'no-store' : 'default' });
+    const text = await res.text();
+    const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
+    const data = JSON.parse(jsonStr);
+
+    const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
+    const rows = data.table.rows || [];
+
+    const parsed = rows.map((r, idx) => {
+      const obj = {};
+      (r.c || []).forEach((cell, cIdx) => {
+        const key = cols[cIdx] || `col_${cIdx}`;
+        obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
+      });
+
+      const id = String(obj.id || `duda-${idx + 1}`).trim();
+      const pregunta = String(obj.pregunta || obj.question || obj.titulo || '').trim();
+      const respuesta = String(obj.respuesta || obj.answer || obj.detalle || '').trim();
+      if (!pregunta || !respuesta) return null;
+      return { id, pregunta, respuesta };
+    }).filter(Boolean);
+
+    if (parsed.length > 0) {
+      dudas = parsed;
+      localStorage.setItem(DUDAS_CACHE_KEY, JSON.stringify({ ts: Date.now(), dudas }));
+    } else {
+      throw new Error('Sin filas válidas en Dudas');
+    }
+  } catch (_) {
+    const cachedRaw = localStorage.getItem(DUDAS_CACHE_KEY);
+    if (cachedRaw) {
+      try {
+        const cached = JSON.parse(cachedRaw);
+        if (Array.isArray(cached.dudas) && cached.dudas.length) {
+          dudas = cached.dudas;
+        }
+      } catch (__) {}
+    }
+    if (!dudas.length) {
+      dudas = [...FALLBACK_DUDAS];
+    }
+  }
+
+  renderDudas();
 }
 
 // Contador 100% GLOBAL (compartido por todos los visitantes)
@@ -532,7 +672,6 @@ async function initVisitCounter() {
     }
   }
 
-  // Fallback global público compatible con navegador (sin 410 ni bloqueo CORS)
   const ns = encodeURIComponent(window.location.hostname || 'faby103.github.io');
   const key = encodeURIComponent(COUNTER_KEY);
 
@@ -575,6 +714,10 @@ renderFlyers();
 
 elSearchInput.addEventListener('input', renderCatalog);
 
+if (elDudasSearchInput) {
+  elDudasSearchInput.addEventListener('input', renderDudas);
+}
+
 document.querySelectorAll('[data-filter]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
@@ -587,12 +730,13 @@ document.querySelectorAll('[data-filter]').forEach(btn => {
 document.getElementById('syncBtn').addEventListener('click', () => syncFromGoogleSheets(true));
 
 vehicles = sortVehiclesAlphabetically(FALLBACK_VEHICLES);
+dudas = [...FALLBACK_DUDAS];
 populateVehicleSelect();
 calculate();
 renderCatalog();
+renderDudas();
 syncFromGoogleSheets(false);
 initVisitCounter();
-
 
 function selectVehicleFromCatalog(vehicleId) {
   if (!vehicleId || !elVehicleSelect) return;
