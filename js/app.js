@@ -2,8 +2,8 @@ const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
 const DUDAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('Dudas')}`;
-const CACHE_KEY = 'evea_vehicles_cache_v6017';
-const DUDAS_CACHE_KEY = 'evea_dudas_cache_v6017';
+const CACHE_KEY = 'evea_vehicles_cache_v6018';
+const DUDAS_CACHE_KEY = 'evea_dudas_cache_v6018';
 const THEME_KEY = 'evea_theme_pref_v60';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
@@ -12,6 +12,17 @@ const COUNTER_KEY = 'evea-control-carga';
 
 const WHATSAPP_NUMBER = '5493410000000';
 const INSTAGRAM_URL = 'https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53';
+
+// Íconos flat SVG (heredan el color del texto del botón con currentColor)
+const ICONS = {
+  sun: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>',
+  moon: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  pause: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
+  play: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
+  grid: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+  bolt: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  plug: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8z"/></svg>'
+};
 
 const FLYERS = [
   {
@@ -154,7 +165,9 @@ function applyTheme(theme) {
   const mode = theme === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', mode);
   localStorage.setItem(THEME_KEY, mode);
-  elThemeToggle.textContent = mode === 'dark' ? '☀️ Tema claro' : '🌙 Tema oscuro';
+  elThemeToggle.innerHTML = mode === 'dark'
+    ? `${ICONS.sun}<span>Tema claro</span>`
+    : `${ICONS.moon}<span>Tema oscuro</span>`;
 }
 
 function renderFlyers() {
@@ -319,9 +332,9 @@ function updateFilterButtons() {
   const btnBev = document.querySelector('[data-filter="BEV"]');
   const btnPhev = document.querySelector('[data-filter="PHEV"]');
 
-  if (btnAll) btnAll.textContent = 'Todos';
-  if (btnBev) btnBev.textContent = `⚡ Eléctricos BEV (${bevCount})`;
-  if (btnPhev) btnPhev.textContent = `🔌⚡ Enchufables PHEV (${phevCount})`;
+  if (btnAll) btnAll.innerHTML = `${ICONS.grid}<span>Todos</span>`;
+  if (btnBev) btnBev.innerHTML = `${ICONS.bolt}<span>Eléctricos BEV (${bevCount})</span>`;
+  if (btnPhev) btnPhev.innerHTML = `${ICONS.plug}<span>Enchufables PHEV (${phevCount})</span>`;
 }
 
 function renderCatalog() {
@@ -467,30 +480,52 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function normalizeSearchText(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
 function renderDudas() {
   if (!elDudasList) return;
-  const q = (elDudasSearchInput ? elDudasSearchInput.value : '').trim().toLowerCase();
-  const filtered = dudas.filter(item =>
-    !q ||
-    String(item.id || '').toLowerCase().includes(q) ||
-    String(item.pregunta || '').toLowerCase().includes(q) ||
-    String(item.respuesta || '').toLowerCase().includes(q)
-  );
+  const rawQuery = (elDudasSearchInput ? elDudasSearchInput.value : '').trim();
+  const normQuery = normalizeSearchText(rawQuery);
+  const terms = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
 
-  if (elDudasCountLabel) {
-    elDudasCountLabel.textContent = `Base de conocimiento EVEA: ${dudas.length} consultas • Mostrando ${filtered.length} (clic en cada título para desplegar)`;
+  let itemsToShow = [];
+  if (!terms.length) {
+    // Sin búsqueda: mostrar siempre las 5 últimas preguntas (más recientes primero)
+    itemsToShow = dudas.slice(-5).reverse();
+  } else {
+    // Con búsqueda: buscar en TODA la base las coincidencias en el título
+    itemsToShow = dudas.filter(item => {
+      const normTitle = normalizeSearchText(item.pregunta);
+      return terms.every(word => normTitle.includes(word));
+    });
   }
 
-  if (!filtered.length) {
-    elDudasList.innerHTML = `<p class="muted-label">No se encontraron dudas que coincidan con tu búsqueda.</p>`;
+  if (elDudasCountLabel) {
+    if (!terms.length) {
+      elDudasCountLabel.textContent = `Mostrando las ${itemsToShow.length} últimas de ${dudas.length} consultas (usá el buscador para encontrar cualquier tema)`;
+    } else {
+      elDudasCountLabel.textContent = `Resultados para "${rawQuery}": ${itemsToShow.length} coincidencia${itemsToShow.length === 1 ? '' : 's'} en títulos (de ${dudas.length} totales)`;
+    }
+  }
+
+  if (!itemsToShow.length) {
+    elDudasList.innerHTML = `<p class="muted-label">No se encontraron títulos que coincidan con "${escapeHtml(rawQuery)}".</p>`;
     return;
   }
 
-  elDudasList.innerHTML = filtered.map((item, idx) => `
+  elDudasList.innerHTML = itemsToShow.map(item => `
     <details class="duda-box">
       <summary class="duda-box-title">
         <span class="duda-title-text">${escapeHtml(item.pregunta)}</span>
-        <span class="duda-chevron" aria-hidden="true">▾</span>
+        <span class="duda-chevron" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
       </summary>
       <div class="duda-box-body">${escapeHtml(item.respuesta)}</div>
     </details>
@@ -702,7 +737,9 @@ elThemeToggle.addEventListener('click', () => {
 
 elPromoToggle.addEventListener('click', () => {
   const isPaused = elPromoCard.classList.toggle('paused');
-  elPromoToggle.textContent = isPaused ? '▶ Reanudar' : '⏸ Pausar';
+  elPromoToggle.innerHTML = isPaused
+    ? `${ICONS.play}<span>Reanudar</span>`
+    : `${ICONS.pause}<span>Pausar</span>`;
 });
 
 renderFlyers();

@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVEA — Control de Carga en Batería (v 6.0.1.7)</title>
+  <title>EVEA — Control de Carga en Batería (v 6.0.1.8)</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div class="container">
     <header class="topbar">
       <div class="brand-wrap">
-        <div class="brand-badge">EVEA • v 6.0.1.7</div>
+        <div class="brand-badge">EVEA • v 6.0.1.8</div>
         <div>
           <h1>Control de Carga en Batería</h1>
           <p class="subtitle">Calculadora de tiempo, kWh y costo de carga para vehículos BEV y PHEV • @evea.movilidad</p>
@@ -21,14 +21,20 @@
           <span>Visitas globales:</span>
           <strong id="visitCount">...</strong>
         </div>
-        <button id="themeToggle" class="btn btn-outline-info" type="button">☀️ Tema claro</button>
+        <button id="themeToggle" class="btn btn-outline-info" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <span>Tema claro</span>
+        </button>
       </div>
     </header>
 
     <section id="promoCard" class="promo-card">
       <div class="promo-header">
         <span class="promo-tag">Espacio EVEA • Movilidad Eléctrica</span>
-        <button id="promoToggle" class="btn btn-outline-secondary btn-small" type="button">⏸ Pausar</button>
+        <button id="promoToggle" class="btn btn-outline-secondary btn-small" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <span>Pausar</span>
+        </button>
       </div>
       <div class="promo-viewport">
         <div id="promoTrack" class="promo-track"></div>
@@ -39,7 +45,7 @@
       <section class="card calc-card">
         <div class="card-head">
           <h2>Calculadora de carga</h2>
-          <span class="version-pill">v 6.0.1.7</span>
+          <span class="version-pill">v 6.0.1.8</span>
         </div>
 
         <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
@@ -119,11 +125,20 @@
           Calcula energía de red asumiendo ~90 % de eficiencia de carga y limitando la potencia al mínimo entre el cargador (220 V), el cargador a bordo (AC) y el límite de batería.
         </p>
         <div class="side-actions">
-          <button id="syncBtn" class="btn btn-outline-success" type="button">🔄 Sincronizar</button>
+          <button id="syncBtn" class="btn btn-outline-success" type="button">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>Sincronizar</span>
+          </button>
         </div>
         <div class="social-links">
-          <a id="igLink" class="btn btn-outline-danger" href="https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53" target="_blank" rel="noopener">Instagram @evea.movilidad</a>
-          <a id="dudasJumpBtn" class="btn btn-outline-info" href="#dudasSection">❓ Dudas frecuentes</a>
+          <a id="igLink" class="btn btn-outline-danger" href="https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53" target="_blank" rel="noopener">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            <span>Instagram @evea.movilidad</span>
+          </a>
+          <a id="dudasJumpBtn" class="btn btn-outline-info" href="#dudasSection">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Dudas frecuentes</span>
+          </a>
         </div>
       </aside>
     </main>
@@ -138,8 +153,8 @@
           <input id="searchInput" type="search" placeholder="Buscar modelo, BEV, PHEV, kWh..." />
           <div id="filterGroup" class="filter-group" role="group" aria-label="Filtrar por tipo de vehículo">
             <button type="button" class="filter-btn btn-outline-info active" data-filter="ALL">Todos</button>
-            <button type="button" class="filter-btn btn-outline-info" data-filter="BEV">⚡ Eléctricos BEV</button>
-            <button type="button" class="filter-btn btn-outline-warning" data-filter="PHEV">🔌⚡ Enchufables PHEV</button>
+            <button type="button" class="filter-btn btn-outline-info" data-filter="BEV">Eléctricos BEV</button>
+            <button type="button" class="filter-btn btn-outline-warning" data-filter="PHEV">Enchufables PHEV</button>
           </div>
         </div>
       </div>
@@ -168,16 +183,16 @@
       <div class="dudas-head">
         <div>
           <h2>Dudas frecuentes</h2>
-          <p id="dudasCountLabel" class="muted-label">Hacé clic sobre cada título para ver la respuesta</p>
+          <p id="dudasCountLabel" class="muted-label">Mostrando las 5 últimas • Hacé clic sobre cada título para ver la respuesta</p>
         </div>
         <div class="dudas-controls">
-          <input id="dudasSearchInput" type="search" placeholder="Buscar en dudas..." />
+          <input id="dudasSearchInput" type="search" placeholder="Buscar por título (ej: ciclo de carga)..." />
         </div>
       </div>
       <div id="dudasList" class="dudas-list"></div>
     </section>
   </div>
 
-  <script src="js/app.js?v=6.0.1.7"></script>
+  <script src="js/app.js?v=6.0.1.8"></script>
 </body>
 </html>

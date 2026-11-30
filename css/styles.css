@@ -126,14 +126,14 @@ h1 {
   color: var(--accent);
 }
 
-/* Botones estilo Bootstrap Outline */
+/* Botones estilo Bootstrap Outline + íconos flat currentColor */
 .btn {
   appearance: none;
   -webkit-appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   background-color: transparent;
   border: 1.5px solid var(--border);
   color: var(--text);
@@ -146,6 +146,19 @@ h1 {
   cursor: pointer;
   font-family: inherit;
   transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.btn-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  stroke: currentColor;
+  display: inline-block;
+}
+
+.btn-small .btn-icon {
+  width: 13px;
+  height: 13px;
 }
 
 .btn:focus-visible {
@@ -484,7 +497,7 @@ select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   background-color: transparent;
   border: 1.5px solid var(--bs-info);
   color: var(--bs-info);
@@ -789,7 +802,7 @@ th {
 }
 
 .dudas-controls input {
-  width: 260px;
+  width: 280px;
 }
 
 .dudas-list {
@@ -840,9 +853,18 @@ th {
 
 .duda-chevron {
   flex: 0 0 auto;
-  font-size: 1rem;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--bs-info);
   transition: transform 0.2s ease;
+}
+
+.duda-chevron svg {
+  width: 18px;
+  height: 18px;
 }
 
 .duda-box[open] .duda-chevron {
