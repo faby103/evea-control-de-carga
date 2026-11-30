@@ -705,3 +705,41 @@ th {
     font-size: 0.85rem;
   }
 }
+
+
+/* Imagen destacada arriba en cada tarjeta del catálogo (vista grilla / móvil y tablet) */
+.info-card-item {
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.info-card-item:hover {
+  border-color: var(--accent-2);
+  transform: translateY(-1px);
+}
+
+.info-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0b1322;
+  border: 1px solid var(--border);
+}
+
+.info-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.table-wrap tbody tr {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.table-wrap tbody tr:hover {
+  background: var(--surface-2);
+}

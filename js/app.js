@@ -1,7 +1,7 @@
 const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
-const CACHE_KEY = 'evea_vehicles_cache_v6008';
+const CACHE_KEY = 'evea_vehicles_cache_v6011';
 const THEME_KEY = 'evea_theme_pref_v60';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
@@ -298,7 +298,7 @@ function renderCatalog() {
   elCatalogCountLabel.textContent = `Base activa: ${vehicles.length} vehículos (${bevCount} BEV + ${phevCount} PHEV) • Mostrando ${filtered.length} • Orden alfabético A–Z`;
 
   elCatalogBody.innerHTML = filtered.map(v => `
-    <tr>
+    <tr data-vehicle-id="${v.id}" title="Clic para calcular carga de ${v.name}">
       <td><strong>${v.name}</strong></td>
       <td><span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span></td>
       <td>${fmtNum(v.cap, 2)} kWh</td>
@@ -308,20 +308,31 @@ function renderCatalog() {
     </tr>
   `).join('');
 
-  elCatalogCards.innerHTML = filtered.map(v => `
-    <article class="info-card-item">
-      <div class="info-card-top">
-        <strong>${v.name}</strong>
-        <span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span>
-      </div>
-      <div class="info-card-meta">
-        <div><span>Batería</span><strong>${fmtNum(v.cap, 2)} kWh</strong></div>
-        <div><span>Autonomía ref.</span><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></div>
-        <div style="grid-column: 1 / -1;"><span>Tope AC / Bat.</span><strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></div>
-      </div>
-      ${v.notes ? `<div class="info-card-notes">${v.notes}</div>` : ''}
-    </article>
-  `).join('');
+  elCatalogCards.innerHTML = filtered.map(v => {
+    const imgSrc = normalizeVehicleImageUrl(v.imageUrl);
+    return `
+      <article class="info-card-item" data-vehicle-id="${v.id}" title="Clic para calcular carga de ${v.name}">
+        <div class="info-card-media">
+          <img
+            src="${imgSrc}"
+            alt="${v.name || 'Vehículo eléctrico'}"
+            loading="lazy"
+            onerror="if (this.getAttribute('src') !== '${DEFAULT_VEHICLE_IMAGE}') { this.src = '${DEFAULT_VEHICLE_IMAGE}'; }"
+          />
+        </div>
+        <div class="info-card-top">
+          <strong>${v.name}</strong>
+          <span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span>
+        </div>
+        <div class="info-card-meta">
+          <div><span>Batería</span><strong>${fmtNum(v.cap, 2)} kWh</strong></div>
+          <div><span>Autonomía ref.</span><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></div>
+          <div style="grid-column: 1 / -1;"><span>Tope AC / Bat.</span><strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></div>
+        </div>
+        ${v.notes ? `<div class="info-card-notes">${v.notes}</div>` : ''}
+      </article>
+    `;
+  }).join('');
 }
 
 async function syncFromGoogleSheets(force = false) {
@@ -580,3 +591,28 @@ calculate();
 renderCatalog();
 syncFromGoogleSheets(false);
 initVisitCounter();
+
+
+function selectVehicleFromCatalog(vehicleId) {
+  if (!vehicleId || !elVehicleSelect) return;
+  const exists = Array.from(elVehicleSelect.options).some(opt => opt.value === vehicleId);
+  if (!exists) return;
+  elVehicleSelect.value = vehicleId;
+  calculate();
+  const calcSection = document.querySelector('.calc-card');
+  if (calcSection) {
+    calcSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+elCatalogCards.addEventListener('click', (e) => {
+  const card = e.target.closest('[data-vehicle-id]');
+  if (!card) return;
+  selectVehicleFromCatalog(card.getAttribute('data-vehicle-id'));
+});
+
+elCatalogBody.addEventListener('click', (e) => {
+  const row = e.target.closest('[data-vehicle-id]');
+  if (!row) return;
+  selectVehicleFromCatalog(row.getAttribute('data-vehicle-id'));
+});
