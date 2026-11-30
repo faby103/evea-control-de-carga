@@ -1,12 +1,12 @@
 const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
-const CACHE_KEY = 'evea_vehicles_cache_v60';
+const CACHE_KEY = 'evea_vehicles_cache_v6007';
 const THEME_KEY = 'evea_theme_pref_v60';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
 // Pegá aquí tu URL pública /exec desplegada desde Apps Script (ver google_apps_script_counter.gs).
-const DRIVE_COUNTER_API_URL = 'https://script.google.com/macros/s/AKfycbx_EVEA_CONTADOR_GLOBAL_V60/exec';
+const DRIVE_COUNTER_API_URL = 'https://script.google.com/macros/s/AKfycbxbTEUnkR_wLzDGz3ST3KUcoWkaw9rmK14N9eZzPNJ2ORbz5LtbkAjOK51yQsjyIUjcjA/exec';
 const COUNTER_KEY = 'evea-control-carga';
 
 // Configurá tu número de WhatsApp comercial (ej. 5493410000000) y enlaces
