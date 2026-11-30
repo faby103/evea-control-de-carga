@@ -1,7 +1,7 @@
 const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
-const CACHE_KEY = 'evea_vehicles_cache_v6011';
+const CACHE_KEY = 'evea_vehicles_cache_v6012';
 const THEME_KEY = 'evea_theme_pref_v60';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
@@ -316,20 +316,21 @@ function renderCatalog() {
           <img
             src="${imgSrc}"
             alt="${v.name || 'Vehículo eléctrico'}"
-            loading="lazy"
             onerror="if (this.getAttribute('src') !== '${DEFAULT_VEHICLE_IMAGE}') { this.src = '${DEFAULT_VEHICLE_IMAGE}'; }"
           />
         </div>
-        <div class="info-card-top">
-          <strong>${v.name}</strong>
-          <span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span>
+        <div class="info-card-body">
+          <div class="info-card-top">
+            <strong>${v.name}</strong>
+            <span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span>
+          </div>
+          <div class="info-card-meta">
+            <div><span>Batería</span><strong>${fmtNum(v.cap, 2)} kWh</strong></div>
+            <div><span>Autonomía ref.</span><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></div>
+            <div style="grid-column: 1 / -1;"><span>Tope AC / Bat.</span><strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></div>
+          </div>
+          ${v.notes ? `<div class="info-card-notes">${v.notes}</div>` : ''}
         </div>
-        <div class="info-card-meta">
-          <div><span>Batería</span><strong>${fmtNum(v.cap, 2)} kWh</strong></div>
-          <div><span>Autonomía ref.</span><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></div>
-          <div style="grid-column: 1 / -1;"><span>Tope AC / Bat.</span><strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></div>
-        </div>
-        ${v.notes ? `<div class="info-card-notes">${v.notes}</div>` : ''}
       </article>
     `;
   }).join('');
