@@ -1,7 +1,7 @@
 const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
-const CACHE_KEY = 'evea_vehicles_cache_v6013';
+const CACHE_KEY = 'evea_vehicles_cache_v6014';
 const THEME_KEY = 'evea_theme_pref_v60';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".

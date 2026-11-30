@@ -746,6 +746,8 @@ th {
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+  background: #ffffff;
+  color: #0f172a;
 }
 
 .info-card-top {
@@ -764,14 +766,24 @@ th {
 }
 
 .info-card-meta > div {
-  background: rgba(15, 23, 42, 0.35);
-  border: 1px solid var(--border);
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.14);
   border-radius: 10px;
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+}
+
+.info-card-body .info-card-meta span,
+.info-card-body .info-card-notes {
+  color: #475569;
+}
+
+.info-card-body .info-card-notes {
+  border-top: 1px solid rgba(15, 23, 42, 0.12);
 }
 
 [data-theme="light"] .info-card-meta > div {
