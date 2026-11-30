@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVEA — Control de Carga en Batería (v 6.0.1.6)</title>
+  <title>EVEA — Control de Carga en Batería (v 6.0.1.7)</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div class="container">
     <header class="topbar">
       <div class="brand-wrap">
-        <div class="brand-badge">EVEA • v 6.0.1.6</div>
+        <div class="brand-badge">EVEA • v 6.0.1.7</div>
         <div>
           <h1>Control de Carga en Batería</h1>
           <p class="subtitle">Calculadora de tiempo, kWh y costo de carga para vehículos BEV y PHEV • @evea.movilidad</p>
@@ -21,14 +21,14 @@
           <span>Visitas globales:</span>
           <strong id="visitCount">...</strong>
         </div>
-        <button id="themeToggle" class="btn btn-ghost" type="button">☀️ Tema claro</button>
+        <button id="themeToggle" class="btn btn-outline-info" type="button">☀️ Tema claro</button>
       </div>
     </header>
 
     <section id="promoCard" class="promo-card">
       <div class="promo-header">
         <span class="promo-tag">Espacio EVEA • Movilidad Eléctrica</span>
-        <button id="promoToggle" class="btn btn-small" type="button">⏸ Pausar</button>
+        <button id="promoToggle" class="btn btn-outline-secondary btn-small" type="button">⏸ Pausar</button>
       </div>
       <div class="promo-viewport">
         <div id="promoTrack" class="promo-track"></div>
@@ -39,7 +39,7 @@
       <section class="card calc-card">
         <div class="card-head">
           <h2>Calculadora de carga</h2>
-          <span class="version-pill">v 6.0.1.6</span>
+          <span class="version-pill">v 6.0.1.7</span>
         </div>
 
         <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
@@ -119,11 +119,11 @@
           Calcula energía de red asumiendo ~90 % de eficiencia de carga y limitando la potencia al mínimo entre el cargador (220 V), el cargador a bordo (AC) y el límite de batería.
         </p>
         <div class="side-actions">
-          <button id="syncBtn" class="btn btn-primary" type="button">🔄 Sincronizar</button>
+          <button id="syncBtn" class="btn btn-outline-success" type="button">🔄 Sincronizar</button>
         </div>
         <div class="social-links">
-          <a id="igLink" class="cta-btn ig" href="https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53" target="_blank" rel="noopener">Instagram @evea.movilidad</a>
-          <a id="waLink" class="cta-btn wa" href="https://wa.me/5493410000000" target="_blank" rel="noopener">WhatsApp EVEA</a>
+          <a id="igLink" class="btn btn-outline-danger" href="https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53" target="_blank" rel="noopener">Instagram @evea.movilidad</a>
+          <a id="dudasJumpBtn" class="btn btn-outline-info" href="#dudasSection">❓ Dudas frecuentes</a>
         </div>
       </aside>
     </main>
@@ -137,9 +137,9 @@
         <div class="catalog-controls">
           <input id="searchInput" type="search" placeholder="Buscar modelo, BEV, PHEV, kWh..." />
           <div id="filterGroup" class="filter-group" role="group" aria-label="Filtrar por tipo de vehículo">
-            <button type="button" class="filter-btn active" data-filter="ALL">Todos</button>
-            <button type="button" class="filter-btn" data-filter="BEV">⚡ Eléctricos BEV</button>
-            <button type="button" class="filter-btn" data-filter="PHEV">🔌⚡ Enchufables PHEV</button>
+            <button type="button" class="filter-btn btn-outline-info active" data-filter="ALL">Todos</button>
+            <button type="button" class="filter-btn btn-outline-info" data-filter="BEV">⚡ Eléctricos BEV</button>
+            <button type="button" class="filter-btn btn-outline-warning" data-filter="PHEV">🔌⚡ Enchufables PHEV</button>
           </div>
         </div>
       </div>
@@ -168,7 +168,7 @@
       <div class="dudas-head">
         <div>
           <h2>Dudas frecuentes</h2>
-          <p id="dudasCountLabel" class="muted-label">Preguntas y respuestas sobre carga de vehículos eléctricos e híbridos enchufables</p>
+          <p id="dudasCountLabel" class="muted-label">Hacé clic sobre cada título para ver la respuesta</p>
         </div>
         <div class="dudas-controls">
           <input id="dudasSearchInput" type="search" placeholder="Buscar en dudas..." />
@@ -178,6 +178,6 @@
     </section>
   </div>
 
-  <script src="js/app.js?v=6.0.1.6"></script>
+  <script src="js/app.js?v=6.0.1.7"></script>
 </body>
 </html>

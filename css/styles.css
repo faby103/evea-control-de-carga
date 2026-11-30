@@ -4,7 +4,7 @@
   --surface-2: #1e293b;
   --text: #f8fafc;
   --muted: #94a3b8;
-  --border: rgba(148, 163, 184, 0.18);
+  --border: rgba(148, 163, 184, 0.22);
   --accent: #22c55e;
   --accent-2: #38bdf8;
   --bev-bg: rgba(56, 189, 248, 0.16);
@@ -12,6 +12,14 @@
   --phev-bg: rgba(250, 204, 21, 0.16);
   --phev-fg: #fde047;
   --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+
+  /* Bootstrap 5 Outline palette */
+  --bs-primary: #3b82f6;
+  --bs-secondary: #94a3b8;
+  --bs-success: #22c55e;
+  --bs-info: #38bdf8;
+  --bs-warning: #facc15;
+  --bs-danger: #f43f5e;
 }
 
 [data-theme="light"] {
@@ -20,7 +28,7 @@
   --surface-2: #f8fafc;
   --text: #0f172a;
   --muted: #475569;
-  --border: rgba(15, 23, 42, 0.12);
+  --border: rgba(15, 23, 42, 0.15);
   --accent: #16a34a;
   --accent-2: #0284c7;
   --bev-bg: rgba(2, 132, 199, 0.12);
@@ -28,10 +36,21 @@
   --phev-bg: rgba(202, 138, 4, 0.14);
   --phev-fg: #854d0e;
   --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+
+  --bs-primary: #0d6efd;
+  --bs-secondary: #6c757d;
+  --bs-success: #198754;
+  --bs-info: #0284c7;
+  --bs-warning: #b45309;
+  --bs-danger: #dc3545;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -107,6 +126,7 @@ h1 {
   color: var(--accent);
 }
 
+/* Botones estilo Bootstrap Outline */
 .btn {
   appearance: none;
   -webkit-appearance: none;
@@ -114,31 +134,117 @@ h1 {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  background-color: transparent;
+  border: 1.5px solid var(--border);
   color: var(--text);
-  padding: 8px 14px;
-  border-radius: 10px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.5rem;
   font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-decoration: none;
   cursor: pointer;
-  font-size: 0.88rem;
   font-family: inherit;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
 
-.btn:hover {
-  border-color: var(--accent-2);
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.28);
 }
 
-.btn-primary {
-  background: var(--accent);
-  color: #06120b;
-  border-color: transparent;
+.btn-outline-primary {
+  color: var(--bs-primary);
+  border-color: var(--bs-primary);
+  background-color: transparent;
+}
+.btn-outline-primary:hover,
+.btn-outline-primary.active {
+  color: #ffffff;
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+}
+
+.btn-outline-secondary {
+  color: var(--bs-secondary);
+  border-color: var(--bs-secondary);
+  background-color: transparent;
+}
+.btn-outline-secondary:hover,
+.btn-outline-secondary.active {
+  color: #0b1120;
+  background-color: var(--bs-secondary);
+  border-color: var(--bs-secondary);
+}
+[data-theme="light"] .btn-outline-secondary:hover,
+[data-theme="light"] .btn-outline-secondary.active {
+  color: #ffffff;
+}
+
+.btn-outline-success {
+  color: var(--bs-success);
+  border-color: var(--bs-success);
+  background-color: transparent;
+}
+.btn-outline-success:hover,
+.btn-outline-success.active {
+  color: #051209;
+  background-color: var(--bs-success);
+  border-color: var(--bs-success);
+}
+[data-theme="light"] .btn-outline-success:hover,
+[data-theme="light"] .btn-outline-success.active {
+  color: #ffffff;
+}
+
+.btn-outline-info {
+  color: var(--bs-info);
+  border-color: var(--bs-info);
+  background-color: transparent;
+}
+.btn-outline-info:hover,
+.btn-outline-info.active {
+  color: #051018;
+  background-color: var(--bs-info);
+  border-color: var(--bs-info);
+}
+[data-theme="light"] .btn-outline-info:hover,
+[data-theme="light"] .btn-outline-info.active {
+  color: #ffffff;
+}
+
+.btn-outline-warning {
+  color: var(--bs-warning);
+  border-color: var(--bs-warning);
+  background-color: transparent;
+}
+.btn-outline-warning:hover,
+.btn-outline-warning.active {
+  color: #0f172a;
+  background-color: var(--bs-warning);
+  border-color: var(--bs-warning);
+}
+[data-theme="light"] .btn-outline-warning:hover,
+[data-theme="light"] .btn-outline-warning.active {
+  color: #ffffff;
+}
+
+.btn-outline-danger {
+  color: var(--bs-danger);
+  border-color: var(--bs-danger);
+  background-color: transparent;
+}
+.btn-outline-danger:hover,
+.btn-outline-danger.active {
+  color: #ffffff;
+  background-color: var(--bs-danger);
+  border-color: var(--bs-danger);
 }
 
 .btn-small {
-  padding: 5px 10px;
+  padding: 0.28rem 0.65rem;
   font-size: 0.78rem;
+  border-radius: 0.4rem;
 }
 
 .card {
@@ -207,35 +313,11 @@ h1 {
   background: #0f172a;
 }
 
-.flyer-cta-row,
 .social-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-top: auto;
-}
-
-.cta-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--accent-2);
-  color: #041019;
-}
-
-.cta-btn.wa {
-  background: #22c55e;
-  color: #051209;
-}
-
-.cta-btn.ig {
-  background: #e11d48;
-  color: #ffffff;
 }
 
 .grid-main {
@@ -395,6 +477,7 @@ select {
   align-items: center;
 }
 
+/* Botones de filtro estilo Bootstrap Outline */
 .filter-btn {
   appearance: none;
   -webkit-appearance: none;
@@ -402,31 +485,44 @@ select {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  padding: 8px 14px;
-  border-radius: 999px;
+  background-color: transparent;
+  border: 1.5px solid var(--bs-info);
+  color: var(--bs-info);
+  padding: 0.42rem 0.85rem;
+  border-radius: 0.5rem;
   font-size: 0.82rem;
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.3;
   white-space: nowrap;
   cursor: pointer;
   font-family: inherit;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
 }
 
-.filter-btn:hover {
-  border-color: var(--accent-2);
-  transform: translateY(-1px);
+.filter-btn.btn-outline-warning {
+  border-color: var(--bs-warning);
+  color: var(--bs-warning);
 }
 
+.filter-btn:hover,
 .filter-btn.active {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background-color: var(--bs-info);
+  border-color: var(--bs-info);
   color: #051018;
-  border-color: transparent;
-  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+}
+
+.filter-btn.btn-outline-warning:hover,
+.filter-btn.btn-outline-warning.active {
+  background-color: var(--bs-warning);
+  border-color: var(--bs-warning);
+  color: #0f172a;
+}
+
+[data-theme="light"] .filter-btn:hover,
+[data-theme="light"] .filter-btn.active,
+[data-theme="light"] .filter-btn.btn-outline-warning:hover,
+[data-theme="light"] .filter-btn.btn-outline-warning.active {
+  color: #ffffff;
 }
 
 .table-wrap {
@@ -673,7 +769,7 @@ th {
   background: var(--surface-2);
 }
 
-/* Sección Dudas frecuentes */
+/* Sección Dudas frecuentes — Todos los títulos en box desplegable */
 .dudas-card {
   margin-top: 18px;
 }
@@ -702,73 +798,69 @@ th {
   gap: 10px;
 }
 
-.duda-item {
+.duda-box {
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.duda-item[open] {
-  border-color: var(--accent-2);
+.duda-box:hover {
+  border-color: var(--bs-info);
 }
 
-.duda-question {
+.duda-box[open] {
+  border-color: var(--bs-info);
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.14);
+}
+
+.duda-box-title {
   list-style: none;
   cursor: pointer;
-  padding: 13px 15px;
+  padding: 14px 16px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 12px;
   font-weight: 700;
-  font-size: 0.94rem;
+  font-size: 0.96rem;
+  color: var(--text);
   user-select: none;
 }
 
-.duda-question::-webkit-details-marker {
+.duda-box-title::-webkit-details-marker {
   display: none;
 }
 
-.duda-badge {
-  flex: 0 0 auto;
-  font-size: 0.72rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--bev-bg);
-  color: var(--bev-fg);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-}
-
-.duda-title {
+.duda-title-text {
   flex: 1;
   min-width: 0;
 }
 
 .duda-chevron {
   flex: 0 0 auto;
-  color: var(--muted);
+  font-size: 1rem;
+  color: var(--bs-info);
   transition: transform 0.2s ease;
 }
 
-.duda-item[open] .duda-chevron {
+.duda-box[open] .duda-chevron {
   transform: rotate(180deg);
-  color: var(--accent-2);
 }
 
-.duda-answer {
-  padding: 12px 15px 14px;
+.duda-box-body {
+  padding: 13px 16px 15px;
   border-top: 1px solid var(--border);
-  font-size: 0.88rem;
-  line-height: 1.55;
-  color: var(--text);
-  background: rgba(15, 23, 42, 0.22);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--muted);
+  background: rgba(15, 23, 42, 0.25);
 }
 
-[data-theme="light"] .duda-answer {
+[data-theme="light"] .duda-box-body {
   background: #ffffff;
+  color: #334155;
 }
 
 @media (max-width: 1024px) {

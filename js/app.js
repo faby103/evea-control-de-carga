@@ -2,8 +2,8 @@ const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
 const DUDAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('Dudas')}`;
-const CACHE_KEY = 'evea_vehicles_cache_v6016';
-const DUDAS_CACHE_KEY = 'evea_dudas_cache_v6016';
+const CACHE_KEY = 'evea_vehicles_cache_v6017';
+const DUDAS_CACHE_KEY = 'evea_dudas_cache_v6017';
 const THEME_KEY = 'evea_theme_pref_v60';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
@@ -142,6 +142,7 @@ const elPromoTrack = document.getElementById('promoTrack');
 const elDudasList = document.getElementById('dudasList');
 const elDudasSearchInput = document.getElementById('dudasSearchInput');
 const elDudasCountLabel = document.getElementById('dudasCountLabel');
+const elDudasJumpBtn = document.getElementById('dudasJumpBtn');
 
 function sortVehiclesAlphabetically(list) {
   return [...list].sort((a, b) =>
@@ -477,7 +478,7 @@ function renderDudas() {
   );
 
   if (elDudasCountLabel) {
-    elDudasCountLabel.textContent = `Base de conocimiento EVEA: ${dudas.length} consultas • Mostrando ${filtered.length}`;
+    elDudasCountLabel.textContent = `Base de conocimiento EVEA: ${dudas.length} consultas • Mostrando ${filtered.length} (clic en cada título para desplegar)`;
   }
 
   if (!filtered.length) {
@@ -486,13 +487,12 @@ function renderDudas() {
   }
 
   elDudasList.innerHTML = filtered.map((item, idx) => `
-    <details class="duda-item"${idx === 0 && !q ? ' open' : ''}>
-      <summary class="duda-question">
-        <span class="duda-badge">${escapeHtml(item.id || `#${idx + 1}`)}</span>
-        <span class="duda-title">${escapeHtml(item.pregunta)}</span>
+    <details class="duda-box">
+      <summary class="duda-box-title">
+        <span class="duda-title-text">${escapeHtml(item.pregunta)}</span>
         <span class="duda-chevron" aria-hidden="true">▾</span>
       </summary>
-      <div class="duda-answer">${escapeHtml(item.respuesta)}</div>
+      <div class="duda-box-body">${escapeHtml(item.respuesta)}</div>
     </details>
   `).join('');
 }
@@ -716,6 +716,16 @@ elSearchInput.addEventListener('input', renderCatalog);
 
 if (elDudasSearchInput) {
   elDudasSearchInput.addEventListener('input', renderDudas);
+}
+
+if (elDudasJumpBtn) {
+  elDudasJumpBtn.addEventListener('click', (e) => {
+    const target = document.getElementById('dudasSection');
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
 }
 
 document.querySelectorAll('[data-filter]').forEach(btn => {
