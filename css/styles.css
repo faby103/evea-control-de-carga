@@ -1031,23 +1031,55 @@ th {
   padding: 14px;
 }
 
+.eco-controls-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.eco-kpis-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
 .eco-form-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.eco-form-grid .field {
+  min-width: 0;
+}
+
+.eco-form-grid label {
+  line-height: 1.25;
+  min-height: 2.5em;
+  display: flex;
+  align-items: flex-end;
 }
 
 @media (max-width: 640px) {
   .eco-form-grid {
     grid-template-columns: 1fr;
   }
+  .eco-form-grid label {
+    min-height: 0;
+  }
 }
 
 .eco-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 
 .eco-status {
@@ -1158,4 +1190,13 @@ th {
 .eco-meta {
   font-size: 0.82rem;
   color: var(--muted);
+}
+
+.eco-kpi {
+  min-width: 0;
+}
+.eco-kpi strong,
+.eco-kpi small,
+.eco-kpi span {
+  overflow-wrap: anywhere;
 }
