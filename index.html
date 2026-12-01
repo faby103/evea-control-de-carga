@@ -5,15 +5,155 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EVEA — Control de Carga y Puntos en Ruta (v 7.0.0.2)</title>
   <link rel="stylesheet" href="css/styles.css?v=7.0.0.2" />
+  <style>
+    /* Logo EVEA limpio en cabecera + iluminación LED en modo oscuro */
+    .evea-logo-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 14px;
+      isolation: isolate;
+    }
+
+    html[data-theme="dark"] .evea-logo-wrap {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow:
+        0 0 18px rgba(16, 185, 129, 0.22),
+        0 0 34px rgba(56, 189, 248, 0.16),
+        inset 0 0 12px rgba(255, 255, 255, 0.04);
+    }
+
+    html[data-theme="dark"] .evea-logo-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -6px -10px;
+      z-index: -1;
+      border-radius: 20px;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(16, 185, 129, 0.34) 0%,
+        rgba(56, 189, 248, 0.22) 52%,
+        rgba(16, 185, 129, 0) 76%
+      );
+      filter: blur(12px);
+      pointer-events: none;
+    }
+
+    .evea-header-logo {
+      flex: 0 0 auto;
+      height: 46px;
+      width: auto;
+      max-width: 190px;
+      object-fit: contain;
+      display: block;
+    }
+
+    html[data-theme="dark"] .evea-header-logo {
+      filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.35))
+              drop-shadow(0 0 14px rgba(56, 189, 248, 0.22));
+    }
+
+    /* UI Minimalista: 4 accesos limpios en grilla 2x2 */
+    .evea-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .evea-quick-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: inherit;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    html[data-theme="light"] .evea-quick-item {
+      background: #ffffff;
+      border-color: rgba(15, 23, 42, 0.08);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .evea-quick-item:hover {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .evea-quick-badge {
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(16, 185, 129, 0.12);
+      color: #10b981;
+    }
+
+    .evea-quick-badge svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .evea-quick-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .evea-quick-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .evea-quick-meta {
+      font-size: 0.7rem;
+      opacity: 0.65;
+      line-height: 1.25;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 640px) {
+      .evea-quick-title {
+        font-size: 0.78rem;
+      }
+      .evea-quick-meta {
+        font-size: 0.66rem;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .evea-quick-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="container">
     <header class="topbar">
       <div class="brand-wrap">
-        <div class="brand-badge">EVEA • v 7.0.0.2</div>
-        <div>
-          <h1>Control de Carga en Batería</h1>
-          <p class="subtitle">Calculadora de carga, puntos cercanos y llegada en Modo Eco para BEV y PHEV • @evea.movilidad</p>
+        <div class="evea-logo-wrap">
+          <img src="images/logoevea.png" alt="Logo EVEA" class="evea-header-logo" />
         </div>
       </div>
       <div class="topbar-actions">
@@ -42,6 +182,56 @@
     </section>
 
     <main class="grid-main">
+      <section class="card sync-top-card" aria-label="Sincronización y datos">
+        <h2>Sincronización y datos</h2>
+        <p id="syncStatus" class="sync-status">Fuente: iniciando...</p>
+        <p class="hint-text">
+          Calcula energía de red asumiendo ~90 % de eficiencia de carga y limitando la potencia al mínimo entre el cargador (220 V), el cargador a bordo (AC) y el límite de batería.
+        </p>
+
+        <div class="evea-quick-grid" aria-label="Accesos rápidos">
+          <button id="syncBtn" class="evea-quick-item" type="button">
+            <span class="evea-quick-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </span>
+            <span class="evea-quick-text">
+              <span class="evea-quick-title">Sincronizar</span>
+              <span class="evea-quick-meta">Planilla y catálogo</span>
+            </span>
+          </button>
+
+          <a id="igLink" class="evea-quick-item" href="https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53" target="_blank" rel="noopener">
+            <span class="evea-quick-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </span>
+            <span class="evea-quick-text">
+              <span class="evea-quick-title">Instagram</span>
+              <span class="evea-quick-meta">@evea.movilidad</span>
+            </span>
+          </a>
+
+          <a class="evea-quick-item" href="#ecoPointsSection">
+            <span class="evea-quick-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </span>
+            <span class="evea-quick-text">
+              <span class="evea-quick-title">Puntos Modo y Eco</span>
+              <span class="evea-quick-meta">Cargadores y alcance</span>
+            </span>
+          </a>
+
+          <a id="dudasJumpBtn" class="evea-quick-item" href="#dudasSection">
+            <span class="evea-quick-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <span class="evea-quick-text">
+              <span class="evea-quick-title">Dudas frecuentes</span>
+              <span class="evea-quick-meta">Preguntas y guías</span>
+            </span>
+          </a>
+        </div>
+      </section>
+
       <section class="card calc-card">
         <div class="card-head">
           <h2>Calculadora de carga</h2>
@@ -117,33 +307,6 @@
           </div>
         </div>
       </section>
-
-      <aside class="card side-card">
-        <h2>Sincronización y datos</h2>
-        <p id="syncStatus" class="sync-status">Fuente: iniciando...</p>
-        <p class="hint-text">
-          Calcula energía de red asumiendo ~90 % de eficiencia de carga y limitando la potencia al mínimo entre el cargador (220 V), el cargador a bordo (AC) y el límite de batería.
-        </p>
-        <div class="side-actions">
-          <button id="syncBtn" class="btn btn-outline-success" type="button">
-            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            <span>Sincronizar</span>
-          </button>
-        </div>
-        <div class="social-links">
-          <a id="igLink" class="btn btn-outline-danger" href="https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53" target="_blank" rel="noopener">
-            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-            <span>Instagram @evea.movilidad</span>
-          </a>
-          <a class="btn btn-outline-primary" href="#ecoPointsSection">
-            <span>Puntos y Modo Eco</span>
-          </a>
-          <a id="dudasJumpBtn" class="btn btn-outline-info" href="#dudasSection">
-            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            <span>Dudas frecuentes</span>
-          </a>
-        </div>
-      </aside>
     </main>
 
     <section id="ecoPointsSection" class="card eco-card" aria-label="Verificador de puntos de carga y llegada en Modo Eco">
