@@ -1376,6 +1376,7 @@ function extractKwhCandidatesFromBillText(text) {
   let consumedKwh = NaN;
   let totalBill = NaN;
 
+  // 1. Detectar consumo total en kWh (ignorando tramos del cuadro tarifario)
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const lower = line.toLowerCase();
@@ -1393,18 +1394,16 @@ function extractKwhCandidatesFromBillText(text) {
     }
 
     if (/\bconsumo\b/i.test(lower) && !/k\s*w\s*h|kwh/i.test(lower)) {
-      const sameLineNum = line.match(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/);
-      if (sameLineNum) {
-        const kVal = parseArgentineNumber(sameLineNum[1]);
+      const sameLineNums = [...line.matchAll(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/g)];
+      if (sameLineNums.length) {
+        const kVal = parseArgentineNumber(sameLineNums[sameLineNums.length - 1][1]);
         if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000 && !Number.isFinite(consumedKwh)) {
           consumedKwh = kVal;
         }
       } else if (i + 1 < lines.length) {
-        const nextParts = lines[i + 1].split('|').map(p => p.trim()).filter(Boolean);
-        const targetStr = nextParts.length ? nextParts[nextParts.length - 1] : lines[i + 1];
-        const nextNum = targetStr.match(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/);
-        if (nextNum) {
-          const kVal = parseArgentineNumber(nextNum[1]);
+        const nextNums = [...lines[i + 1].matchAll(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/g)];
+        if (nextNums.length) {
+          const kVal = parseArgentineNumber(nextNums[nextNums.length - 1][1]);
           if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000 && !Number.isFinite(consumedKwh)) {
             consumedKwh = kVal;
           }
@@ -1413,27 +1412,22 @@ function extractKwhCandidatesFromBillText(text) {
     }
   }
 
+  // 2. Detectar importe TOTAL de la factura (soporta espacios/asteriscos entre $ y el número, y líneas separadas)
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const lower = line.toLowerCase();
-    if (/recargo|mora|desconexi[oó]n|cuota\s*1|cuota\s*2|vencimiento/i.test(lower)) continue;
 
-    if (/\btotal\b/i.test(lower) && !/consumo\s*total/i.test(lower)) {
-      const moneyInLine = [...line.matchAll(/(?:\$|ars)\s*\**\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,][0-9]{1,2})?|[0-9]+(?:[.,][0-9]{1,2})?)/gi)];
-      if (moneyInLine.length) {
-        const val = parseArgentineNumber(moneyInLine[moneyInLine.length - 1][1]);
-        if (Number.isFinite(val) && val > 100 && (!Number.isFinite(totalBill) || val > totalBill)) {
+    if (/recargo|mora|desconexi[oó]n|cuota\s*1|cuota\s*2|vencimiento|consumo\s*total|subtotal/i.test(lower)) continue;
+
+    if (/\btotal\b/i.test(lower)) {
+      const windowText = i + 1 < lines.length ? `${line} ${lines[i + 1]}` : line;
+      const moneyMatches = [...windowText.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{2}|[0-9]+,[0-9]{2})/gi)];
+      moneyMatches.forEach(m => {
+        const val = parseArgentineNumber(m[1]);
+        if (Number.isFinite(val) && val > 500 && (!Number.isFinite(totalBill) || val > totalBill)) {
           totalBill = val;
         }
-      } else if (i + 1 < lines.length) {
-        const moneyInNext = [...lines[i + 1].matchAll(/(?:\$|ars)\s*\**\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,][0-9]{1,2})?|[0-9]+(?:[.,][0-9]{1,2})?)/gi)];
-        if (moneyInNext.length) {
-          const val = parseArgentineNumber(moneyInNext[moneyInNext.length - 1][1]);
-          if (Number.isFinite(val) && val > 100 && (!Number.isFinite(totalBill) || val > totalBill)) {
-            totalBill = val;
-          }
-        }
-      }
+      });
     }
   }
 
