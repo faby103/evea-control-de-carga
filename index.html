@@ -1,170 +1,268 @@
-<!doctype html>
-<html lang="es">
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>EVEA — Control de Carga y Puntos en Ruta (v 7.0.0.4)</title>
-  <meta name="description" content="Calculadora de carga, costos y autonomía para vehículos eléctricos (BEV) e híbridos enchufables (PHEV) en Argentina, con mapa de puntos de carga." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="css/styles.css?v=7.0.0.4" />
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVEA — Control de Carga y Puntos en Ruta (v 7.0.0.5)</title>
+  <link rel="stylesheet" href="css/styles.css?v=7.0.0.5" />
+  <style>
+    /* Logo EVEA limpio en cabecera + iluminación LED en modo oscuro */
+    .evea-logo-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 14px;
+      isolation: isolate;
+    }
+
+    html[data-theme="dark"] .evea-logo-wrap {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow:
+        0 0 18px rgba(16, 185, 129, 0.22),
+        0 0 34px rgba(56, 189, 248, 0.16),
+        inset 0 0 12px rgba(255, 255, 255, 0.04);
+    }
+
+    html[data-theme="dark"] .evea-logo-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -6px -10px;
+      z-index: -1;
+      border-radius: 20px;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(16, 185, 129, 0.34) 0%,
+        rgba(56, 189, 248, 0.22) 52%,
+        rgba(16, 185, 129, 0) 76%
+      );
+      filter: blur(12px);
+      pointer-events: none;
+    }
+
+    .evea-header-logo {
+      flex: 0 0 auto;
+      height: 46px;
+      width: auto;
+      max-width: 190px;
+      object-fit: contain;
+      display: block;
+    }
+
+    html[data-theme="dark"] .evea-header-logo {
+      filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.35))
+              drop-shadow(0 0 14px rgba(56, 189, 248, 0.22));
+    }
+
+    /* UI Minimalista: 4 accesos limpios en grilla 2x2 */
+    .evea-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .evea-quick-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: inherit;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    html[data-theme="light"] .evea-quick-item {
+      background: #ffffff;
+      border-color: rgba(15, 23, 42, 0.08);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .evea-quick-item:hover {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .evea-quick-badge {
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(16, 185, 129, 0.12);
+      color: #10b981;
+    }
+
+    .evea-quick-badge svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .evea-quick-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .evea-quick-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .evea-quick-meta {
+      font-size: 0.7rem;
+      opacity: 0.65;
+      line-height: 1.25;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 640px) {
+      .evea-quick-title {
+        font-size: 0.78rem;
+      }
+      .evea-quick-meta {
+        font-size: 0.66rem;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .evea-quick-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
-  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
-
-  <header class="topbar">
-    <div class="container topbar__inner">
-      <a class="brand" href="#top" aria-label="EVEA inicio">
-        <img src="images/logoevea.png" alt="Logo EVEA" class="brand__logo" />
-        <div class="brand__text">
-          <span class="brand__name">EVEA</span>
-          <span class="brand__sub">Control de Carga • Argentina</span>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="evea-logo-wrap">
+          <img src="images/logoevea.png" alt="Logo EVEA" class="evea-header-logo" />
         </div>
-      </a>
-
-      <nav class="nav" aria-label="Navegación principal">
-        <a href="#calculadora">Calculadora</a>
-        <a href="#puntos-carga">Puntos de carga</a>
-        <a href="#modo-eco">Modo Eco</a>
-        <a href="#guias">Guías</a>
-      </nav>
-
-      <div class="topbar__actions">
-        <span id="visitCounterPill" class="visit-pill" title="Visitas acumuladas de EVEA">
-          <span class="visit-pill__dot" aria-hidden="true"></span>
-          <span>Visitas:</span>
-          <strong id="visitCounterVal">—</strong>
-        </span>
-        <button id="themeToggle" class="icon-btn" type="button" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
-          <span id="themeIcon">☀️</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="visit-pill" title="Contador global compartido de visitas">
+          <span>Visitas globales:</span>
+          <strong id="visitCount">...</strong>
+        </div>
+        <button id="themeToggle" class="btn btn-outline-info" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <span>Tema claro</span>
         </button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main id="top" class="container main-layout">
-    <section class="hero">
-      <div class="hero__copy">
-        <span class="eyebrow">Movilidad eléctrica en Argentina</span>
-        <h1>Calculá el tiempo, el costo y la autonomía real de cada carga.</h1>
-        <p>
-          Configurá tu vehículo eléctrico (<strong>BEV</strong>) o híbrido enchufable (<strong>PHEV</strong>), elegí la potencia de carga, estimá el gasto en pesos argentinos y explorá puntos de carga en todo el país.
+    <section id="promoCard" class="promo-card">
+      <div class="promo-header">
+        <span class="promo-tag">Espacio EVEA • Movilidad Eléctrica</span>
+        <button id="promoToggle" class="btn btn-outline-secondary btn-small" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <span>Pausar</span>
+        </button>
+      </div>
+      <div class="promo-viewport">
+        <div id="promoTrack" class="promo-track"></div>
+      </div>
+    </section>
+
+    <main class="grid-main">
+      <section class="card sync-top-card" aria-label="Sincronización y datos">
+        <h2>Sincronización y datos</h2>
+        <p id="syncStatus" class="sync-status">Fuente: iniciando...</p>
+        <p class="hint-text">
+          Calcula energía de red asumiendo ~90 % de eficiencia de carga y limitando la potencia al mínimo entre el cargador (220 V), el cargador a bordo (AC) y el límite de batería.
         </p>
-        <div class="hero__chips">
-          <span class="chip">⚡ AC Monofásica / Trifásica y DC Rápida</span>
-          <span class="chip">🇦🇷 Tarifas en ARS ($ / kWh)</span>
-          <span class="chip">🗺️ Mapa interactivo de estaciones</span>
-        </div>
-      </div>
 
-      <div class="hero__card">
-        <div class="hero__card-media">
-          <img src="images/citycar.jpeg" alt="Vehículo eléctrico urbano cargando" />
-          <span class="badge-live">BEV &amp; PHEV</span>
+        <div class="evea-quick-grid" aria-label="Accesos rápidos">
+          <button id="syncBtn" class="evea-quick-item" type="button">
+            <span class="evea-quick-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </span>
+            <span class="evea-quick-text">
+              <span class="evea-quick-title">Sincronizar</span>
+              <span class="evea-quick-meta">Planilla y catálogo</span>
+            </span>
+          </button>
+
+          <a id="igLink" class="evea-quick-item" href="https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53" target="_blank" rel="noopener">
+            <span class="evea-quick-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </span>
+            <span class="evea-quick-text">
+              <span class="evea-quick-title">Instagram</span>
+              <span class="evea-quick-meta">@evea.movilidad</span>
+            </span>
+          </a>
+
+          <a class="evea-quick-item" href="#ecoPointsSection">
+            <span class="evea-quick-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </span>
+            <span class="evea-quick-text">
+              <span class="evea-quick-title">Puntos Modo y Eco</span>
+              <span class="evea-quick-meta">Cargadores y alcance</span>
+            </span>
+          </a>
+
+          <a id="dudasJumpBtn" class="evea-quick-item" href="#dudasSection">
+            <span class="evea-quick-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <span class="evea-quick-text">
+              <span class="evea-quick-title">Dudas frecuentes</span>
+              <span class="evea-quick-meta">Preguntas y guías</span>
+            </span>
+          </a>
         </div>
-        <div class="hero__card-stats">
-          <div>
-            <span class="mini-label">Carga doméstica habitual</span>
-            <strong>2,2 kW – 7,4 kW</strong>
+      </section>
+
+      <section class="card calc-card">
+        <div class="card-head">
+          <h2>Calculadora de carga</h2>
+          <span class="version-pill">v 7.0.0.5</span>
+        </div>
+
+        <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
+          <div class="vehicle-card__media">
+            <img id="vehicleCardImg" src="images/citycar.jpeg" alt="Vehículo eléctrico" />
+            <span id="vehicleCardType" class="vehicle-card__badge">BEV</span>
           </div>
-          <div>
-            <span class="mini-label">Carga rápida en ruta</span>
-            <strong>30 kW – 150+ kW</strong>
+          <div class="vehicle-card__content">
+            <div id="vehicleSpecBanner" class="spec-banner"></div>
+            <p id="vehicleCardNotes" class="vehicle-card__notes"></p>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="card evea-links-card" aria-label="Accesos directos EVEA">
-      <div class="evea-links-grid">
-        <a class="evea-quick-link" href="https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53" target="_blank" rel="noopener noreferrer">
-          <span class="evea-quick-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-          </span>
-          <span class="evea-quick-body">
-            <strong class="evea-quick-title">EVEA</strong>
-            <span class="evea-quick-sub">@evea.movilidad</span>
-            <span class="evea-quick-meta">Instagram oficial</span>
-          </span>
-        </a>
-
-        <a class="evea-quick-link" href="https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53" target="_blank" rel="noopener noreferrer">
-          <span class="evea-quick-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          </span>
-          <span class="evea-quick-body">
-            <strong class="evea-quick-title">EVEA</strong>
-            <span class="evea-quick-sub">Carga en casa</span>
-            <span class="evea-quick-meta">Potencias y seguridad</span>
-          </span>
-        </a>
-
-        <a class="evea-quick-link" href="#puntos-carga">
-          <span class="evea-quick-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          </span>
-          <span class="evea-quick-body">
-            <strong class="evea-quick-title">EVEA</strong>
-            <span class="evea-quick-sub">Mapa de carga</span>
-            <span class="evea-quick-meta">Estaciones en Argentina</span>
-          </span>
-        </a>
-
-        <a class="evea-quick-link" href="#guias">
-          <span class="evea-quick-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          </span>
-          <span class="evea-quick-body">
-            <strong class="evea-quick-title">EVEA</strong>
-            <span class="evea-quick-sub">Dudas EV</span>
-            <span class="evea-quick-meta">Preguntas y guías</span>
-          </span>
-        </a>
-      </div>
-    </section>
-
-    <section id="calculadora" class="card calc-card">
-      <div class="card-head">
-        <h2>Calculadora de carga</h2>
-        <span class="version-pill">v 7.0.0.4</span>
-      </div>
-
-      <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
-        <div class="vehicle-card__media">
-          <img id="vehicleCardImg" src="images/citycar.jpeg" alt="Vehículo eléctrico" />
-          <span id="vehicleCardType" class="vehicle-card__badge">BEV</span>
-        </div>
-        <div class="vehicle-card__content">
-          <div id="vehicleSpecBanner" class="spec-banner"></div>
-          <p id="vehicleCardNotes" class="vehicle-card__notes"></p>
-        </div>
-      </div>
-
-      <div class="calc-grid">
-        <div class="calc-inputs">
-          <div class="field">
-            <label for="vehicleSelect">Vehículo de referencia</label>
+        <div class="form-grid">
+          <div class="field field-full">
+            <label for="vehicleSelect">Vehículo (BEV / PHEV)</label>
             <select id="vehicleSelect"></select>
           </div>
 
           <div class="field">
-            <label for="batteryKwh">Capacidad útil de batería (kWh)</label>
-            <input id="batteryKwh" type="number" min="5" max="200" step="0.1" value="40" />
+            <label for="socStart">Carga inicial (%)</label>
+            <input id="socStart" type="number" min="0" max="99" step="1" value="20" />
           </div>
 
-          <div class="two-cols">
-            <div class="field">
-              <label for="socStart">Batería inicial (%)</label>
-              <input id="socStart" type="number" min="0" max="99" step="1" value="20" />
-            </div>
-            <div class="field">
-              <label for="socTarget">Batería objetivo (%)</label>
-              <input id="socTarget" type="number" min="1" max="100" step="1" value="80" />
-            </div>
+          <div class="field">
+            <label for="socEnd">Carga objetivo (%)</label>
+            <input id="socEnd" type="number" min="1" max="100" step="1" value="80" />
           </div>
 
           <div class="field">
@@ -183,12 +281,12 @@
               <input id="billFileInput" type="file" accept="image/*" capture="environment" hidden />
               <input id="billPdfInput" type="file" accept="application/pdf,.pdf" hidden />
             </div>
-            <input id="kwhPrice" type="number" min="0" max="5000" step="1" value="180" />
+            <input id="kwhPrice" type="number" min="0" step="1" value="180" />
             <div id="billScanPanel" class="bill-scan-panel" hidden>
               <p id="billScanStatus" class="bill-scan-status"></p>
               <div id="billScanCandidates" class="bill-scan-candidates"></div>
               <details class="bill-ocr-details">
-                <summary>Ver texto detectado</summary>
+                <summary>Ver texto OCR detectado</summary>
                 <pre id="billOcrRaw" class="bill-ocr-raw"></pre>
               </details>
             </div>
@@ -205,122 +303,175 @@
           </div>
         </div>
 
-        <div class="calc-results">
-          <div class="kpi-grid">
-            <div class="kpi">
-              <span class="kpi__label">Energía a incorporar</span>
-              <strong id="kpiEnergy" class="kpi__value">—</strong>
-              <small id="kpiEnergySub" class="kpi__sub"></small>
-            </div>
-            <div class="kpi">
-              <span class="kpi__label">Tiempo estimado</span>
-              <strong id="kpiTime" class="kpi__value">—</strong>
-              <small id="kpiTimeSub" class="kpi__sub"></small>
-            </div>
-            <div class="kpi">
-              <span class="kpi__label">Costo estimado</span>
-              <strong id="kpiCost" class="kpi__value">—</strong>
-              <small id="kpiCostSub" class="kpi__sub"></small>
-            </div>
-            <div class="kpi">
-              <span class="kpi__label">Autonomía sumada</span>
-              <strong id="kpiRange" class="kpi__value">—</strong>
-              <small id="kpiRangeSub" class="kpi__sub"></small>
-            </div>
+        <div class="results-grid">
+          <div class="result-box">
+            <span class="res-label">Energía desde red</span>
+            <strong id="resGridKwh" class="res-val">0,0 kWh</strong>
+            <span id="resNetKwh" class="res-sub">0,0 kWh netos a batería</span>
           </div>
 
-          <div class="power-modes">
-            <span class="mini-label">Comparativa por potencia disponible</span>
-            <div id="powerModesList" class="modes-list"></div>
+          <div class="result-box">
+            <span class="res-label">Costo estimado</span>
+            <strong id="resCost" class="res-val">$ 0</strong>
+            <span id="resCostPerKm" class="res-sub">Tarifa aplicada</span>
+          </div>
+
+          <div class="result-box">
+            <span class="res-label">Tiempo estimado</span>
+            <strong id="resTime" class="res-val">0 min</strong>
+            <span id="resEffPower" class="res-sub">Potencia efectiva: 0,0 kW</span>
+          </div>
+
+          <div class="result-box">
+            <span class="res-label">Autonomía recuperada</span>
+            <strong id="resRangeGain" class="res-val">+0 km</strong>
+            <span id="resRangeTotal" class="res-sub">Ref. 100 %</span>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
 
-    <section id="puntos-carga" class="card map-card">
-      <div class="card-head">
+    <section id="ecoPointsSection" class="card eco-card" aria-label="Verificador de puntos de carga y llegada en Modo Eco">
+      <div class="eco-head">
         <div>
-          <h2>Puntos de carga en Argentina</h2>
-          <p class="card-sub">Filtrá por provincia, tipo de conector o potencia y hacé clic en un marcador para ver detalles.</p>
+          <h2>Puntos de carga y llegada en Modo Económico</h2>
+          <p class="muted-label">Combina tu pestaña <strong>PuntosCarga</strong> en Google Sheets + Open Charge Map + OpenStreetMap con factor de desvío vial</p>
         </div>
-        <span id="stationsCountBadge" class="pill-count">0 puntos</span>
-      </div>
-
-      <div class="map-filters">
-        <input id="stationSearch" type="search" placeholder="Buscar ciudad, provincia o estación..." aria-label="Buscar punto de carga" />
-        <select id="provinceFilter" aria-label="Filtrar por provincia">
-          <option value="">Todas las provincias</option>
-        </select>
-        <select id="connectorFilter" aria-label="Filtrar por conector">
-          <option value="">Todos los conectores</option>
-          <option value="Tipo 2">Tipo 2 (AC)</option>
-          <option value="CCS2">CCS2 (DC Rápida)</option>
-          <option value="GB/T">GB/T</option>
-        </select>
-      </div>
-
-      <div class="map-layout">
-        <div id="map" class="map-box" role="region" aria-label="Mapa de puntos de carga"></div>
-        <div id="stationsList" class="stations-list" aria-label="Listado de puntos de carga"></div>
-      </div>
-    </section>
-
-    <section id="modo-eco" class="card eco-card">
-      <div class="card-head">
-        <div>
-          <h2>Modo Eco y eficiencia en ruta</h2>
-          <p class="card-sub">Estimá cómo impactan la velocidad, la climatización y el perfil de viaje en el consumo real y la autonomía.</p>
-        </div>
-        <span class="version-pill">Modo Eco • v 7.0.0.4</span>
+        <span class="version-pill">Modo Eco • v 7.0.0.5</span>
       </div>
 
       <div class="eco-grid">
-        <div class="eco-controls">
-          <div class="field">
-            <label for="ecoSpeed">Velocidad crucero promedio (<span id="ecoSpeedVal">90</span> km/h)</label>
-            <input id="ecoSpeed" type="range" min="50" max="130" step="5" value="90" />
+        <div class="eco-controls-panel">
+          <div class="eco-form-grid">
+            <div class="field">
+              <label for="ecoRemainingKm">Autonomía restante (km)</label>
+              <input id="ecoRemainingKm" type="number" min="0" max="1500" step="1" value="95" />
+            </div>
+
+            <div class="field">
+              <label for="ecoConsumption100">Consumo del auto (kWh/100 km)</label>
+              <input id="ecoConsumption100" type="number" min="0.5" max="80" step="0.1" value="9.2" />
+            </div>
+
+            <div class="field">
+              <label for="ecoBoostPct">Ahorro Modo Eco (%)</label>
+              <input id="ecoBoostPct" type="number" min="0" max="50" step="1" value="15" />
+            </div>
+
+            <div class="field">
+              <label for="ecoReserveKm">Margen seguridad (km)</label>
+              <input id="ecoReserveKm" type="number" min="0" max="200" step="1" value="15" />
+            </div>
+
+            <div class="field">
+              <label for="ecoRoadFactor">Factor desvío vial (x)</label>
+              <input id="ecoRoadFactor" type="number" min="1" max="1.8" step="0.05" value="1.20" />
+            </div>
+
+            <div class="field">
+              <label for="ecoRadiusKm">Radio búsqueda (km)</label>
+              <input id="ecoRadiusKm" type="number" min="5" max="400" step="5" value="100" />
+            </div>
+
+            <div class="field">
+              <label for="ecoLat">Latitud</label>
+              <input id="ecoLat" type="number" step="0.0001" value="-32.9180" />
+            </div>
+
+            <div class="field">
+              <label for="ecoLng">Longitud</label>
+              <input id="ecoLng" type="number" step="0.0001" value="-60.8120" />
+            </div>
           </div>
 
-          <div class="field">
-            <label for="ecoRoadType">Tipo de trayecto</label>
-            <select id="ecoRoadType">
-              <option value="city">Ciudad / Tránsito urbano</option>
-              <option value="mixed" selected>Mixto (ciudad + ruta)</option>
-              <option value="highway">Ruta / Autopista</option>
-            </select>
+          <div class="eco-actions">
+            <button id="ecoGeoBtn" class="btn btn-outline-info btn-small" type="button">Usar ubicación GPS</button>
+            <button id="ecoSearchBtn" class="btn btn-outline-success btn-small" type="button">Buscar y evaluar llegada</button>
           </div>
-
-          <div class="field">
-            <label for="ecoClimate">Climatización / Aire acondicionado</label>
-            <select id="ecoClimate">
-              <option value="off">Apagado / Ventilación suave</option>
-              <option value="moderate" selected>Moderado (22–23 °C)</option>
-              <option value="high">Intenso (calor o frío extremo)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="ecoDrivingStyle">Estilo de conducción</label>
-            <select id="ecoDrivingStyle">
-              <option value="eco" selected>Eco / Regeneración activa</option>
-              <option value="normal">Normal</option>
-              <option value="sport">Ágil / Aceleraciones frecuentes</option>
-            </select>
-          </div>
+          <p id="ecoStatusMsg" class="eco-status">Listo para consultar puntos cercanos.</p>
         </div>
 
-        <div class="eco-summary">
-          <div class="eco-kpis">
+        <div class="eco-kpis-panel">
+          <div class="eco-kpi-grid">
             <div class="eco-kpi">
-              <span>Consumo estimado</span>
-              <strong id="ecoConsumption">—</strong>
-              <small id="ecoConsumptionDelta"></small>
+              <span>Autonomía restante</span>
+              <strong id="ecoKpiBase">95 km</strong>
+              <small id="ecoKpiVehicle">Vehículo seleccionado</small>
             </div>
             <div class="eco-kpi">
-              <span>Autonomía estimada</span>
-              <strong id="ecoAutonomy">—</strong>
-              <small id="ecoAutonomyDelta"></small>
+              <span>Alcance en Modo Eco</span>
+              <strong id="ecoKpiEco">109,3 km</strong>
+              <small id="ecoKpiBoost">+15% de eficiencia</small>
             </div>
             <div class="eco-kpi">
-              <span>Costo cada 100 km</span>
-              <strong id="ecoCost1
+              <span>Llegada holgada</span>
+              <strong id="ecoKpiSafe">94,3 km</strong>
+              <small id="ecoKpiMargin">Colchón de 15 km</small>
+            </div>
+            <div class="eco-kpi">
+              <span>Puntos en radio</span>
+              <strong id="ecoKpiCount">0</strong>
+              <small id="ecoKpiFactor">Desvío vial x1,20</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ecoStationsList" class="eco-stations-grid"></div>
+    </section>
+
+    <section class="card catalog-card">
+      <div class="catalog-head">
+        <div>
+          <h2>Catálogo de vehículos</h2>
+          <p id="catalogCountLabel" class="muted-label">Base activa...</p>
+        </div>
+        <div class="catalog-controls">
+          <input id="searchInput" type="search" placeholder="Buscar modelo, BEV, PHEV, kWh..." />
+          <div id="filterGroup" class="filter-group" role="group" aria-label="Filtrar por tipo de vehículo">
+            <button type="button" class="filter-btn btn-outline-info active" data-filter="ALL">Todos</button>
+            <button type="button" class="filter-btn btn-outline-info" data-filter="BEV">Eléctricos BEV</button>
+            <button type="button" class="filter-btn btn-outline-warning" data-filter="PHEV">Enchufables PHEV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Vehículo</th>
+              <th>Tipo</th>
+              <th>Batería</th>
+              <th>Autonomía ref.</th>
+              <th>Tope AC / Bat.</th>
+              <th>Ciclos de carga</th>
+              <th>Notas</th>
+            </tr>
+          </thead>
+          <tbody id="catalogBody"></tbody>
+        </table>
+      </div>
+
+      <div id="catalogCards" class="catalog-cards"></div>
+    </section>
+
+    <section id="dudasSection" class="card dudas-card" aria-label="Dudas frecuentes sobre carga">
+      <div class="dudas-head">
+        <div>
+          <h2>Dudas frecuentes</h2>
+          <p id="dudasCountLabel" class="muted-label">Mostrando las últimas consultas (de mayor a menor) • Hacé clic sobre cada título para ver la respuesta</p>
+        </div>
+        <div class="dudas-controls">
+          <input id="dudasSearchInput" type="search" placeholder="Buscar por título (ej: ciclo de carga)..." />
+        </div>
+      </div>
+      <div id="dudasList" class="dudas-list"></div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="js/app.js?v=7.0.0.5"></script>
+</body>
+</html>
