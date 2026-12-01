@@ -1376,48 +1376,43 @@ function extractKwhCandidatesFromBillText(text) {
   let consumedKwh = NaN;
   let totalBill = NaN;
 
-  // 1. Detectar consumo total en kWh (ignorando tramos del cuadro tarifario)
+  // 1. Buscar específicamente "Consumo Total: <número> kWh"
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    const lower = line.toLowerCase();
-
-    if (/cuadro\s*tarifario|vigencia/i.test(lower)) continue;
-
-    const kwhMatch = line.match(/([0-9]{2,5}(?:[.,][0-9]{1,3})?)\s*k\s*w\s*h(?:\b|[^a-z])/i);
-    if (kwhMatch && !/\/\s*k\s*w\s*h|por\s*k\s*w\s*h/i.test(lower)) {
-      const kVal = parseArgentineNumber(kwhMatch[1]);
-      if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000) {
-        if (!Number.isFinite(consumedKwh) || kVal > consumedKwh) {
-          consumedKwh = kVal;
-        }
+    const mConsumoTotal = line.match(/consumo\s*total\s*:?\s*([0-9]{1,5}(?:[.,][0-9]{1,3})?)\s*(?:k\s*w\s*h)?/i);
+    if (mConsumoTotal) {
+      const kVal = parseArgentineNumber(mConsumoTotal[1]);
+      if (Number.isFinite(kVal) && kVal >= 10 && kVal <= 50000) {
+        consumedKwh = kVal;
+        break;
       }
     }
+  }
 
-    if (/\bconsumo\b/i.test(lower) && !/k\s*w\s*h|kwh/i.test(lower)) {
-      const sameLineNums = [...line.matchAll(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/g)];
-      if (sameLineNums.length) {
-        const kVal = parseArgentineNumber(sameLineNums[sameLineNums.length - 1][1]);
-        if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000 && !Number.isFinite(consumedKwh)) {
+  // Respaldo si no aparece "Consumo Total:" en la misma línea
+  if (!Number.isFinite(consumedKwh)) {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const lower = line.toLowerCase();
+      if (/cuadro\s*tarifario|vigencia|evoluci[oó]n/i.test(lower)) continue;
+
+      const kwhMatch = line.match(/([0-9]{2,5}(?:[.,][0-9]{1,3})?)\s*k\s*w\s*h(?:\b|[^a-z])/i);
+      if (kwhMatch && !/\/\s*k\s*w\s*h|por\s*k\s*w\s*h/i.test(lower)) {
+        const kVal = parseArgentineNumber(kwhMatch[1]);
+        if (Number.isFinite(kVal) && kVal >= 10 && kVal <= 50000) {
           consumedKwh = kVal;
-        }
-      } else if (i + 1 < lines.length) {
-        const nextNums = [...lines[i + 1].matchAll(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/g)];
-        if (nextNums.length) {
-          const kVal = parseArgentineNumber(nextNums[nextNums.length - 1][1]);
-          if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000 && !Number.isFinite(consumedKwh)) {
-            consumedKwh = kVal;
-          }
+          break;
         }
       }
     }
   }
 
-  // 2. Detectar importe TOTAL de la factura (soporta espacios/asteriscos entre $ y el número, y líneas separadas)
+  // 2. Buscar específicamente la fila "TOTAL" con el importe total de la factura (ej. "TOTAL ... $**384.575,13")
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const lower = line.toLowerCase();
 
-    if (/recargo|mora|desconexi[oó]n|cuota\s*1|cuota\s*2|vencimiento|consumo\s*total|subtotal/i.test(lower)) continue;
+    if (/recargo|mora|desconexi[oó]n|cuota\s*1|cuota\s*2|vencimiento|consumo\s*total|subtotal|importe\s*total/i.test(lower)) continue;
 
     if (/\btotal\b/i.test(lower)) {
       const windowText = i + 1 < lines.length ? `${line} ${lines[i + 1]}` : line;
@@ -1428,6 +1423,24 @@ function extractKwhCandidatesFromBillText(text) {
           totalBill = val;
         }
       });
+    }
+  }
+
+  // Respaldo si no coincidió sin "importe total"
+  if (!Number.isFinite(totalBill)) {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const lower = line.toLowerCase();
+      if (/recargo|mora|desconexi[oó]n|cuota\s*1|cuota\s*2|vencimiento|consumo\s*total|subtotal/i.test(lower)) continue;
+      if (/\btotal\b/i.test(lower)) {
+        const moneyMatches = [...line.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{2}|[0-9]+,[0-9]{2})/gi)];
+        moneyMatches.forEach(m => {
+          const val = parseArgentineNumber(m[1]);
+          if (Number.isFinite(val) && val > 500 && (!Number.isFinite(totalBill) || val > totalBill)) {
+            totalBill = val;
+          }
+        });
+      }
     }
   }
 
