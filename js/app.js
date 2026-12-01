@@ -1376,10 +1376,10 @@ function extractKwhCandidatesFromBillText(text) {
   let consumedKwh = NaN;
   let totalBill = NaN;
 
-  // 1. Buscar específicamente "Consumo Total: <número> kWh"
+  // 1. Buscar "Consumo Total: <número> kWh" o variante cercana
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    const mConsumoTotal = line.match(/consumo\s*total\s*:?\s*([0-9]{1,5}(?:[.,][0-9]{1,3})?)\s*(?:k\s*w\s*h)?/i);
+    const mConsumoTotal = line.match(/consumo\s*total\s*:?\s*([0-9]{1,5}(?:[.,][0-9]{1,3})?)/i);
     if (mConsumoTotal) {
       const kVal = parseArgentineNumber(mConsumoTotal[1]);
       if (Number.isFinite(kVal) && kVal >= 10 && kVal <= 50000) {
@@ -1389,15 +1389,15 @@ function extractKwhCandidatesFromBillText(text) {
     }
   }
 
-  // Respaldo si no aparece "Consumo Total:" en la misma línea
+  // Respaldo para consumo en kWh si el OCR cortó "Consumo Total:"
   if (!Number.isFinite(consumedKwh)) {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       const lower = line.toLowerCase();
       if (/cuadro\s*tarifario|vigencia|evoluci[oó]n/i.test(lower)) continue;
 
-      const kwhMatch = line.match(/([0-9]{2,5}(?:[.,][0-9]{1,3})?)\s*k\s*w\s*h(?:\b|[^a-z])/i);
-      if (kwhMatch && !/\/\s*k\s*w\s*h|por\s*k\s*w\s*h/i.test(lower)) {
+      const kwhMatch = line.match(/([0-9]{2,5}(?:[.,][0-9]{1,3})?)\s*k\s*[vw]\s*h?/i);
+      if (kwhMatch && !/\/\s*k\s*[vw]\s*h|por\s*k\s*[vw]\s*h/i.test(lower)) {
         const kVal = parseArgentineNumber(kwhMatch[1]);
         if (Number.isFinite(kVal) && kVal >= 10 && kVal <= 50000) {
           consumedKwh = kVal;
@@ -1407,7 +1407,7 @@ function extractKwhCandidatesFromBillText(text) {
     }
   }
 
-  // 2. Buscar específicamente la fila "TOTAL" con el importe total de la factura (ej. "TOTAL ... $**384.575,13")
+  // 2. Buscar fila "TOTAL" con el importe total de la factura
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const lower = line.toLowerCase();
@@ -1416,31 +1416,21 @@ function extractKwhCandidatesFromBillText(text) {
 
     if (/\btotal\b/i.test(lower)) {
       const windowText = i + 1 < lines.length ? `${line} ${lines[i + 1]}` : line;
-      const moneyMatches = [...windowText.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{2}|[0-9]+,[0-9]{2})/gi)];
+      const moneyMatches = [
+        ...windowText.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:[.,][0-9]{3})+(?:[.,][0-9]{1,2})|[0-9]{4,7}(?:[.,][0-9]{1,2})?)/gi)
+      ];
       moneyMatches.forEach(m => {
-        const val = parseArgentineNumber(m[1]);
+        const raw = m[1];
+        let norm = raw;
+        const dotParts = raw.split('.');
+        if (!raw.includes(',') && dotParts.length > 2 && dotParts[dotParts.length - 1].length <= 2) {
+          norm = dotParts.slice(0, -1).join('') + '.' + dotParts[dotParts.length - 1];
+        }
+        const val = parseArgentineNumber(norm);
         if (Number.isFinite(val) && val > 500 && (!Number.isFinite(totalBill) || val > totalBill)) {
           totalBill = val;
         }
       });
-    }
-  }
-
-  // Respaldo si no coincidió sin "importe total"
-  if (!Number.isFinite(totalBill)) {
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const lower = line.toLowerCase();
-      if (/recargo|mora|desconexi[oó]n|cuota\s*1|cuota\s*2|vencimiento|consumo\s*total|subtotal/i.test(lower)) continue;
-      if (/\btotal\b/i.test(lower)) {
-        const moneyMatches = [...line.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{2}|[0-9]+,[0-9]{2})/gi)];
-        moneyMatches.forEach(m => {
-          const val = parseArgentineNumber(m[1]);
-          if (Number.isFinite(val) && val > 500 && (!Number.isFinite(totalBill) || val > totalBill)) {
-            totalBill = val;
-          }
-        });
-      }
     }
   }
 
@@ -1473,6 +1463,40 @@ function renderBillCandidates(found, statusEl, candidatesEl, rawEl, extractedTex
   const roundedVal = Math.round(found[0].value);
   applyDetectedKwhPrice(roundedVal);
   statusEl.textContent = `$ ${roundedVal.toLocaleString('es-AR')} / kWh`;
+}
+
+async function preparePhotoCanvasForOcr(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        const maxWidth = 1800;
+        const scale = img.width > maxWidth ? maxWidth / img.width : (img.width < 1100 ? 1100 / img.width : 1);
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.filter = 'grayscale(100%) contrast(145%) brightness(105%)';
+          ctx.drawImage(img, 0, 0, width, height);
+          ctx.filter = 'none';
+        }
+        URL.revokeObjectURL(url);
+        resolve(canvas);
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        reject(err);
+      }
+    };
+    img.onerror = err => {
+      URL.revokeObjectURL(url);
+      reject(err);
+    };
+    img.src = url;
+  });
 }
 
 async function extractTextFromPdfWithPdfJs(file, onStatus) {
@@ -1603,10 +1627,29 @@ function initBillScanner() {
     statusEl.textContent = 'Leyendo factura...';
 
     try {
-      const ocrText = await runOcrOnSource(file, msg => {
+      let processedSource = file;
+      try {
+        processedSource = await preparePhotoCanvasForOcr(file);
+      } catch (_) {
+        processedSource = file;
+      }
+
+      let ocrText = await runOcrOnSource(processedSource, msg => {
         statusEl.textContent = msg;
       });
-      const found = extractKwhCandidatesFromBillText(ocrText);
+      let found = extractKwhCandidatesFromBillText(ocrText);
+
+      if (!found.length && processedSource !== file) {
+        const fallbackText = await runOcrOnSource(file, msg => {
+          statusEl.textContent = msg;
+        });
+        const fallbackFound = extractKwhCandidatesFromBillText(fallbackText);
+        if (fallbackFound.length) {
+          ocrText = fallbackText;
+          found = fallbackFound;
+        }
+      }
+
       renderBillCandidates(found, statusEl, candidatesEl, rawEl, ocrText);
     } catch (err) {
       console.error('Error escaneando factura:', err);
