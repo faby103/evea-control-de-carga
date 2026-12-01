@@ -1,10 +1,10 @@
 const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
-const DUDAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('Dudas')}`;
-const DUDAS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Dudas')}`;
-const CACHE_KEY = 'evea_vehicles_cache_v6019';
-const DUDAS_CACHE_KEY = 'evea_dudas_cache_v6019';
+const DUDAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Dudas')}`;
+const DUDAS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Dudas')}`;
+const CACHE_KEY = 'evea_vehicles_cache_v6020';
+const DUDAS_CACHE_KEY = 'evea_dudas_cache_v6020';
 const THEME_KEY = 'evea_theme_pref_v60';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
@@ -114,6 +114,11 @@ const FALLBACK_DUDAS = [
     id: 'duda-5',
     pregunta: '¿Puedo cargar con un toma común de 10 A?',
     respuesta: 'Sí, para cargas ocasionales o nocturnas lentas (~2,2 kW), siempre que el tomacorriente y el cableado estén en buen estado y con puesta a tierra. Para uso diario en baterías grandes se recomienda un circuito dedicado de 32 A con protecciones térmicas y disyuntor.'
+  },
+  {
+    id: 'duda-6',
+    pregunta: '¿Las baterías de los autos eléctricos se arruinan rápido?',
+    respuesta: 'No. Están diseñadas para durar muchos años. Como cualquier batería, pierden capacidad gradualmente, pero cuentan con sistemas de gestión que controlan temperatura, carga y funcionamiento.'
   }
 ];
 
@@ -485,7 +490,7 @@ function escapeHtml(str) {
 function normalizeSearchText(str) {
   return String(str || '')
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
 }
@@ -527,9 +532,8 @@ function parseCsvRows(csvText) {
       } else if (ch === ',') {
         row.push(cell);
         cell = '';
-      } else if (ch === '
-') {
-        row.push(cell.replace(/$/, ''));
+      } else if (ch === '\n') {
+        row.push(cell.replace(/\r$/, ''));
         rows.push(row);
         row = [];
         cell = '';
@@ -539,7 +543,7 @@ function parseCsvRows(csvText) {
     }
   }
   if (cell.length > 0 || row.length > 0) {
-    row.push(cell.replace(/$/, ''));
+    row.push(cell.replace(/\r$/, ''));
     rows.push(row);
   }
   return rows;
