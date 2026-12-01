@@ -126,14 +126,14 @@ h1 {
   color: var(--accent);
 }
 
-/* Botones estilo Bootstrap Outline + íconos flat currentColor */
+/* Botones estilo Bootstrap Outline + íconos flat chicos acorde al texto */
 .btn {
   appearance: none;
   -webkit-appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   background-color: transparent;
   border: 1.5px solid var(--border);
   color: var(--text);
@@ -149,16 +149,23 @@ h1 {
 }
 
 .btn-icon {
-  width: 15px;
-  height: 15px;
+  width: 0.88em;
+  height: 0.88em;
+  min-width: 11px;
+  min-height: 11px;
+  max-width: 13px;
+  max-height: 13px;
   flex: 0 0 auto;
   stroke: currentColor;
   display: inline-block;
+  vertical-align: middle;
 }
 
 .btn-small .btn-icon {
-  width: 13px;
-  height: 13px;
+  width: 0.85em;
+  height: 0.85em;
+  max-width: 11px;
+  max-height: 11px;
 }
 
 .btn:focus-visible {
@@ -497,7 +504,7 @@ select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   background-color: transparent;
   border: 1.5px solid var(--bs-info);
   color: var(--bs-info);
@@ -782,7 +789,7 @@ th {
   background: var(--surface-2);
 }
 
-/* Sección Dudas frecuentes — Todos los títulos en box desplegable */
+/* Sección Dudas frecuentes — Ordenadas de mayor a menor */
 .dudas-card {
   margin-top: 18px;
 }
@@ -853,8 +860,8 @@ th {
 
 .duda-chevron {
   flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -863,8 +870,8 @@ th {
 }
 
 .duda-chevron svg {
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
 }
 
 .duda-box[open] .duda-chevron {

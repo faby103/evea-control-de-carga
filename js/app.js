@@ -2,8 +2,9 @@ const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
 const DUDAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('Dudas')}`;
-const CACHE_KEY = 'evea_vehicles_cache_v6018';
-const DUDAS_CACHE_KEY = 'evea_dudas_cache_v6018';
+const DUDAS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Dudas')}`;
+const CACHE_KEY = 'evea_vehicles_cache_v6019';
+const DUDAS_CACHE_KEY = 'evea_dudas_cache_v6019';
 const THEME_KEY = 'evea_theme_pref_v60';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
@@ -13,7 +14,7 @@ const COUNTER_KEY = 'evea-control-carga';
 const WHATSAPP_NUMBER = '5493410000000';
 const INSTAGRAM_URL = 'https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53';
 
-// Íconos flat SVG (heredan el color del texto del botón con currentColor)
+// Íconos flat SVG chicos (0.88em: proporcionales al texto y con stroke="currentColor")
 const ICONS = {
   sun: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>',
   moon: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
@@ -404,7 +405,8 @@ function renderCatalog() {
 async function syncFromGoogleSheets(force = false) {
   elSyncStatus.textContent = 'Fuente: consultando Google Sheets en vivo...';
   try {
-    const res = await fetch(GVIZ_URL, { cache: force ? 'no-store' : 'default' });
+    const cacheBuster = force ? `&_cb=${Date.now()}` : '';
+    const res = await fetch(`${GVIZ_URL}${cacheBuster}`, { cache: 'no-store' });
     const text = await res.text();
     const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
     const data = JSON.parse(jsonStr);
@@ -488,19 +490,77 @@ function normalizeSearchText(str) {
     .trim();
 }
 
+function extractDudaOrderNumber(item, fallbackIndex = 0) {
+  const idStr = String(item && item.id ? item.id : '');
+  const match = idStr.match(/(\d+)/);
+  if (match) return parseInt(match[1], 10);
+  return fallbackIndex + 1;
+}
+
+function sortDudasDescending(list) {
+  return list
+    .map((item, idx) => ({ item, order: extractDudaOrderNumber(item, idx), idx }))
+    .sort((a, b) => (b.order - a.order) || (b.idx - a.idx))
+    .map(entry => entry.item);
+}
+
+function parseCsvRows(csvText) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let inQuotes = false;
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i];
+    const next = csvText[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(cell);
+        cell = '';
+      } else if (ch === '
+') {
+        row.push(cell.replace(/$/, ''));
+        rows.push(row);
+        row = [];
+        cell = '';
+      } else {
+        cell += ch;
+      }
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell.replace(/$/, ''));
+    rows.push(row);
+  }
+  return rows;
+}
+
 function renderDudas() {
   if (!elDudasList) return;
   const rawQuery = (elDudasSearchInput ? elDudasSearchInput.value : '').trim();
   const normQuery = normalizeSearchText(rawQuery);
   const terms = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
 
+  // Siempre ordenadas de mayor a menor (ej: duda-6, duda-5, duda-4...)
+  const orderedDudas = sortDudasDescending(dudas);
+
   let itemsToShow = [];
   if (!terms.length) {
-    // Sin búsqueda: mostrar siempre las 5 últimas preguntas (más recientes primero)
-    itemsToShow = dudas.slice(-5).reverse();
+    // Sin búsqueda: mostrar siempre las 5 últimas de mayor a menor
+    itemsToShow = orderedDudas.slice(0, 5);
   } else {
-    // Con búsqueda: buscar en TODA la base las coincidencias en el título
-    itemsToShow = dudas.filter(item => {
+    // Con búsqueda: buscar en TODA la base las coincidencias en el título (también de mayor a menor)
+    itemsToShow = orderedDudas.filter(item => {
       const normTitle = normalizeSearchText(item.pregunta);
       return terms.every(word => normTitle.includes(word));
     });
@@ -508,9 +568,9 @@ function renderDudas() {
 
   if (elDudasCountLabel) {
     if (!terms.length) {
-      elDudasCountLabel.textContent = `Mostrando las ${itemsToShow.length} últimas de ${dudas.length} consultas (usá el buscador para encontrar cualquier tema)`;
+      elDudasCountLabel.textContent = `Mostrando las ${itemsToShow.length} últimas de ${orderedDudas.length} consultas (ordenadas de mayor a menor)`;
     } else {
-      elDudasCountLabel.textContent = `Resultados para "${rawQuery}": ${itemsToShow.length} coincidencia${itemsToShow.length === 1 ? '' : 's'} en títulos (de ${dudas.length} totales)`;
+      elDudasCountLabel.textContent = `Resultados para "${rawQuery}": ${itemsToShow.length} coincidencia${itemsToShow.length === 1 ? '' : 's'} en títulos (de ${orderedDudas.length} totales)`;
     }
   }
 
@@ -524,7 +584,7 @@ function renderDudas() {
       <summary class="duda-box-title">
         <span class="duda-title-text">${escapeHtml(item.pregunta)}</span>
         <span class="duda-chevron" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </span>
       </summary>
       <div class="duda-box-body">${escapeHtml(item.respuesta)}</div>
@@ -533,8 +593,12 @@ function renderDudas() {
 }
 
 async function syncDudasFromGoogleSheets(force = false) {
+  let parsed = [];
+
+  // 1) Intentar lectura vía GViz JSON (con cache-buster en vivo)
   try {
-    const res = await fetch(DUDAS_GVIZ_URL, { cache: force ? 'no-store' : 'default' });
+    const url = `${DUDAS_GVIZ_URL}&_cb=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
     const text = await res.text();
     const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
     const data = JSON.parse(jsonStr);
@@ -542,38 +606,55 @@ async function syncDudasFromGoogleSheets(force = false) {
     const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
     const rows = data.table.rows || [];
 
-    const parsed = rows.map((r, idx) => {
+    parsed = rows.map((r, idx) => {
+      const cells = r.c || [];
       const obj = {};
-      (r.c || []).forEach((cell, cIdx) => {
+      cells.forEach((cell, cIdx) => {
         const key = cols[cIdx] || `col_${cIdx}`;
         obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
       });
 
-      const id = String(obj.id || `duda-${idx + 1}`).trim();
-      const pregunta = String(obj.pregunta || obj.question || obj.titulo || '').trim();
-      const respuesta = String(obj.respuesta || obj.answer || obj.detalle || '').trim();
+      const id = String(obj.id || (cells[0] && cells[0].v) || `duda-${idx + 1}`).trim();
+      const pregunta = String(obj.pregunta || obj.question || obj.titulo || (cells[1] && cells[1].v) || '').trim();
+      const respuesta = String(obj.respuesta || obj.answer || obj.detalle || (cells[2] && cells[2].v) || '').trim();
       if (!pregunta || !respuesta) return null;
+      if (pregunta.toLowerCase() === 'pregunta' && respuesta.toLowerCase() === 'respuesta') return null;
       return { id, pregunta, respuesta };
     }).filter(Boolean);
+  } catch (_) {}
 
-    if (parsed.length > 0) {
-      dudas = parsed;
-      localStorage.setItem(DUDAS_CACHE_KEY, JSON.stringify({ ts: Date.now(), dudas }));
-    } else {
-      throw new Error('Sin filas válidas en Dudas');
-    }
-  } catch (_) {
+  // 2) Respaldo directo vía CSV público de la pestaña "Dudas" (evita problemas si GViz no detecta encabezados)
+  if (!parsed.length) {
+    try {
+      const csvRes = await fetch(`${DUDAS_CSV_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
+      const csvText = await csvRes.text();
+      const rows = parseCsvRows(csvText);
+      parsed = rows.map((cols, idx) => {
+        const id = String(cols[0] || `duda-${idx + 1}`).trim();
+        const pregunta = String(cols[1] || '').trim();
+        const respuesta = String(cols[2] || '').trim();
+        if (!pregunta || !respuesta) return null;
+        if (pregunta.toLowerCase() === 'pregunta' && respuesta.toLowerCase() === 'respuesta') return null;
+        return { id, pregunta, respuesta };
+      }).filter(Boolean);
+    } catch (_) {}
+  }
+
+  if (parsed.length > 0) {
+    dudas = sortDudasDescending(parsed);
+    localStorage.setItem(DUDAS_CACHE_KEY, JSON.stringify({ ts: Date.now(), dudas }));
+  } else {
     const cachedRaw = localStorage.getItem(DUDAS_CACHE_KEY);
     if (cachedRaw) {
       try {
         const cached = JSON.parse(cachedRaw);
         if (Array.isArray(cached.dudas) && cached.dudas.length) {
-          dudas = cached.dudas;
+          dudas = sortDudasDescending(cached.dudas);
         }
       } catch (__) {}
     }
     if (!dudas.length) {
-      dudas = [...FALLBACK_DUDAS];
+      dudas = sortDudasDescending(FALLBACK_DUDAS);
     }
   }
 
@@ -777,7 +858,7 @@ document.querySelectorAll('[data-filter]').forEach(btn => {
 document.getElementById('syncBtn').addEventListener('click', () => syncFromGoogleSheets(true));
 
 vehicles = sortVehiclesAlphabetically(FALLBACK_VEHICLES);
-dudas = [...FALLBACK_DUDAS];
+dudas = sortDudasDescending(FALLBACK_DUDAS);
 populateVehicleSelect();
 calculate();
 renderCatalog();
