@@ -89,6 +89,39 @@ const FALLBACK_VEHICLES = [
 const AUTONOMY_BY_ID = Object.fromEntries(FALLBACK_VEHICLES.map(v => [v.id, v.autonomy]));
 const CYCLES_BY_ID = Object.fromEntries(FALLBACK_VEHICLES.map(v => [v.id, v.chargeCycles]));
 
+const KWH100_BY_ID = {
+  'byd-dolphin-mini': 10.74,
+  'byd-yuan-pro': 11.87,
+  'chevrolet-spark-euv': 11.67,
+  'jmev-easy3': 9.16,
+  'arcfox-t1': 10.44,
+  'arcfox-s5': 12.5,
+  'arcfox-t5': 12.5,
+  'gac-aion-ut': 12.0,
+  'dongfeng-box': 12.44,
+  'geely-ex5': 14.0,
+  'byd-atto-2': 20.33,
+  'byd-song-pro': 18.3,
+  'chevrolet-captiva-phev': 21.58,
+  'changan-cs55-plus-phev': 18.4,
+  'jetour-t1-phev': 20.54,
+  'byd-shark': 29.58,
+  'byd-seal-u-dmi': 22.88,
+  'chery-tiggo-7-phev': 21.41,
+  'chery-arrizo-8-phev': 17.81,
+  'jac-js6-phev': 21.6,
+  'leapmotor-b10-phev': 17.9,
+  'leapmotor-c10-phev': 19.59,
+  'baic-bj30-phev': 20.0,
+  'baic-bj40-phev': 21.58,
+  'smart-1-bev': 15.0,
+  'dfsk-e5-plus-phev': 18.56,
+  'ds7-e-tense-phev': 22.54,
+  'renault-megane-e-tech-bev': 13.33,
+  'tesla-model-3-performance': 13.84,
+  'tesla-model-y-performance': 13.62
+};
+
 const FALLBACK_DUDAS = [
   {
     id: 'duda-1',
@@ -223,6 +256,18 @@ function resolveChargeCycles(rowObj) {
   if (rowObj.id && CYCLES_BY_ID[rowObj.id]) return CYCLES_BY_ID[rowObj.id];
   const type = String(rowObj.type || 'BEV').toUpperCase();
   return type === 'PHEV' ? 3000 : 2500;
+}
+
+function resolveKwhPer100(rowObj, cap, autonomy) {
+  for (const key of ['kwhper100', 'kwh_100km', 'kwh100', 'consumo', 'consumo100', 'consumption']) {
+    if (rowObj[key] !== undefined && rowObj[key] !== null && rowObj[key] !== '') {
+      const n = parseNum(rowObj[key]);
+      if (!isNaN(n) && n > 0) return Number(n.toFixed(2));
+    }
+  }
+  if (rowObj.id && KWH100_BY_ID[rowObj.id]) return Number(KWH100_BY_ID[rowObj.id]);
+  if (cap > 0 && autonomy > 0) return Number(((cap / autonomy) * 100).toFixed(2));
+  return 12.0;
 }
 
 function fmtNum(n, dec = 1) {
@@ -445,7 +490,8 @@ async function syncFromGoogleSheets(force = false) {
       const autonomy = resolveAutonomy({ ...obj, id, name, type, cap, notes });
       const chargeCycles = resolveChargeCycles({ ...obj, id, name, type, cap, notes });
 
-      return { id, name, type, cap, autonomy, maxAcKw, maxBattKw, chargeCycles, notes, imageUrl };
+      const kwhPer100 = resolveKwhPer100({ ...obj, id, name, type, cap, notes }, cap, autonomy);
+      return { id, name, type, cap, autonomy, maxAcKw, maxBattKw, chargeCycles, kwhPer100, notes, imageUrl };
     }).filter(Boolean);
 
     if (parsed.length > 0) {
@@ -474,6 +520,7 @@ async function syncFromGoogleSheets(force = false) {
   }
 
   populateVehicleSelect();
+  syncEcoConsumptionWithVehicle();
   calculate();
   renderCatalog();
   await syncDudasFromGoogleSheets(force);
@@ -1004,16 +1051,32 @@ function haversineStraightKm(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function syncEcoConsumptionWithVehicle() {
+  const selectedVehicle = vehicles.find(v => v.id === elVehicleSelect?.value) || vehicles[0];
+  const consInput = document.getElementById('ecoConsumption100');
+  if (selectedVehicle && consInput) {
+    const val = selectedVehicle.kwhPer100 || resolveKwhPer100(selectedVehicle, selectedVehicle.cap, selectedVehicle.autonomy);
+    consInput.value = Number(val).toFixed(1);
+  }
+}
+
 function getEcoState() {
-  const selectedVehicle = vehicles.find(v => v.id === elVehicleSelect.value) || vehicles[0];
+  const selectedVehicle = vehicles.find(v => v.id === elVehicleSelect?.value) || vehicles[0];
   const baseKm = Math.max(0, parseFloat(document.getElementById('ecoRemainingKm')?.value) || 0);
+  const consInput = document.getElementById('ecoConsumption100');
+  const defaultCons = selectedVehicle ? (selectedVehicle.kwhPer100 || resolveKwhPer100(selectedVehicle, selectedVehicle.cap, selectedVehicle.autonomy)) : 12.0;
+  const consumption100 = Math.max(0.5, parseFloat(consInput?.value) || defaultCons);
   const boostPct = Math.max(0, parseFloat(document.getElementById('ecoBoostPct')?.value) || 0);
   const reserveKm = Math.max(0, parseFloat(document.getElementById('ecoReserveKm')?.value) || 0);
   const roadFactor = Math.max(1.0, parseFloat(document.getElementById('ecoRoadFactor')?.value) || 1.2);
   const radiusKm = Math.max(1, parseFloat(document.getElementById('ecoRadiusKm')?.value) || 100);
 
-  const ecoKm = baseKm * (1 + boostPct / 100);
+  const ecoFactor = 1 + boostPct / 100;
+  const ecoKm = baseKm * ecoFactor;
   const safeKm = Math.max(0, ecoKm - reserveKm);
+  const ecoConsumption100 = consumption100 / ecoFactor;
+  const availableKwh = (ecoKm * ecoConsumption100) / 100;
+  const safeKwh = (safeKm * ecoConsumption100) / 100;
 
   const elBase = document.getElementById('ecoKpiBase');
   const elVeh = document.getElementById('ecoKpiVehicle');
@@ -1144,7 +1207,7 @@ async function fetchOsmPoints(lat, lng, radiusKm) {
 }
 
 function renderEcoStations(allPoints, lat, lng) {
-  const { ecoKm, safeKm, roadFactor, radiusKm } = getEcoState();
+  const { selectedVehicle, ecoKm, safeKm, ecoConsumption100, roadFactor, radiusKm } = getEcoState();
   const listEl = document.getElementById('ecoStationsList');
   const countEl = document.getElementById('ecoKpiCount');
 
@@ -1184,6 +1247,7 @@ function renderEcoStations(allPoints, lat, lng) {
           <strong>${escapeHtml(p.nombre)}</strong>
           <span class="eco-badge ${badgeClass}">${badgeText}</span>
         </div>
+        <div class="eco-meta">Auto: <strong>${escapeHtml(selectedVehicle ? selectedVehicle.name : 'Vehículo')}</strong> • Consumo Eco est.: <strong>${fmtNum(ecoConsumption100, 1)} kWh/100 km</strong> • Energía est.: <strong>${fmtNum((p.roadKm * ecoConsumption100) / 100, 1)} kWh</strong></div>
         <div class="eco-meta">Distancia vial est.: <strong>${fmtNum(p.roadKm, 1)} km</strong> (línea recta: ${fmtNum(p.straightKm, 1)} km)</div>
         <div class="eco-meta">Potencia / Conector: ${p.kw ? fmtNum(p.kw, 1) + ' kW' : '—'} • ${escapeHtml(p.conector)}</div>
         <div class="eco-meta">Horario: ${escapeHtml(p.horario)} • Fuente: ${escapeHtml(p.fuente)}</div>
@@ -1247,11 +1311,11 @@ document.getElementById('ecoGeoBtn')?.addEventListener('click', () => {
   );
 });
 
-['ecoRemainingKm', 'ecoBoostPct', 'ecoReserveKm', 'ecoRoadFactor', 'ecoRadiusKm', 'ecoLat', 'ecoLng', 'vehicleSelect'].forEach(id => {
+['ecoRemainingKm', 'ecoConsumption100', 'ecoBoostPct', 'ecoReserveKm', 'ecoRoadFactor', 'ecoRadiusKm', 'ecoLat', 'ecoLng', 'vehicleSelect'].forEach(id => {
   const el = document.getElementById(id);
   if (el) {
-    el.addEventListener('input', () => getEcoState());
-    el.addEventListener('change', () => getEcoState());
+    el.addEventListener('input', () => { if (id === 'vehicleSelect') syncEcoConsumptionWithVehicle(); getEcoState(); });
+    el.addEventListener('change', () => { if (id === 'vehicleSelect') syncEcoConsumptionWithVehicle(); getEcoState(); });
   }
 });
 
