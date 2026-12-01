@@ -1,1324 +1,204 @@
-const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
-const SHEET_GID = '2079314614';
-const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
-const DUDAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Dudas')}`;
-const DUDAS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Dudas')}`;
-const CACHE_KEY = 'evea_vehicles_cache_v7000';
-const DUDAS_CACHE_KEY = 'evea_dudas_cache_v7000';
-const THEME_KEY = 'evea_theme_pref_v60';
-
-// Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
-const DRIVE_COUNTER_API_URL = 'https://script.google.com/macros/s/AKfycbxbTEUnkR_wLzDGz3ST3KUcoWkaw9rmK14N9eZzPNJ2ORbz5LtbkAjOK51yQsjyIUjcjA/exec';
-const COUNTER_KEY = 'evea-control-carga';
-
-const WHATSAPP_NUMBER = '5493410000000';
-const INSTAGRAM_URL = 'https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53';
-
-// Íconos flat SVG chicos (0.88em: proporcionales al texto y con stroke="currentColor")
-const ICONS = {
-  sun: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>',
-  moon: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-  pause: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
-  play: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
-  grid: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
-  bolt: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-  plug: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8z"/></svg>'
-};
-
-const FLYERS = [
-  {
-    id: 'ad-sponsor',
-    img: 'images/0001.jpeg',
-    title: '¿Querés publicitar en EVEA?',
-    desc: 'Mostrá tu marca, cargadores, seguros o concesionaria frente a conductores EV y PHEV.',
-    ctaText: 'Consultar por WhatsApp',
-    ctaType: 'wa',
-    href: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola! Vi el espacio de publicidad en EVEA Control de Carga y quiero consultar tarifas y disponibilidad.')}`
-  },
-  {
-    id: 'ig-promo',
-    img: 'images/0002.jpeg',
-    title: 'Seguí @evea.movilidad en Instagram',
-    desc: 'Novedades de autos eléctricos e híbridos enchufables, pruebas y contenido diario.',
-    ctaText: 'Ir a Instagram',
-    ctaType: 'ig',
-    href: INSTAGRAM_URL
-  },
-  {
-    id: 'ad-chargers',
-    img: 'images/0001.jpeg',
-    title: 'Wallboxes y cargadores domiciliarios',
-    desc: 'Espacio ideal para marcas de cargadores de 3.5 kW a 7.4 kW y tableros de protección.',
-    ctaText: 'Reservar espacio',
-    ctaType: 'primary',
-    href: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola! Me interesa publicitar cargadores / soluciones EV en EVEA.')}`
+ async function extractTextFromPdfWithPdfJs(file, onStatus) {
+  const pdfjsLib = window.pdfjsLib || (typeof pdfjsLib !== 'undefined' ? pdfjsLib : null);
+  if (!pdfjsLib || typeof pdfjsLib.getDocument !== 'function') {
+    return { text: '', canvases: [] };
   }
-];
 
-const FALLBACK_VEHICLES = [
-  { id: 'byd-dolphin-mini', name: 'BYD Dolphin Mini', type: 'BEV', cap: 30.08, autonomy: 280, maxAcKw: 7.0, maxBattKw: 6.6, chargeCycles: 3500, imageUrl: '', notes: 'Líder BEV en Argentina (versión GS 43,2 kWh; AC doméstico monofásico habitual hasta ~6,6-7 kW)' },
-  { id: 'byd-yuan-pro', name: 'BYD Yuan Pro', type: 'BEV', cap: 45.12, autonomy: 380, maxAcKw: 7.0, maxBattKw: 6.6, chargeCycles: 3500, imageUrl: '', notes: 'Top BEV Argentina; admitiría hasta ~7 kW en AC' },
-  { id: 'chevrolet-spark-euv', name: 'Chevrolet Spark EUV', type: 'BEV', cap: 42.0, autonomy: 360, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top BEV Argentina; cargador AC de referencia ~6,6 kW' },
-  { id: 'jmev-easy3', name: 'JMEV Easy 3', type: 'BEV', cap: 30.24, autonomy: 330, maxAcKw: 3.2, maxBattKw: 3.0, chargeCycles: 2500, imageUrl: '', notes: 'Tope real en batería ~3,0 kW' },
-  { id: 'arcfox-t1', name: 'Arcfox T1', type: 'BEV', cap: 33.4, autonomy: 320, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top BEV Argentina; verificar ficha AC exacta según versión' },
-  { id: 'arcfox-s5', name: 'Arcfox S5', type: 'BEV', cap: 65.0, autonomy: 520, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 2500, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
-  { id: 'arcfox-t5', name: 'Arcfox T5', type: 'BEV', cap: 65.0, autonomy: 520, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 2500, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
-  { id: 'gac-aion-ut', name: 'GAC Aion UT Premium', type: 'BEV', cap: 60.0, autonomy: 500, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 3500, imageUrl: '', notes: 'Batería 60 kWh; aprovecha carga monofásica hasta ~7,0 kW (32 A)' },
-  { id: 'dongfeng-box', name: 'Dongfeng Box', type: 'BEV', cap: 42.3, autonomy: 340, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
-  { id: 'geely-ex5', name: 'Geely EX5', type: 'BEV', cap: 60.22, autonomy: 430, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 3500, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
-  { id: 'byd-atto-2', name: 'BYD Atto 2 PHEV', type: 'PHEV', cap: 18.3, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Líder PHEV Argentina; batería chica de híbrido enchufable, ajustar kWh y kW exactos' },
-  { id: 'byd-song-pro', name: 'BYD Song Pro DM-i', type: 'PHEV', cap: 18.3, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC de la versión comercializada' },
-  { id: 'chevrolet-captiva-phev', name: 'Chevrolet Captiva PHEV', type: 'PHEV', cap: 20.5, autonomy: 95, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
-  { id: 'changan-cs55-plus-phev', name: 'Changan CS55 Plus PHEV', type: 'PHEV', cap: 18.4, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
-  { id: 'jetour-t1-phev', name: 'Jetour T1 PHEV', type: 'PHEV', cap: 26.7, autonomy: 130, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
-  { id: 'byd-shark', name: 'BYD Shark', type: 'PHEV', cap: 29.58, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Pickup PHEV top en Argentina; ajustar tope AC según ficha oficial' },
-  { id: 'byd-seal-u-dmi', name: 'BYD Seal U DM-i', type: 'PHEV', cap: 18.3, autonomy: 80, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según versión' },
-  { id: 'chery-tiggo-7-phev', name: 'Chery Tiggo 7 PHEV', type: 'PHEV', cap: 19.27, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 2000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
-  { id: 'chery-arrizo-8-phev', name: 'Chery Arrizo 8 PHEV', type: 'PHEV', cap: 18.7, autonomy: 105, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 2000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
-  { id: 'jac-js6-phev', name: 'JAC JS6 PHEV', type: 'PHEV', cap: 21.6, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
-  { id: 'leapmotor-b10-phev', name: 'Leapmotor B10 REEV (PHEV)', type: 'PHEV', cap: 18.8, autonomy: 105, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Híbrido enchufable de autonomía extendida (EREV/REEV); batería LFP 18,8 kWh y carga AC hasta ~6,6 kW' },
-  { id: 'leapmotor-c10-phev', name: 'Leapmotor C10 REEV (PHEV)', type: 'PHEV', cap: 28.4, autonomy: 145, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Híbrido enchufable de autonomía extendida (REEV); batería LFP 28,4 kWh y carga AC OBC hasta 6,6 kW' },
-  { id: 'baic-bj30-phev', name: 'BAIC BJ30 Híbrido / Enchufable', type: 'PHEV', cap: 18.0, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 1800, imageUrl: '', notes: 'SUV enchufable/híbrido de referencia; ajustar capacidad kWh y tope AC según ficha técnica local' },
-  { id: 'baic-bj40-phev', name: 'BAIC BJ40 Enchufable', type: 'PHEV', cap: 20.5, autonomy: 95, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 1800, imageUrl: '', notes: 'Todoterreno enchufable de referencia; ajustar capacidad kWh y tope AC según ficha técnica local' },
-  { id: 'smart-1-bev', name: 'Smart #1 Eléctrico (BEV)', type: 'BEV', cap: 66.0, autonomy: 440, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 2000, imageUrl: '', notes: 'SUV compacto 100% eléctrico de referencia (batería ~66 kWh; carga AC monofásica hasta ~7,4 kW según versión)' },
-  { id: 'dfsk-e5-plus-phev', name: 'DFSK E5 Plus (PHEV)', type: 'PHEV', cap: 18.0, autonomy: 97, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'SUV PHEV 7 plazas; batería LiFePO4 ~18 kWh, hasta 97 km WLTC eléctrico y carga AC hasta 6,6 kW' },
-  { id: 'ds7-e-tense-phev', name: 'DS 7 E-Tense (PHEV)', type: 'PHEV', cap: 14.2, autonomy: 63, maxAcKw: 7.4, maxBattKw: 7.4, chargeCycles: 1500, imageUrl: '', notes: 'SUV PHEV 4x4 300 CV; batería 14,2 kWh, hasta 63 km WLTP eléctrico y cargador AC hasta 7,4 kW (32 A)' },
-  { id: 'renault-megane-e-tech-bev', name: 'Renault Megane E-Tech (BEV)', type: 'BEV', cap: 60.0, autonomy: 450, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 1800, imageUrl: '', notes: '100% eléctrico (220 CV, 450 km WLTP); batería 60 kWh, carga AC hasta 7,4 kW y rápida DC hasta 130 kW' }
-];
-
-const AUTONOMY_BY_ID = Object.fromEntries(FALLBACK_VEHICLES.map(v => [v.id, v.autonomy]));
-const CYCLES_BY_ID = Object.fromEntries(FALLBACK_VEHICLES.map(v => [v.id, v.chargeCycles]));
-
-const KWH100_BY_ID = {
-  'byd-dolphin-mini': 10.74,
-  'byd-yuan-pro': 11.87,
-  'chevrolet-spark-euv': 11.67,
-  'jmev-easy3': 9.16,
-  'arcfox-t1': 10.44,
-  'arcfox-s5': 12.5,
-  'arcfox-t5': 12.5,
-  'gac-aion-ut': 12.0,
-  'dongfeng-box': 12.44,
-  'geely-ex5': 14.0,
-  'byd-atto-2': 20.33,
-  'byd-song-pro': 18.3,
-  'chevrolet-captiva-phev': 21.58,
-  'changan-cs55-plus-phev': 18.4,
-  'jetour-t1-phev': 20.54,
-  'byd-shark': 29.58,
-  'byd-seal-u-dmi': 22.88,
-  'chery-tiggo-7-phev': 21.41,
-  'chery-arrizo-8-phev': 17.81,
-  'jac-js6-phev': 21.6,
-  'leapmotor-b10-phev': 17.9,
-  'leapmotor-c10-phev': 19.59,
-  'baic-bj30-phev': 20.0,
-  'baic-bj40-phev': 21.58,
-  'smart-1-bev': 15.0,
-  'dfsk-e5-plus-phev': 18.56,
-  'ds7-e-tense-phev': 22.54,
-  'renault-megane-e-tech-bev': 13.33,
-  'tesla-model-3-performance': 13.84,
-  'tesla-model-y-performance': 13.62
-};
-
-const FALLBACK_DUDAS = [
-  {
-    id: 'duda-1',
-    pregunta: '¿Qué significa un ciclo de carga en la batería?',
-    respuesta: 'Un ciclo equivale a utilizar y recargar el 100 % de la capacidad total de la batería, aunque sea en cargas parciales (por ejemplo, dos cargas del 50 % suman 1 ciclo). Al cumplir los ciclos estimados, la batería suele conservar alrededor del 70–80 % de su salud original.'
-  },
-  {
-    id: 'duda-2',
-    pregunta: '¿Conviene cargar todos los días al 80 % o al 100 %?',
-    respuesta: 'Para uso diario se recomienda cargar hasta el 80 % para reducir el estrés químico y prolongar la vida útil. En baterías LFP (como BYD Blade o Aion) conviene hacer una carga completa al 100 % una vez por semana o cada 15 días para calibrar el BMS.'
-  },
-  {
-    id: 'duda-3',
-    pregunta: '¿Por qué el auto carga a menos potencia que mi cargador de 7,4 kW (32 A)?',
-    respuesta: 'La velocidad real la define el valor más bajo entre el cargador de pared, el cargador interno del auto (OBC en AC) y el límite que admite la batería según temperatura y porcentaje de carga.'
-  },
-  {
-    id: 'duda-4',
-    pregunta: '¿Por qué la energía tomada de la red es mayor que los kWh que entran a la batería?',
-    respuesta: 'Durante la conversión de corriente alterna (220 V AC) a corriente continua (DC) y la gestión térmica del vehículo se pierde aproximadamente un 10 % de energía, por eso la calculadora estima ~90 % de eficiencia.'
-  },
-  {
-    id: 'duda-5',
-    pregunta: '¿Puedo cargar con un toma común de 10 A?',
-    respuesta: 'Sí, para cargas ocasionales o nocturnas lentas (~2,2 kW), siempre que el tomacorriente y el cableado estén en buen estado y con puesta a tierra. Para uso diario en baterías grandes se recomienda un circuito dedicado de 32 A con protecciones térmicas y disyuntor.'
-  },
-  {
-    id: 'duda-6',
-    pregunta: '¿Las baterías de los autos eléctricos se arruinan rápido?',
-    respuesta: 'No. Están diseñadas para durar muchos años. Como cualquier batería, pierden capacidad gradualmente, pero cuentan con sistemas de gestión que controlan temperatura, carga y funcionamiento.'
+  if (pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   }
-];
 
-const DEFAULT_VEHICLE_IMAGE = 'images/citycar.jpeg';
+  const arrayBuffer = await file.arrayBuffer();
+  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+  const pdfDoc = await loadingTask.promise;
+  const maxPages = Math.min(pdfDoc.numPages || 1, 5);
+  const pageTexts = [];
+  const canvases = [];
 
-function normalizeVehicleImageUrl(rawUrl) {
-  const clean = String(rawUrl || '').trim();
-  if (!clean) return DEFAULT_VEHICLE_IMAGE;
+  for (let p = 1; p <= maxPages; p++) {
+    if (onStatus) onStatus(`Leyendo PDF (página ${p} de ${maxPages})...`);
+    const page = await pdfDoc.getPage(p);
+    const textContent = await page.getTextContent();
+    const items = Array.isArray(textContent.items) ? textContent.items : [];
 
-  const driveMatch =
-    clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
-    clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (clean.includes('drive.google.com') && driveMatch) {
-    return `https://lh3.googleusercontent.com/d/${driveMatch[1]}=w1200`;
-  }
-  return clean;
-}
+    const linesMap = new Map();
+    items.forEach(item => {
+      const str = String(item.str || '').trim();
+      if (!str) return;
+      const tr = item.transform || [1, 0, 0, 1, 0, 0];
+      const yKey = Math.round(tr[5] / 4) * 4;
+      if (!linesMap.has(yKey)) linesMap.set(yKey, []);
+      linesMap.get(yKey).push({ x: tr[4], str });
+    });
 
-let vehicles = [];
-let dudas = [];
-let currentFilter = 'ALL';
+    const sortedY = [...linesMap.keys()].sort((a, b) => b - a);
+    const pageLines = sortedY.map(y =>
+      linesMap.get(y)
+        .sort((a, b) => a.x - b.x)
+        .map(part => part.str)
+        .join(' ')
+    );
+    pageTexts.push(pageLines.join('\n'));
 
-const elVehicleSelect = document.getElementById('vehicleSelect');
-const elSocStart = document.getElementById('socStart');
-const elSocEnd = document.getElementById('socEnd');
-const elKwhPrice = document.getElementById('kwhPrice');
-const elAmpsSelect = document.getElementById('ampsSelect');
-const elSpecBanner = document.getElementById('vehicleSpecBanner');
-const elCatalogBody = document.getElementById('catalogBody');
-const elCatalogCards = document.getElementById('catalogCards');
-const elCatalogCountLabel = document.getElementById('catalogCountLabel');
-const elSyncStatus = document.getElementById('syncStatus');
-const elSearchInput = document.getElementById('searchInput');
-const elThemeToggle = document.getElementById('themeToggle');
-const elPromoCard = document.getElementById('promoCard');
-const elPromoToggle = document.getElementById('promoToggle');
-const elPromoTrack = document.getElementById('promoTrack');
-const elDudasList = document.getElementById('dudasList');
-const elDudasSearchInput = document.getElementById('dudasSearchInput');
-const elDudasCountLabel = document.getElementById('dudasCountLabel');
-const elDudasJumpBtn = document.getElementById('dudasJumpBtn');
-
-function sortVehiclesAlphabetically(list) {
-  return [...list].sort((a, b) =>
-    String(a.name || '').localeCompare(String(b.name || ''), 'es', { sensitivity: 'base' })
-  );
-}
-
-function applyTheme(theme) {
-  const mode = theme === 'light' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', mode);
-  localStorage.setItem(THEME_KEY, mode);
-  elThemeToggle.innerHTML = mode === 'dark'
-    ? `${ICONS.sun}<span>Tema claro</span>`
-    : `${ICONS.moon}<span>Tema oscuro</span>`;
-}
-
-function renderFlyers() {
-  const loopList = [...FLYERS, ...FLYERS];
-  elPromoTrack.innerHTML = loopList.map(item => `
-    <article class="flyer-slide">
-      <img src="${item.img}" alt="${item.title || 'Flyer EVEA'}" loading="lazy" />
-    </article>
-  `).join('');
-}
-
-function parseNum(val) {
-  if (val === null || val === undefined || val === '') return NaN;
-  if (typeof val === 'number') return val;
-  const cleaned = String(val).replace(/[^0-9.,-]/g, '').replace(',', '.');
-  return parseFloat(cleaned);
-}
-
-function extractAutonomyFromNotes(notes) {
-  if (!notes) return null;
-  const match = String(notes).match(/(\d{2,3})\s*km/i);
-  return match ? parseInt(match[1], 10) : null;
-}
-
-function resolveAutonomy(rowObj) {
-  for (const key of ['autonomy', 'autonomia', 'km', 'range', 'wltp', 'nedc']) {
-    if (rowObj[key] !== undefined && rowObj[key] !== null && rowObj[key] !== '') {
-      const n = parseNum(rowObj[key]);
-      if (!isNaN(n) && n > 0) return Math.round(n);
+    const viewport = page.getViewport({ scale: 1.8 });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      canvases.push(canvas);
     }
   }
-  const fromNotes = extractAutonomyFromNotes(rowObj.notes);
-  if (fromNotes) return fromNotes;
-  if (rowObj.id && AUTONOMY_BY_ID[rowObj.id]) return AUTONOMY_BY_ID[rowObj.id];
-  const cap = parseNum(rowObj.cap) || 0;
-  const type = String(rowObj.type || 'BEV').toUpperCase();
-  return type === 'PHEV' ? Math.round(cap * 5.0) : Math.round(cap * 7.5);
+
+  return {
+    text: pageTexts.join('\n').trim(),
+    canvases
+  };
 }
 
-function resolveChargeCycles(rowObj) {
-  for (const key of ['chargecycles', 'ciclos', 'ciclosdecarga', 'ciclos_carga', 'cycles']) {
-    if (rowObj[key] !== undefined && rowObj[key] !== null && rowObj[key] !== '') {
-      const n = parseNum(rowObj[key]);
-      if (!isNaN(n) && n > 0) return Math.round(n);
-    }
+async function runOcrOnSource(source, onStatus) {
+  if (typeof Tesseract === 'undefined') {
+    throw new Error('No se pudo cargar Tesseract.js en el navegador.');
   }
-  if (rowObj.id && CYCLES_BY_ID[rowObj.id]) return CYCLES_BY_ID[rowObj.id];
-  const type = String(rowObj.type || 'BEV').toUpperCase();
-  return type === 'PHEV' ? 3000 : 2500;
-}
 
-function resolveKwhPer100(rowObj, cap, autonomy) {
-  for (const key of ['kwhper100', 'kwh_100km', 'kwh100', 'consumo', 'consumo100', 'consumption']) {
-    if (rowObj[key] !== undefined && rowObj[key] !== null && rowObj[key] !== '') {
-      const n = parseNum(rowObj[key]);
-      if (!isNaN(n) && n > 0) return Number(n.toFixed(2));
-    }
-  }
-  if (rowObj.id && KWH100_BY_ID[rowObj.id]) return Number(KWH100_BY_ID[rowObj.id]);
-  if (cap > 0 && autonomy > 0) return Number(((cap / autonomy) * 100).toFixed(2));
-  return 12.0;
-}
-
-function fmtNum(n, dec = 1) {
-  return Number(n).toLocaleString('es-AR', {
-    minimumFractionDigits: dec,
-    maximumFractionDigits: dec
-  });
-}
-
-function populateVehicleSelect() {
-  const prevId = elVehicleSelect.value;
-  elVehicleSelect.innerHTML = '';
-
-  const sorted = sortVehiclesAlphabetically(vehicles);
-  const bevGroup = document.createElement('optgroup');
-  bevGroup.label = '100% Eléctricos (BEV)';
-  const phevGroup = document.createElement('optgroup');
-  phevGroup.label = 'Híbridos Enchufables (PHEV)';
-
-  sorted.forEach(v => {
-    const opt = document.createElement('option');
-    opt.value = v.id;
-    const autTxt = v.autonomy ? ` • ~${v.autonomy} km` : '';
-    opt.textContent = `${v.name} (${fmtNum(v.cap, 1)} kWh${autTxt})`;
-    if (v.type === 'PHEV') phevGroup.appendChild(opt);
-    else bevGroup.appendChild(opt);
-  });
-
-  if (bevGroup.children.length) elVehicleSelect.appendChild(bevGroup);
-  if (phevGroup.children.length) elVehicleSelect.appendChild(phevGroup);
-
-  if (prevId && sorted.some(v => v.id === prevId)) {
-    elVehicleSelect.value = prevId;
-  } else if (sorted.some(v => v.id === 'gac-aion-ut')) {
-    elVehicleSelect.value = 'gac-aion-ut';
-  }
-}
-
-function calculate() {
-  const v = vehicles.find(item => item.id === elVehicleSelect.value) || vehicles[0];
-  if (!v) return;
-
-  let start = Math.max(0, Math.min(99, parseFloat(elSocStart.value) || 0));
-  let end = Math.max(1, Math.min(100, parseFloat(elSocEnd.value) || 0));
-  if (end <= start) end = Math.min(100, start + 1);
-
-  const price = Math.max(0, parseFloat(elKwhPrice.value) || 0);
-  const amps = parseFloat(elAmpsSelect.value) || 32;
-  const chargerKw = (amps * 220) / 1000;
-
-  const deltaPct = (end - start) / 100;
-  const netKwh = v.cap * deltaPct;
-  const gridKwh = netKwh / 0.90;
-  const cost = gridKwh * price;
-
-  const effectiveKw = Math.min(chargerKw, v.maxAcKw || chargerKw, v.maxBattKw || chargerKw);
-  const hours = effectiveKw > 0 ? (netKwh / effectiveKw) : 0;
-  const totalMins = Math.round(hours * 60);
-  const hh = Math.floor(totalMins / 60);
-  const mm = totalMins % 60;
-
-  const baseAutonomy = v.autonomy || 0;
-  const gainedKm = Math.round(baseAutonomy * deltaPct);
-  const cyclesVal = resolveChargeCycles(v);
-
-  const cardImgEl = document.getElementById('vehicleCardImg');
-  const cardTypeEl = document.getElementById('vehicleCardType');
-  const cardNotesEl = document.getElementById('vehicleCardNotes');
-
-  if (cardImgEl) {
-    const targetImg = normalizeVehicleImageUrl(v.imageUrl);
-    cardImgEl.onerror = () => {
-      if (cardImgEl.getAttribute('src') !== DEFAULT_VEHICLE_IMAGE) {
-        cardImgEl.src = DEFAULT_VEHICLE_IMAGE;
+  const worker = await Tesseract.createWorker('spa', 1, {
+    logger: m => {
+      if (m.status === 'recognizing text' && typeof m.progress === 'number' && onStatus) {
+        onStatus(`Analizando factura con OCR... ${Math.round(m.progress * 100)}%`);
       }
-    };
-    cardImgEl.src = targetImg;
-    cardImgEl.alt = v.name || 'Vehículo eléctrico';
-  }
-  if (cardTypeEl) cardTypeEl.textContent = v.type || 'BEV';
-  if (cardNotesEl) cardNotesEl.textContent = v.notes || '';
+    }
+  });
 
-  elSpecBanner.innerHTML = `
-    <span><strong>${v.name}</strong> (${v.type})</span>
-    <span>Batería: <strong>${fmtNum(v.cap, 2)} kWh</strong></span>
-    <span>Autonomía ref.: <strong>${baseAutonomy ? baseAutonomy + ' km' : '—'}</strong></span>
-    <span>Tope AC / Bat.: <strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></span>
-    <span>Ciclos de carga: <strong>~${cyclesVal.toLocaleString('es-AR')} ciclos</strong></span>
-  `;
-
-  document.getElementById('resGridKwh').textContent = `${fmtNum(gridKwh, 1)} kWh`;
-  document.getElementById('resNetKwh').textContent = `${fmtNum(netKwh, 1)} kWh netos a batería`;
-
-  document.getElementById('resCost').textContent = `$ ${Math.round(cost).toLocaleString('es-AR')}`;
-  document.getElementById('resCostPerKm').textContent = gainedKm > 0
-    ? `~$ ${fmtNum(cost / gainedKm, 1)} por km cargado`
-    : 'Tarifa aplicada';
-
-  document.getElementById('resTime').textContent = hh > 0 ? `${hh} h ${mm} min` : `${mm} min`;
-  document.getElementById('resEffPower').textContent = `Potencia efectiva: ${fmtNum(effectiveKw, 1)} kW`;
-
-  document.getElementById('resRangeGain').textContent = baseAutonomy ? `+${gainedKm} km` : '—';
-  document.getElementById('resRangeTotal').textContent = baseAutonomy
-    ? `Ref. 100 %: ${baseAutonomy} km (${v.type === 'PHEV' ? 'modo eléctrico' : 'BEV'})`
-    : 'Sin dato de autonomía';
-}
-
-function updateFilterButtons() {
-  const bevCount = vehicles.filter(v => v.type === 'BEV').length;
-  const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
-
-  const btnAll = document.querySelector('[data-filter="ALL"]');
-  const btnBev = document.querySelector('[data-filter="BEV"]');
-  const btnPhev = document.querySelector('[data-filter="PHEV"]');
-
-  if (btnAll) btnAll.innerHTML = `${ICONS.grid}<span>Todos</span>`;
-  if (btnBev) btnBev.innerHTML = `${ICONS.bolt}<span>Eléctricos BEV (${bevCount})</span>`;
-  if (btnPhev) btnPhev.innerHTML = `${ICONS.plug}<span>Enchufables PHEV (${phevCount})</span>`;
-}
-
-function renderCatalog() {
-  updateFilterButtons();
-
-  const q = (elSearchInput.value || '').trim().toLowerCase();
-  const filtered = sortVehiclesAlphabetically(
-    vehicles.filter(v => {
-      const matchType = currentFilter === 'ALL' || v.type === currentFilter;
-      const matchQuery = !q ||
-        v.name.toLowerCase().includes(q) ||
-        v.type.toLowerCase().includes(q) ||
-        (v.notes && v.notes.toLowerCase().includes(q));
-      return matchType && matchQuery;
-    })
-  );
-
-  const bevCount = vehicles.filter(v => v.type === 'BEV').length;
-  const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
-  elCatalogCountLabel.textContent = `Base activa: ${vehicles.length} vehículos (${bevCount} BEV + ${phevCount} PHEV) • Mostrando ${filtered.length} • Orden alfabético A–Z`;
-
-  elCatalogBody.innerHTML = filtered.map(v => {
-    const cycles = resolveChargeCycles(v);
-    return `
-      <tr data-vehicle-id="${v.id}" title="Clic para calcular carga de ${v.name}">
-        <td><strong>${v.name}</strong></td>
-        <td><span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span></td>
-        <td>${fmtNum(v.cap, 2)} kWh</td>
-        <td><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></td>
-        <td>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</td>
-        <td><span class="pill-cycles">~${cycles.toLocaleString('es-AR')}</span></td>
-        <td style="color: var(--muted); font-size: 0.82rem;">${v.notes || ''}</td>
-      </tr>
-    `;
-  }).join('');
-
-  elCatalogCards.innerHTML = filtered.map(v => {
-    const imgSrc = normalizeVehicleImageUrl(v.imageUrl);
-    const cycles = resolveChargeCycles(v);
-    return `
-      <article class="info-card-item" data-vehicle-id="${v.id}" title="Clic para calcular carga de ${v.name}">
-        <div class="info-card-media">
-          <img
-            src="${imgSrc}"
-            alt="${v.name || 'Vehículo eléctrico'}"
-            onerror="if (this.getAttribute('src') !== '${DEFAULT_VEHICLE_IMAGE}') { this.src = '${DEFAULT_VEHICLE_IMAGE}'; }"
-          />
-        </div>
-        <div class="info-card-body">
-          <div class="info-card-top">
-            <strong>${v.name}</strong>
-            <span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span>
-          </div>
-          <div class="info-card-meta">
-            <div><span>Batería</span><strong>${fmtNum(v.cap, 2)} kWh</strong></div>
-            <div><span>Autonomía ref.</span><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></div>
-            <div><span>Tope AC / Bat.</span><strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></div>
-            <div><span>Ciclos de carga</span><strong>~${cycles.toLocaleString('es-AR')} ciclos</strong></div>
-          </div>
-          ${v.notes ? `<div class="info-card-notes">${v.notes}</div>` : ''}
-        </div>
-      </article>
-    `;
-  }).join('');
-}
-
-async function syncFromGoogleSheets(force = false) {
-  elSyncStatus.textContent = 'Fuente: consultando Google Sheets en vivo...';
   try {
-    const cacheBuster = force ? `&_cb=${Date.now()}` : '';
-    const res = await fetch(`${GVIZ_URL}${cacheBuster}`, { cache: 'no-store' });
-    const text = await res.text();
-    const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
-    const data = JSON.parse(jsonStr);
+    const { data } = await worker.recognize(source);
+    return (data && data.text) || '';
+  } finally {
+    await worker.terminate();
+  }
+}
 
-    const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
-    const rows = data.table.rows || [];
+function renderBillCandidates(found, statusEl, candidatesEl, rawEl, extractedText) {
+  if (rawEl) rawEl.textContent = extractedText.trim() || '(Sin texto legible)';
+  candidatesEl.innerHTML = '';
 
-    const parsed = rows.map(r => {
-      const obj = {};
-      (r.c || []).forEach((cell, cIdx) => {
-        const key = cols[cIdx] || `col_${cIdx}`;
-        obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
-      });
-
-      const name = String(obj.name || obj.vehiculo || obj.modelo || '').trim();
-      if (!name) return null;
-
-      const id = String(obj.id || name.toLowerCase().replace(/[^a-z0-9]+/g, '-')).trim();
-      const type = String(obj.type || obj.tipo || 'BEV').trim().toUpperCase() === 'PHEV' ? 'PHEV' : 'BEV';
-      const cap = parseNum(obj.cap || obj.bateria || obj.kwh) || 0;
-      const maxAcKw = parseNum(obj.maxackw || obj.ac) || 6.6;
-      const maxBattKw = parseNum(obj.maxbattkw || obj.bat) || maxAcKw;
-      const plugInVal = obj.plugin;
-      const isPlugIn = plugInVal === '' || plugInVal === undefined || plugInVal === true || String(plugInVal).toUpperCase() === 'TRUE';
-      if (!isPlugIn) return null;
-
-      const notes = String(obj.notes || obj.observacion || '').trim();
-      const imageUrl = String(
-        obj.imageurl || obj.image_url || obj.imagen || obj.img || obj.foto || obj.url || ''
-      ).trim();
-      const autonomy = resolveAutonomy({ ...obj, id, name, type, cap, notes });
-      const chargeCycles = resolveChargeCycles({ ...obj, id, name, type, cap, notes });
-
-      const kwhPer100 = resolveKwhPer100({ ...obj, id, name, type, cap, notes }, cap, autonomy);
-      return { id, name, type, cap, autonomy, maxAcKw, maxBattKw, chargeCycles, kwhPer100, notes, imageUrl };
-    }).filter(Boolean);
-
-    if (parsed.length > 0) {
-      vehicles = sortVehiclesAlphabetically(parsed);
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), vehicles }));
-      const nowStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-      elSyncStatus.textContent = `Fuente: sincronizado en vivo con Google Sheets (${vehicles.length} vehículos • ${nowStr})`;
-    } else {
-      throw new Error('Sin filas válidas');
-    }
-  } catch (err) {
-    const cachedRaw = localStorage.getItem(CACHE_KEY);
-    if (cachedRaw) {
-      try {
-        const cached = JSON.parse(cachedRaw);
-        if (Array.isArray(cached.vehicles) && cached.vehicles.length) {
-          vehicles = sortVehiclesAlphabetically(cached.vehicles);
-          elSyncStatus.textContent = `Fuente: caché local (${vehicles.length} vehículos)`;
-        }
-      } catch (_) {}
-    }
-    if (!vehicles.length) {
-      vehicles = sortVehiclesAlphabetically(FALLBACK_VEHICLES);
-      elSyncStatus.textContent = `Fuente: respaldo local integrado (${vehicles.length} vehículos)`;
-    }
+  if (!found.length) {
+    statusEl.textContent = 'No se detectó un valor claro por kWh. Revisá el texto detectado o cargá el importe manualmente.';
+    return;
   }
 
-  populateVehicleSelect();
-  syncEcoConsumptionWithVehicle();
-  calculate();
-  renderCatalog();
-  await syncDudasFromGoogleSheets(force);
+  const best = found[0];
+  applyDetectedKwhPrice(best.value);
+  statusEl.textContent = `Detectado: $ ${best.value.toLocaleString('es-AR')} / kWh (${best.label}). Verificá el importe antes de calcular.`;
+
+  found.slice(0, 5).forEach((cand, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `bill-cand-btn${idx === 0 ? ' is-active' : ''}`;
+    btn.dataset.val = String(cand.value);
+    btn.textContent = `$ ${cand.value.toLocaleString('es-AR')} / kWh`;
+    btn.title = cand.label;
+    btn.addEventListener('click', () => {
+      applyDetectedKwhPrice(cand.value);
+      statusEl.textContent = `Seleccionado: $ ${cand.value.toLocaleString('es-AR')} / kWh (${cand.label}).`;
+    });
+    candidatesEl.appendChild(btn);
+  });
 }
 
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+function initBillScanner() {
+  const scanBtn = document.getElementById('scanBillBtn');
+  const pdfBtn = document.getElementById('scanBillPdfBtn');
+  const fileInput = document.getElementById('billFileInput');
+  const pdfInput = document.getElementById('billPdfInput');
+  const panel = document.getElementById('billScanPanel');
+  const statusEl = document.getElementById('billScanStatus');
+  const candidatesEl = document.getElementById('billScanCandidates');
+  const rawEl = document.getElementById('billOcrRaw');
 
-function normalizeSearchText(str) {
-  return String(str || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-}
+  if (!scanBtn || !fileInput || !panel || !statusEl || !candidatesEl) return;
 
-function extractDudaOrderNumber(item, fallbackIndex = 0) {
-  const idStr = String(item && item.id ? item.id : '');
-  const match = idStr.match(/(\d+)/);
-  if (match) return parseInt(match[1], 10);
-  return fallbackIndex + 1;
-}
+  const setButtonsDisabled = disabled => {
+    scanBtn.disabled = disabled;
+    if (pdfBtn) pdfBtn.disabled = disabled;
+  };
 
-function sortDudasDescending(list) {
-  return list
-    .map((item, idx) => ({ item, order: extractDudaOrderNumber(item, idx), idx }))
-    .sort((a, b) => (b.order - a.order) || (b.idx - a.idx))
-    .map(entry => entry.item);
-}
+  scanBtn.addEventListener('click', () => {
+    fileInput.value = '';
+    fileInput.click();
+  });
 
-function parseCsvRows(csvText) {
-  const rows = [];
-  let row = [];
-  let cell = '';
-  let inQuotes = false;
-  for (let i = 0; i < csvText.length; i++) {
-    const ch = csvText[i];
-    const next = csvText[i + 1];
-    if (inQuotes) {
-      if (ch === '"' && next === '"') {
-        cell += '"';
-        i++;
-      } else if (ch === '"') {
-        inQuotes = false;
-      } else {
-        cell += ch;
-      }
-    } else {
-      if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ',') {
-        row.push(cell);
-        cell = '';
-      } else if (ch === '\n') {
-        row.push(cell.replace(/\r$/, ''));
-        rows.push(row);
-        row = [];
-        cell = '';
-      } else {
-        cell += ch;
-      }
-    }
-  }
-  if (cell.length > 0 || row.length > 0) {
-    row.push(cell.replace(/\r$/, ''));
-    rows.push(row);
-  }
-  return rows;
-}
-
-function renderDudas() {
-  if (!elDudasList) return;
-  const rawQuery = (elDudasSearchInput ? elDudasSearchInput.value : '').trim();
-  const normQuery = normalizeSearchText(rawQuery);
-  const terms = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
-
-  // Siempre ordenadas de mayor a menor (ej: duda-6, duda-5, duda-4...)
-  const orderedDudas = sortDudasDescending(dudas);
-
-  let itemsToShow = [];
-  if (!terms.length) {
-    // Sin búsqueda: mostrar siempre las 5 últimas de mayor a menor
-    itemsToShow = orderedDudas.slice(0, 5);
-  } else {
-    // Con búsqueda: buscar en TODA la base las coincidencias en el título (también de mayor a menor)
-    itemsToShow = orderedDudas.filter(item => {
-      const normTitle = normalizeSearchText(item.pregunta);
-      return terms.every(word => normTitle.includes(word));
+  if (pdfBtn && pdfInput) {
+    pdfBtn.addEventListener('click', () => {
+      pdfInput.value = '';
+      pdfInput.click();
     });
   }
 
-  if (elDudasCountLabel) {
-    if (!terms.length) {
-      elDudasCountLabel.textContent = `Mostrando las ${itemsToShow.length} últimas de ${orderedDudas.length} consultas (ordenadas de mayor a menor)`;
-    } else {
-      elDudasCountLabel.textContent = `Resultados para "${rawQuery}": ${itemsToShow.length} coincidencia${itemsToShow.length === 1 ? '' : 's'} en títulos (de ${orderedDudas.length} totales)`;
-    }
-  }
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
 
-  if (!itemsToShow.length) {
-    elDudasList.innerHTML = `<p class="muted-label">No se encontraron títulos que coincidan con "${escapeHtml(rawQuery)}".</p>`;
-    return;
-  }
+    panel.hidden = false;
+    candidatesEl.innerHTML = '';
+    if (rawEl) rawEl.textContent = '';
+    setButtonsDisabled(true);
+    statusEl.textContent = 'Leyendo foto de factura con OCR (español)...';
 
-  elDudasList.innerHTML = itemsToShow.map(item => `
-    <details class="duda-box">
-      <summary class="duda-box-title">
-        <span class="duda-title-text">${escapeHtml(item.pregunta)}</span>
-        <span class="duda-chevron" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </span>
-      </summary>
-      <div class="duda-box-body">${escapeHtml(item.respuesta)}</div>
-    </details>
-  `).join('');
-}
-
-async function syncDudasFromGoogleSheets(force = false) {
-  let parsed = [];
-
-  // 1) Intentar lectura vía GViz JSON (con cache-buster en vivo)
-  try {
-    const url = `${DUDAS_GVIZ_URL}&_cb=${Date.now()}`;
-    const res = await fetch(url, { cache: 'no-store' });
-    const text = await res.text();
-    const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
-    const data = JSON.parse(jsonStr);
-
-    const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
-    const rows = data.table.rows || [];
-
-    parsed = rows.map((r, idx) => {
-      const cells = r.c || [];
-      const obj = {};
-      cells.forEach((cell, cIdx) => {
-        const key = cols[cIdx] || `col_${cIdx}`;
-        obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
-      });
-
-      const id = String(obj.id || (cells[0] && cells[0].v) || `duda-${idx + 1}`).trim();
-      const pregunta = String(obj.pregunta || obj.question || obj.titulo || (cells[1] && cells[1].v) || '').trim();
-      const respuesta = String(obj.respuesta || obj.answer || obj.detalle || (cells[2] && cells[2].v) || '').trim();
-      if (!pregunta || !respuesta) return null;
-      if (pregunta.toLowerCase() === 'pregunta' && respuesta.toLowerCase() === 'respuesta') return null;
-      return { id, pregunta, respuesta };
-    }).filter(Boolean);
-  } catch (_) {}
-
-  // 2) Respaldo directo vía CSV público de la pestaña "Dudas" (evita problemas si GViz no detecta encabezados)
-  if (!parsed.length) {
     try {
-      const csvRes = await fetch(`${DUDAS_CSV_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
-      const csvText = await csvRes.text();
-      const rows = parseCsvRows(csvText);
-      parsed = rows.map((cols, idx) => {
-        const id = String(cols[0] || `duda-${idx + 1}`).trim();
-        const pregunta = String(cols[1] || '').trim();
-        const respuesta = String(cols[2] || '').trim();
-        if (!pregunta || !respuesta) return null;
-        if (pregunta.toLowerCase() === 'pregunta' && respuesta.toLowerCase() === 'respuesta') return null;
-        return { id, pregunta, respuesta };
-      }).filter(Boolean);
-    } catch (_) {}
-  }
+      const ocrText = await runOcrOnSource(file, msg => {
+        statusEl.textContent = msg;
+      });
+      const found = extractKwhCandidatesFromBillText(ocrText);
+      renderBillCandidates(found, statusEl, candidatesEl, rawEl, ocrText);
+    } catch (err) {
+      statusEl.textContent = `Error al leer la factura: ${err && err.message ? err.message : 'intentá de nuevo'}.`;
+    } finally {
+      setButtonsDisabled(false);
+    }
+  });
 
-  if (parsed.length > 0) {
-    dudas = sortDudasDescending(parsed);
-    localStorage.setItem(DUDAS_CACHE_KEY, JSON.stringify({ ts: Date.now(), dudas }));
-  } else {
-    const cachedRaw = localStorage.getItem(DUDAS_CACHE_KEY);
-    if (cachedRaw) {
+  if (pdfInput) {
+    pdfInput.addEventListener('change', async () => {
+      const file = pdfInput.files && pdfInput.files[0];
+      if (!file) return;
+
+      panel.hidden = false;
+      candidatesEl.innerHTML = '';
+      if (rawEl) rawEl.textContent = '';
+      setButtonsDisabled(true);
+      statusEl.textContent = 'Extrayendo texto de factura PDF...';
+
       try {
-        const cached = JSON.parse(cachedRaw);
-        if (Array.isArray(cached.dudas) && cached.dudas.length) {
-          dudas = sortDudasDescending(cached.dudas);
+        const pdfData = await extractTextFromPdfWithPdfJs(file, msg => {
+          statusEl.textContent = msg;
+        });
+
+        let textUsed = pdfData.text || '';
+        let found = extractKwhCandidatesFromBillText(textUsed);
+
+        if ((!textUsed || textUsed.length < 25 || !found.length) && pdfData.canvases.length > 0) {
+          const ocrParts = [];
+          for (let i = 0; i < pdfData.canvases.length; i++) {
+            const pageOcr = await runOcrOnSource(pdfData.canvases[i], msg => {
+              statusEl.textContent = `${msg} (pág. ${i + 1}/${pdfData.canvases.length})`;
+            });
+            if (pageOcr.trim()) ocrParts.push(pageOcr.trim());
+          }
+          const combinedOcr = ocrParts.join('\n\n');
+          const ocrFound = extractKwhCandidatesFromBillText(combinedOcr);
+          if (ocrFound.length || !textUsed) {
+            textUsed = combinedOcr || textUsed;
+            found = ocrFound.length ? ocrFound : found;
+          }
         }
-      } catch (__) {}
-    }
-    if (!dudas.length) {
-      dudas = sortDudasDescending(FALLBACK_DUDAS);
-    }
-  }
 
-  renderDudas();
-}
-
-// Contador 100% GLOBAL (compartido por todos los visitantes)
-function parseVisitNumber(val) {
-  if (typeof val === 'number' && Number.isFinite(val)) return Math.round(val);
-  if (typeof val === 'string') {
-    const cleaned = val.replace(/[^0-9-]/g, '');
-    const n = parseInt(cleaned, 10);
-    if (!Number.isNaN(n)) return n;
-  }
-  return null;
-}
-
-function extractGlobalCountFromPayload(data) {
-  if (typeof data === 'number' || typeof data === 'string') {
-    return parseVisitNumber(data);
-  }
-  if (!data || typeof data !== 'object') return null;
-  const candidates = [
-    data.visitas,
-    data.count,
-    data.total,
-    data.value,
-    data.visits,
-    data.hits,
-    data.data && data.data.visitas,
-    data.data && data.data.count,
-    data.data && data.data.total,
-    data.data && data.data.value,
-    data.data && data.data.visits,
-    data.data && data.data.hits
-  ];
-  for (const c of candidates) {
-    const num = parseVisitNumber(c);
-    if (num !== null) return num;
-  }
-  return null;
-}
-
-async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const resp = await fetch(url, { cache: 'no-store', signal: controller.signal });
-    if (!resp.ok) return null;
-    const text = await resp.text();
-    try {
-      return JSON.parse(text);
-    } catch (_) {
-      return text;
-    }
-  } catch (_) {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-function fetchJsonpWithTimeout(baseUrl, timeoutMs = 5000) {
-  return new Promise((resolve) => {
-    const cbName = `eveaCounterCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
-    const sep = baseUrl.includes('?') ? '&' : '?';
-    const script = document.createElement('script');
-    let settled = false;
-
-    const cleanup = () => {
-      if (script.parentNode) script.parentNode.removeChild(script);
-      try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
-    };
-
-    const timer = setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        cleanup();
-        resolve(null);
+        renderBillCandidates(found, statusEl, candidatesEl, rawEl, textUsed);
+      } catch (err) {
+        statusEl.textContent = `Error al leer el PDF: ${err && err.message ? err.message : 'intentá de nuevo'}.`;
+      } finally {
+        setButtonsDisabled(false);
       }
-    }, timeoutMs);
-
-    window[cbName] = (payload) => {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        cleanup();
-        resolve(payload);
-      }
-    };
-
-    script.src = `${baseUrl}${sep}callback=${encodeURIComponent(cbName)}`;
-    script.async = true;
-    script.onerror = () => {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        cleanup();
-        resolve(null);
-      }
-    };
-    document.head.appendChild(script);
-  });
-}
-
-async function initVisitCounter() {
-  const elCount = document.getElementById('visitCount');
-  if (!elCount) return;
-
-  const hasCustomDriveUrl =
-    DRIVE_COUNTER_API_URL &&
-    !DRIVE_COUNTER_API_URL.includes('TU_ID_DE_IMPLEMENTACION') &&
-    !DRIVE_COUNTER_API_URL.includes('AKfycbx_EVEA_CONTADOR_GLOBAL_V60');
-
-  if (hasCustomDriveUrl) {
-    const query = `clave=${encodeURIComponent(COUNTER_KEY)}&action=hit&ref=${encodeURIComponent(document.referrer || '')}&ua=${encodeURIComponent(navigator.userAgent || '')}&_cb=${Date.now()}`;
-    const sep = DRIVE_COUNTER_API_URL.includes('?') ? '&' : '?';
-    const url = `${DRIVE_COUNTER_API_URL}${sep}${query}`;
-
-    let payload = await fetchJsonWithTimeout(url);
-    let totalGlobal = extractGlobalCountFromPayload(payload);
-
-    if (totalGlobal === null) {
-      payload = await fetchJsonpWithTimeout(url);
-      totalGlobal = extractGlobalCountFromPayload(payload);
-    }
-
-    if (totalGlobal !== null) {
-      elCount.textContent = totalGlobal.toLocaleString('es-AR');
-      return;
-    }
-  }
-
-  const ns = encodeURIComponent(window.location.hostname || 'faby103.github.io');
-  const key = encodeURIComponent(COUNTER_KEY);
-
-  const hitUrl = `https://hits.sh/${ns}/${key}.json?_cb=${Date.now()}`;
-  const hitPayload = await fetchJsonWithTimeout(hitUrl);
-  const hitCount = extractGlobalCountFromPayload(hitPayload);
-  if (hitCount !== null) {
-    elCount.textContent = hitCount.toLocaleString('es-AR');
-    return;
-  }
-
-  const counterApiUrl = `https://api.counterapi.dev/v1/${ns}/${key}/up?_cb=${Date.now()}`;
-  const caPayload = await fetchJsonWithTimeout(counterApiUrl);
-  const caCount = extractGlobalCountFromPayload(caPayload);
-  if (caCount !== null) {
-    elCount.textContent = caCount.toLocaleString('es-AR');
-    return;
-  }
-
-  elCount.textContent = '0';
-}
-
-applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
-elThemeToggle.addEventListener('click', () => {
-  const current = document.documentElement.getAttribute('data-theme');
-  applyTheme(current === 'dark' ? 'light' : 'dark');
-});
-
-elPromoToggle.addEventListener('click', () => {
-  const isPaused = elPromoCard.classList.toggle('paused');
-  elPromoToggle.innerHTML = isPaused
-    ? `${ICONS.play}<span>Reanudar</span>`
-    : `${ICONS.pause}<span>Pausar</span>`;
-});
-
-renderFlyers();
-
-[elVehicleSelect, elSocStart, elSocEnd, elKwhPrice, elAmpsSelect].forEach(el => {
-  el.addEventListener('input', calculate);
-  el.addEventListener('change', calculate);
-});
-
-elSearchInput.addEventListener('input', renderCatalog);
-
-if (elDudasSearchInput) {
-  elDudasSearchInput.addEventListener('input', renderDudas);
-}
-
-if (elDudasJumpBtn) {
-  elDudasJumpBtn.addEventListener('click', (e) => {
-    const target = document.getElementById('dudasSection');
-    if (target) {
-      e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  });
-}
-
-document.querySelectorAll('[data-filter]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentFilter = btn.getAttribute('data-filter');
-    renderCatalog();
-  });
-});
-
-document.getElementById('syncBtn').addEventListener('click', () => syncFromGoogleSheets(true));
-
-vehicles = sortVehiclesAlphabetically(FALLBACK_VEHICLES);
-dudas = sortDudasDescending(FALLBACK_DUDAS);
-populateVehicleSelect();
-calculate();
-renderCatalog();
-renderDudas();
-syncFromGoogleSheets(false);
-initVisitCounter();
-
-function selectVehicleFromCatalog(vehicleId) {
-  if (!vehicleId || !elVehicleSelect) return;
-  const exists = Array.from(elVehicleSelect.options).some(opt => opt.value === vehicleId);
-  if (!exists) return;
-  elVehicleSelect.value = vehicleId;
-  calculate();
-  const calcSection = document.querySelector('.calc-card');
-  if (calcSection) {
-    calcSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 }
-
-elCatalogCards.addEventListener('click', (e) => {
-  const card = e.target.closest('[data-vehicle-id]');
-  if (!card) return;
-  selectVehicleFromCatalog(card.getAttribute('data-vehicle-id'));
-});
-
-elCatalogBody.addEventListener('click', (e) => {
-  const row = e.target.closest('[data-vehicle-id]');
-  if (!row) return;
-  selectVehicleFromCatalog(row.getAttribute('data-vehicle-id'));
-});
-
-
-// v 7.0.0.0 — PuntosCarga desde Google Sheets + APIs abiertas + factor vial + Modo Eco
-const PUNTOS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('PuntosCarga')}`;
-const PUNTOS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('PuntosCarga')}`;
-
-const FALLBACK_PUNTOS = [
-  { id: 'pto-sf-01', nombre: 'YPF Punto Eléctrico — Av. Arturo Illia 2123 (Funes)', lat: -32.9168, lng: -60.8105, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Funes; acceso por RN9 / Autopista Ros-Cba', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-02', nombre: 'Shell Recharge — FGC RP 34S / Av. Illia (Funes)', lat: -32.9145, lng: -60.8165, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Funes; corredor oeste hacia Roldán / Córdoba', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-03', nombre: 'Scame — Shopping Tierra Chica (Funes)', lat: -32.9158, lng: -60.8062, kw: 22, conector: 'Type 2', horario: '09:00 - 22:00', notas: 'Santa Fe • Funes; Córdoba 972', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-04', nombre: 'Sux Solar — RN9 (Funes)', lat: -32.9175, lng: -60.8220, kw: 11, conector: 'Type 2', horario: '08:00 - 20:00', notas: 'Santa Fe • Funes; corredor Ruta Nacional 9', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-05', nombre: 'YPF Punto Eléctrico — Donado y Córdoba (Rosario)', lat: -32.9462, lng: -60.6965, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Rosario oeste; referencia troncal BA-Córdoba', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-06', nombre: 'YPF — Av. Eva Perón 7698 (Rosario)', lat: -32.9565, lng: -60.7310, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Rosario; corredor oeste', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-07', nombre: 'YPF ACA — Blvd. Oroño 1302 / 3 de Febrero (Rosario)', lat: -32.9510, lng: -60.6540, kw: 22, conector: 'Type 2', horario: '24 hs', notas: 'Santa Fe • Rosario centro', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-08', nombre: 'YPF — Santa Fe 1694 (Rosario)', lat: -32.9442, lng: -60.6470, kw: 22, conector: 'Type 2', horario: '24 hs', notas: 'Santa Fe • Rosario centro', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-09', nombre: 'Chargebox — McDonald\'s Av. Dante Alighieri 2222 (Rosario)', lat: -32.9275, lng: -60.6655, kw: 22, conector: 'Type 2', horario: '08:00 - 23:00', notas: 'Santa Fe • Rosario norte / Parque Alem', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-10', nombre: 'DS Automobiles — Santa Fe 1539 (Rosario)', lat: -32.9445, lng: -60.6448, kw: 22, conector: 'Type 2', horario: '09:00 - 19:00', notas: 'Santa Fe • Rosario centro', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-11', nombre: 'Audi Charging Station — Córdoba (Rosario)', lat: -32.9468, lng: -60.6395, kw: 22, conector: 'Type 2', horario: '09:00 - 19:00', notas: 'Santa Fe • Rosario centro', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-12', nombre: 'Scame — Nissan Neostar Catamarca 2440 (Rosario)', lat: -32.9412, lng: -60.6562, kw: 11, conector: 'Type 2', horario: '08:30 - 19:00', notas: 'Santa Fe • Rosario; verificar disponibilidad en horario comercial', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-13', nombre: 'Scame — Av. José Batlle y Ordóñez (Rosario)', lat: -32.9890, lng: -60.6680, kw: 7.4, conector: 'Type 2 / Type 1', horario: 'Verificar acceso', notas: 'Santa Fe • Rosario sur; verificar acceso', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-14', nombre: 'Chargebox — Paso del Bosque (Rosario)', lat: -32.9185, lng: -60.7280, kw: 22, conector: 'Type 2', horario: '09:00 - 22:00', notas: 'Santa Fe • Rosario; zona oeste / Fisherton', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-15', nombre: 'Scame — Gral. Julio Argentino Roca 650 (Granadero Baigorria)', lat: -32.8565, lng: -60.7085, kw: 11, conector: 'Type 2', horario: '08:00 - 20:00', notas: 'Santa Fe • Granadero Baigorria; corredor norte metropolitano', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-16', nombre: 'YPF — Acceso a Capitán Bermúdez', lat: -32.8285, lng: -60.7240, kw: 50, conector: 'CCS2', horario: '24 hs', notas: 'Santa Fe • Capitán Bermúdez; verificar estado operativo antes de viajar', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-17', nombre: 'YPF — Autopista Aramburu Km 256 (Fighiera)', lat: -33.2180, lng: -60.5380, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Autopista Rosario - Buenos Aires', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-18', nombre: 'Shell Recharge — Autopista Aramburu Km 267 (Arroyo Seco)', lat: -33.1280, lng: -60.5820, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Autopista Rosario - Buenos Aires', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-19', nombre: 'Punto de Carga — Moreno 2210 (Casilda)', lat: -33.0445, lng: -61.1725, kw: 22, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Santa Fe • Casilda; corredor RN33', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-20', nombre: 'DCIev — 500 Millas Argentinas 2781 (Rafaela)', lat: -31.2535, lng: -61.4915, kw: 22, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Santa Fe • Rafaela; corredor RN34', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-21', nombre: 'Shell Recharge — RN7 Km 424 (Rufino)', lat: -34.2685, lng: -62.7120, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Rufino; corredor RN7 sur provincial', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-22', nombre: 'Estación Autopista Rosario - Santa Fe (Coronda)', lat: -31.9720, lng: -60.9180, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Santa Fe • Autopista AP01 hacia Santa Fe capital', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-23', nombre: 'Punto de Carga — Santa Fe Capital (Costanera / Centro)', lat: -31.6333, lng: -60.7000, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Santa Fe • Ciudad de Santa Fe', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-24', nombre: 'Punto de Carga — Venado Tuerto (RN8 / RN33)', lat: -33.7456, lng: -61.9688, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Santa Fe • Sur santafesino / Venado Tuerto', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-01', nombre: 'Shell Recharge — La Rotonda Au 9 Km 436 (Marcos Juárez)', lat: -32.6950, lng: -62.1040, kw: 150, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Autopista Rosario - Córdoba; alta potencia', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-02', nombre: 'YPF — Autopista Córdoba - Rosario (Marcos Juárez)', lat: -32.6975, lng: -62.1025, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Marcos Juárez', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-03', nombre: 'EPEC Punto E — San Martín 579 (Marcos Juárez)', lat: -32.7005, lng: -62.1055, kw: 7.4, conector: 'Type 2', horario: '08:00 - 20:00', notas: 'Córdoba • Red EPEC Marcos Juárez', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-04', nombre: 'Chargebox — Move It (Marcos Juárez)', lat: -32.6990, lng: -62.1010, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Córdoba • Marcos Juárez', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-05', nombre: 'YPF — Au Córdoba - Rosario Km 415 (Gral. Roca)', lat: -32.6550, lng: -61.8850, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Corredor Autopista este', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-06', nombre: 'YPF — Au Córdoba - Villa María Km 665 (Pilar)', lat: -31.6850, lng: -63.8820, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Corredor Autopista central', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-07', nombre: 'EPEC Punto E — Plaza Centenario Santa Fe 1127 (Villa María)', lat: -32.4075, lng: -63.2406, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Villa María', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-08', nombre: 'Scame — Bv. Colón 18 (Villa María)', lat: -32.4110, lng: -63.2450, kw: 11, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Córdoba • Villa María', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-09', nombre: 'EPEC Punto E — Edificio Central La Tablada 354 (Córdoba Capital)', lat: -31.4165, lng: -64.1930, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Córdoba capital', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-10', nombre: 'EPEC Punto E — Paseo del Buen Pastor Buenos Aires 641 (Córdoba Capital)', lat: -31.4258, lng: -64.1875, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Córdoba • Córdoba capital / Nueva Córdoba', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-11', nombre: 'EPEC Punto E — Parque del Chateau Ramón Cárcano (Córdoba Capital)', lat: -31.3990, lng: -64.2530, kw: 25, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Córdoba • Córdoba capital oeste', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-12', nombre: 'Chargebox — Patio Olmos (Córdoba Capital)', lat: -31.4195, lng: -64.1882, kw: 22, conector: 'Type 2', horario: '09:00 - 22:00', notas: 'Córdoba • Córdoba capital centro', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-13', nombre: 'Audi Charging Station — Av. Colón (Córdoba Capital)', lat: -31.4095, lng: -64.2020, kw: 50, conector: 'CCS2 / Type 2', horario: '08:30 - 19:30', notas: 'Córdoba • Córdoba capital', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-14', nombre: 'DS Automobiles — Av. Colón 4546 (Córdoba Capital)', lat: -31.3998, lng: -64.2365, kw: 22, conector: 'Type 2', horario: '09:00 - 19:00', notas: 'Córdoba • Córdoba capital', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-15', nombre: 'Puma Energy — Duarte Quirós (Córdoba Capital)', lat: -31.4085, lng: -64.2150, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Córdoba • Córdoba capital', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-16', nombre: 'Chargebox — Villa Carlos Paz', lat: -31.4241, lng: -64.4978, kw: 22, conector: 'Type 2', horario: '08:00 - 23:00', notas: 'Córdoba • Valle de Punilla / Villa Carlos Paz', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-17', nombre: 'Shell Recharge — RP E53 Km 19 (Río Ceballos)', lat: -31.1680, lng: -64.3160, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Sierras Chicas / Río Ceballos', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-18', nombre: 'Shell Recharge — Autovía 36 Km 679 (Berrotarán)', lat: -32.4460, lng: -64.3880, kw: 80, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Corredor RN36', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-19', nombre: 'Puma Energy — Cooperativa Elena (Elena)', lat: -32.5780, lng: -64.3950, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Córdoba • Elena; corredor RN36', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-20', nombre: 'EPEC Punto E — Hipólito Yrigoyen (Río Cuarto)', lat: -33.1232, lng: -64.3493, kw: 22.1, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Córdoba • Río Cuarto', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-21', nombre: 'EPEC Punto E — Mateo Beres 361 (Alta Gracia)', lat: -31.6529, lng: -64.4283, kw: 22, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Córdoba • Alta Gracia', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-22', nombre: 'Chargebox — Punto E Av. del Libertador Norte 211 (San Francisco)', lat: -31.4280, lng: -62.0825, kw: 45, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '08:00 - 21:00', notas: 'Córdoba • San Francisco; límite con Santa Fe por RN19', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-01', nombre: 'Shell Recharge — Parador San Pedro RN9 Km 154 (San Pedro)', lat: -33.7120, lng: -59.6850, kw: 150, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • RN9 Km 154; parada troncal Rosario - Buenos Aires', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-02', nombre: 'Puma Energy — Ramallo RN9 Km 221 (Ramallo)', lat: -33.4880, lng: -60.0080, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Corredor RN9 norte bonaerense', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-03', nombre: 'YPF — Colectora Sur Las Colinas de Otamendi (Zárate - Campana)', lat: -34.2340, lng: -58.8980, kw: 60, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • Acceso norte / Campana - Zárate', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-04', nombre: 'Shell Recharge — Mandola RN9 Km 54 (Belén de Escobar)', lat: -34.3480, lng: -58.7880, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • Corredor RN9 / Escobar', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-05', nombre: 'Shell Recharge — Panamericana Ramal Pilar Km 54,5 (Pilar)', lat: -34.4520, lng: -58.9180, kw: 22, conector: 'Type 2', horario: '24 hs', notas: 'Buenos Aires • Ramal Pilar', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-06', nombre: 'Shell Recharge — Paseo Pilar Del Viso Km 44 (Del Viso)', lat: -34.4565, lng: -58.8210, kw: 50, conector: 'CCS2 / Type 2', horario: '09:00 - 22:00', notas: 'Buenos Aires • Del Viso / Pilar', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-07', nombre: 'Chargebox — Tortugas Open Mall (Malvinas Argentinas)', lat: -34.4535, lng: -58.7420, kw: 50, conector: 'CCS2 / Type 2', horario: '10:00 - 22:00', notas: 'Buenos Aires • Acceso Norte / Ramal Pilar', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-08', nombre: 'Chargebox — Centro Comercial Nordelta (Tigre)', lat: -34.3985, lng: -58.6520, kw: 50, conector: 'CCS2 / Type 2', horario: '10:00 - 22:00', notas: 'Buenos Aires • Tigre / Nordelta', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-09', nombre: 'Chargebox — San Isidro Av. Centenario 72 (San Isidro)', lat: -34.4715, lng: -58.5260, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Buenos Aires • Zona Norte AMBA', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-10', nombre: 'Chargebox — Rotonda Gutiérrez (Berazategui)', lat: -34.8390, lng: -58.2080, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Enlace RN2 / AU BsAs-La Plata', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-11', nombre: 'YPF — Calle 7 y Av. 32 (La Plata)', lat: -34.8965, lng: -57.9680, kw: 60, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • La Plata', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-12', nombre: 'Shell Recharge — RP2 Km 115,5 (Chascomús)', lat: -35.5750, lng: -58.0120, kw: 80, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • Autovía 2; parada clave hacia la Costa', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-13', nombre: 'Tupi — AU2 Km 115 (Chascomús)', lat: -35.5730, lng: -58.0150, kw: 150, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • Autovía 2 / Chascomús', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-14', nombre: 'YPF — RP2 Km 202,3 (Dolores)', lat: -36.3130, lng: -57.6790, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Dolores / Autovía 2', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-15', nombre: 'Shell Recharge — Ruta 2 Km 298 (Las Armas)', lat: -36.8540, lng: -58.4820, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Las Armas / corredor sur bonaerense', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-16', nombre: 'Chargebox — Pinamar Centro', lat: -37.1085, lng: -56.8645, kw: 50, conector: 'CCS2 / Type 2', horario: '09:00 - 23:00', notas: 'Buenos Aires • Costa Atlántica / Pinamar', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-17', nombre: 'Chargebox — Mar del Plata Av. Constitución y R11', lat: -37.9650, lng: -57.5420, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 23:00', notas: 'Buenos Aires • Mar del Plata', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-18', nombre: 'Chargebox — Tandil', lat: -37.3217, lng: -59.1332, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Buenos Aires • Tandil', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-19', nombre: 'Audi Charging Station — Hipólito Yrigoyen (Bahía Blanca)', lat: -38.7183, lng: -62.2663, kw: 22, conector: 'Type 2', horario: '08:30 - 20:00', notas: 'Buenos Aires • Bahía Blanca', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-20', nombre: 'Chargebox — Junín Ruta 7', lat: -34.5935, lng: -60.9585, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Junín / corredor RN7', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-21', nombre: 'Chargebox — Cañuelas RN3 y Aut. Cañuelas', lat: -35.0525, lng: -58.7605, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Cañuelas / RN3', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-22', nombre: 'Chargebox — Palermo / Paseo Alcorta (CABA)', lat: -34.5768, lng: -58.4310, kw: 50, conector: 'CCS2 / Type 2', horario: '09:00 - 22:00', notas: 'CABA • Palermo', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-23', nombre: 'Shell Recharge — Recoleta Mall Vicente López 2050 (CABA)', lat: -34.5882, lng: -58.3932, kw: 22, conector: 'Type 2', horario: '10:00 - 22:00', notas: 'CABA • Recoleta', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-24', nombre: 'Shell Recharge — Hiper ChangoMás Constituyentes 6020 (CABA)', lat: -34.5720, lng: -58.4980, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'CABA • Villa Urquiza / Constituyentes', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-25', nombre: 'Etia — Parque Innovación (CABA)', lat: -34.5445, lng: -58.4645, kw: 11, conector: 'Type 2', horario: '08:00 - 20:00', notas: 'CABA • Núñez', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-26', nombre: 'YPF ACA — Autódromo (CABA)', lat: -34.6925, lng: -58.4590, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'CABA • Villa Riachuelo / sur CABA', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-01', nombre: 'Chargebox — Paraná Leandro N. Alem 950 (Entre Ríos)', lat: -31.7380, lng: -60.5250, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Entre Ríos • Paraná', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-02', nombre: 'Shell Recharge — RN14 y RP22 256 (Concordia, Entre Ríos)', lat: -31.3929, lng: -58.0209, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Entre Ríos • Concordia / corredor RN14', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-03', nombre: 'Chargebox — Gualeguaychú (Entre Ríos)', lat: -33.0094, lng: -58.5172, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Entre Ríos • Gualeguaychú', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-04', nombre: 'Etia — Guaymallén / Acceso Este (Mendoza)', lat: -32.8900, lng: -68.7950, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Mendoza • Gran Mendoza', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-05', nombre: 'Chargebox — Godoy Cruz (Mendoza)', lat: -32.9250, lng: -68.8440, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Mendoza • Gran Mendoza', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-06', nombre: 'Chargebox — AMSAT (San Rafael, Mendoza)', lat: -34.6177, lng: -68.3301, kw: 50, conector: 'CCS2 / Type 2', horario: '08:30 - 20:00', notas: 'Mendoza • San Rafael', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-07', nombre: 'Shell Recharge — RN7 Km 779 (San Luis)', lat: -33.3017, lng: -66.3378, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'San Luis • Corredor RN7', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-08', nombre: 'Chargebox — Neuquén Capital (Neuquén)', lat: -38.9516, lng: -68.0591, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Neuquén • Patagonia norte', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-09', nombre: 'Chargebox — San Martín de los Andes (Neuquén)', lat: -40.1579, lng: -71.3534, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Neuquén • Corredor de los Siete Lagos', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-10', nombre: 'Punto de Carga — San Carlos de Bariloche (Río Negro)', lat: -41.1335, lng: -71.3103, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Río Negro • Bariloche', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-11', nombre: 'Punto de Carga — Comodoro Rivadavia (Chubut)', lat: -45.8641, lng: -67.4966, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Chubut • Patagonia sur', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-12', nombre: 'Chargebox — Av. Belgrano Sur 2647 (Santiago del Estero)', lat: -27.8040, lng: -64.2620, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Santiago del Estero • Corredor RN9 / NOA', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-13', nombre: 'Punto de Carga — San Miguel de Tucumán (Tucumán)', lat: -26.8083, lng: -65.2176, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Tucumán • NOA', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-14', nombre: 'Punto de Carga — Salta Capital (Salta)', lat: -24.7821, lng: -65.4232, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Salta • NOA norte', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-15', nombre: 'Punto de Carga — Jujuy Capital (Jujuy)', lat: -24.1858, lng: -65.2995, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Jujuy • NOA norte', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-16', nombre: 'Punto de Carga — Corrientes Capital (Corrientes)', lat: -27.4692, lng: -58.8306, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Corrientes • NEA', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-17', nombre: 'Punto de Carga — Posadas (Misiones)', lat: -27.3671, lng: -55.8961, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Misiones • NEA', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-18', nombre: 'Etia — Puerto Iguazú (Misiones)', lat: -25.5951, lng: -54.5736, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Misiones • Puerto Iguazú', fuente: 'PuntosCarga (respaldo)' }
-];
-
-let customPuntos = [];
-
-function haversineStraightKm(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const toRad = d => d * Math.PI / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a = Math.sin(dLat / 2) ** 2 +
-            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function syncEcoConsumptionWithVehicle() {
-  const selectedVehicle = vehicles.find(v => v.id === elVehicleSelect?.value) || vehicles[0];
-  const consInput = document.getElementById('ecoConsumption100');
-  if (selectedVehicle && consInput) {
-    const val = selectedVehicle.kwhPer100 || resolveKwhPer100(selectedVehicle, selectedVehicle.cap, selectedVehicle.autonomy);
-    consInput.value = Number(val).toFixed(1);
-  }
-}
-
-function getEcoState() {
-  const selectedVehicle = vehicles.find(v => v.id === elVehicleSelect?.value) || vehicles[0];
-  const baseKm = Math.max(0, parseFloat(document.getElementById('ecoRemainingKm')?.value) || 0);
-  const consInput = document.getElementById('ecoConsumption100');
-  const defaultCons = selectedVehicle ? (selectedVehicle.kwhPer100 || resolveKwhPer100(selectedVehicle, selectedVehicle.cap, selectedVehicle.autonomy)) : 12.0;
-  const consumption100 = Math.max(0.5, parseFloat(consInput?.value) || defaultCons);
-  const boostPct = Math.max(0, parseFloat(document.getElementById('ecoBoostPct')?.value) || 0);
-  const reserveKm = Math.max(0, parseFloat(document.getElementById('ecoReserveKm')?.value) || 0);
-  const roadFactor = Math.max(1.0, parseFloat(document.getElementById('ecoRoadFactor')?.value) || 1.2);
-  const radiusKm = Math.max(1, parseFloat(document.getElementById('ecoRadiusKm')?.value) || 100);
-
-  const ecoFactor = 1 + boostPct / 100;
-  const ecoKm = baseKm * ecoFactor;
-  const safeKm = Math.max(0, ecoKm - reserveKm);
-  const ecoConsumption100 = consumption100 / ecoFactor;
-  const availableKwh = (ecoKm * ecoConsumption100) / 100;
-  const safeKwh = (safeKm * ecoConsumption100) / 100;
-
-  const elBase = document.getElementById('ecoKpiBase');
-  const elVeh = document.getElementById('ecoKpiVehicle');
-  const elEco = document.getElementById('ecoKpiEco');
-  const elBoost = document.getElementById('ecoKpiBoost');
-  const elSafe = document.getElementById('ecoKpiSafe');
-  const elMargin = document.getElementById('ecoKpiMargin');
-  const elFactor = document.getElementById('ecoKpiFactor');
-
-  if (elBase) elBase.textContent = `${fmtNum(baseKm, 0)} km`;
-  if (elVeh) elVeh.textContent = selectedVehicle ? selectedVehicle.name : 'Vehículo';
-  if (elEco) elEco.textContent = `${fmtNum(ecoKm, 1)} km`;
-  if (elBoost) elBoost.textContent = `+${fmtNum(boostPct, 0)}% de eficiencia`;
-  if (elSafe) elSafe.textContent = `${fmtNum(safeKm, 1)} km`;
-  if (elMargin) elMargin.textContent = `Colchón de ${fmtNum(reserveKm, 0)} km`;
-  if (elFactor) elFactor.textContent = `Desvío vial x${fmtNum(roadFactor, 2)}`;
-
-  return { baseKm, boostPct, reserveKm, roadFactor, radiusKm, ecoKm, safeKm };
-}
-
-async function syncPuntosFromSheets() {
-  let parsed = [];
-  try {
-    const res = await fetch(`${PUNTOS_GVIZ_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
-    const text = await res.text();
-    const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
-    const data = JSON.parse(jsonStr);
-    const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
-    parsed = (data.table.rows || []).map((r, idx) => {
-      const cells = r.c || [];
-      const obj = {};
-      cells.forEach((cell, cIdx) => {
-        const key = cols[cIdx] || `col_${cIdx}`;
-        obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
-      });
-      const nombre = String(obj.nombre || obj.name || '').trim();
-      const lat = parseNum(obj.lat);
-      const lng = parseNum(obj.lng ?? obj.lon);
-      if (!nombre || !Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-      return {
-        id: String(obj.id || `pto-${idx + 1}`).trim(),
-        nombre,
-        lat,
-        lng,
-        kw: parseNum(obj.kw) || null,
-        conector: String(obj.conector || 'No especificado').trim(),
-        horario: String(obj.horario || 'Consultar').trim(),
-        notas: String(obj.notas || '').trim(),
-        fuente: 'PuntosCarga (Google Sheets)'
-      };
-    }).filter(Boolean);
-  } catch (_) {}
-
-  if (!parsed.length) {
-    try {
-      const csvRes = await fetch(`${PUNTOS_CSV_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
-      const csvText = await csvRes.text();
-      const rows = parseCsvRows(csvText).slice(1);
-      parsed = rows.map((cols, idx) => {
-        const nombre = String(cols[1] || '').trim();
-        const lat = parseNum(cols[2]);
-        const lng = parseNum(cols[3]);
-        if (!nombre || !Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-        return {
-          id: String(cols[0] || `pto-${idx + 1}`).trim(),
-          nombre,
-          lat,
-          lng,
-          kw: parseNum(cols[4]) || null,
-          conector: String(cols[5] || 'No especificado').trim(),
-          horario: String(cols[6] || 'Consultar').trim(),
-          notas: String(cols[7] || '').trim(),
-          fuente: 'PuntosCarga (Google Sheets)'
-        };
-      }).filter(Boolean);
-    } catch (_) {}
-  }
-
-  customPuntos = parsed.length ? parsed : FALLBACK_PUNTOS;
-}
-
-async function fetchOcmPoints(lat, lng, radiusKm) {
-  const url = `https://api.openchargemap.io/v3/poi/?output=json&latitude=${lat}&longitude=${lng}&distance=${radiusKm}&distanceunit=KM&maxresults=25`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('OCM error');
-  const data = await res.json();
-  return (Array.isArray(data) ? data : []).map((poi, idx) => {
-    const info = poi.AddressInfo || {};
-    const conns = poi.Connections || [];
-    const maxKw = conns.reduce((acc, c) => Math.max(acc, Number(c.PowerKW) || 0), 0);
-    const connTypes = [...new Set(conns.map(c => c.ConnectionType && c.ConnectionType.Title).filter(Boolean))];
-    return {
-      id: `ocm-${poi.ID || idx}`,
-      nombre: info.Title || 'Punto de carga',
-      lat: Number(info.Latitude),
-      lng: Number(info.Longitude),
-      kw: maxKw || null,
-      conector: connTypes.join(', ') || 'No especificado',
-      horario: 'Verificar app/sitio',
-      notas: info.AddressLine1 || '',
-      fuente: 'Open Charge Map'
-    };
-  }).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
-}
-
-async function fetchOsmPoints(lat, lng, radiusKm) {
-  const meters = Math.round(radiusKm * 1000);
-  const q = `[out:json][timeout:12];(node["amenity"="charging_station"](around:${meters},${lat},${lng});way["amenity"="charging_station"](around:${meters},${lat},${lng}););out center 25;`;
-  const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: q });
-  if (!res.ok) throw new Error('OSM error');
-  const data = await res.json();
-  return (data.elements || []).map((el, idx) => {
-    const sLat = el.lat ?? (el.center && el.center.lat);
-    const sLng = el.lon ?? (el.center && el.center.lon);
-    const tags = el.tags || {};
-    return {
-      id: `osm-${el.id || idx}`,
-      nombre: tags.name || tags.operator || 'Cargador OpenStreetMap',
-      lat: Number(sLat),
-      lng: Number(sLng),
-      kw: parseNum(tags['socket:type2:output']) || null,
-      conector: tags.operator || 'Estación OSM',
-      horario: tags.opening_hours || 'Verificar en sitio',
-      notas: tags.description || '',
-      fuente: 'OpenStreetMap'
-    };
-  }).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
-}
-
-function renderEcoStations(allPoints, lat, lng) {
-  const { selectedVehicle, ecoKm, safeKm, ecoConsumption100, roadFactor, radiusKm } = getEcoState();
-  const listEl = document.getElementById('ecoStationsList');
-  const countEl = document.getElementById('ecoKpiCount');
-
-  const evaluated = allPoints
-    .map(p => {
-      const straightKm = haversineStraightKm(lat, lng, p.lat, p.lng);
-      const roadKm = straightKm * roadFactor;
-      return { ...p, straightKm, roadKm };
-    })
-    .filter(p => p.roadKm <= radiusKm)
-    .sort((a, b) => a.roadKm - b.roadKm);
-
-  if (countEl) countEl.textContent = String(evaluated.length);
-  if (!listEl) return;
-
-  if (!evaluated.length) {
-    listEl.innerHTML = '<p class="muted-label">No hay puntos dentro del radio vial configurado.</p>';
-    return;
-  }
-
-  listEl.innerHTML = evaluated.map(p => {
-    const diffKm = ecoKm - p.roadKm;
-    let badgeClass = 'eco-badge-no';
-    let badgeText = `No llega (faltan ${fmtNum(Math.abs(diffKm), 1)} km)`;
-
-    if (p.roadKm <= safeKm) {
-      badgeClass = 'eco-badge-ok';
-      badgeText = `Llega holgado (+${fmtNum(diffKm, 1)} km)`;
-    } else if (p.roadKm <= ecoKm) {
-      badgeClass = 'eco-badge-warn';
-      badgeText = `Llega al límite (+${fmtNum(diffKm, 1)} km)`;
-    }
-
-    return `
-      <article class="eco-station-card">
-        <div class="eco-station-top">
-          <strong>${escapeHtml(p.nombre)}</strong>
-          <span class="eco-badge ${badgeClass}">${badgeText}</span>
-        </div>
-        <div class="eco-meta">Auto: <strong>${escapeHtml(selectedVehicle ? selectedVehicle.name : 'Vehículo')}</strong> • Consumo Eco est.: <strong>${fmtNum(ecoConsumption100, 1)} kWh/100 km</strong> • Energía est.: <strong>${fmtNum((p.roadKm * ecoConsumption100) / 100, 1)} kWh</strong></div>
-        <div class="eco-meta">Distancia vial est.: <strong>${fmtNum(p.roadKm, 1)} km</strong> (línea recta: ${fmtNum(p.straightKm, 1)} km)</div>
-        <div class="eco-meta">Potencia / Conector: ${p.kw ? fmtNum(p.kw, 1) + ' kW' : '—'} • ${escapeHtml(p.conector)}</div>
-        <div class="eco-meta">Horario: ${escapeHtml(p.horario)} • Fuente: ${escapeHtml(p.fuente)}</div>
-        ${p.notas ? `<div class="eco-meta">${escapeHtml(p.notas)}</div>` : ''}
-      </article>
-    `;
-  }).join('');
-}
-
-async function runEcoSearch() {
-  const lat = parseFloat(document.getElementById('ecoLat')?.value);
-  const lng = parseFloat(document.getElementById('ecoLng')?.value);
-  const { radiusKm } = getEcoState();
-  const statusEl = document.getElementById('ecoStatusMsg');
-
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-    if (statusEl) statusEl.textContent = 'Ingresá latitud y longitud válidas.';
-    return;
-  }
-
-  if (statusEl) statusEl.textContent = 'Consultando PuntosCarga, Open Charge Map y OpenStreetMap...';
-  await syncPuntosFromSheets();
-
-  const combined = [...customPuntos];
-  const activeSources = [`PuntosCarga (${customPuntos.length})`];
-
-  const [ocmRes, osmRes] = await Promise.allSettled([
-    fetchOcmPoints(lat, lng, radiusKm),
-    fetchOsmPoints(lat, lng, radiusKm)
-  ]);
-
-  if (ocmRes.status === 'fulfilled') {
-    combined.push(...ocmRes.value);
-    activeSources.push(`OCM (${ocmRes.value.length})`);
-  }
-  if (osmRes.status === 'fulfilled') {
-    combined.push(...osmRes.value);
-    activeSources.push(`OSM (${osmRes.value.length})`);
-  }
-
-  if (statusEl) statusEl.textContent = `Listo • Fuentes: ${activeSources.join(' + ')}`;
-  renderEcoStations(combined, lat, lng);
-}
-
-document.getElementById('ecoGeoBtn')?.addEventListener('click', () => {
-  const statusEl = document.getElementById('ecoStatusMsg');
-  if (!navigator.geolocation) {
-    if (statusEl) statusEl.textContent = 'El navegador no soporta geolocalización.';
-    return;
-  }
-  if (statusEl) statusEl.textContent = 'Obteniendo ubicación actual...';
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      document.getElementById('ecoLat').value = pos.coords.latitude.toFixed(5);
-      document.getElementById('ecoLng').value = pos.coords.longitude.toFixed(5);
-      runEcoSearch();
-    },
-    () => {
-      if (statusEl) statusEl.textContent = 'No se pudo obtener GPS; ingresá coordenadas manualmente.';
-    }
-  );
-});
-
-['ecoRemainingKm', 'ecoConsumption100', 'ecoBoostPct', 'ecoReserveKm', 'ecoRoadFactor', 'ecoRadiusKm', 'ecoLat', 'ecoLng', 'vehicleSelect'].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) {
-    el.addEventListener('input', () => { if (id === 'vehicleSelect') syncEcoConsumptionWithVehicle(); getEcoState(); });
-    el.addEventListener('change', () => { if (id === 'vehicleSelect') syncEcoConsumptionWithVehicle(); getEcoState(); });
-  }
-});
-
-document.getElementById('ecoSearchBtn')?.addEventListener('click', runEcoSearch);
-getEcoState();
-runEcoSearch();
