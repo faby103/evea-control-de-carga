@@ -3,8 +3,8 @@ const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
 const DUDAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Dudas')}`;
 const DUDAS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Dudas')}`;
-const CACHE_KEY = 'evea_vehicles_cache_v6020';
-const DUDAS_CACHE_KEY = 'evea_dudas_cache_v6020';
+const CACHE_KEY = 'evea_vehicles_cache_v7000';
+const DUDAS_CACHE_KEY = 'evea_dudas_cache_v7000';
 const THEME_KEY = 'evea_theme_pref_v60';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
@@ -893,3 +893,368 @@ elCatalogBody.addEventListener('click', (e) => {
   if (!row) return;
   selectVehicleFromCatalog(row.getAttribute('data-vehicle-id'));
 });
+
+
+// v 7.0.0.0 — PuntosCarga desde Google Sheets + APIs abiertas + factor vial + Modo Eco
+const PUNTOS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('PuntosCarga')}`;
+const PUNTOS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('PuntosCarga')}`;
+
+const FALLBACK_PUNTOS = [
+  { id: 'pto-sf-01', nombre: 'YPF Punto Eléctrico — Av. Arturo Illia 2123 (Funes)', lat: -32.9168, lng: -60.8105, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Funes; acceso por RN9 / Autopista Ros-Cba', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-02', nombre: 'Shell Recharge — FGC RP 34S / Av. Illia (Funes)', lat: -32.9145, lng: -60.8165, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Funes; corredor oeste hacia Roldán / Córdoba', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-03', nombre: 'Scame — Shopping Tierra Chica (Funes)', lat: -32.9158, lng: -60.8062, kw: 22, conector: 'Type 2', horario: '09:00 - 22:00', notas: 'Santa Fe • Funes; Córdoba 972', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-04', nombre: 'Sux Solar — RN9 (Funes)', lat: -32.9175, lng: -60.8220, kw: 11, conector: 'Type 2', horario: '08:00 - 20:00', notas: 'Santa Fe • Funes; corredor Ruta Nacional 9', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-05', nombre: 'YPF Punto Eléctrico — Donado y Córdoba (Rosario)', lat: -32.9462, lng: -60.6965, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Rosario oeste; referencia troncal BA-Córdoba', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-06', nombre: 'YPF — Av. Eva Perón 7698 (Rosario)', lat: -32.9565, lng: -60.7310, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Rosario; corredor oeste', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-07', nombre: 'YPF ACA — Blvd. Oroño 1302 / 3 de Febrero (Rosario)', lat: -32.9510, lng: -60.6540, kw: 22, conector: 'Type 2', horario: '24 hs', notas: 'Santa Fe • Rosario centro', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-08', nombre: 'YPF — Santa Fe 1694 (Rosario)', lat: -32.9442, lng: -60.6470, kw: 22, conector: 'Type 2', horario: '24 hs', notas: 'Santa Fe • Rosario centro', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-09', nombre: 'Chargebox — McDonald\'s Av. Dante Alighieri 2222 (Rosario)', lat: -32.9275, lng: -60.6655, kw: 22, conector: 'Type 2', horario: '08:00 - 23:00', notas: 'Santa Fe • Rosario norte / Parque Alem', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-10', nombre: 'DS Automobiles — Santa Fe 1539 (Rosario)', lat: -32.9445, lng: -60.6448, kw: 22, conector: 'Type 2', horario: '09:00 - 19:00', notas: 'Santa Fe • Rosario centro', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-11', nombre: 'Audi Charging Station — Córdoba (Rosario)', lat: -32.9468, lng: -60.6395, kw: 22, conector: 'Type 2', horario: '09:00 - 19:00', notas: 'Santa Fe • Rosario centro', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-12', nombre: 'Scame — Nissan Neostar Catamarca 2440 (Rosario)', lat: -32.9412, lng: -60.6562, kw: 11, conector: 'Type 2', horario: '08:30 - 19:00', notas: 'Santa Fe • Rosario; verificar disponibilidad en horario comercial', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-13', nombre: 'Scame — Av. José Batlle y Ordóñez (Rosario)', lat: -32.9890, lng: -60.6680, kw: 7.4, conector: 'Type 2 / Type 1', horario: 'Verificar acceso', notas: 'Santa Fe • Rosario sur; verificar acceso', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-14', nombre: 'Chargebox — Paso del Bosque (Rosario)', lat: -32.9185, lng: -60.7280, kw: 22, conector: 'Type 2', horario: '09:00 - 22:00', notas: 'Santa Fe • Rosario; zona oeste / Fisherton', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-15', nombre: 'Scame — Gral. Julio Argentino Roca 650 (Granadero Baigorria)', lat: -32.8565, lng: -60.7085, kw: 11, conector: 'Type 2', horario: '08:00 - 20:00', notas: 'Santa Fe • Granadero Baigorria; corredor norte metropolitano', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-16', nombre: 'YPF — Acceso a Capitán Bermúdez', lat: -32.8285, lng: -60.7240, kw: 50, conector: 'CCS2', horario: '24 hs', notas: 'Santa Fe • Capitán Bermúdez; verificar estado operativo antes de viajar', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-17', nombre: 'YPF — Autopista Aramburu Km 256 (Fighiera)', lat: -33.2180, lng: -60.5380, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Autopista Rosario - Buenos Aires', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-18', nombre: 'Shell Recharge — Autopista Aramburu Km 267 (Arroyo Seco)', lat: -33.1280, lng: -60.5820, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Autopista Rosario - Buenos Aires', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-19', nombre: 'Punto de Carga — Moreno 2210 (Casilda)', lat: -33.0445, lng: -61.1725, kw: 22, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Santa Fe • Casilda; corredor RN33', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-20', nombre: 'DCIev — 500 Millas Argentinas 2781 (Rafaela)', lat: -31.2535, lng: -61.4915, kw: 22, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Santa Fe • Rafaela; corredor RN34', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-21', nombre: 'Shell Recharge — RN7 Km 424 (Rufino)', lat: -34.2685, lng: -62.7120, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Rufino; corredor RN7 sur provincial', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-22', nombre: 'Estación Autopista Rosario - Santa Fe (Coronda)', lat: -31.9720, lng: -60.9180, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Santa Fe • Autopista AP01 hacia Santa Fe capital', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-23', nombre: 'Punto de Carga — Santa Fe Capital (Costanera / Centro)', lat: -31.6333, lng: -60.7000, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Santa Fe • Ciudad de Santa Fe', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-sf-24', nombre: 'Punto de Carga — Venado Tuerto (RN8 / RN33)', lat: -33.7456, lng: -61.9688, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Santa Fe • Sur santafesino / Venado Tuerto', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-01', nombre: 'Shell Recharge — La Rotonda Au 9 Km 436 (Marcos Juárez)', lat: -32.6950, lng: -62.1040, kw: 150, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Autopista Rosario - Córdoba; alta potencia', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-02', nombre: 'YPF — Autopista Córdoba - Rosario (Marcos Juárez)', lat: -32.6975, lng: -62.1025, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Marcos Juárez', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-03', nombre: 'EPEC Punto E — San Martín 579 (Marcos Juárez)', lat: -32.7005, lng: -62.1055, kw: 7.4, conector: 'Type 2', horario: '08:00 - 20:00', notas: 'Córdoba • Red EPEC Marcos Juárez', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-04', nombre: 'Chargebox — Move It (Marcos Juárez)', lat: -32.6990, lng: -62.1010, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Córdoba • Marcos Juárez', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-05', nombre: 'YPF — Au Córdoba - Rosario Km 415 (Gral. Roca)', lat: -32.6550, lng: -61.8850, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Corredor Autopista este', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-06', nombre: 'YPF — Au Córdoba - Villa María Km 665 (Pilar)', lat: -31.6850, lng: -63.8820, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Corredor Autopista central', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-07', nombre: 'EPEC Punto E — Plaza Centenario Santa Fe 1127 (Villa María)', lat: -32.4075, lng: -63.2406, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Villa María', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-08', nombre: 'Scame — Bv. Colón 18 (Villa María)', lat: -32.4110, lng: -63.2450, kw: 11, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Córdoba • Villa María', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-09', nombre: 'EPEC Punto E — Edificio Central La Tablada 354 (Córdoba Capital)', lat: -31.4165, lng: -64.1930, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Córdoba capital', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-10', nombre: 'EPEC Punto E — Paseo del Buen Pastor Buenos Aires 641 (Córdoba Capital)', lat: -31.4258, lng: -64.1875, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Córdoba • Córdoba capital / Nueva Córdoba', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-11', nombre: 'EPEC Punto E — Parque del Chateau Ramón Cárcano (Córdoba Capital)', lat: -31.3990, lng: -64.2530, kw: 25, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Córdoba • Córdoba capital oeste', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-12', nombre: 'Chargebox — Patio Olmos (Córdoba Capital)', lat: -31.4195, lng: -64.1882, kw: 22, conector: 'Type 2', horario: '09:00 - 22:00', notas: 'Córdoba • Córdoba capital centro', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-13', nombre: 'Audi Charging Station — Av. Colón (Córdoba Capital)', lat: -31.4095, lng: -64.2020, kw: 50, conector: 'CCS2 / Type 2', horario: '08:30 - 19:30', notas: 'Córdoba • Córdoba capital', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-14', nombre: 'DS Automobiles — Av. Colón 4546 (Córdoba Capital)', lat: -31.3998, lng: -64.2365, kw: 22, conector: 'Type 2', horario: '09:00 - 19:00', notas: 'Córdoba • Córdoba capital', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-15', nombre: 'Puma Energy — Duarte Quirós (Córdoba Capital)', lat: -31.4085, lng: -64.2150, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Córdoba • Córdoba capital', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-16', nombre: 'Chargebox — Villa Carlos Paz', lat: -31.4241, lng: -64.4978, kw: 22, conector: 'Type 2', horario: '08:00 - 23:00', notas: 'Córdoba • Valle de Punilla / Villa Carlos Paz', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-17', nombre: 'Shell Recharge — RP E53 Km 19 (Río Ceballos)', lat: -31.1680, lng: -64.3160, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Sierras Chicas / Río Ceballos', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-18', nombre: 'Shell Recharge — Autovía 36 Km 679 (Berrotarán)', lat: -32.4460, lng: -64.3880, kw: 80, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Corredor RN36', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-19', nombre: 'Puma Energy — Cooperativa Elena (Elena)', lat: -32.5780, lng: -64.3950, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Córdoba • Elena; corredor RN36', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-20', nombre: 'EPEC Punto E — Hipólito Yrigoyen (Río Cuarto)', lat: -33.1232, lng: -64.3493, kw: 22.1, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Córdoba • Río Cuarto', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-21', nombre: 'EPEC Punto E — Mateo Beres 361 (Alta Gracia)', lat: -31.6529, lng: -64.4283, kw: 22, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Córdoba • Alta Gracia', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-cba-22', nombre: 'Chargebox — Punto E Av. del Libertador Norte 211 (San Francisco)', lat: -31.4280, lng: -62.0825, kw: 45, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '08:00 - 21:00', notas: 'Córdoba • San Francisco; límite con Santa Fe por RN19', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-01', nombre: 'Shell Recharge — Parador San Pedro RN9 Km 154 (San Pedro)', lat: -33.7120, lng: -59.6850, kw: 150, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • RN9 Km 154; parada troncal Rosario - Buenos Aires', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-02', nombre: 'Puma Energy — Ramallo RN9 Km 221 (Ramallo)', lat: -33.4880, lng: -60.0080, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Corredor RN9 norte bonaerense', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-03', nombre: 'YPF — Colectora Sur Las Colinas de Otamendi (Zárate - Campana)', lat: -34.2340, lng: -58.8980, kw: 60, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • Acceso norte / Campana - Zárate', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-04', nombre: 'Shell Recharge — Mandola RN9 Km 54 (Belén de Escobar)', lat: -34.3480, lng: -58.7880, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • Corredor RN9 / Escobar', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-05', nombre: 'Shell Recharge — Panamericana Ramal Pilar Km 54,5 (Pilar)', lat: -34.4520, lng: -58.9180, kw: 22, conector: 'Type 2', horario: '24 hs', notas: 'Buenos Aires • Ramal Pilar', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-06', nombre: 'Shell Recharge — Paseo Pilar Del Viso Km 44 (Del Viso)', lat: -34.4565, lng: -58.8210, kw: 50, conector: 'CCS2 / Type 2', horario: '09:00 - 22:00', notas: 'Buenos Aires • Del Viso / Pilar', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-07', nombre: 'Chargebox — Tortugas Open Mall (Malvinas Argentinas)', lat: -34.4535, lng: -58.7420, kw: 50, conector: 'CCS2 / Type 2', horario: '10:00 - 22:00', notas: 'Buenos Aires • Acceso Norte / Ramal Pilar', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-08', nombre: 'Chargebox — Centro Comercial Nordelta (Tigre)', lat: -34.3985, lng: -58.6520, kw: 50, conector: 'CCS2 / Type 2', horario: '10:00 - 22:00', notas: 'Buenos Aires • Tigre / Nordelta', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-09', nombre: 'Chargebox — San Isidro Av. Centenario 72 (San Isidro)', lat: -34.4715, lng: -58.5260, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Buenos Aires • Zona Norte AMBA', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-10', nombre: 'Chargebox — Rotonda Gutiérrez (Berazategui)', lat: -34.8390, lng: -58.2080, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Enlace RN2 / AU BsAs-La Plata', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-11', nombre: 'YPF — Calle 7 y Av. 32 (La Plata)', lat: -34.8965, lng: -57.9680, kw: 60, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • La Plata', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-12', nombre: 'Shell Recharge — RP2 Km 115,5 (Chascomús)', lat: -35.5750, lng: -58.0120, kw: 80, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • Autovía 2; parada clave hacia la Costa', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-13', nombre: 'Tupi — AU2 Km 115 (Chascomús)', lat: -35.5730, lng: -58.0150, kw: 150, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • Autovía 2 / Chascomús', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-14', nombre: 'YPF — RP2 Km 202,3 (Dolores)', lat: -36.3130, lng: -57.6790, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Dolores / Autovía 2', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-15', nombre: 'Shell Recharge — Ruta 2 Km 298 (Las Armas)', lat: -36.8540, lng: -58.4820, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Las Armas / corredor sur bonaerense', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-16', nombre: 'Chargebox — Pinamar Centro', lat: -37.1085, lng: -56.8645, kw: 50, conector: 'CCS2 / Type 2', horario: '09:00 - 23:00', notas: 'Buenos Aires • Costa Atlántica / Pinamar', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-17', nombre: 'Chargebox — Mar del Plata Av. Constitución y R11', lat: -37.9650, lng: -57.5420, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 23:00', notas: 'Buenos Aires • Mar del Plata', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-18', nombre: 'Chargebox — Tandil', lat: -37.3217, lng: -59.1332, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Buenos Aires • Tandil', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-19', nombre: 'Audi Charging Station — Hipólito Yrigoyen (Bahía Blanca)', lat: -38.7183, lng: -62.2663, kw: 22, conector: 'Type 2', horario: '08:30 - 20:00', notas: 'Buenos Aires • Bahía Blanca', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-20', nombre: 'Chargebox — Junín Ruta 7', lat: -34.5935, lng: -60.9585, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Junín / corredor RN7', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-21', nombre: 'Chargebox — Cañuelas RN3 y Aut. Cañuelas', lat: -35.0525, lng: -58.7605, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Cañuelas / RN3', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-22', nombre: 'Chargebox — Palermo / Paseo Alcorta (CABA)', lat: -34.5768, lng: -58.4310, kw: 50, conector: 'CCS2 / Type 2', horario: '09:00 - 22:00', notas: 'CABA • Palermo', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-23', nombre: 'Shell Recharge — Recoleta Mall Vicente López 2050 (CABA)', lat: -34.5882, lng: -58.3932, kw: 22, conector: 'Type 2', horario: '10:00 - 22:00', notas: 'CABA • Recoleta', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-24', nombre: 'Shell Recharge — Hiper ChangoMás Constituyentes 6020 (CABA)', lat: -34.5720, lng: -58.4980, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'CABA • Villa Urquiza / Constituyentes', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-25', nombre: 'Etia — Parque Innovación (CABA)', lat: -34.5445, lng: -58.4645, kw: 11, conector: 'Type 2', horario: '08:00 - 20:00', notas: 'CABA • Núñez', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-ba-26', nombre: 'YPF ACA — Autódromo (CABA)', lat: -34.6925, lng: -58.4590, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'CABA • Villa Riachuelo / sur CABA', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-01', nombre: 'Chargebox — Paraná Leandro N. Alem 950 (Entre Ríos)', lat: -31.7380, lng: -60.5250, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Entre Ríos • Paraná', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-02', nombre: 'Shell Recharge — RN14 y RP22 256 (Concordia, Entre Ríos)', lat: -31.3929, lng: -58.0209, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Entre Ríos • Concordia / corredor RN14', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-03', nombre: 'Chargebox — Gualeguaychú (Entre Ríos)', lat: -33.0094, lng: -58.5172, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Entre Ríos • Gualeguaychú', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-04', nombre: 'Etia — Guaymallén / Acceso Este (Mendoza)', lat: -32.8900, lng: -68.7950, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Mendoza • Gran Mendoza', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-05', nombre: 'Chargebox — Godoy Cruz (Mendoza)', lat: -32.9250, lng: -68.8440, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Mendoza • Gran Mendoza', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-06', nombre: 'Chargebox — AMSAT (San Rafael, Mendoza)', lat: -34.6177, lng: -68.3301, kw: 50, conector: 'CCS2 / Type 2', horario: '08:30 - 20:00', notas: 'Mendoza • San Rafael', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-07', nombre: 'Shell Recharge — RN7 Km 779 (San Luis)', lat: -33.3017, lng: -66.3378, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'San Luis • Corredor RN7', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-08', nombre: 'Chargebox — Neuquén Capital (Neuquén)', lat: -38.9516, lng: -68.0591, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Neuquén • Patagonia norte', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-09', nombre: 'Chargebox — San Martín de los Andes (Neuquén)', lat: -40.1579, lng: -71.3534, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Neuquén • Corredor de los Siete Lagos', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-10', nombre: 'Punto de Carga — San Carlos de Bariloche (Río Negro)', lat: -41.1335, lng: -71.3103, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Río Negro • Bariloche', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-11', nombre: 'Punto de Carga — Comodoro Rivadavia (Chubut)', lat: -45.8641, lng: -67.4966, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Chubut • Patagonia sur', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-12', nombre: 'Chargebox — Av. Belgrano Sur 2647 (Santiago del Estero)', lat: -27.8040, lng: -64.2620, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Santiago del Estero • Corredor RN9 / NOA', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-13', nombre: 'Punto de Carga — San Miguel de Tucumán (Tucumán)', lat: -26.8083, lng: -65.2176, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Tucumán • NOA', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-14', nombre: 'Punto de Carga — Salta Capital (Salta)', lat: -24.7821, lng: -65.4232, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Salta • NOA norte', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-15', nombre: 'Punto de Carga — Jujuy Capital (Jujuy)', lat: -24.1858, lng: -65.2995, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Jujuy • NOA norte', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-16', nombre: 'Punto de Carga — Corrientes Capital (Corrientes)', lat: -27.4692, lng: -58.8306, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Corrientes • NEA', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-17', nombre: 'Punto de Carga — Posadas (Misiones)', lat: -27.3671, lng: -55.8961, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Misiones • NEA', fuente: 'PuntosCarga (respaldo)' },
+  { id: 'pto-arg-18', nombre: 'Etia — Puerto Iguazú (Misiones)', lat: -25.5951, lng: -54.5736, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Misiones • Puerto Iguazú', fuente: 'PuntosCarga (respaldo)' }
+];
+
+let customPuntos = [];
+
+function haversineStraightKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getEcoState() {
+  const selectedVehicle = vehicles.find(v => v.id === elVehicleSelect.value) || vehicles[0];
+  const baseKm = Math.max(0, parseFloat(document.getElementById('ecoRemainingKm')?.value) || 0);
+  const boostPct = Math.max(0, parseFloat(document.getElementById('ecoBoostPct')?.value) || 0);
+  const reserveKm = Math.max(0, parseFloat(document.getElementById('ecoReserveKm')?.value) || 0);
+  const roadFactor = Math.max(1.0, parseFloat(document.getElementById('ecoRoadFactor')?.value) || 1.2);
+  const radiusKm = Math.max(1, parseFloat(document.getElementById('ecoRadiusKm')?.value) || 100);
+
+  const ecoKm = baseKm * (1 + boostPct / 100);
+  const safeKm = Math.max(0, ecoKm - reserveKm);
+
+  const elBase = document.getElementById('ecoKpiBase');
+  const elVeh = document.getElementById('ecoKpiVehicle');
+  const elEco = document.getElementById('ecoKpiEco');
+  const elBoost = document.getElementById('ecoKpiBoost');
+  const elSafe = document.getElementById('ecoKpiSafe');
+  const elMargin = document.getElementById('ecoKpiMargin');
+  const elFactor = document.getElementById('ecoKpiFactor');
+
+  if (elBase) elBase.textContent = `${fmtNum(baseKm, 0)} km`;
+  if (elVeh) elVeh.textContent = selectedVehicle ? selectedVehicle.name : 'Vehículo';
+  if (elEco) elEco.textContent = `${fmtNum(ecoKm, 1)} km`;
+  if (elBoost) elBoost.textContent = `+${fmtNum(boostPct, 0)}% de eficiencia`;
+  if (elSafe) elSafe.textContent = `${fmtNum(safeKm, 1)} km`;
+  if (elMargin) elMargin.textContent = `Colchón de ${fmtNum(reserveKm, 0)} km`;
+  if (elFactor) elFactor.textContent = `Desvío vial x${fmtNum(roadFactor, 2)}`;
+
+  return { baseKm, boostPct, reserveKm, roadFactor, radiusKm, ecoKm, safeKm };
+}
+
+async function syncPuntosFromSheets() {
+  let parsed = [];
+  try {
+    const res = await fetch(`${PUNTOS_GVIZ_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
+    const text = await res.text();
+    const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
+    const data = JSON.parse(jsonStr);
+    const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
+    parsed = (data.table.rows || []).map((r, idx) => {
+      const cells = r.c || [];
+      const obj = {};
+      cells.forEach((cell, cIdx) => {
+        const key = cols[cIdx] || `col_${cIdx}`;
+        obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
+      });
+      const nombre = String(obj.nombre || obj.name || '').trim();
+      const lat = parseNum(obj.lat);
+      const lng = parseNum(obj.lng ?? obj.lon);
+      if (!nombre || !Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+      return {
+        id: String(obj.id || `pto-${idx + 1}`).trim(),
+        nombre,
+        lat,
+        lng,
+        kw: parseNum(obj.kw) || null,
+        conector: String(obj.conector || 'No especificado').trim(),
+        horario: String(obj.horario || 'Consultar').trim(),
+        notas: String(obj.notas || '').trim(),
+        fuente: 'PuntosCarga (Google Sheets)'
+      };
+    }).filter(Boolean);
+  } catch (_) {}
+
+  if (!parsed.length) {
+    try {
+      const csvRes = await fetch(`${PUNTOS_CSV_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
+      const csvText = await csvRes.text();
+      const rows = parseCsvRows(csvText).slice(1);
+      parsed = rows.map((cols, idx) => {
+        const nombre = String(cols[1] || '').trim();
+        const lat = parseNum(cols[2]);
+        const lng = parseNum(cols[3]);
+        if (!nombre || !Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+        return {
+          id: String(cols[0] || `pto-${idx + 1}`).trim(),
+          nombre,
+          lat,
+          lng,
+          kw: parseNum(cols[4]) || null,
+          conector: String(cols[5] || 'No especificado').trim(),
+          horario: String(cols[6] || 'Consultar').trim(),
+          notas: String(cols[7] || '').trim(),
+          fuente: 'PuntosCarga (Google Sheets)'
+        };
+      }).filter(Boolean);
+    } catch (_) {}
+  }
+
+  customPuntos = parsed.length ? parsed : FALLBACK_PUNTOS;
+}
+
+async function fetchOcmPoints(lat, lng, radiusKm) {
+  const url = `https://api.openchargemap.io/v3/poi/?output=json&latitude=${lat}&longitude=${lng}&distance=${radiusKm}&distanceunit=KM&maxresults=25`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('OCM error');
+  const data = await res.json();
+  return (Array.isArray(data) ? data : []).map((poi, idx) => {
+    const info = poi.AddressInfo || {};
+    const conns = poi.Connections || [];
+    const maxKw = conns.reduce((acc, c) => Math.max(acc, Number(c.PowerKW) || 0), 0);
+    const connTypes = [...new Set(conns.map(c => c.ConnectionType && c.ConnectionType.Title).filter(Boolean))];
+    return {
+      id: `ocm-${poi.ID || idx}`,
+      nombre: info.Title || 'Punto de carga',
+      lat: Number(info.Latitude),
+      lng: Number(info.Longitude),
+      kw: maxKw || null,
+      conector: connTypes.join(', ') || 'No especificado',
+      horario: 'Verificar app/sitio',
+      notas: info.AddressLine1 || '',
+      fuente: 'Open Charge Map'
+    };
+  }).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+}
+
+async function fetchOsmPoints(lat, lng, radiusKm) {
+  const meters = Math.round(radiusKm * 1000);
+  const q = `[out:json][timeout:12];(node["amenity"="charging_station"](around:${meters},${lat},${lng});way["amenity"="charging_station"](around:${meters},${lat},${lng}););out center 25;`;
+  const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: q });
+  if (!res.ok) throw new Error('OSM error');
+  const data = await res.json();
+  return (data.elements || []).map((el, idx) => {
+    const sLat = el.lat ?? (el.center && el.center.lat);
+    const sLng = el.lon ?? (el.center && el.center.lon);
+    const tags = el.tags || {};
+    return {
+      id: `osm-${el.id || idx}`,
+      nombre: tags.name || tags.operator || 'Cargador OpenStreetMap',
+      lat: Number(sLat),
+      lng: Number(sLng),
+      kw: parseNum(tags['socket:type2:output']) || null,
+      conector: tags.operator || 'Estación OSM',
+      horario: tags.opening_hours || 'Verificar en sitio',
+      notas: tags.description || '',
+      fuente: 'OpenStreetMap'
+    };
+  }).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+}
+
+function renderEcoStations(allPoints, lat, lng) {
+  const { ecoKm, safeKm, roadFactor, radiusKm } = getEcoState();
+  const listEl = document.getElementById('ecoStationsList');
+  const countEl = document.getElementById('ecoKpiCount');
+
+  const evaluated = allPoints
+    .map(p => {
+      const straightKm = haversineStraightKm(lat, lng, p.lat, p.lng);
+      const roadKm = straightKm * roadFactor;
+      return { ...p, straightKm, roadKm };
+    })
+    .filter(p => p.roadKm <= radiusKm)
+    .sort((a, b) => a.roadKm - b.roadKm);
+
+  if (countEl) countEl.textContent = String(evaluated.length);
+  if (!listEl) return;
+
+  if (!evaluated.length) {
+    listEl.innerHTML = '<p class="muted-label">No hay puntos dentro del radio vial configurado.</p>';
+    return;
+  }
+
+  listEl.innerHTML = evaluated.map(p => {
+    const diffKm = ecoKm - p.roadKm;
+    let badgeClass = 'eco-badge-no';
+    let badgeText = `No llega (faltan ${fmtNum(Math.abs(diffKm), 1)} km)`;
+
+    if (p.roadKm <= safeKm) {
+      badgeClass = 'eco-badge-ok';
+      badgeText = `Llega holgado (+${fmtNum(diffKm, 1)} km)`;
+    } else if (p.roadKm <= ecoKm) {
+      badgeClass = 'eco-badge-warn';
+      badgeText = `Llega al límite (+${fmtNum(diffKm, 1)} km)`;
+    }
+
+    return `
+      <article class="eco-station-card">
+        <div class="eco-station-top">
+          <strong>${escapeHtml(p.nombre)}</strong>
+          <span class="eco-badge ${badgeClass}">${badgeText}</span>
+        </div>
+        <div class="eco-meta">Distancia vial est.: <strong>${fmtNum(p.roadKm, 1)} km</strong> (línea recta: ${fmtNum(p.straightKm, 1)} km)</div>
+        <div class="eco-meta">Potencia / Conector: ${p.kw ? fmtNum(p.kw, 1) + ' kW' : '—'} • ${escapeHtml(p.conector)}</div>
+        <div class="eco-meta">Horario: ${escapeHtml(p.horario)} • Fuente: ${escapeHtml(p.fuente)}</div>
+        ${p.notas ? `<div class="eco-meta">${escapeHtml(p.notas)}</div>` : ''}
+      </article>
+    `;
+  }).join('');
+}
+
+async function runEcoSearch() {
+  const lat = parseFloat(document.getElementById('ecoLat')?.value);
+  const lng = parseFloat(document.getElementById('ecoLng')?.value);
+  const { radiusKm } = getEcoState();
+  const statusEl = document.getElementById('ecoStatusMsg');
+
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    if (statusEl) statusEl.textContent = 'Ingresá latitud y longitud válidas.';
+    return;
+  }
+
+  if (statusEl) statusEl.textContent = 'Consultando PuntosCarga, Open Charge Map y OpenStreetMap...';
+  await syncPuntosFromSheets();
+
+  const combined = [...customPuntos];
+  const activeSources = [`PuntosCarga (${customPuntos.length})`];
+
+  const [ocmRes, osmRes] = await Promise.allSettled([
+    fetchOcmPoints(lat, lng, radiusKm),
+    fetchOsmPoints(lat, lng, radiusKm)
+  ]);
+
+  if (ocmRes.status === 'fulfilled') {
+    combined.push(...ocmRes.value);
+    activeSources.push(`OCM (${ocmRes.value.length})`);
+  }
+  if (osmRes.status === 'fulfilled') {
+    combined.push(...osmRes.value);
+    activeSources.push(`OSM (${osmRes.value.length})`);
+  }
+
+  if (statusEl) statusEl.textContent = `Listo • Fuentes: ${activeSources.join(' + ')}`;
+  renderEcoStations(combined, lat, lng);
+}
+
+document.getElementById('ecoGeoBtn')?.addEventListener('click', () => {
+  const statusEl = document.getElementById('ecoStatusMsg');
+  if (!navigator.geolocation) {
+    if (statusEl) statusEl.textContent = 'El navegador no soporta geolocalización.';
+    return;
+  }
+  if (statusEl) statusEl.textContent = 'Obteniendo ubicación actual...';
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      document.getElementById('ecoLat').value = pos.coords.latitude.toFixed(5);
+      document.getElementById('ecoLng').value = pos.coords.longitude.toFixed(5);
+      runEcoSearch();
+    },
+    () => {
+      if (statusEl) statusEl.textContent = 'No se pudo obtener GPS; ingresá coordenadas manualmente.';
+    }
+  );
+});
+
+['ecoRemainingKm', 'ecoBoostPct', 'ecoReserveKm', 'ecoRoadFactor', 'ecoRadiusKm', 'ecoLat', 'ecoLng', 'vehicleSelect'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('input', () => getEcoState());
+    el.addEventListener('change', () => getEcoState());
+  }
+});
+
+document.getElementById('ecoSearchBtn')?.addEventListener('click', runEcoSearch);
+getEcoState();
+runEcoSearch();

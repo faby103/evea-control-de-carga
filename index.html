@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVEA — Control de Carga en Batería (v 6.0.2.0)</title>
-  <link rel="stylesheet" href="css/styles.css?v=6.0.2.0" />
+  <title>EVEA — Control de Carga y Puntos en Ruta (v 7.0.0.0)</title>
+  <link rel="stylesheet" href="css/styles.css?v=7.0.0.0" />
 </head>
 <body>
   <div class="container">
     <header class="topbar">
       <div class="brand-wrap">
-        <div class="brand-badge">EVEA • v 6.0.2.0</div>
+        <div class="brand-badge">EVEA • v 7.0.0.0</div>
         <div>
           <h1>Control de Carga en Batería</h1>
-          <p class="subtitle">Calculadora de tiempo, kWh y costo de carga para vehículos BEV y PHEV • @evea.movilidad</p>
+          <p class="subtitle">Calculadora de carga, puntos cercanos y llegada en Modo Eco para BEV y PHEV • @evea.movilidad</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -45,7 +45,7 @@
       <section class="card calc-card">
         <div class="card-head">
           <h2>Calculadora de carga</h2>
-          <span class="version-pill">v 6.0.2.0</span>
+          <span class="version-pill">v 7.0.0.0</span>
         </div>
 
         <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
@@ -135,6 +135,9 @@
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
             <span>Instagram @evea.movilidad</span>
           </a>
+          <a class="btn btn-outline-primary" href="#ecoPointsSection">
+            <span>Puntos y Modo Eco</span>
+          </a>
           <a id="dudasJumpBtn" class="btn btn-outline-info" href="#dudasSection">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             <span>Dudas frecuentes</span>
@@ -142,6 +145,90 @@
         </div>
       </aside>
     </main>
+
+    <section id="ecoPointsSection" class="card eco-card" aria-label="Verificador de puntos de carga y llegada en Modo Eco">
+      <div class="eco-head">
+        <div>
+          <h2>Puntos de carga y llegada en Modo Económico</h2>
+          <p class="muted-label">Combina tu pestaña <strong>PuntosCarga</strong> en Google Sheets + Open Charge Map + OpenStreetMap con factor de desvío vial</p>
+        </div>
+        <span class="version-pill">Modo Eco • v 7.0.0.0</span>
+      </div>
+
+      <div class="eco-grid">
+        <div class="eco-controls-panel">
+          <div class="eco-form-grid">
+            <div class="field">
+              <label for="ecoRemainingKm">Autonomía restante (km)</label>
+              <input id="ecoRemainingKm" type="number" min="0" max="1500" step="1" value="95" />
+            </div>
+
+            <div class="field">
+              <label for="ecoBoostPct">Ahorro Modo Eco (%)</label>
+              <input id="ecoBoostPct" type="number" min="0" max="50" step="1" value="15" />
+            </div>
+
+            <div class="field">
+              <label for="ecoReserveKm">Margen seguridad (km)</label>
+              <input id="ecoReserveKm" type="number" min="0" max="200" step="1" value="15" />
+            </div>
+
+            <div class="field">
+              <label for="ecoRoadFactor">Factor desvío vial (x)</label>
+              <input id="ecoRoadFactor" type="number" min="1" max="1.8" step="0.05" value="1.20" />
+            </div>
+
+            <div class="field">
+              <label for="ecoRadiusKm">Radio búsqueda (km)</label>
+              <input id="ecoRadiusKm" type="number" min="5" max="400" step="5" value="100" />
+            </div>
+
+            <div class="field">
+              <label for="ecoLat">Latitud</label>
+              <input id="ecoLat" type="number" step="0.0001" value="-32.9180" />
+            </div>
+
+            <div class="field">
+              <label for="ecoLng">Longitud</label>
+              <input id="ecoLng" type="number" step="0.0001" value="-60.8120" />
+            </div>
+          </div>
+
+          <div class="eco-actions">
+            <button id="ecoGeoBtn" class="btn btn-outline-info btn-small" type="button">Usar ubicación GPS</button>
+            <button id="ecoSearchBtn" class="btn btn-outline-success btn-small" type="button">Buscar y evaluar llegada</button>
+          </div>
+          <p id="ecoStatusMsg" class="eco-status">Listo para consultar puntos cercanos.</p>
+        </div>
+
+        <div class="eco-kpis-panel">
+          <div class="eco-kpi-grid">
+            <div class="eco-kpi">
+              <span>Autonomía restante</span>
+              <strong id="ecoKpiBase">95 km</strong>
+              <small id="ecoKpiVehicle">Vehículo seleccionado</small>
+            </div>
+            <div class="eco-kpi">
+              <span>Alcance en Modo Eco</span>
+              <strong id="ecoKpiEco">109,3 km</strong>
+              <small id="ecoKpiBoost">+15% de eficiencia</small>
+            </div>
+            <div class="eco-kpi">
+              <span>Llegada holgada</span>
+              <strong id="ecoKpiSafe">94,3 km</strong>
+              <small id="ecoKpiMargin">Colchón de 15 km</small>
+            </div>
+            <div class="eco-kpi">
+              <span>Puntos en radio</span>
+              <strong id="ecoKpiCount">0</strong>
+              <small id="ecoKpiFactor">Desvío vial x1,20</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ecoStationsList" class="eco-stations-grid"></div>
+    </section>
 
     <section class="card catalog-card">
       <div class="catalog-head">
@@ -183,7 +270,7 @@
       <div class="dudas-head">
         <div>
           <h2>Dudas frecuentes</h2>
-          <p id="dudasCountLabel" class="muted-label">Mostrando las 5 últimas (de mayor a menor) • Hacé clic sobre cada título para ver la respuesta</p>
+          <p id="dudasCountLabel" class="muted-label">Mostrando las últimas consultas (de mayor a menor) • Hacé clic sobre cada título para ver la respuesta</p>
         </div>
         <div class="dudas-controls">
           <input id="dudasSearchInput" type="search" placeholder="Buscar por título (ej: ciclo de carga)..." />
@@ -193,6 +280,6 @@
     </section>
   </div>
 
-  <script src="js/app.js?v=6.0.2.0"></script>
+  <script src="js/app.js?v=7.0.0.0"></script>
 </body>
 </html>

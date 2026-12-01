@@ -989,3 +989,173 @@ th {
     gap: 8px;
   }
 }
+
+
+/* v 7.0.0.0 — Verificador de Llegada a Puntos de Carga en Modo Económico */
+.eco-card {
+  margin-bottom: 18px;
+}
+
+.eco-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.eco-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.eco-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 960px) {
+  .eco-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.eco-controls-panel,
+.eco-kpis-panel {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.eco-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .eco-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.eco-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.eco-status {
+  margin: 10px 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent-2);
+}
+
+.eco-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.eco-kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.eco-kpi span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.eco-kpi strong {
+  font-size: 1.18rem;
+  font-weight: 800;
+}
+
+.eco-kpi small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.eco-stations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.eco-station-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.eco-station-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.eco-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.eco-badge-ok {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.eco-badge-warn {
+  background: rgba(250, 204, 21, 0.16);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+}
+
+.eco-badge-no {
+  background: rgba(244, 63, 94, 0.16);
+  color: #fb7185;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+}
+
+[data-theme="light"] .eco-badge-ok {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+
+[data-theme="light"] .eco-badge-warn {
+  background: rgba(202, 138, 4, 0.14);
+  color: #854d0e;
+}
+
+[data-theme="light"] .eco-badge-no {
+  background: rgba(225, 29, 72, 0.12);
+  color: #be123c;
+}
+
+.eco-meta {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
