@@ -1378,7 +1378,7 @@ th {
   border-color: #fbbf24;
 }
 
-/* Noticias EVEA button & modal acordeón (v8.0.0.7) */
+/* Noticias EVEA button & modal acordeón (v8.0.0.8) */
 button.evea-quick-item {
   width: 100%;
   text-align: left;
@@ -1552,7 +1552,7 @@ button.evea-quick-item {
 }
 
 
-/* Cargador minimalista + cable animado alimentando al logo (v8.0.0.7) */
+/* Cargador minimalista + cable animado alimentando al logo (v8.0.0.8) */
 .evea-charger-feed {
   display: inline-flex;
   align-items: center;
@@ -1623,5 +1623,59 @@ button.evea-quick-item {
   .evea-charger-svg {
     width: 88px;
     height: 36px;
+  }
+}
+
+
+/* Botón flotante para volver al top (v8.0.0.8) */
+.scroll-top-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  z-index: 9980;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--surface, #111927);
+  color: var(--accent, #22d3ee);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.scroll-top-btn.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.scroll-top-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent, #22d3ee);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.48);
+}
+
+.scroll-top-btn:active {
+  transform: translateY(0);
+}
+
+.scroll-top-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 600px) {
+  .scroll-top-btn {
+    right: 14px;
+    bottom: 16px;
+    width: 42px;
+    height: 42px;
   }
 }

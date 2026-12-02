@@ -1993,3 +1993,41 @@ function initNewsModal() {
 }
 
 initNewsModal();
+
+
+// ======================================================================
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.0.8)
+// ======================================================================
+(function initScrollTopButton() {
+  const btn = document.getElementById('scrollTopBtn');
+  if (!btn) return;
+
+  const threshold = 260;
+  let ticking = false;
+
+  const updateVisibility = () => {
+    const scrolledY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    const show = scrolledY > threshold;
+    btn.hidden = !show;
+    btn.classList.toggle('is-visible', show);
+    ticking = false;
+  };
+
+  const onScroll = () => {
+    if (!ticking) {
+      window.requestAnimationFrame(updateVisibility);
+      ticking = true;
+    }
+  };
+
+  btn.addEventListener('click', () => {
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReduced ? 'auto' : 'smooth'
+    });
+  });
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  updateVisibility();
+})();
