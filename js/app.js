@@ -720,10 +720,20 @@ async function syncDudasFromGoogleSheets(force = false) {
 }
 
 // Contador 100% GLOBAL (compartido por todos los visitantes)
+function normalizeImgKey(val) {
+  return String(val || '')
+    .trim()
+    .replace(/^[./]+/, '')
+    .replace(/^images\//i, '')
+    .toLowerCase();
+}
+
 function applySheetFlyerRows(rowsFromSheet) {
   if (!Array.isArray(rowsFromSheet) || !rowsFromSheet.length) return;
 
-  const baseList = FLYERS.map(item => ({ ...item }));
+  const updatedList = [];
+  const seenKeys = new Set();
+
   rowsFromSheet.forEach((row, idx) => {
     const cleanUrl = String(row.href || '').trim();
     const cleanImg = String(row.img || '').trim();
@@ -732,37 +742,39 @@ function applySheetFlyerRows(rowsFromSheet) {
 
     if (!cleanUrl && !cleanImg) return;
 
-    let matchIndex = -1;
-    if (cleanId) {
-      matchIndex = baseList.findIndex(item => String(item.id || '').toLowerCase() === cleanId.toLowerCase());
-    }
-    if (matchIndex === -1 && cleanImg) {
-      matchIndex = baseList.findIndex(item => String(item.img || '').toLowerCase() === cleanImg.toLowerCase());
-    }
-    if (matchIndex === -1 && idx < baseList.length && !cleanId && !cleanImg) {
-      matchIndex = idx;
-    }
+    const existingById = cleanId
+      ? FLYERS.find(item => String(item.id || '').trim().toLowerCase() === cleanId.toLowerCase())
+      : null;
+    const normImg = normalizeImgKey(cleanImg);
+    const existingByImg = normImg
+      ? FLYERS.find(item => normalizeImgKey(item.img) === normImg)
+      : null;
+    const baseItem = existingById || existingByImg || FLYERS[idx] || {};
 
-    if (matchIndex !== -1) {
-      if (cleanImg) baseList[matchIndex].img = cleanImg;
-      if (cleanUrl) baseList[matchIndex].href = cleanUrl;
-      if (cleanTitle) baseList[matchIndex].title = cleanTitle;
-    } else if (cleanImg && cleanUrl) {
-      baseList.push({
-        id: cleanId || `sheet-flyer-${idx + 1}`,
-        img: cleanImg,
-        title: cleanTitle || 'Flyer EVEA',
-        desc: '',
-        ctaText: '',
-        ctaType: 'primary',
-        href: cleanUrl
-      });
-    }
+    const finalImg = cleanImg || baseItem.img || 'images/0001.jpeg';
+    const finalHref = cleanUrl || baseItem.href || '';
+    const finalTitle = cleanTitle || baseItem.title || 'Flyer EVEA';
+    const finalId = cleanId || baseItem.id || `flyer-${idx + 1}`;
+    const dedupKey = `${finalId.toLowerCase()}|${normalizeImgKey(finalImg)}|${finalHref.toLowerCase()}`;
+
+    if (seenKeys.has(dedupKey)) return;
+    seenKeys.add(dedupKey);
+
+    updatedList.push({
+      id: finalId,
+      img: finalImg,
+      title: finalTitle,
+      desc: baseItem.desc || '',
+      ctaText: baseItem.ctaText || '',
+      ctaType: baseItem.ctaType || 'primary',
+      href: finalHref
+    });
   });
 
-  FLYERS.splice(0, FLYERS.length, ...baseList);
-  renderFlyers();
-syncFlyersFromGoogleSheets();
+  if (updatedList.length > 0) {
+    FLYERS.splice(0, FLYERS.length, ...updatedList);
+    renderFlyers();
+  }
 }
 
 async function syncFlyersFromGoogleSheets() {
