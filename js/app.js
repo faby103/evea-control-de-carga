@@ -728,6 +728,14 @@ function normalizeImgKey(val) {
     .toLowerCase();
 }
 
+function resolveFlyerImgSrc(rawImg, fallbackImg) {
+  const s = String(rawImg || '').trim();
+  if (!s) return fallbackImg || 'images/0001.jpeg';
+  if (/^(https?:\/\/|data:|\.\/|\/)/i.test(s)) return s;
+  if (/^images\//i.test(s)) return s;
+  return `images/${s}`;
+}
+
 function applySheetFlyerRows(rowsFromSheet) {
   if (!Array.isArray(rowsFromSheet) || !rowsFromSheet.length) return;
 
@@ -736,24 +744,24 @@ function applySheetFlyerRows(rowsFromSheet) {
 
   rowsFromSheet.forEach((row, idx) => {
     const cleanUrl = String(row.href || '').trim();
-    const cleanImg = String(row.img || '').trim();
+    const rawImg = String(row.img || '').trim();
     const cleanId = String(row.id || '').trim();
     const cleanTitle = String(row.title || '').trim();
 
-    if (!cleanUrl && !cleanImg) return;
+    if (!cleanUrl && !rawImg) return;
 
     const existingById = cleanId
       ? FLYERS.find(item => String(item.id || '').trim().toLowerCase() === cleanId.toLowerCase())
       : null;
-    const normImg = normalizeImgKey(cleanImg);
+    const normImg = normalizeImgKey(rawImg);
     const existingByImg = normImg
       ? FLYERS.find(item => normalizeImgKey(item.img) === normImg)
       : null;
-    const baseItem = existingById || existingByImg || FLYERS[idx] || {};
+    const baseItem = existingById || existingByImg || {};
 
-    const finalImg = cleanImg || baseItem.img || 'images/0001.jpeg';
+    const finalImg = resolveFlyerImgSrc(rawImg, baseItem.img || 'images/0001.jpeg');
     const finalHref = cleanUrl || baseItem.href || '';
-    const finalTitle = cleanTitle || baseItem.title || 'Flyer EVEA';
+    const finalTitle = cleanTitle || baseItem.title || `Flyer EVEA ${idx + 1}`;
     const finalId = cleanId || baseItem.id || `flyer-${idx + 1}`;
     const dedupKey = `${finalId.toLowerCase()}|${normalizeImgKey(finalImg)}|${finalHref.toLowerCase()}`;
 
@@ -1004,6 +1012,7 @@ elPromoToggle.addEventListener('click', () => {
 });
 
 renderFlyers();
+syncFlyersFromGoogleSheets();
 
 [elVehicleSelect, elSocStart, elSocEnd, elKwhPrice, elAmpsSelect].forEach(el => {
   el.addEventListener('input', calculate);
