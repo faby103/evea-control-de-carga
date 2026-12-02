@@ -216,11 +216,13 @@ function applyTheme(theme) {
 
 function renderFlyers() {
   const loopList = [...FLYERS, ...FLYERS];
-  elPromoTrack.innerHTML = loopList.map(item => `
-    <article class="flyer-slide">
-      <img src="${item.img}" alt="${item.title || 'Flyer EVEA'}" loading="lazy" />
-    </article>
-  `).join('');
+  elPromoTrack.innerHTML = loopList.map(item => {
+    const imgEl = `<img src="${item.img}" alt="${item.title || 'Flyer EVEA'}" loading="lazy" />`;
+    const body = item.href
+      ? `<a href="${item.href}" target="_blank" rel="noopener noreferrer" class="flyer-link">${imgEl}</a>`
+      : imgEl;
+    return `<article class="flyer-slide">${body}</article>`;
+  }).join('');
 }
 
 function parseNum(val) {
