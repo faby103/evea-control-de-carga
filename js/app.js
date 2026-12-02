@@ -5,6 +5,11 @@ const DUDAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/
 const DUDAS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Dudas')}`;
 const CACHE_KEY = 'evea_vehicles_cache_v7000';
 const DUDAS_CACHE_KEY = 'evea_dudas_cache_v7000';
+const FLYERS_SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
+const FLYERS_SHEET_NAME = 'flyer';
+const FLYERS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${FLYERS_SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent(FLYERS_SHEET_NAME)}`;
+const FLYERS_CSV_URL = `https://docs.google.com/spreadsheets/d/${FLYERS_SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent(FLYERS_SHEET_NAME)}`;
+const FLYERS_CACHE_KEY = 'evea_flyers_cache_v7000';
 const THEME_KEY = 'evea_theme_pref_v60';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
@@ -713,6 +718,116 @@ async function syncDudasFromGoogleSheets(force = false) {
 }
 
 // Contador 100% GLOBAL (compartido por todos los visitantes)
+function applySheetFlyerRows(rowsFromSheet) {
+  if (!Array.isArray(rowsFromSheet) || !rowsFromSheet.length) return;
+
+  const baseList = FLYERS.map(item => ({ ...item }));
+  rowsFromSheet.forEach((row, idx) => {
+    const cleanUrl = String(row.href || '').trim();
+    const cleanImg = String(row.img || '').trim();
+    const cleanId = String(row.id || '').trim();
+    const cleanTitle = String(row.title || '').trim();
+
+    if (!cleanUrl && !cleanImg) return;
+
+    let matchIndex = -1;
+    if (cleanId) {
+      matchIndex = baseList.findIndex(item => String(item.id || '').toLowerCase() === cleanId.toLowerCase());
+    }
+    if (matchIndex === -1 && cleanImg) {
+      matchIndex = baseList.findIndex(item => String(item.img || '').toLowerCase() === cleanImg.toLowerCase());
+    }
+    if (matchIndex === -1 && idx < baseList.length && !cleanId && !cleanImg) {
+      matchIndex = idx;
+    }
+
+    if (matchIndex !== -1) {
+      if (cleanImg) baseList[matchIndex].img = cleanImg;
+      if (cleanUrl) baseList[matchIndex].href = cleanUrl;
+      if (cleanTitle) baseList[matchIndex].title = cleanTitle;
+    } else if (cleanImg && cleanUrl) {
+      baseList.push({
+        id: cleanId || `sheet-flyer-${idx + 1}`,
+        img: cleanImg,
+        title: cleanTitle || 'Flyer EVEA',
+        desc: '',
+        ctaText: '',
+        ctaType: 'primary',
+        href: cleanUrl
+      });
+    }
+  });
+
+  FLYERS.splice(0, FLYERS.length, ...baseList);
+  renderFlyers();
+syncFlyersFromGoogleSheets();
+}
+
+async function syncFlyersFromGoogleSheets() {
+  let parsed = [];
+
+  try {
+    const url = `${FLYERS_GVIZ_URL}&_cb=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const text = await res.text();
+    const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
+    const data = JSON.parse(jsonStr);
+
+    const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
+    const rows = data.table.rows || [];
+
+    parsed = rows.map((r, idx) => {
+      const cells = r.c || [];
+      const obj = {};
+      cells.forEach((cell, cIdx) => {
+        const key = cols[cIdx] || `col_${cIdx}`;
+        obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
+      });
+
+      const id = String(obj.id || obj.clave || obj.key || (cells[0] && cells[0].v) || '').trim();
+      const img = String(obj.img || obj.imagen || obj.image || obj.foto || obj.archivo || (cells[1] && cells[1].v) || '').trim();
+      const href = String(obj.url || obj.href || obj.link || obj.enlace || obj.destino || (cells[2] && cells[2].v) || '').trim();
+      const title = String(obj.title || obj.titulo || obj.nombre || (cells[3] && cells[3].v) || '').trim();
+
+      if (!img && !href) return null;
+      if (img.toLowerCase() === 'img' && href.toLowerCase() === 'url') return null;
+      return { id: id || `flyer-${idx + 1}`, img, href, title };
+    }).filter(Boolean);
+  } catch (_) {}
+
+  if (!parsed.length) {
+    try {
+      const csvRes = await fetch(`${FLYERS_CSV_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
+      const csvText = await csvRes.text();
+      const rows = parseCsvRows(csvText);
+      parsed = rows.map((cols, idx) => {
+        const id = String(cols[0] || '').trim();
+        const img = String(cols[1] || '').trim();
+        const href = String(cols[2] || '').trim();
+        const title = String(cols[3] || '').trim();
+        if (!img && !href) return null;
+        if (img.toLowerCase() === 'img' && href.toLowerCase() === 'url') return null;
+        return { id: id || `flyer-${idx + 1}`, img, href, title };
+      }).filter(Boolean);
+    } catch (_) {}
+  }
+
+  if (parsed.length > 0) {
+    localStorage.setItem(FLYERS_CACHE_KEY, JSON.stringify({ ts: Date.now(), flyers: parsed }));
+    applySheetFlyerRows(parsed);
+  } else {
+    const cachedRaw = localStorage.getItem(FLYERS_CACHE_KEY);
+    if (cachedRaw) {
+      try {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && Array.isArray(cached.flyers) && cached.flyers.length > 0) {
+          applySheetFlyerRows(cached.flyers);
+        }
+      } catch (_) {}
+    }
+  }
+}
+
 function parseVisitNumber(val) {
   if (typeof val === 'number' && Number.isFinite(val)) return Math.round(val);
   if (typeof val === 'string') {
@@ -1376,57 +1491,54 @@ function extractKwhCandidatesFromBillText(text) {
   let consumedKwh = NaN;
   let totalBill = NaN;
 
-  // 1. Buscar "Consumo Total: <número> kWh" o variante cercana
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const mConsumoTotal = line.match(/consumo\s*total\s*:?\s*([0-9]{1,5}(?:[.,][0-9]{1,3})?)/i);
-    if (mConsumoTotal) {
-      const kVal = parseArgentineNumber(mConsumoTotal[1]);
-      if (Number.isFinite(kVal) && kVal >= 10 && kVal <= 50000) {
-        consumedKwh = kVal;
-        break;
-      }
-    }
-  }
-
-  // Respaldo para consumo en kWh si el OCR cortó "Consumo Total:"
-  if (!Number.isFinite(consumedKwh)) {
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const lower = line.toLowerCase();
-      if (/cuadro\s*tarifario|vigencia|evoluci[oó]n/i.test(lower)) continue;
-
-      const kwhMatch = line.match(/([0-9]{2,5}(?:[.,][0-9]{1,3})?)\s*k\s*[vw]\s*h?/i);
-      if (kwhMatch && !/\/\s*k\s*[vw]\s*h|por\s*k\s*[vw]\s*h/i.test(lower)) {
-        const kVal = parseArgentineNumber(kwhMatch[1]);
-        if (Number.isFinite(kVal) && kVal >= 10 && kVal <= 50000) {
-          consumedKwh = kVal;
-          break;
-        }
-      }
-    }
-  }
-
-  // 2. Buscar fila "TOTAL" con el importe total de la factura
+  // 1. Detectar consumo total en kWh (ignorando tramos del cuadro tarifario)
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const lower = line.toLowerCase();
 
-    if (/recargo|mora|desconexi[oó]n|cuota\s*1|cuota\s*2|vencimiento|consumo\s*total|subtotal|importe\s*total/i.test(lower)) continue;
+    if (/cuadro\s*tarifario|vigencia/i.test(lower)) continue;
+
+    const kwhMatch = line.match(/([0-9]{2,5}(?:[.,][0-9]{1,3})?)\s*k\s*w\s*h(?:\b|[^a-z])/i);
+    if (kwhMatch && !/\/\s*k\s*w\s*h|por\s*k\s*w\s*h/i.test(lower)) {
+      const kVal = parseArgentineNumber(kwhMatch[1]);
+      if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000) {
+        if (!Number.isFinite(consumedKwh) || kVal > consumedKwh) {
+          consumedKwh = kVal;
+        }
+      }
+    }
+
+    if (/\bconsumo\b/i.test(lower) && !/k\s*w\s*h|kwh/i.test(lower)) {
+      const sameLineNums = [...line.matchAll(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/g)];
+      if (sameLineNums.length) {
+        const kVal = parseArgentineNumber(sameLineNums[sameLineNums.length - 1][1]);
+        if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000 && !Number.isFinite(consumedKwh)) {
+          consumedKwh = kVal;
+        }
+      } else if (i + 1 < lines.length) {
+        const nextNums = [...lines[i + 1].matchAll(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/g)];
+        if (nextNums.length) {
+          const kVal = parseArgentineNumber(nextNums[nextNums.length - 1][1]);
+          if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000 && !Number.isFinite(consumedKwh)) {
+            consumedKwh = kVal;
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Detectar importe TOTAL de la factura (soporta espacios/asteriscos entre $ y el número, y líneas separadas)
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const lower = line.toLowerCase();
+
+    if (/recargo|mora|desconexi[oó]n|cuota\s*1|cuota\s*2|vencimiento|consumo\s*total|subtotal/i.test(lower)) continue;
 
     if (/\btotal\b/i.test(lower)) {
       const windowText = i + 1 < lines.length ? `${line} ${lines[i + 1]}` : line;
-      const moneyMatches = [
-        ...windowText.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:[.,][0-9]{3})+(?:[.,][0-9]{1,2})|[0-9]{4,7}(?:[.,][0-9]{1,2})?)/gi)
-      ];
+      const moneyMatches = [...windowText.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{2}|[0-9]+,[0-9]{2})/gi)];
       moneyMatches.forEach(m => {
-        const raw = m[1];
-        let norm = raw;
-        const dotParts = raw.split('.');
-        if (!raw.includes(',') && dotParts.length > 2 && dotParts[dotParts.length - 1].length <= 2) {
-          norm = dotParts.slice(0, -1).join('') + '.' + dotParts[dotParts.length - 1];
-        }
-        const val = parseArgentineNumber(norm);
+        const val = parseArgentineNumber(m[1]);
         if (Number.isFinite(val) && val > 500 && (!Number.isFinite(totalBill) || val > totalBill)) {
           totalBill = val;
         }
@@ -1463,40 +1575,6 @@ function renderBillCandidates(found, statusEl, candidatesEl, rawEl, extractedTex
   const roundedVal = Math.round(found[0].value);
   applyDetectedKwhPrice(roundedVal);
   statusEl.textContent = `$ ${roundedVal.toLocaleString('es-AR')} / kWh`;
-}
-
-async function preparePhotoCanvasForOcr(file) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      try {
-        const maxWidth = 1800;
-        const scale = img.width > maxWidth ? maxWidth / img.width : (img.width < 1100 ? 1100 / img.width : 1);
-        const width = Math.max(1, Math.round(img.width * scale));
-        const height = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.filter = 'grayscale(100%) contrast(145%) brightness(105%)';
-          ctx.drawImage(img, 0, 0, width, height);
-          ctx.filter = 'none';
-        }
-        URL.revokeObjectURL(url);
-        resolve(canvas);
-      } catch (err) {
-        URL.revokeObjectURL(url);
-        reject(err);
-      }
-    };
-    img.onerror = err => {
-      URL.revokeObjectURL(url);
-      reject(err);
-    };
-    img.src = url;
-  });
 }
 
 async function extractTextFromPdfWithPdfJs(file, onStatus) {
@@ -1627,29 +1705,10 @@ function initBillScanner() {
     statusEl.textContent = 'Leyendo factura...';
 
     try {
-      let processedSource = file;
-      try {
-        processedSource = await preparePhotoCanvasForOcr(file);
-      } catch (_) {
-        processedSource = file;
-      }
-
-      let ocrText = await runOcrOnSource(processedSource, msg => {
+      const ocrText = await runOcrOnSource(file, msg => {
         statusEl.textContent = msg;
       });
-      let found = extractKwhCandidatesFromBillText(ocrText);
-
-      if (!found.length && processedSource !== file) {
-        const fallbackText = await runOcrOnSource(file, msg => {
-          statusEl.textContent = msg;
-        });
-        const fallbackFound = extractKwhCandidatesFromBillText(fallbackText);
-        if (fallbackFound.length) {
-          ocrText = fallbackText;
-          found = fallbackFound;
-        }
-      }
-
+      const found = extractKwhCandidatesFromBillText(ocrText);
       renderBillCandidates(found, statusEl, candidatesEl, rawEl, ocrText);
     } catch (err) {
       console.error('Error escaneando factura:', err);
