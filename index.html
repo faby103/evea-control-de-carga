@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVEA — Control de Carga y Puntos en Ruta (v 7.0.0.30)</title>
-  <link rel="stylesheet" href="css/styles.css?v=7.0.0.30" />
+  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.0.0)</title>
+  <link rel="stylesheet" href="css/styles.css?v=8.0.0.0" />
   <style>
     /* Logo EVEA limpio en cabecera + iluminación LED en modo oscuro */
     .evea-logo-wrap {
@@ -200,15 +200,15 @@
             </span>
           </button>
 
-          <a id="igLink" class="evea-quick-item" href="https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53" target="_blank" rel="noopener">
+          <button id="newsModalBtn" class="evea-quick-item" type="button">
             <span class="evea-quick-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
             </span>
             <span class="evea-quick-text">
-              <span class="evea-quick-title">Instagram</span>
-              <span class="evea-quick-meta">@evea.movilidad</span>
+              <span class="evea-quick-title">Noticias EVEA</span>
+              <span class="evea-quick-meta">Novedades y lanzamientos</span>
             </span>
-          </a>
+          </button>
 
           <a class="evea-quick-item" href="#ecoPointsSection">
             <span class="evea-quick-badge" aria-hidden="true">
@@ -235,7 +235,7 @@
       <section class="card calc-card">
         <div class="card-head">
           <h2>Calculadora de carga</h2>
-          <span class="version-pill">v 7.0.0.30</span>
+          <span class="version-pill">v 8.0.0.0</span>
         </div>
 
         <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
@@ -337,7 +337,7 @@
           <h2>Puntos de carga y llegada en Modo Económico</h2>
           <p class="muted-label">Combina tu pestaña <strong>PuntosCarga</strong> en Google Sheets + Open Charge Map + OpenStreetMap con factor de desvío vial</p>
         </div>
-        <span class="version-pill">Modo Eco • v 7.0.0.30</span>
+        <span class="version-pill">Modo Eco • v 8.0.0.0</span>
       </div>
 
       <div class="eco-grid">
@@ -470,8 +470,22 @@
     </section>
   </div>
 
+  
+  <div id="newsModal" class="news-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="newsModalTitle">
+    <div class="news-modal-card">
+      <div class="news-modal-head">
+        <div>
+          <h2 id="newsModalTitle">Noticias EVEA</h2>
+          <p id="newsModalSubtitle" class="muted-label">Novedades de movilidad eléctrica e híbrida</p>
+        </div>
+        <button id="newsModalClose" class="btn btn-outline-info btn-small" type="button" aria-label="Cerrar noticias">Cerrar</button>
+      </div>
+      <div id="newsModalBody" class="news-modal-body"></div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/app.js?v=7.0.0.30"></script>
+  <script src="js/app.js?v=8.0.0.0"></script>
 </body>
 </html>

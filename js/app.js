@@ -3,13 +3,13 @@ const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
 const DUDAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Dudas')}`;
 const DUDAS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Dudas')}`;
-const CACHE_KEY = 'evea_vehicles_cache_v7000';
-const DUDAS_CACHE_KEY = 'evea_dudas_cache_v7000';
+const CACHE_KEY = 'evea_vehicles_cache_v8000';
+const DUDAS_CACHE_KEY = 'evea_dudas_cache_v8000';
 const FLYERS_SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const FLYERS_SHEET_NAME = 'flyer';
 const FLYERS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${FLYERS_SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent(FLYERS_SHEET_NAME)}`;
 const FLYERS_CSV_URL = `https://docs.google.com/spreadsheets/d/${FLYERS_SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent(FLYERS_SHEET_NAME)}`;
-const FLYERS_CACHE_KEY = 'evea_flyers_cache_v7000';
+const FLYERS_CACHE_KEY = 'evea_flyers_cache_v8000';
 const THEME_KEY = 'evea_theme_pref_v60';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
@@ -1828,3 +1828,122 @@ function initBillScanner() {
 }
 
 initBillScanner();
+
+
+// ======================================================================
+// MODAL DE NOTICIAS EVEA (Pestaña "news" de Google Sheets)
+// ======================================================================
+const NEWS_SHEET_NAME = 'news';
+const NEWS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent(NEWS_SHEET_NAME)}`;
+const NEWS_CACHE_KEY = 'evea_news_cache_v8000';
+
+function escapeNewsHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function buildNewsMediaHtml(rawUrl) {
+  const url = String(rawUrl || '').trim();
+  if (!url) return '';
+  const safeUrl = escapeNewsHtml(url);
+
+  if (/\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(url)) {
+    return `<div class="news-item-media"><img src="${safeUrl}" alt="Imagen de noticia EVEA" loading="lazy" /></div>`;
+  }
+
+  if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+    return `<div class="news-item-media"><video src="${safeUrl}" controls playsinline preload="metadata"></video></div>`;
+  }
+
+  const igMatch = url.match(/instagram\.com\/(?:reels?|p)\/([A-Za-z0-9_-]+)/i);
+  if (igMatch) {
+    const embedUrl = `https://www.instagram.com/p/${encodeURIComponent(igMatch[1])}/embed`;
+    return `
+      <div class="news-item-media">
+        <iframe src="${embedUrl}" allowtransparency="true" allowfullscreen="true" loading="lazy" title="Video de Instagram EVEA"></iframe>
+      </div>
+      <div><a class="btn btn-outline-success btn-small" href="${safeUrl}" target="_blank" rel="noopener">Ver reel en Instagram</a></div>
+    `;
+  }
+
+  return `<div><a class="btn btn-outline-info btn-small" href="${safeUrl}" target="_blank" rel="noopener">Abrir enlace multimedia</a></div>`;
+}
+
+async function loadEveaNews() {
+  const bodyEl = document.getElementById('newsModalBody');
+  if (!bodyEl) return;
+  bodyEl.innerHTML = '<p class="muted-label">Cargando noticias...</p>';
+
+  let items = [];
+  try {
+    const res = await fetch(NEWS_GVIZ_URL, { cache: 'no-store' });
+    const txt = await res.text();
+    const jsonMatch = txt.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);?\s*$/);
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[1]);
+      const rows = (parsed.table && parsed.table.rows) || [];
+      items = rows.map(r => {
+        const c = r.c || [];
+        return {
+          id: Number(c[0] && (c[0].v ?? c[0].f)) || 0,
+          descripcion: String((c[1] && (c[1].v ?? c[1].f)) || '').trim(),
+          url: String((c[2] && (c[2].v ?? c[2].f)) || '').trim()
+        };
+      }).filter(it => it.descripcion || it.url);
+      localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(items));
+    }
+  } catch (err) {
+    try {
+      items = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || '[]');
+    } catch (_) {
+      items = [];
+    }
+  }
+
+  items.sort((a, b) => b.id - a.id);
+
+  if (!items.length) {
+    bodyEl.innerHTML = '<p class="muted-label">Todavía no hay noticias cargadas.</p>';
+    return;
+  }
+
+  bodyEl.innerHTML = items.map(item => `
+    <article class="news-item-card">
+      <span class="news-item-badge">Noticia #${item.id || 1}</span>
+      <p class="news-item-desc">${escapeNewsHtml(item.descripcion)}</p>
+      ${buildNewsMediaHtml(item.url)}
+    </article>
+  `).join('');
+}
+
+function initNewsModal() {
+  const openBtn = document.getElementById('newsModalBtn');
+  const modal = document.getElementById('newsModal');
+  const closeBtn = document.getElementById('newsModalClose');
+  if (!openBtn || !modal) return;
+
+  const closeModal = () => {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  };
+
+  openBtn.addEventListener('click', () => {
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    loadEveaNews();
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', e => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+}
+
+initNewsModal();
