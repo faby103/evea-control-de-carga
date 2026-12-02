@@ -1829,13 +1829,12 @@ function initBillScanner() {
 
 initBillScanner();
 
-
 // ======================================================================
-// MODAL DE NOTICIAS EVEA (Pestaña "news" de Google Sheets)
+// MODAL DE NOTICIAS EVEA (Pestaña "news" de Google Sheets: id | titulo | descripcion | url)
 // ======================================================================
 const NEWS_SHEET_NAME = 'news';
 const NEWS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent(NEWS_SHEET_NAME)}`;
-const NEWS_CACHE_KEY = 'evea_news_cache_v8000';
+const NEWS_CACHE_KEY = 'evea_news_cache_v8001';
 
 function escapeNewsHtml(str) {
   return String(str || '')
@@ -1875,25 +1874,55 @@ function buildNewsMediaHtml(rawUrl) {
 
 async function loadEveaNews() {
   const bodyEl = document.getElementById('newsModalBody');
+  const subtitleEl = document.getElementById('newsModalSubtitle');
   if (!bodyEl) return;
   bodyEl.innerHTML = '<p class="muted-label">Cargando noticias...</p>';
 
   let items = [];
   try {
-    const res = await fetch(NEWS_GVIZ_URL, { cache: 'no-store' });
+    const res = await fetch(`${NEWS_GVIZ_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
     const txt = await res.text();
     const jsonMatch = txt.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);?\s*$/);
     if (jsonMatch) {
       const parsed = JSON.parse(jsonMatch[1]);
+      const cols = ((parsed.table && parsed.table.cols) || []).map(c => (c.label || c.id || '').trim().toLowerCase());
       const rows = (parsed.table && parsed.table.rows) || [];
-      items = rows.map(r => {
+
+      const idxId = cols.findIndex(c => c === 'id');
+      const idxTitulo = cols.findIndex(c => c.includes('titulo') || c.includes('título'));
+      const idxDesc = cols.findIndex(c => c.includes('descripcion') || c.includes('descripción') || c.includes('detalle'));
+      const idxUrl = cols.findIndex(c => c.includes('url') || c.includes('link') || c.includes('enlace'));
+
+      items = rows.map((r, rowIdx) => {
         const c = r.c || [];
-        return {
-          id: Number(c[0] && (c[0].v ?? c[0].f)) || 0,
-          descripcion: String((c[1] && (c[1].v ?? c[1].f)) || '').trim(),
-          url: String((c[2] && (c[2].v ?? c[2].f)) || '').trim()
-        };
-      }).filter(it => it.descripcion || it.url);
+        const getVal = idx => (idx >= 0 && c[idx]) ? String(c[idx].v ?? c[idx].f ?? '').trim() : '';
+
+        if (idxTitulo !== -1 || cols.length >= 4) {
+          const idNum = Number(getVal(idxId !== -1 ? idxId : 0)) || (rowIdx + 1);
+          const titulo = getVal(idxTitulo !== -1 ? idxTitulo : 1);
+          const descripcion = getVal(idxDesc !== -1 ? idxDesc : 2);
+          const url = getVal(idxUrl !== -1 ? idxUrl : 3);
+          return {
+            id: idNum,
+            titulo: titulo || descripcion.split('\n')[0].slice(0, 110) || `Noticia #${idNum}`,
+            descripcion,
+            url
+          };
+        } else {
+          // Compatibilidad si hay 3 columnas (id | descripcion | url)
+          const idNum = Number(getVal(0)) || (rowIdx + 1);
+          const descripcion = getVal(1);
+          const url = getVal(2);
+          const firstLine = descripcion.split('\n')[0].trim();
+          return {
+            id: idNum,
+            titulo: firstLine || `Noticia #${idNum}`,
+            descripcion,
+            url
+          };
+        }
+      }).filter(it => it.titulo || it.descripcion || it.url);
+
       localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(items));
     }
   } catch (err) {
@@ -1906,17 +1935,33 @@ async function loadEveaNews() {
 
   items.sort((a, b) => b.id - a.id);
 
+  if (subtitleEl) {
+    subtitleEl.textContent = items.length
+      ? `${items.length} noticia${items.length === 1 ? '' : 's'} cargada${items.length === 1 ? '' : 's'} (de mayor a menor) • Hacé clic sobre el título para desplegar`
+      : 'Novedades de movilidad eléctrica e híbrida';
+  }
+
   if (!items.length) {
     bodyEl.innerHTML = '<p class="muted-label">Todavía no hay noticias cargadas.</p>';
     return;
   }
 
   bodyEl.innerHTML = items.map(item => `
-    <article class="news-item-card">
-      <span class="news-item-badge">Noticia #${item.id || 1}</span>
-      <p class="news-item-desc">${escapeNewsHtml(item.descripcion)}</p>
-      ${buildNewsMediaHtml(item.url)}
-    </article>
+    <details class="news-box">
+      <summary class="news-box-title">
+        <span class="news-title-wrap">
+          <span class="news-item-badge">Noticia #${item.id || 1}</span>
+          <span class="news-title-text">${escapeNewsHtml(item.titulo)}</span>
+        </span>
+        <span class="news-chevron" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </summary>
+      <div class="news-box-body">
+        ${item.descripcion ? `<p class="news-item-desc">${escapeNewsHtml(item.descripcion)}</p>` : ''}
+        ${buildNewsMediaHtml(item.url)}
+      </div>
+    </details>
   `).join('');
 }
 
