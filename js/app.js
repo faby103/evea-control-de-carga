@@ -1511,23 +1511,29 @@ function extractKwhCandidatesFromBillText(text) {
     }
   };
 
-  let consumedKwh = NaN;
-  let totalBill = NaN;
+  const kwhList = [];
+  const totalList = [];
 
-  // 1. Detectar consumo total en kWh (ignorando tramos del cuadro tarifario)
+  const isPeriodConsumptionLine = (l) =>
+    /consumo\s*(total|del\s*per[ií]odo|facturado|registrado|activa|kwh|k\s*w\s*h)/i.test(l) &&
+    !/promedio|hist[oó]rico|anual|anterior|bimestral\s*anterior/i.test(l);
+
+  const isExcludedConsumptionLine = (l) =>
+    /cuadro\s*tarifario|vigencia|promedio|hist[oó]rico|anual/i.test(l);
+
+  // 1. Detectar consumo total en kWh (priorizando "Consumo Total" y valores explícitos en kWh)
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const lower = line.toLowerCase();
 
-    if (/cuadro\s*tarifario|vigencia/i.test(lower)) continue;
+    if (isExcludedConsumptionLine(lower)) continue;
 
+    const linePrio = /consumo\s*total/i.test(lower) ? 3 : (isPeriodConsumptionLine(lower) ? 2 : 1);
     const kwhMatch = line.match(/([0-9]{2,5}(?:[.,][0-9]{1,3})?)\s*k\s*w\s*h(?:\b|[^a-z])/i);
     if (kwhMatch && !/\/\s*k\s*w\s*h|por\s*k\s*w\s*h/i.test(lower)) {
       const kVal = parseArgentineNumber(kwhMatch[1]);
       if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000) {
-        if (!Number.isFinite(consumedKwh) || kVal > consumedKwh) {
-          consumedKwh = kVal;
-        }
+        kwhList.push({ val: kVal, prio: linePrio });
       }
     }
 
@@ -1535,42 +1541,119 @@ function extractKwhCandidatesFromBillText(text) {
       const sameLineNums = [...line.matchAll(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/g)];
       if (sameLineNums.length) {
         const kVal = parseArgentineNumber(sameLineNums[sameLineNums.length - 1][1]);
-        if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000 && !Number.isFinite(consumedKwh)) {
-          consumedKwh = kVal;
+        if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000) {
+          kwhList.push({ val: kVal, prio: linePrio });
         }
       } else if (i + 1 < lines.length) {
         const nextNums = [...lines[i + 1].matchAll(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/g)];
         if (nextNums.length) {
           const kVal = parseArgentineNumber(nextNums[nextNums.length - 1][1]);
-          if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000 && !Number.isFinite(consumedKwh)) {
-            consumedKwh = kVal;
+          if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000) {
+            kwhList.push({ val: kVal, prio: linePrio });
           }
         }
       }
     }
   }
 
-  // 2. Detectar importe TOTAL de la factura (soporta espacios/asteriscos entre $ y el número, y líneas separadas)
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const lower = line.toLowerCase();
-
-    if (/recargo|mora|desconexi[oó]n|cuota\s*1|cuota\s*2|vencimiento|consumo\s*total|subtotal/i.test(lower)) continue;
-
-    if (/\btotal\b/i.test(lower)) {
-      const windowText = i + 1 < lines.length ? `${line} ${lines[i + 1]}` : line;
-      const moneyMatches = [...windowText.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{2}|[0-9]+,[0-9]{2})/gi)];
-      moneyMatches.forEach(m => {
-        const val = parseArgentineNumber(m[1]);
-        if (Number.isFinite(val) && val > 500 && (!Number.isFinite(totalBill) || val > totalBill)) {
-          totalBill = val;
+  // 2. Buscar en "Detalle de Facturación" el último ítem / TOTAL del cuadro
+  const detalleStartIdx = lines.findIndex(l => /detalle\s*(de\s*)?facturaci[oó]n/i.test(l));
+  let detalleEndIdx = lines.length;
+  if (detalleStartIdx !== -1) {
+    for (let j = detalleStartIdx + 1; j < lines.length; j++) {
+      if (/informaci[oó]n\s*de\s*medici[oó]n|vencimiento\s*con\s*recargo|cuota\s*1|para\s*e\.p\.e/i.test(lines[j])) {
+        detalleEndIdx = j;
+        break;
+      }
+    }
+    let lastDetalleTotal = NaN;
+    let lastDetalleAmount = NaN;
+    for (let j = detalleStartIdx + 1; j < detalleEndIdx; j++) {
+      const lLower = lines[j].toLowerCase();
+      const win = [lines[j], lines[j + 1] || '', lines[j + 2] || '', lines[j + 3] || '', lines[j + 4] || ''].join(' ');
+      const matches = [...win.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{2}|[0-9]+,[0-9]{2})/gi)];
+      if (/\btotal\b/i.test(lLower) && !/subtotal|consumo\s*total/i.test(lLower)) {
+        for (const m of matches) {
+          const val = parseArgentineNumber(m[1]);
+          if (Number.isFinite(val) && val > 500) {
+            lastDetalleTotal = val;
+          }
         }
-      });
+      } else {
+        const lineMatches = [...lines[j].matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{2}|[0-9]+,[0-9]{2})/gi)];
+        for (const m of lineMatches) {
+          const val = parseArgentineNumber(m[1]);
+          if (Number.isFinite(val) && val > 500) {
+            lastDetalleAmount = val;
+          }
+        }
+      }
+    }
+    const chosenDetalle = Number.isFinite(lastDetalleTotal) ? lastDetalleTotal : lastDetalleAmount;
+    if (Number.isFinite(chosenDetalle)) {
+      totalList.push({ val: chosenDetalle, prio: 10, isDetalleTotal: true });
     }
   }
 
-  if (Number.isFinite(totalBill) && totalBill > 0 && Number.isFinite(consumedKwh) && consumedKwh > 0) {
-    addCandidate(totalBill / consumedKwh, `Total / ${consumedKwh} kWh`, 100);
+  // 3. Fallback general de TOTAL si no se encontró dentro del bloque de Detalle de Facturación
+  if (!totalList.length) {
+    let hasStandaloneMainTotal = false;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const lower = line.toLowerCase();
+
+      const isStandaloneTotal = /^total\b/i.test(lower) && !/subtotal|consumo\s*total/i.test(lower);
+      const isInstallmentOrSurcharge = /recargo|mora|desconexi[oó]n|cuota\s*1|cuota\s*2|vencimiento\s*con\s*recargo|para\s*e\.p\.e|para\s*el\s*cliente/i.test(lower);
+      const hasExplicitPayable = !isInstallmentOrSurcharge && /total\s*a\s*pagar|importe\s*total|total\s*facturado/i.test(lower);
+
+      if (!isStandaloneTotal && !hasExplicitPayable && /recargo|mora|desconexi[oó]n|cuota\s*1|cuota\s*2|consumo\s*total|subtotal/i.test(lower)) {
+        continue;
+      }
+
+      if (/\btotal\b/i.test(lower) && !isInstallmentOrSurcharge) {
+        const tPrio = isStandaloneTotal ? 3 : (hasExplicitPayable ? 2 : 1);
+        const lookahead = isStandaloneTotal ? 5 : 2;
+        const sliceParts = [];
+        for (let offset = 0; offset <= lookahead && i + offset < lines.length; offset++) {
+          sliceParts.push(lines[i + offset]);
+        }
+        const windowText = sliceParts.join(' ');
+        const moneyMatches = [...windowText.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{2}|[0-9]+,[0-9]{2})/gi)];
+        moneyMatches.forEach(m => {
+          const val = parseArgentineNumber(m[1]);
+          if (Number.isFinite(val) && val > 500) {
+            if (isStandaloneTotal) hasStandaloneMainTotal = true;
+            totalList.push({ val, prio: tPrio, isStandalone: isStandaloneTotal });
+          }
+        });
+      }
+    }
+
+    if (hasStandaloneMainTotal) {
+      const standaloneOnly = totalList.filter(item => item.isStandalone);
+      totalList.splice(0, totalList.length, ...standaloneOnly);
+    }
+  }
+
+  const sortedKwh = [...kwhList].sort((a, b) => {
+    if (b.prio !== a.prio) return b.prio - a.prio;
+    return b.val - a.val;
+  });
+
+  const sortedTotals = [...totalList].sort((a, b) => {
+    if (b.prio !== a.prio) return b.prio - a.prio;
+    return b.val - a.val;
+  });
+
+  for (const t of sortedTotals) {
+    for (const k of sortedKwh) {
+      if (k.val > 0) {
+        const ratio = t.val / k.val;
+        const prioBonus = (t.prio + k.prio) * 10;
+        addCandidate(ratio, `Total / ${k.val} kWh`, 80 + prioBonus);
+      }
+    }
   }
 
   return candidates.sort((a, b) => b.score - a.score);
