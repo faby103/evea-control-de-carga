@@ -1964,6 +1964,21 @@ async function loadEveaNews() {
       </div>
     </details>
   `).join('');
+
+  const allBoxes = bodyEl.querySelectorAll('details.news-box');
+  allBoxes.forEach(box => {
+    box.addEventListener('toggle', () => {
+      if (!box.open) return;
+      allBoxes.forEach(other => {
+        if (other !== box && other.open) {
+          other.open = false;
+        }
+      });
+      requestAnimationFrame(() => {
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+  });
 }
 
 function initNewsModal() {
@@ -1996,7 +2011,7 @@ initNewsModal();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.0.8)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.0)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');

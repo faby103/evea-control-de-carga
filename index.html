@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.0.8)</title>
-  <link rel="stylesheet" href="css/styles.css?v=8.0.0.8" />
+  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.0)</title>
+  <link rel="stylesheet" href="css/styles.css?v=8.0.1.0" />
   <style>
     /* Logo EVEA limpio en cabecera + iluminación LED en modo oscuro */
     .evea-logo-wrap {
@@ -184,7 +184,24 @@
 
     <section id="promoCard" class="promo-card">
       <div class="promo-header">
-        <span class="promo-tag">Espacio EVEA • Movilidad Eléctrica</span>
+        <div class="promo-tag-marquee" aria-label="Espacio EVEA • Movilidad Eléctrica">
+          <div class="promo-marquee-line promo-marquee-solid">
+            <div class="promo-marquee-track">
+              <span>ESPACIO EVEA • MOVILIDAD ELÉCTRICA • </span>
+              <span>ESPACIO EVEA • MOVILIDAD ELÉCTRICA • </span>
+              <span>ESPACIO EVEA • MOVILIDAD ELÉCTRICA • </span>
+              <span>ESPACIO EVEA • MOVILIDAD ELÉCTRICA • </span>
+            </div>
+          </div>
+          <div class="promo-marquee-line promo-marquee-outline" aria-hidden="true">
+            <div class="promo-marquee-track promo-marquee-reverse">
+              <span>CARGA INTELIGENTE • AUTOS ELÉCTRICOS E HÍBRIDOS • </span>
+              <span>CARGA INTELIGENTE • AUTOS ELÉCTRICOS E HÍBRIDOS • </span>
+              <span>CARGA INTELIGENTE • AUTOS ELÉCTRICOS E HÍBRIDOS • </span>
+              <span>CARGA INTELIGENTE • AUTOS ELÉCTRICOS E HÍBRIDOS • </span>
+            </div>
+          </div>
+        </div>
         <button id="promoToggle" class="btn btn-outline-secondary btn-small" type="button">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
           <span>Pausar</span>
@@ -249,7 +266,7 @@
       <section class="card calc-card">
         <div class="card-head">
           <h2>Calculadora de carga</h2>
-          <span class="version-pill">v 8.0.0.8</span>
+          <span class="version-pill">v 8.0.1.0</span>
         </div>
 
         <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
@@ -351,7 +368,7 @@
           <h2>Puntos de carga y llegada en Modo Económico</h2>
           <p class="muted-label">Combina tu pestaña <strong>PuntosCarga</strong> en Google Sheets + Open Charge Map + OpenStreetMap con factor de desvío vial</p>
         </div>
-        <span class="version-pill">Modo Eco • v 8.0.0.8</span>
+        <span class="version-pill">Modo Eco • v 8.0.1.0</span>
       </div>
 
       <div class="eco-grid">
@@ -504,6 +521,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/app.js?v=8.0.0.8"></script>
+  <script src="js/app.js?v=8.0.1.0"></script>
 </body>
 </html>
