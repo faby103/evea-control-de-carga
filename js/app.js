@@ -1641,6 +1641,30 @@ function renderBillCandidates(found, statusEl, candidatesEl, rawEl, extractedTex
   statusEl.textContent = `$ ${roundedVal.toLocaleString('es-AR')} / kWh`;
 }
 
+function extractEmbeddedJpegsFromPdfBuffer(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const blobs = [];
+  let i = 0;
+  while (i < bytes.length - 4) {
+    if (bytes[i] === 0xff && bytes[i + 1] === 0xd8 && bytes[i + 2] === 0xff) {
+      let end = -1;
+      for (let j = i + 3; j < bytes.length - 1; j++) {
+        if (bytes[j] === 0xff && bytes[j + 1] === 0xd9) {
+          end = j + 2;
+          break;
+        }
+      }
+      if (end !== -1 && end - i > 8000) {
+        blobs.push(new Blob([bytes.slice(i, end)], { type: 'image/jpeg' }));
+        i = end;
+        continue;
+      }
+    }
+    i++;
+  }
+  return blobs;
+}
+
 async function extractTextFromPdfWithPdfJs(file, onStatus) {
   const pdfjsLib = window.pdfjsLib || null;
   if (!pdfjsLib || typeof pdfjsLib.getDocument !== 'function') {
@@ -1794,26 +1818,38 @@ function initBillScanner() {
       statusEl.textContent = 'Leyendo PDF...';
 
       try {
-        const pdfData = await extractTextFromPdfWithPdfJs(file, msg => {
-          statusEl.textContent = msg;
-        });
+        const rawBuffer = await file.arrayBuffer();
+        let textUsed = '';
+        let canvases = [];
 
-        let textUsed = pdfData.text || '';
+        try {
+          const pdfData = await extractTextFromPdfWithPdfJs(file, msg => {
+            statusEl.textContent = msg;
+          });
+          textUsed = pdfData.text || '';
+          canvases = pdfData.canvases || [];
+        } catch (pdfJsErr) {
+          console.warn('PDF.js no pudo abrir el PDF, usando extracción directa:', pdfJsErr);
+        }
+
         let found = extractKwhCandidatesFromBillText(textUsed);
 
-        if ((!textUsed || textUsed.length < 25 || !found.length) && pdfData.canvases.length > 0) {
-          const ocrParts = [];
-          for (let i = 0; i < pdfData.canvases.length; i++) {
-            const pageOcr = await runOcrOnSource(pdfData.canvases[i], msg => {
-              statusEl.textContent = `${msg} (${i + 1}/${pdfData.canvases.length})`;
-            });
-            if (pageOcr.trim()) ocrParts.push(pageOcr.trim());
-          }
-          const combinedOcr = ocrParts.join('\n\n');
-          const ocrFound = extractKwhCandidatesFromBillText(combinedOcr);
-          if (ocrFound.length || !textUsed) {
-            textUsed = combinedOcr || textUsed;
-            found = ocrFound.length ? ocrFound : found;
+        if (!textUsed || textUsed.length < 25 || !found.length) {
+          const ocrSources = canvases.length > 0 ? canvases : extractEmbeddedJpegsFromPdfBuffer(rawBuffer);
+          if (ocrSources.length > 0) {
+            const ocrParts = [];
+            for (let i = 0; i < ocrSources.length; i++) {
+              const pageOcr = await runOcrOnSource(ocrSources[i], msg => {
+                statusEl.textContent = `${msg} (${i + 1}/${ocrSources.length})`;
+              });
+              if (pageOcr.trim()) ocrParts.push(pageOcr.trim());
+            }
+            const combinedOcr = ocrParts.join('\n\n');
+            const ocrFound = extractKwhCandidatesFromBillText(combinedOcr);
+            if (ocrFound.length || !textUsed) {
+              textUsed = combinedOcr || textUsed;
+              found = ocrFound.length ? ocrFound : found;
+            }
           }
         }
 
@@ -2011,7 +2047,7 @@ initNewsModal();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.0)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.1)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
