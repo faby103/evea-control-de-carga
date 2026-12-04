@@ -1467,8 +1467,19 @@ async function runEcoSearch() {
   }
 
   if (statusEl) statusEl.textContent = `Listo • Fuentes: ${activeSources.join(' + ')}`;
+  const listEl = document.getElementById('ecoStationsList');
+  if (listEl) listEl.hidden = false;
   renderEcoStations(combined, lat, lng);
 }
+
+document.getElementById('ecoCloseStationsBtn')?.addEventListener('click', () => {
+  const listEl = document.getElementById('ecoStationsList');
+  const countEl = document.getElementById('ecoKpiCount');
+  const statusEl = document.getElementById('ecoStatusMsg');
+  if (listEl) listEl.innerHTML = '';
+  if (countEl) countEl.textContent = '0';
+  if (statusEl) statusEl.textContent = 'Puntos cerrados.';
+});
 
 document.getElementById('ecoGeoBtn')?.addEventListener('click', () => {
   const statusEl = document.getElementById('ecoStatusMsg');
@@ -2468,7 +2479,7 @@ initNewsModal();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.11)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.12)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');

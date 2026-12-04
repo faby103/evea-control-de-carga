@@ -1378,7 +1378,7 @@ th {
   border-color: #fbbf24;
 }
 
-/* Noticias EVEA button & modal acordeón (v8.0.1.11) */
+/* Noticias EVEA button & modal acordeón (v8.0.1.12) */
 button.evea-quick-item {
   width: 100%;
   text-align: left;
@@ -1559,7 +1559,7 @@ button.evea-quick-item {
 }
 
 
-/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.11) */
+/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.12) */
 .evea-charger-feed {
   display: inline-flex;
   align-items: center;
@@ -1634,7 +1634,7 @@ button.evea-quick-item {
 }
 
 
-/* Botón flotante para volver al top (v8.0.1.11) */
+/* Botón flotante para volver al top (v8.0.1.12) */
 .scroll-top-btn {
   position: fixed;
   right: 20px;
@@ -1688,7 +1688,7 @@ button.evea-quick-item {
 }
 
 
-/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.11) */
+/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.12) */
 .promo-header {
   gap: 12px;
 }
