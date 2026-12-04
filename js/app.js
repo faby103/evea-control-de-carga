@@ -1233,7 +1233,7 @@ function getEcoState() {
   if (elMargin) elMargin.textContent = `Colchón de ${fmtNum(reserveKm, 0)} km`;
   if (elFactor) elFactor.textContent = `Desvío vial x${fmtNum(roadFactor, 2)}`;
 
-  return { baseKm, boostPct, reserveKm, roadFactor, radiusKm, ecoKm, safeKm };
+  return { selectedVehicle, baseKm, consumption100, boostPct, reserveKm, roadFactor, radiusKm, ecoFactor, ecoKm, safeKm, ecoConsumption100, availableKwh, safeKwh };
 }
 
 async function syncPuntosFromSheets() {
@@ -1345,6 +1345,34 @@ async function fetchOsmPoints(lat, lng, radiusKm) {
   }).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
 }
 
+function buildEcoStationCardHtml(p, selectedVehicle, ecoKm, safeKm, ecoConsumption100) {
+  const diffKm = ecoKm - p.roadKm;
+  let badgeClass = 'eco-badge-no';
+  let badgeText = `No llega (faltan ${fmtNum(Math.abs(diffKm), 1)} km)`;
+
+  if (p.roadKm <= safeKm) {
+    badgeClass = 'eco-badge-ok';
+    badgeText = `Llega holgado (+${fmtNum(diffKm, 1)} km)`;
+  } else if (p.roadKm <= ecoKm) {
+    badgeClass = 'eco-badge-warn';
+    badgeText = `Llega al límite (+${fmtNum(diffKm, 1)} km)`;
+  }
+
+  return `
+    <article class="eco-station-card">
+      <div class="eco-station-top">
+        <strong>${escapeHtml(p.nombre)}</strong>
+        <span class="eco-badge ${badgeClass}">${badgeText}</span>
+      </div>
+      <div class="eco-meta">Auto: <strong>${escapeHtml(selectedVehicle ? selectedVehicle.name : 'Vehículo')}</strong> • Consumo Eco est.: <strong>${fmtNum(ecoConsumption100, 1)} kWh/100 km</strong> • Energía est.: <strong>${fmtNum((p.roadKm * ecoConsumption100) / 100, 1)} kWh</strong></div>
+      <div class="eco-meta">Distancia vial est.: <strong>${fmtNum(p.roadKm, 1)} km</strong> (línea recta: ${fmtNum(p.straightKm, 1)} km)</div>
+      <div class="eco-meta">Potencia / Conector: ${p.kw ? fmtNum(p.kw, 1) + ' kW' : '—'} • ${escapeHtml(p.conector)}</div>
+      <div class="eco-meta">Horario: ${escapeHtml(p.horario)} • Fuente: ${escapeHtml(p.fuente)}</div>
+      ${p.notas ? `<div class="eco-meta">${escapeHtml(p.notas)}</div>` : ''}
+    </article>
+  `;
+}
+
 function renderEcoStations(allPoints, lat, lng) {
   const { selectedVehicle, ecoKm, safeKm, ecoConsumption100, roadFactor, radiusKm } = getEcoState();
   const listEl = document.getElementById('ecoStationsList');
@@ -1367,33 +1395,44 @@ function renderEcoStations(allPoints, lat, lng) {
     return;
   }
 
-  listEl.innerHTML = evaluated.map(p => {
-    const diffKm = ecoKm - p.roadKm;
-    let badgeClass = 'eco-badge-no';
-    let badgeText = `No llega (faltan ${fmtNum(Math.abs(diffKm), 1)} km)`;
+  const topThree = evaluated.slice(0, 3);
+  const extraPoints = evaluated.slice(3);
 
-    if (p.roadKm <= safeKm) {
-      badgeClass = 'eco-badge-ok';
-      badgeText = `Llega holgado (+${fmtNum(diffKm, 1)} km)`;
-    } else if (p.roadKm <= ecoKm) {
-      badgeClass = 'eco-badge-warn';
-      badgeText = `Llega al límite (+${fmtNum(diffKm, 1)} km)`;
-    }
+  const topHtml = topThree
+    .map(p => buildEcoStationCardHtml(p, selectedVehicle, ecoKm, safeKm, ecoConsumption100))
+    .join('');
 
-    return `
-      <article class="eco-station-card">
-        <div class="eco-station-top">
-          <strong>${escapeHtml(p.nombre)}</strong>
-          <span class="eco-badge ${badgeClass}">${badgeText}</span>
-        </div>
-        <div class="eco-meta">Auto: <strong>${escapeHtml(selectedVehicle ? selectedVehicle.name : 'Vehículo')}</strong> • Consumo Eco est.: <strong>${fmtNum(ecoConsumption100, 1)} kWh/100 km</strong> • Energía est.: <strong>${fmtNum((p.roadKm * ecoConsumption100) / 100, 1)} kWh</strong></div>
-        <div class="eco-meta">Distancia vial est.: <strong>${fmtNum(p.roadKm, 1)} km</strong> (línea recta: ${fmtNum(p.straightKm, 1)} km)</div>
-        <div class="eco-meta">Potencia / Conector: ${p.kw ? fmtNum(p.kw, 1) + ' kW' : '—'} • ${escapeHtml(p.conector)}</div>
-        <div class="eco-meta">Horario: ${escapeHtml(p.horario)} • Fuente: ${escapeHtml(p.fuente)}</div>
-        ${p.notas ? `<div class="eco-meta">${escapeHtml(p.notas)}</div>` : ''}
-      </article>
-    `;
-  }).join('');
+  if (!extraPoints.length) {
+    listEl.innerHTML = topHtml;
+    return;
+  }
+
+  const extraHtml = extraPoints
+    .map(p => buildEcoStationCardHtml(p, selectedVehicle, ecoKm, safeKm, ecoConsumption100))
+    .join('');
+
+  const moreLabel = `Ver más puntos (${extraPoints.length})`;
+  const lessLabel = 'Mostrar solo los 3 primeros';
+
+  listEl.innerHTML = `
+    ${topHtml}
+    <div id="ecoExtraStations" class="eco-extra-grid" hidden>${extraHtml}</div>
+    <div class="eco-more-wrap">
+      <button type="button" id="ecoToggleMoreBtn" class="btn btn-outline-info btn-small" aria-expanded="false">${moreLabel}</button>
+    </div>
+  `;
+
+  const toggleBtn = document.getElementById('ecoToggleMoreBtn');
+  const extraWrap = document.getElementById('ecoExtraStations');
+  if (toggleBtn && extraWrap) {
+    toggleBtn.addEventListener('click', () => {
+      const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      const nextExpanded = !expanded;
+      toggleBtn.setAttribute('aria-expanded', String(nextExpanded));
+      extraWrap.hidden = !nextExpanded;
+      toggleBtn.textContent = nextExpanded ? lessLabel : moreLabel;
+    });
+  }
 }
 
 async function runEcoSearch() {
@@ -2429,7 +2468,7 @@ initNewsModal();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.10)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.11)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
