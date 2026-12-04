@@ -2231,14 +2231,32 @@ function escapeNewsHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function normalizeDirectImageUrl(rawUrl) {
+  const url = String(rawUrl || '').trim();
+  if (!url) return '';
+
+  // Google Drive: /file/d/<ID>/view o ?id=<ID> -> lh3.googleusercontent.com/d/<ID>
+  const driveFileMatch = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/i);
+  if (driveFileMatch) {
+    return `https://lh3.googleusercontent.com/d/${encodeURIComponent(driveFileMatch[1])}`;
+  }
+  const driveIdMatch = url.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([A-Za-z0-9_-]+)/i);
+  if (driveIdMatch) {
+    return `https://lh3.googleusercontent.com/d/${encodeURIComponent(driveIdMatch[1])}`;
+  }
+
+  // Dropbox: dl=0 -> raw=1
+  if (/dropbox\.com\//i.test(url)) {
+    return url.replace(/[?&]dl=0\b/i, '').replace(/\?$/, '') + (url.includes('?') ? '&raw=1' : '?raw=1');
+  }
+
+  return url;
+}
+
 function buildNewsMediaHtml(rawUrl) {
   const url = String(rawUrl || '').trim();
   if (!url) return '';
   const safeUrl = escapeNewsHtml(url);
-
-  if (/\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(url)) {
-    return `<div class="news-item-media"><img src="${safeUrl}" alt="Imagen de noticia EVEA" loading="lazy" /></div>`;
-  }
 
   if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
     return `<div class="news-item-media"><video src="${safeUrl}" controls playsinline preload="metadata"></video></div>`;
@@ -2255,7 +2273,22 @@ function buildNewsMediaHtml(rawUrl) {
     `;
   }
 
-  return `<div><a class="btn btn-outline-info btn-small" href="${safeUrl}" target="_blank" rel="noopener">Abrir enlace multimedia</a></div>`;
+  const directImgUrl = normalizeDirectImageUrl(url);
+  const safeImgUrl = escapeNewsHtml(directImgUrl);
+  const driveIdMatch = url.match(/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?export=view&id=|thumbnail\?id=)|lh3\.googleusercontent\.com\/d\/)([A-Za-z0-9_-]+)/i);
+  const driveId = driveIdMatch ? driveIdMatch[1] : '';
+  const fallbackThumb = driveId ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w1200` : '';
+  const fallbackUc = driveId ? `https://drive.google.com/uc?export=view&id=${encodeURIComponent(driveId)}` : '';
+
+  const onErrorAttr = driveId
+    ? `onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='${escapeNewsHtml(fallbackThumb)}';}else if(!this.dataset.fb2){this.dataset.fb2='1';this.src='${escapeNewsHtml(fallbackUc)}';}else{const w=this.parentElement;if(w){w.outerHTML='<div><a class=\'btn btn-outline-info btn-small\' href=\'${safeUrl}\' target=\'_blank\' rel=\'noopener\'>Abrir enlace multimedia</a></div>';}}"`
+    : `onerror="const w=this.parentElement;if(w){w.outerHTML='<div><a class=\'btn btn-outline-info btn-small\' href=\'${safeUrl}\' target=\'_blank\' rel=\'noopener\'>Abrir enlace multimedia</a></div>';"`;
+
+  return `
+    <div class="news-item-media">
+      <img src="${safeImgUrl}" alt="Imagen de noticia EVEA" loading="lazy" referrerpolicy="no-referrer" ${onErrorAttr} />
+    </div>
+  `;
 }
 
 async function loadEveaNews() {
@@ -2396,7 +2429,7 @@ initNewsModal();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.8)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.10)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
