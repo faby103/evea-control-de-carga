@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.22)</title>
+  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.23)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=8.0.1.22" />
+  <link rel="stylesheet" href="css/styles.css?v=8.0.1.23" />
   <style>
     /* Logo EVEA limpio en cabecera + iluminación LED en modo oscuro */
     .evea-logo-wrap {
@@ -269,7 +269,7 @@
       <section class="card calc-card">
         <div class="card-head">
           <h2>Calculadora de carga</h2>
-          <span class="version-pill">v 8.0.1.22</span>
+          <span class="version-pill">v 8.0.1.23</span>
         </div>
 
         <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
@@ -371,7 +371,7 @@
           <h2>Puntos de carga y llegada en Modo Económico</h2>
           <p class="muted-label">Combina tu pestaña <strong>PuntosCarga</strong> en Google Sheets + Open Charge Map + OpenStreetMap con factor de desvío vial</p>
         </div>
-        <span class="version-pill">Modo Eco • v 8.0.1.22</span>
+        <span class="version-pill">Modo Eco • v 8.0.1.23</span>
       </div>
 
       <div class="eco-grid">
@@ -506,6 +506,19 @@
   </div>
 
   
+  <div id="savingsModal" class="news-modal-backdrop savings-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="savingsModalTitle">
+    <div class="news-modal-card savings-modal-card">
+      <div class="news-modal-head">
+        <div>
+          <h2 id="savingsModalTitle">Resultado de ahorro vs. naftero</h2>
+          <p id="savingsModalSubtitle" class="muted-label">Comparativa estimada cada 100 km</p>
+        </div>
+        <button id="savingsModalClose" class="btn btn-outline-info btn-small" type="button" aria-label="Cerrar resultado de ahorro">Cerrar</button>
+      </div>
+      <div id="savingsModalBody" class="news-modal-body savings-modal-body"></div>
+    </div>
+  </div>
+
   <div id="newsModal" class="news-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="newsModalTitle">
     <div class="news-modal-card">
       <div class="news-modal-head">
@@ -546,11 +559,6 @@
         ¡Hola! Preguntame cuánto ahorrás vs nafta, pedime buscar cargadores en Mercado Libre o consultame sobre modelos y puntos de carga.
       </div>
     </div>
-    <div class="evea-assistant-nafta-bar">
-      <label for="eveaNaftaPriceInput">Nafta $/L:</label>
-      <input id="eveaNaftaPriceInput" type="number" min="100" step="10" value="2100" />
-      <span class="evea-nafta-hint">Ahorro vs naftero</span>
-    </div>
     <form id="eveaAssistantForm" class="evea-assistant-form">
       <input id="eveaAssistantInput" type="search" placeholder="Escribí tu duda o ahorro..." autocomplete="off" />
       <button class="btn btn-outline-success btn-small" type="submit">Preguntar</button>
@@ -563,6 +571,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/app.js?v=8.0.1.22"></script>
+  <script src="js/app.js?v=8.0.1.23"></script>
 </body>
 </html>

@@ -1084,6 +1084,20 @@ syncFlyersFromGoogleSheets();
   el.addEventListener('change', calculate);
 });
 
+(function initSavingsModalEvents() {
+  const modal = document.getElementById('savingsModal');
+  const closeBtn = document.getElementById('savingsModalClose');
+  if (!modal) return;
+  const closeModal = () => { modal.hidden = true; };
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+})();
+
 elSearchInput.addEventListener('input', renderCatalog);
 
 if (elDudasSearchInput) {
@@ -2543,7 +2557,7 @@ initNewsModal();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.22)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.23)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -2581,7 +2595,7 @@ initNewsModal();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.22)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.23)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
@@ -2589,7 +2603,7 @@ initNewsModal();
   const closeBtn = document.getElementById('eveaAssistantClose');
   const form = document.getElementById('eveaAssistantForm');
   const input = document.getElementById('eveaAssistantInput');
-  const naftaInput = document.getElementById('eveaNaftaPriceInput');
+
   const messagesEl = document.getElementById('eveaAssistantMessages');
   const chipsWrap = document.getElementById('eveaAssistantChips');
 
@@ -2733,6 +2747,54 @@ initNewsModal();
     return scored.map(x => x.v);
   };
 
+  const getSelectedCalculatorVehicle = () => {
+    const selVal = elVehicleSelect?.value;
+    if (!selVal || !Array.isArray(vehicles) || !vehicles.length) return null;
+    return vehicles.find(item => item.id === selVal) || null;
+  };
+
+  const openSavingsModal = (v, tarifaKwh, precioNafta, evKwh100, naftL100, naftRef, evCost100, naftCost100, diff100, pct) => {
+    const modal = document.getElementById('savingsModal');
+    const titleEl = document.getElementById('savingsModalTitle');
+    const subEl = document.getElementById('savingsModalSubtitle');
+    const bodyEl = document.getElementById('savingsModalBody');
+    if (!modal || !bodyEl) return;
+
+    if (titleEl) titleEl.textContent = `Ahorro con ${v.name}`;
+    if (subEl) subEl.textContent = `Comparativa cada 100 km vs. ${naftRef}`;
+
+    const isSaving = diff100 >= 0;
+    const headlineText = isSaving
+      ? `Ahorrás ${fmtMoney(diff100)} cada 100 km (${pct}% menos que nafta)`
+      : `Diferencia de ${fmtMoney(Math.abs(diff100))} cada 100 km a favor del naftero`;
+
+    bodyEl.innerHTML = `
+      <div class="savings-summary-box">
+        <div class="savings-highlight">${escapeHtml(headlineText)}</div>
+        <div class="muted-label">Vehículo referenciado: <strong>${escapeHtml(v.name)}</strong> (${fmtNum(evKwh100, 1)} kWh/100 km)</div>
+      </div>
+      <div class="savings-grid">
+        <div class="result-box">
+          <span class="res-label">Costo eléctrico cada 100 km</span>
+          <span class="res-val">${fmtMoney(evCost100)}</span>
+          <span class="muted-label">${fmtNum(evKwh100, 1)} kWh × ${fmtMoney(tarifaKwh)}/kWh</span>
+        </div>
+        <div class="result-box">
+          <span class="res-label">Costo naftero (${escapeHtml(naftRef)})</span>
+          <span class="res-val">${fmtMoney(naftCost100)}</span>
+          <span class="muted-label">${fmtNum(naftL100, 1)} L/100 km × ${fmtMoney(precioNafta)}/L</span>
+        </div>
+      </div>
+      <div class="savings-summary-box">
+        <div><strong>Ahorro mensual estimado (1.000 km):</strong> ${isSaving ? fmtMoney(diff100 * 10) : '$0'}</div>
+        <div><strong>Ahorro anual estimado (12.000 km):</strong> ${isSaving ? fmtMoney(diff100 * 120) : '$0'}</div>
+      </div>
+    `;
+
+    modal.hidden = false;
+    document.getElementById('savingsModalClose')?.focus();
+  };
+
   const formatSavingsResult = (v, tarifaKwh, precioNafta) => {
     const evKwh100 = Number(v.kwhPer100 || resolveKwhPer100(v, v.cap, v.autonomy) || 15);
     const naftL100 = Number(v.nafteroL100 || resolveNafteroL100(v) || 8.0);
@@ -2743,10 +2805,12 @@ initNewsModal();
     const diff100 = naftCost100 - evCost100;
     const pct = naftCost100 > 0 ? Math.round((diff100 / naftCost100) * 100) : 0;
 
+    openSavingsModal(v, tarifaKwh, precioNafta, evKwh100, naftL100, naftRef, evCost100, naftCost100, diff100, pct);
+
     if (diff100 >= 0) {
-      return `Cada 100 km con ${v.name} (${fmtNum(evKwh100, 1)} kWh/100 km × ${fmtMoney(tarifaKwh)}/kWh) gastás ${fmtMoney(evCost100)} de luz, frente a ${fmtMoney(naftCost100)} en ${naftRef} (${fmtNum(naftL100, 1)} L/100 km × ${fmtMoney(precioNafta)}/L). Ahorrás ${fmtMoney(diff100)} cada 100 km (${pct}% menos).`;
+      return `Cada 100 km con ${v.name} (${fmtNum(evKwh100, 1)} kWh/100 km × ${fmtMoney(tarifaKwh)}/kWh) gastás ${fmtMoney(evCost100)} de luz, frente a ${fmtMoney(naftCost100)} en ${naftRef} (${fmtNum(naftL100, 1)} L/100 km × ${fmtMoney(precioNafta)}/L). Ahorrás ${fmtMoney(diff100)} cada 100 km (${pct}% menos). Abrí el detalle en la ventana modal.`;
     }
-    return `Cada 100 km con ${v.name} (${fmtNum(evKwh100, 1)} kWh/100 km × ${fmtMoney(tarifaKwh)}/kWh) gastás ${fmtMoney(evCost100)} de luz, frente a ${fmtMoney(naftCost100)} en ${naftRef} (${fmtNum(naftL100, 1)} L/100 km × ${fmtMoney(precioNafta)}/L). La diferencia es de ${fmtMoney(Math.abs(diff100))} cada 100 km a favor del naftero.`;
+    return `Cada 100 km con ${v.name} (${fmtNum(evKwh100, 1)} kWh/100 km × ${fmtMoney(tarifaKwh)}/kWh) gastás ${fmtMoney(evCost100)} de luz, frente a ${fmtMoney(naftCost100)} en ${naftRef} (${fmtNum(naftL100, 1)} L/100 km × ${fmtMoney(precioNafta)}/L). La diferencia es de ${fmtMoney(Math.abs(diff100))} cada 100 km a favor del naftero. Abrí el detalle en la ventana modal.`;
   };
 
   const handleGuidedSavingsStep = (rawQuery) => {
@@ -2788,9 +2852,7 @@ initNewsModal();
       if (isNaN(naftaVal)) {
         return 'Ingresá un valor numérico válido para el litro de nafta (por ejemplo: 2100).';
       }
-      if (naftaInput) {
-        naftaInput.value = String(naftaVal);
-      }
+
       const doneVeh = savingsFlow.vehicle;
       const doneKwh = savingsFlow.kwhPrice;
       savingsFlow = null;
@@ -2860,9 +2922,14 @@ initNewsModal();
 
     if (/\b(ahorro|ahorrar|naftero|nafta|combustible|litros|litro|comparar|comparacion)\b/.test(normQ)) {
       const directMatches = findVehiclesMatching(rawQuery);
-      if (directMatches.length === 1) {
-        const chosen = directMatches[0];
+      const chosen = (directMatches.length === 1) ? directMatches[0] : getSelectedCalculatorVehicle();
+      if (chosen) {
         const evKwh100 = Number(chosen.kwhPer100 || resolveKwhPer100(chosen, chosen.cap, chosen.autonomy) || 15);
+        const calcKwhPrice = parseFloat(elKwhPrice?.value);
+        if (Number.isFinite(calcKwhPrice) && calcKwhPrice > 0) {
+          savingsFlow = { step: 'WAIT_NAFTA_PRICE', vehicle: chosen, kwhPrice: calcKwhPrice };
+          return `Tomando ${chosen.name} (${fmtNum(evKwh100, 1)} kWh/100 km) y tu tarifa de ${fmtMoney(calcKwhPrice)}/kWh. ¿Cuánto sale el litro de nafta en pesos?`;
+        }
         savingsFlow = { step: 'WAIT_KWH_PRICE', vehicle: chosen };
         return `Tomando ${chosen.name} (${fmtNum(evKwh100, 1)} kWh/100 km). ¿Cuánto pagás el kWh en pesos?`;
       }

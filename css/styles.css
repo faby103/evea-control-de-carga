@@ -1462,7 +1462,7 @@ th {
   border-color: #fbbf24;
 }
 
-/* Noticias EVEA button & modal acordeón (v8.0.1.22) */
+/* Noticias EVEA button & modal acordeón (v8.0.1.23) */
 button.evea-quick-item {
   width: 100%;
   text-align: left;
@@ -1644,7 +1644,7 @@ button.evea-quick-item {
 }
 
 
-/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.22) */
+/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.23) */
 .evea-charger-feed {
   display: inline-flex;
   align-items: center;
@@ -1719,7 +1719,7 @@ button.evea-quick-item {
 }
 
 
-/* Botón flotante para volver al top (v8.0.1.22) */
+/* Botón flotante para volver al top (v8.0.1.23) */
 .scroll-top-btn {
   position: fixed;
   right: 20px;
@@ -1773,7 +1773,7 @@ button.evea-quick-item {
 }
 
 
-/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.22) */
+/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.23) */
 .promo-header {
   gap: 12px;
 }
@@ -1886,7 +1886,7 @@ button.evea-quick-item {
   margin-top: 4px;
 }
 
-/* Mini Asistente EVEA flotante (v8.0.1.22) */
+/* Mini Asistente EVEA flotante (v8.0.1.23) */
 .evea-assistant-fab {
   position: fixed;
   right: 20px;
@@ -2060,16 +2060,6 @@ button.evea-quick-item {
   font-size: 0.82rem;
 }
 
-.evea-assistant-nafta-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  font-size: 0.75rem;
-  color: var(--muted, #94a3b8);
-  border-top: 1px solid var(--border, rgba(148, 163, 184, 0.16));
-  background: var(--surface, #111927);
-}
 .evea-assistant-nafta-bar input {
   width: 76px;
   border-radius: 6px;
@@ -2079,12 +2069,6 @@ button.evea-quick-item {
   padding: 2px 6px;
   font-size: 0.76rem;
 }
-.evea-nafta-hint {
-  margin-left: auto;
-  font-size: 0.72rem;
-  opacity: 0.85;
-}
-
 .evea-msg-link {
   display: inline-flex;
   align-items: center;
@@ -2108,7 +2092,7 @@ button.evea-quick-item {
 }
 
 /* ======================================================================
-   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.0.1.22)
+   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.0.1.23)
    ====================================================================== */
 .p-8  { padding: var(--space-1); }
 .p-16 { padding: var(--space-2); }
@@ -2150,4 +2134,38 @@ button.evea-quick-item {
   font-style: italic;
   color: var(--muted);
   opacity: 0.92;
+}
+
+/* Modal de resultado de ahorro vs naftero (v8.0.1.23) */
+.savings-modal-card {
+  width: min(560px, 100%);
+}
+
+.savings-summary-box {
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+  border-radius: var(--space-2);
+  padding: var(--space-2);
+  box-shadow: var(--box-shadow-ref);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.savings-highlight {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--accent, #22c55e);
+}
+
+.savings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+@media (max-width: 520px) {
+  .savings-grid {
+    grid-template-columns: 1fr;
+  }
 }
