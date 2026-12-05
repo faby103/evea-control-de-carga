@@ -2543,7 +2543,7 @@ initNewsModal();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.17)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.18)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -2581,7 +2581,7 @@ initNewsModal();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO DE AHORRO VS NAFTERO (v8.0.1.17)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.18)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
@@ -2615,12 +2615,73 @@ initNewsModal();
       .map(w => w.replace(/[^a-z0-9]/g, ''))
       .filter(w => w.length >= 2 && !STOPWORDS.has(w));
 
-  const appendMsg = (text, sender = 'bot') => {
+  // Permite texto plano (string) o un objeto { text, linkUrl, linkLabel }
+  const appendMsg = (payload, sender = 'bot') => {
     const div = document.createElement('div');
     div.className = `evea-msg evea-msg-${sender}`;
-    div.textContent = text;
+    if (payload && typeof payload === 'object') {
+      const pText = document.createElement('div');
+      pText.textContent = payload.text || '';
+      div.appendChild(pText);
+      if (payload.linkUrl) {
+        const a = document.createElement('a');
+        a.className = 'evea-msg-link';
+        a.href = payload.linkUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = payload.linkLabel || 'Ver en Mercado Libre ↗';
+        div.appendChild(a);
+      }
+    } else {
+      div.textContent = String(payload || '');
+    }
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
+  };
+
+  // Detección de búsqueda de productos/accesorios EV en Mercado Libre Argentina
+  const buildMercadoLibreReply = (rawQuery, normQ) => {
+    const asksMarket = /\b(mercadolibre|mercado libre|ml|comprar|compra|precio|precios|buscame|busca|buscar|conseguir|donde compro|donde conseguir|tienda)\b/.test(normQ);
+    const evProductTopic = /\b(cargador|cargadores|wallbox|portatil|portatiles|cable|cables|mennekes|tipo 2|tipo 1|gbt|gb\/t|adaptador|adaptadores|ficha|enchufe|medidor|disyuntor|termica|protector|soporte|bolso|auto electrico|vehiculo electrico)\b/.test(normQ);
+
+    if (!asksMarket && !(/\b(buscame|buscar|comprar|donde compro)\b/.test(normQ))) {
+      return null;
+    }
+
+    // Extraer el producto limpiando verbos de búsqueda y menciones a Mercado Libre
+    let term = String(rawQuery || '')
+      .replace(/\b(en\s+)?mercado\s*libre\b/gi, ' ')
+      .replace(/\b(en\s+)?ml\b/gi, ' ')
+      .replace(/\b(buscame|busca|buscar|quiero comprar|donde compro|donde conseguir|ver precios de|precio de|precios de|comprar|por favor|porfa|me pasas|pasame|link de|enlace de)\b/gi, ' ')
+      .replace(/[¿?¡!.,;:]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (!term || term.length < 2) {
+      if (evProductTopic) {
+        term = 'cargador portatil auto electrico';
+      } else {
+        return 'No puedo responder esa duda.';
+      }
+    }
+
+    // Si mencionó Mercado Libre explícitamente o es un accesorio/cargador EV, armar enlace directo
+    if (/\b(mercadolibre|mercado libre|ml)\b/.test(normQ) || evProductTopic) {
+      // Añadir contexto "auto electrico" si buscó solo "cargador portatil" o "wallbox" genérico para mejorar resultados
+      let searchQuery = term;
+      if (/^(cargador(es)?(\s+portatil(es)?)?|wallbox|cable(\s+tipo\s*[12])?|adaptador)$/i.test(searchQuery)) {
+        searchQuery = `${searchQuery} auto electrico`;
+      }
+      const slug = normalizeSearchText(searchQuery).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      const mlUrl = `https://listado.mercadolibre.com.ar/${encodeURIComponent(slug || 'cargador-portatil-auto-electrico')}`;
+      return {
+        text: `Podés ver opciones y precios actualizados de "${searchQuery}" directamente en Mercado Libre Argentina:`,
+        linkUrl: mlUrl,
+        linkLabel: `Buscar "${searchQuery}" en Mercado Libre ↗`
+      };
+    }
+
+    return null;
   };
 
   const fmtMoney = (n) => `$${Math.round(n).toLocaleString('es-AR')}`;
@@ -2754,21 +2815,21 @@ initNewsModal();
       ]);
     }
     if (/\b(como te llamas|cual es tu nombre|quien sos|quien eres|que sos|que eres|tu nombre|presentate|quien habla)\b/.test(normQ)) {
-      return 'Soy la asistente de EVEA. Te ayudo con dudas sobre movilidad eléctrica, modelos del catálogo, ahorro frente a nafteros, carga y puntos de carga.';
+      return 'Soy la asistente de EVEA. Te ayudo con dudas sobre movilidad eléctrica, modelos del catálogo, ahorro frente a nafteros, búsqueda de cargadores en Mercado Libre y puntos de carga.';
     }
     if (/\b(que podes hacer|que puedes hacer|ayuda|como funciona|para que servis|para que sirves|opciones)\b/.test(normQ)) {
-      return 'Puedo responder preguntas de Dudas, guiarte paso a paso para calcular cuánto ahorrás cada 100 km frente a un naftero, mostrarte datos de autos y orientarte sobre carga.';
+      return 'Puedo responder preguntas de Dudas, calcular ahorro cada 100 km frente a un naftero, buscar cargadores o accesorios en Mercado Libre, mostrarte datos de autos y puntos de carga.';
     }
     if (/^(hola|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hey|holis|que tal|como andas|como estas|todo bien)(\b|[!.?])/.test(normQ) || normQ === 'hola') {
       return pick([
-        '¡Hola! Todo bien por acá. ¿En qué te ayudo hoy con autos eléctricos, híbridos, ahorro o carga?',
-        '¡Buenas! ¿Qué duda tenés sobre movilidad eléctrica, modelos o ahorro frente a nafta?'
+        '¡Hola! Todo bien por acá. ¿En qué te ayudo hoy con autos eléctricos, híbridos, ahorro o cargadores?',
+        '¡Buenas! ¿Qué duda tenés sobre movilidad eléctrica, modelos o cargadores?'
       ]);
     }
     if (/\b(gracias|muchas gracias|genial|joya|perfecto|excelente|barbaro|de diez|sos crack|messi)\b/.test(normQ) && normQ.split(/\s+/).length <= 5) {
       return pick([
         '¡De nada! Si surge otra duda, acá sigo.',
-        '¡A vos! Cualquier otra consulta sobre movilidad eléctrica, ahorro o carga, avisame.'
+        '¡A vos! Cualquier otra consulta sobre movilidad eléctrica, ahorro o cargadores, avisame.'
       ]);
     }
     if (/\b(chau|adios|hasta luego|nos vemos|me voy|bye)\b/.test(normQ)) {
@@ -2786,9 +2847,13 @@ initNewsModal();
     const convReply = buildConversationalReply(normQ);
     if (convReply) return convReply;
 
+    // Búsqueda de cargadores / accesorios en Mercado Libre Argentina
+    const mlReply = buildMercadoLibreReply(rawQuery, normQ);
+    if (mlReply) return mlReply;
+
     const terms = extractMeaningfulTerms(normQ);
     if (!terms.length) {
-      return 'No puedo responder esa duda. Solo tengo información sobre autos eléctricos, híbridos enchufables, ahorro frente a nafteros, carga y puntos de carga.';
+      return 'No puedo responder esa duda.';
     }
 
     if (/\b(ahorro|ahorrar|naftero|nafta|combustible|litros|litro|comparar|comparacion)\b/.test(normQ)) {
@@ -2855,7 +2920,7 @@ initNewsModal();
       return 'Los 100% eléctricos (BEV) usan solo batería y motor eléctrico; los PHEV/REEV combinan batería enchufable para uso diario con apoyo térmico/generador para viajes más largos.';
     }
 
-    return 'No puedo responder esa duda. Probá consultarme sobre algún modelo del catálogo, ahorro frente a un naftero, carga en casa, baterías, autonomía o puntos de carga.';
+    return 'No puedo responder esa duda.';
   };
 
   const togglePanel = (forceState) => {
