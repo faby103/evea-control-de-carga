@@ -2543,7 +2543,7 @@ initNewsModal();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.18)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.19)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -2581,7 +2581,7 @@ initNewsModal();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.18)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.19)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
@@ -2669,11 +2669,13 @@ initNewsModal();
     if (/\b(mercadolibre|mercado libre|ml)\b/.test(normQ) || evProductTopic) {
       // Añadir contexto "auto electrico" si buscó solo "cargador portatil" o "wallbox" genérico para mejorar resultados
       let searchQuery = term;
-      if (/^(cargador(es)?(\s+portatil(es)?)?|wallbox|cable(\s+tipo\s*[12])?|adaptador)$/i.test(searchQuery)) {
-        searchQuery = `${searchQuery} auto electrico`;
+      if (/^(cargador(es)?(\s+portatil(es)?)?|wallbox|cable(\s+tipo\s*[12])?|adaptador(es)?)$/i.test(searchQuery)) {
+        searchQuery = `${searchQuery} de auto electrico`;
+      } else if (!/\b(auto|vehiculo|electrico|phev|hibrido)\b/i.test(searchQuery)) {
+        searchQuery = `${searchQuery} de auto electrico`;
       }
       const slug = normalizeSearchText(searchQuery).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-      const mlUrl = `https://listado.mercadolibre.com.ar/${encodeURIComponent(slug || 'cargador-portatil-auto-electrico')}`;
+      const mlUrl = `https://listado.mercadolibre.com.ar/${encodeURIComponent(slug || 'cargadores-portatiles-de-auto-electrico')}`;
       return {
         text: `Podés ver opciones y precios actualizados de "${searchQuery}" directamente en Mercado Libre Argentina:`,
         linkUrl: mlUrl,
