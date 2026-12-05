@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.19)</title>
-  <link rel="stylesheet" href="css/styles.css?v=8.0.1.19" />
+  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.21)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=8.0.1.21" />
   <style>
     /* Logo EVEA limpio en cabecera + iluminación LED en modo oscuro */
     .evea-logo-wrap {
@@ -266,7 +269,7 @@
       <section class="card calc-card">
         <div class="card-head">
           <h2>Calculadora de carga</h2>
-          <span class="version-pill">v 8.0.1.19</span>
+          <span class="version-pill">v 8.0.1.21</span>
         </div>
 
         <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
@@ -368,7 +371,7 @@
           <h2>Puntos de carga y llegada en Modo Económico</h2>
           <p class="muted-label">Combina tu pestaña <strong>PuntosCarga</strong> en Google Sheets + Open Charge Map + OpenStreetMap con factor de desvío vial</p>
         </div>
-        <span class="version-pill">Modo Eco • v 8.0.1.19</span>
+        <span class="version-pill">Modo Eco • v 8.0.1.21</span>
       </div>
 
       <div class="eco-grid">
@@ -533,14 +536,14 @@
       <button id="eveaAssistantClose" class="btn btn-outline-info btn-small" type="button" aria-label="Cerrar asistente">Cerrar</button>
     </div>
     <div class="evea-assistant-chips" id="eveaAssistantChips">
+      <button type="button" class="evea-chip-btn" data-q="cuanto ahorro">Cuánto ahorro</button>
+      <button type="button" class="evea-chip-btn" data-q="buscame cargadores portatiles">Cargadores en Mercado Libre</button>
       <button type="button" class="evea-chip-btn" data-q="carga en casa">Carga en casa</button>
-      <button type="button" class="evea-chip-btn" data-q="autonomia y consumo">Autonomía y consumo</button>
-      <button type="button" class="evea-chip-btn" data-q="hibrido enchufable phev reev">BEV vs PHEV/REEV</button>
       <button type="button" class="evea-chip-btn" data-q="puntos de carga">Puntos de carga</button>
     </div>
     <div id="eveaAssistantMessages" class="evea-assistant-messages" aria-live="polite">
       <div class="evea-msg evea-msg-bot">
-        ¡Hola! Preguntame sobre modelos del catálogo, carga, batería, consumo o puntos de carga.
+        ¡Hola! Preguntame cuánto ahorrás vs nafta, pedime buscar cargadores en Mercado Libre o consultame sobre modelos y puntos de carga.
       </div>
     </div>
     <div class="evea-assistant-nafta-bar">
@@ -560,6 +563,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/app.js?v=8.0.1.19"></script>
+  <script src="js/app.js?v=8.0.1.21"></script>
 </body>
 </html>

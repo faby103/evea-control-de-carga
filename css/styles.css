@@ -11,7 +11,20 @@
   --bev-fg: #7dd3fc;
   --phev-bg: rgba(250, 204, 21, 0.16);
   --phev-fg: #fde047;
-  --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    /* Spacing scale base 8px */
+  --space-unit: 8px;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+  --space-7: 56px;
+  --space-8: 64px;
+
+  /* Box shadow de referencia */
+  --box-shadow-ref: 0 1px 2px 0px rgba(20, 30, 60, 0.20), 0 12px 32px -12px rgba(20, 30, 60, 0.60);
+  --shadow: var(--box-shadow-ref);
 
   /* Bootstrap 5 Outline palette */
   --bs-primary: #3b82f6;
@@ -35,7 +48,7 @@
   --bev-fg: #0369a1;
   --phev-bg: rgba(202, 138, 4, 0.14);
   --phev-fg: #854d0e;
-  --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+  --shadow: var(--box-shadow-ref);
 
   --bs-primary: #0d6efd;
   --bs-secondary: #6c757d;
@@ -55,17 +68,81 @@ html {
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: "Manrope", sans-serif;
+  font-optical-sizing: auto;
+}
+
+.manrope-light {
+  font-family: "Manrope", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 300;
+  font-style: normal;
+}
+
+.manrope-regular {
+  font-family: "Manrope", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.manrope-medium {
+  font-family: "Manrope", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 500;
+  font-style: normal;
+}
+
+.manrope-semibold {
+  font-family: "Manrope", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-style: normal;
+}
+
+.manrope-bold {
+  font-family: "Manrope", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 700;
+  font-style: normal;
+}
+
+.manrope-extrabold {
+  font-family: "Manrope", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 800;
+  font-style: normal;
+}
+
+h1, h2, h3, h4, h5, h6,
+.subtitle,
+.card-head h2,
+.side-card h2,
+.duda-box-title,
+.news-box-title,
+.news-modal-head h2,
+.evea-assistant-title {
+  text-wrap: balance;
+}
+
 .container {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 20px 16px 48px;
+  padding: var(--space-3) var(--space-2) var(--space-6);
 }
 
 .topbar {
@@ -73,14 +150,14 @@ body {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 18px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .brand-wrap {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-2);
 }
 
 .brand-badge {
@@ -107,19 +184,19 @@ h1 {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-1);
 }
 
 .visit-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   background: var(--surface);
   border: 1px solid var(--border);
-  padding: 8px 12px;
+  padding: var(--space-1) var(--space-2);
   border-radius: 999px;
   font-size: 0.88rem;
-  box-shadow: var(--shadow);
+  box-shadow: var(--box-shadow-ref);
 }
 
 .visit-pill strong {
@@ -270,13 +347,13 @@ h1 {
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 18px;
-  box-shadow: var(--shadow);
+  border-radius: var(--space-2);
+  padding: var(--space-3);
+  box-shadow: var(--box-shadow-ref);
 }
 
 .promo-card {
-  margin-bottom: 18px;
+  margin-bottom: var(--space-3);
   overflow: hidden;
 }
 
@@ -491,11 +568,12 @@ select {
 .result-box {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
+  border-radius: var(--space-2);
+  padding: var(--space-2);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-1);
+  box-shadow: var(--box-shadow-ref);
 }
 
 .res-label {
@@ -703,12 +781,13 @@ th {
 .vehicle-card {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-2);
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 12px;
-  margin-bottom: 14px;
+  border-radius: var(--space-2);
+  padding: var(--space-2);
+  margin-bottom: var(--space-2);
+  box-shadow: var(--box-shadow-ref);
 }
 
 .vehicle-card__media {
@@ -763,7 +842,7 @@ th {
 .info-card-item {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--space-2);
   display: flex;
   flex-direction: column;
   cursor: pointer;
@@ -772,7 +851,8 @@ th {
   padding: 0;
   overflow: hidden;
   gap: 0;
-  transition: border-color 0.15s ease, transform 0.12s ease;
+  box-shadow: var(--box-shadow-ref);
+  transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
 }
 
 .info-card-item:hover {
@@ -887,8 +967,9 @@ th {
 .duda-box {
   background: var(--surface-2);
   border: 1.5px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--space-2);
   overflow: hidden;
+  box-shadow: var(--box-shadow-ref);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -1093,8 +1174,9 @@ th {
 .eco-kpis-panel {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: var(--space-2);
+  padding: var(--space-2);
+  box-shadow: var(--box-shadow-ref);
 }
 
 .eco-controls-panel {
@@ -1196,11 +1278,12 @@ th {
 .eco-station-card {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: var(--space-2);
+  padding: var(--space-2);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-1);
+  box-shadow: var(--box-shadow-ref);
 }
 
 .eco-station-top {
@@ -1303,12 +1386,13 @@ th {
 }
 
 .bill-scan-panel {
-  margin-top: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  margin-top: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--space-2);
   background: var(--surface-2);
   border: 1px solid var(--border);
   font-size: 0.78rem;
+  box-shadow: var(--box-shadow-ref);
 }
 
 .bill-scan-status {
@@ -1378,7 +1462,7 @@ th {
   border-color: #fbbf24;
 }
 
-/* Noticias EVEA button & modal acordeón (v8.0.1.19) */
+/* Noticias EVEA button & modal acordeón (v8.0.1.21) */
 button.evea-quick-item {
   width: 100%;
   text-align: left;
@@ -1413,7 +1497,7 @@ button.evea-quick-item {
   border-radius: 18px;
   background: var(--surface, #111927);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--box-shadow-ref);
 }
 
 .news-modal-head {
@@ -1447,8 +1531,9 @@ button.evea-quick-item {
   flex: 0 0 auto;
   background: var(--surface-2, rgba(255, 255, 255, 0.03));
   border: 1.5px solid var(--border, rgba(255, 255, 255, 0.1));
-  border-radius: 12px;
+  border-radius: var(--space-2);
   overflow: visible;
+  box-shadow: var(--box-shadow-ref);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -1559,7 +1644,7 @@ button.evea-quick-item {
 }
 
 
-/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.19) */
+/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.21) */
 .evea-charger-feed {
   display: inline-flex;
   align-items: center;
@@ -1634,7 +1719,7 @@ button.evea-quick-item {
 }
 
 
-/* Botón flotante para volver al top (v8.0.1.19) */
+/* Botón flotante para volver al top (v8.0.1.21) */
 .scroll-top-btn {
   position: fixed;
   right: 20px;
@@ -1688,7 +1773,7 @@ button.evea-quick-item {
 }
 
 
-/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.19) */
+/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.21) */
 .promo-header {
   gap: 12px;
 }
@@ -1801,7 +1886,7 @@ button.evea-quick-item {
   margin-top: 4px;
 }
 
-/* Mini Asistente EVEA flotante (v8.0.1.19) */
+/* Mini Asistente EVEA flotante (v8.0.1.21) */
 .evea-assistant-fab {
   position: fixed;
   right: 20px;
@@ -1853,7 +1938,7 @@ button.evea-quick-item {
   background: var(--surface, #111927);
   border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
   border-radius: 16px;
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--box-shadow-ref);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -2020,4 +2105,43 @@ button.evea-quick-item {
   background: rgba(34, 211, 238, 0.22);
   border-color: var(--accent, #22d3ee);
   transform: translateY(-1px);
+}
+
+/* ======================================================================
+   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.0.1.21)
+   ====================================================================== */
+.p-8  { padding: var(--space-1); }
+.p-16 { padding: var(--space-2); }
+.p-24 { padding: var(--space-3); }
+.p-32 { padding: var(--space-4); }
+.p-40 { padding: var(--space-5); }
+.p-48 { padding: var(--space-6); }
+.p-56 { padding: var(--space-7); }
+.p-64 { padding: var(--space-8); }
+
+.m-8  { margin: var(--space-1); }
+.m-16 { margin: var(--space-2); }
+.m-24 { margin: var(--space-3); }
+.m-32 { margin: var(--space-4); }
+
+.gap-8  { gap: var(--space-1); }
+.gap-16 { gap: var(--space-2); }
+.gap-24 { gap: var(--space-3); }
+.gap-32 { gap: var(--space-4); }
+
+.card,
+.result-box,
+.vehicle-card,
+.info-card-item,
+.duda-box,
+.news-box,
+.news-modal-card,
+.eco-controls-panel,
+.eco-kpis-panel,
+.eco-station-card,
+.bill-scan-panel,
+.visit-pill,
+.evea-assistant-panel,
+[class*="-box"] {
+  box-shadow: 0 1px 2px 0px rgba(20, 30, 60, 0.20), 0 12px 32px -12px rgba(20, 30, 60, 0.60);
 }
