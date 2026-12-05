@@ -1462,7 +1462,7 @@ th {
   border-color: #fbbf24;
 }
 
-/* Noticias EVEA button & modal acordeón (v8.0.1.21) */
+/* Noticias EVEA button & modal acordeón (v8.0.1.22) */
 button.evea-quick-item {
   width: 100%;
   text-align: left;
@@ -1644,7 +1644,7 @@ button.evea-quick-item {
 }
 
 
-/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.21) */
+/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.22) */
 .evea-charger-feed {
   display: inline-flex;
   align-items: center;
@@ -1719,7 +1719,7 @@ button.evea-quick-item {
 }
 
 
-/* Botón flotante para volver al top (v8.0.1.21) */
+/* Botón flotante para volver al top (v8.0.1.22) */
 .scroll-top-btn {
   position: fixed;
   right: 20px;
@@ -1773,7 +1773,7 @@ button.evea-quick-item {
 }
 
 
-/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.21) */
+/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.22) */
 .promo-header {
   gap: 12px;
 }
@@ -1886,7 +1886,7 @@ button.evea-quick-item {
   margin-top: 4px;
 }
 
-/* Mini Asistente EVEA flotante (v8.0.1.21) */
+/* Mini Asistente EVEA flotante (v8.0.1.22) */
 .evea-assistant-fab {
   position: fixed;
   right: 20px;
@@ -2108,7 +2108,7 @@ button.evea-quick-item {
 }
 
 /* ======================================================================
-   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.0.1.21)
+   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.0.1.22)
    ====================================================================== */
 .p-8  { padding: var(--space-1); }
 .p-16 { padding: var(--space-2); }
@@ -2144,4 +2144,10 @@ button.evea-quick-item {
 .evea-assistant-panel,
 [class*="-box"] {
   box-shadow: 0 1px 2px 0px rgba(20, 30, 60, 0.20), 0 12px 32px -12px rgba(20, 30, 60, 0.60);
+}
+
+.evea-msg-thinking {
+  font-style: italic;
+  color: var(--muted);
+  opacity: 0.92;
 }

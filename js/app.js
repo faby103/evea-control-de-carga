@@ -2543,7 +2543,7 @@ initNewsModal();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.21)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.22)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -2581,7 +2581,7 @@ initNewsModal();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.21)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.22)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
@@ -2939,23 +2939,141 @@ initNewsModal();
   if (closeBtn) closeBtn.addEventListener('click', () => togglePanel(false));
 
   if (chipsWrap) {
-    chipsWrap.addEventListener('click', (e) => {
+    chipsWrap.addEventListener('click', async (e) => {
       const chip = e.target.closest('.evea-chip-btn');
       if (!chip) return;
       const q = chip.getAttribute('data-q') || chip.textContent || '';
       if (!q.trim()) return;
-      appendMsg(q.trim(), 'user');
-      appendMsg(buildAnswer(q.trim()), 'bot');
+      await handleUserQuestion(q.trim());
     });
   }
 
-  form.addEventListener('submit', (e) => {
+  const isNearestPointQuery = (normQ) =>
+    /\b(punto de carga|puntos de carga|cargador|cargadores|cargar|carga)\b/.test(normQ) &&
+    /\b(cerca|cercano|mas cerca|mas cercano|ubicacion|mi ubicacion|donde cargo|donde cargar|estacion)\b/.test(normQ);
+
+  const resolveNearestPointReply = async (rawQuery) => {
+    const { selectedVehicle, ecoKm, safeKm, ecoConsumption100, roadFactor, radiusKm } = getEcoState();
+    const latInput = document.getElementById('ecoLat');
+    const lngInput = document.getElementById('ecoLng');
+
+    let lat = parseFloat(latInput?.value);
+    let lng = parseFloat(lngInput?.value);
+
+    // Intentar geolocalización del navegador si está disponible
+    if (typeof navigator !== 'undefined' && navigator.geolocation) {
+      try {
+        const pos = await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject, {
+            enableHighAccuracy: true,
+            timeout: 4500,
+            maximumAge: 60000
+          });
+        });
+        if (pos && pos.coords) {
+          lat = Number(pos.coords.latitude);
+          lng = Number(pos.coords.longitude);
+          if (latInput) latInput.value = lat.toFixed(5);
+          if (lngInput) lngInput.value = lng.toFixed(5);
+        }
+      } catch (_) {
+        // Si el usuario niega o tarda la geolocalización, usa las coordenadas cargadas en el calculador Eco
+      }
+    }
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return 'No pude obtener tu ubicación actual ni encontré coordenadas cargadas en "Puntos de carga y llegada en Modo Económico". Activá la ubicación o ingresá latitud y longitud.';
+    }
+
+    if (typeof syncPuntosFromSheets === 'function') {
+      await syncPuntosFromSheets();
+    }
+
+    const searchRadius = Math.max(radiusKm || 100, 100);
+    const combined = Array.isArray(customPuntos) ? [...customPuntos] : [];
+
+    const extraPromises = [];
+    if (typeof fetchOcmPoints === 'function') {
+      extraPromises.push(fetchOcmPoints(lat, lng, searchRadius));
+    }
+    if (typeof fetchOsmPoints === 'function') {
+      extraPromises.push(fetchOsmPoints(lat, lng, searchRadius));
+    }
+
+    if (extraPromises.length) {
+      const settled = await Promise.allSettled(extraPromises);
+      settled.forEach(res => {
+        if (res.status === 'fulfilled' && Array.isArray(res.value)) {
+          combined.push(...res.value);
+        }
+      });
+    }
+
+    const validPoints = combined
+      .filter(p => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)))
+      .map(p => {
+        const straightKm = haversineStraightKm(lat, lng, Number(p.lat), Number(p.lng));
+        const roadKm = straightKm * (roadFactor || 1.2);
+        const energyKwh = (roadKm * (ecoConsumption100 || 12)) / 100;
+        const marginKm = (safeKm || 0) - roadKm;
+        const reachesSafe = roadKm <= (safeKm || 0);
+        const reachesEco = roadKm <= (ecoKm || 0);
+        return { ...p, straightKm, roadKm, energyKwh, marginKm, reachesSafe, reachesEco };
+      })
+      .sort((a, b) => a.roadKm - b.roadKm);
+
+    if (!validPoints.length) {
+      return 'No encontré puntos de carga disponibles cerca de tu ubicación con las fuentes actuales.';
+    }
+
+    const nearest = validPoints[0];
+    const vehName = selectedVehicle ? selectedVehicle.name : 'vehículo seleccionado';
+    const arrivalStatus = nearest.reachesSafe
+      ? `Llegás con margen seguro (+${fmtNum(nearest.marginKm, 1)} km)`
+      : (nearest.reachesEco
+          ? `Llegás en rango Eco, pero ajustado (${fmtNum(nearest.marginKm, 1)} km vs margen seguro)`
+          : `Atención: supera tu autonomía Eco/segura (${fmtNum(Math.abs(nearest.marginKm), 1)} km de diferencia)`);
+
+    const kwText = nearest.kw ? `${fmtNum(nearest.kw, 1)} kW` : 'potencia s/d';
+    const connText = nearest.conector || 'No especificado';
+    const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${lat},${lng}`)}&destination=${encodeURIComponent(`${nearest.lat},${nearest.lng}`)}&travelmode=driving`;
+
+    return {
+      text: `Calculé el punto más cercano desde tu ubicación (${fmtNum(lat, 4)}, ${fmtNum(lng, 4)}) para ${vehName}: ${nearest.nombre} a ${fmtNum(nearest.roadKm, 1)} km estimados por ruta (${fmtNum(nearest.straightKm, 1)} km en línea recta). Consumo estimado: ${fmtNum(nearest.energyKwh, 1)} kWh (${fmtNum(ecoConsumption100, 1)} kWh/100 km en Eco). ${arrivalStatus}. Potencia/Conector: ${kwText} • ${connText} (${nearest.fuente}).`,
+      linkUrl: mapsUrl,
+      linkLabel: `Ir a ${nearest.nombre} en Google Maps ↗`
+    };
+  };
+
+  const handleUserQuestion = async (rawText) => {
+    const q = String(rawText || '').trim();
+    if (!q) return;
+    appendMsg(q, 'user');
+
+    const normQ = normalizeSearchText(q);
+    if (!savingsFlow && isNearestPointQuery(normQ)) {
+      const thinkingEl = document.createElement('div');
+      thinkingEl.className = 'evea-msg evea-msg-bot evea-msg-thinking';
+      thinkingEl.textContent = 'Calculando punto de carga más cercano y margen de llegada...';
+      messagesEl.appendChild(thinkingEl);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+
+      const minDelay = new Promise(resolve => setTimeout(resolve, 900));
+      const [reply] = await Promise.all([resolveNearestPointReply(q), minDelay]);
+      thinkingEl.remove();
+      appendMsg(reply, 'bot');
+      return;
+    }
+
+    appendMsg(buildAnswer(q), 'bot');
+  };
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const q = (input.value || '').trim();
     if (!q) return;
-    appendMsg(q, 'user');
-    appendMsg(buildAnswer(q), 'bot');
     input.value = '';
+    await handleUserQuestion(q);
   });
 
   document.addEventListener('keydown', (e) => {
