@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.12)</title>
-  <link rel="stylesheet" href="css/styles.css?v=8.0.1.12" />
+  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.15)</title>
+  <link rel="stylesheet" href="css/styles.css?v=8.0.1.15" />
   <style>
     /* Logo EVEA limpio en cabecera + iluminación LED en modo oscuro */
     .evea-logo-wrap {
@@ -266,7 +266,7 @@
       <section class="card calc-card">
         <div class="card-head">
           <h2>Calculadora de carga</h2>
-          <span class="version-pill">v 8.0.1.12</span>
+          <span class="version-pill">v 8.0.1.15</span>
         </div>
 
         <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
@@ -368,7 +368,7 @@
           <h2>Puntos de carga y llegada en Modo Económico</h2>
           <p class="muted-label">Combina tu pestaña <strong>PuntosCarga</strong> en Google Sheets + Open Charge Map + OpenStreetMap con factor de desvío vial</p>
         </div>
-        <span class="version-pill">Modo Eco • v 8.0.1.12</span>
+        <span class="version-pill">Modo Eco • v 8.0.1.15</span>
       </div>
 
       <div class="eco-grid">
@@ -516,12 +516,45 @@
     </div>
   </div>
 
+    <button id="eveaAssistantFab" class="evea-assistant-fab" type="button" aria-label="Abrir asistente EVEA" aria-expanded="false" aria-controls="eveaAssistantPanel" title="Asistente EVEA">
+    <img src="images/asistente.jfif" alt="Asistente EVEA" loading="lazy" />
+    <span class="evea-assistant-dot" aria-hidden="true"></span>
+  </button>
+
+  <aside id="eveaAssistantPanel" class="evea-assistant-panel" hidden role="dialog" aria-label="Asistente EVEA">
+    <div class="evea-assistant-head">
+      <div class="evea-assistant-identity">
+        <img src="images/asistente.jfif" alt="Asistente EVEA" />
+        <div>
+          <strong>Asistente EVEA</strong>
+          <small>Dudas, autos y puntos de carga</small>
+        </div>
+      </div>
+      <button id="eveaAssistantClose" class="btn btn-outline-info btn-small" type="button" aria-label="Cerrar asistente">Cerrar</button>
+    </div>
+    <div class="evea-assistant-chips" id="eveaAssistantChips">
+      <button type="button" class="evea-chip-btn" data-q="carga en casa">Carga en casa</button>
+      <button type="button" class="evea-chip-btn" data-q="autonomia y consumo">Autonomía y consumo</button>
+      <button type="button" class="evea-chip-btn" data-q="hibrido enchufable phev reev">BEV vs PHEV/REEV</button>
+      <button type="button" class="evea-chip-btn" data-q="puntos de carga">Puntos de carga</button>
+    </div>
+    <div id="eveaAssistantMessages" class="evea-assistant-messages" aria-live="polite">
+      <div class="evea-msg evea-msg-bot">
+        ¡Hola! Preguntame sobre modelos del catálogo, carga, batería, consumo o puntos de carga.
+      </div>
+    </div>
+    <form id="eveaAssistantForm" class="evea-assistant-form">
+      <input id="eveaAssistantInput" type="search" placeholder="Escribí tu duda..." autocomplete="off" />
+      <button class="btn btn-outline-success btn-small" type="submit">Preguntar</button>
+    </form>
+  </aside>
+
     <button id="scrollTopBtn" class="scroll-top-btn" type="button" aria-label="Volver arriba" title="Ir arriba" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
   </button>
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/app.js?v=8.0.1.12"></script>
+  <script src="js/app.js?v=8.0.1.15"></script>
 </body>
 </html>

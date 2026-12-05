@@ -2479,7 +2479,7 @@ initNewsModal();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.12)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.15)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -2513,4 +2513,218 @@ initNewsModal();
 
   window.addEventListener('scroll', onScroll, { passive: true });
   updateVisibility();
+})();
+
+
+// ======================================================================
+// MINI ASISTENTE EVEA LOCAL — PRECISIÓN, CONVERSACIÓN NATURAL Y LÍMITES (v8.0.1.15)
+// ======================================================================
+(function initEveaLocalAssistant() {
+  const fab = document.getElementById('eveaAssistantFab');
+  const panel = document.getElementById('eveaAssistantPanel');
+  const closeBtn = document.getElementById('eveaAssistantClose');
+  const form = document.getElementById('eveaAssistantForm');
+  const input = document.getElementById('eveaAssistantInput');
+  const messagesEl = document.getElementById('eveaAssistantMessages');
+  const chipsWrap = document.getElementById('eveaAssistantChips');
+
+  if (!fab || !panel || !form || !input || !messagesEl) return;
+
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  // Stopwords comunes para que palabras como "de", "sos", "los", "que", "como" no disparen falsos positivos
+  const STOPWORDS = new Set([
+    'de', 'del', 'la', 'las', 'el', 'los', 'un', 'una', 'unos', 'unas',
+    'y', 'o', 'u', 'e', 'a', 'en', 'con', 'sin', 'por', 'para', 'sobre',
+    'que', 'cual', 'cuales', 'quien', 'quienes', 'como', 'donde', 'cuando', 'cuanto', 'cuanta', 'cuantos', 'cuantas',
+    'es', 'son', 'sos', 'ser', 'esta', 'estan', 'estas', 'estoy', 'tengo', 'tiene', 'tienen',
+    'me', 'te', 'se', 'nos', 'mi', 'mis', 'tu', 'tus', 'su', 'sus', 'lo', 'le', 'les',
+    'si', 'no', 'mas', 'muy', 'ya', 'hay', 'algo', 'asi', 'eso', 'esa', 'ese', 'este', 'esta', 'esto'
+  ]);
+
+  const extractMeaningfulTerms = (normQ) =>
+    normQ
+      .split(/\s+/)
+      .map(w => w.replace(/[^a-z0-9]/g, ''))
+      .filter(w => w.length >= 3 && !STOPWORDS.has(w));
+
+  const appendMsg = (text, sender = 'bot') => {
+    const div = document.createElement('div');
+    div.className = `evea-msg evea-msg-${sender}`;
+    div.textContent = text;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  };
+
+  // Detección de lenguaje ofensivo / insultos / agresiones
+  const hasInsult = (normQ) => {
+    const patterns = [
+      /\b(idiota|estupid[oa]|imbecil|tarad[oa]|bolud[oa]|pelotud[oa]|mogolic[oa]|retardad[oa]|forr[oa]|mierda|basura|put[oa]|puto|culiad[oa]|conchud[oa]|gil|zopenc[oa]|inutil|payas[oa]|fantasma|burr[oa]|sorete|chupapija|la concha|anda a cagar|andate a cagar|vete a la mierda)\b/i,
+      /\b(fck|fuck|f\*\*k|bitch|shit|asshole|idiot|stupid|moron)\b/i
+    ];
+    return patterns.some(re => re.test(normQ));
+  };
+
+  // Charla cotidiana, identidad, saludos, agradecimientos y despedidas
+  const buildConversationalReply = (normQ) => {
+    // 1) Insultos o faltas de respeto
+    if (hasInsult(normQ)) {
+      return pick([
+        'Mantengamos el respeto. Si querés consultar sobre autos eléctricos, híbridos enchufables, carga o puntos de carga, acá estoy.',
+        'Hablemos bien. Estoy para ayudarte con dudas de movilidad eléctrica, baterías, consumos o cargadores.',
+        'Sin agresiones, por favor. Si tenés alguna duda sobre EVs, PHEV/REEV o carga, decime y lo vemos.'
+      ]);
+    }
+
+    // 2) Identidad / nombre / quién sos
+    if (/\b(como te llamas|cual es tu nombre|quien sos|quien eres|que sos|que eres|tu nombre|presentate|quien habla)\b/.test(normQ)) {
+      return 'Soy la asistente de EVEA. Te ayudo con dudas sobre movilidad eléctrica, modelos del catálogo, carga, batería y puntos de carga.';
+    }
+
+    // 3) Qué podés hacer / ayuda
+    if (/\b(que podes hacer|que puedes hacer|ayuda|como funciona|para que servis|para que sirves|opciones)\b/.test(normQ)) {
+      return 'Puedo responder preguntas frecuentes de Dudas, buscar datos de autos del catálogo (batería, autonomía, consumo) y orientarte sobre carga o puntos cercanos.';
+    }
+
+    // 4) Saludos / cómo estás
+    if (/^(hola|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hey|holis|que tal|como andas|como estas|todo bien)(\b|[!.?])/.test(normQ) || normQ === 'hola') {
+      return pick([
+        '¡Hola! Todo bien por acá. ¿En qué te ayudo hoy con autos eléctricos, híbridos o carga?',
+        '¡Buenas! ¿Qué duda tenés sobre movilidad eléctrica, modelos o puntos de carga?',
+        '¡Hola! Acá estoy, lista para ayudarte con tus consultas de EVEA.'
+      ]);
+    }
+
+    // 5) Agradecimientos
+    if (/\b(gracias|muchas gracias|genial|joya|perfecto|excelente|barbaro|de diez|sos crack|messi)\b/.test(normQ) && normQ.split(/\s+/).length <= 5) {
+      return pick([
+        '¡De nada! Si surge otra duda, acá sigo.',
+        '¡A vos! Cualquier otra consulta sobre movilidad eléctrica o carga, avisame.',
+        '¡Me alegra que sirva! Cuando quieras preguntamos otra cosa.'
+      ]);
+    }
+
+    // 6) Despedidas
+    if (/\b(chau|adios|hasta luego|nos vemos|me voy|bye)\b/.test(normQ)) {
+      return '¡Nos vemos! Buen viaje y cualquier consulta sobre carga o modelos, acá estoy.';
+    }
+
+    return null;
+  };
+
+  const buildAnswer = (rawQuery) => {
+    const normQ = normalizeSearchText(rawQuery);
+
+    // 0) Respuesta conversacional / identidad / insultos
+    const convReply = buildConversationalReply(normQ);
+    if (convReply) return convReply;
+
+    // Extraer solo palabras clave significativas (ignorando "de", "sos", "los", etc.)
+    const terms = extractMeaningfulTerms(normQ);
+
+    // Si no hay ninguna palabra clave significativa (ej. "de donde sos?"), no adivinar
+    if (!terms.length) {
+      return 'No puedo responder esa duda. Solo tengo información sobre autos eléctricos, híbridos enchufables, carga, baterías y puntos de carga.';
+    }
+
+    // 1) Buscar coincidencia estricta en pestaña Dudas (priorizando coincidencia en la pregunta)
+    if (Array.isArray(dudas) && dudas.length) {
+      let bestDuda = null;
+      let bestScore = 0;
+      dudas.forEach(item => {
+        const normPreg = normalizeSearchText(item.pregunta || '');
+        const normResp = normalizeSearchText(item.respuesta || '');
+        const pregWords = normPreg.split(/\s+/);
+        const respWords = normResp.split(/\s+/);
+
+        let score = 0;
+        terms.forEach(t => {
+          if (pregWords.some(w => w === t || (t.length >= 4 && w.startsWith(t)))) {
+            score += 2;
+          } else if (respWords.some(w => w === t || (t.length >= 5 && w.startsWith(t)))) {
+            score += 1;
+          }
+        });
+
+        const minRequired = terms.length >= 2 ? 2 : 2; // exige al menos coincidencia directa en la pregunta o 2 coincidencias en respuesta
+        if (score >= minRequired && score > bestScore) {
+          bestScore = score;
+          bestDuda = item;
+        }
+      });
+      if (bestDuda) {
+        return `${bestDuda.pregunta}: ${bestDuda.respuesta}`;
+      }
+    }
+
+    // 2) Buscar coincidencia en vehículos cargados (por palabra completa en nombre/tipo/notas)
+    if (Array.isArray(vehicles) && vehicles.length) {
+      const matchedVeh = vehicles.filter(v => {
+        const vehWords = normalizeSearchText(`${v.name || ''} ${v.type || ''} ${v.notes || ''}`).split(/\s+/);
+        return terms.some(t => vehWords.some(w => w === t || (t.length >= 4 && w.startsWith(t))));
+      });
+      if (matchedVeh.length && matchedVeh.length <= 3) {
+        return matchedVeh.map(v => {
+          const cons = v.kwhPer100 || resolveKwhPer100(v, v.cap, v.autonomy);
+          return `${v.name} (${v.type || 'EV'}): batería ${fmtNum(v.cap, 2)} kWh, autonomía ${v.autonomy || '—'} km, consumo ~${fmtNum(cons, 1)} kWh/100 km.`;
+        }).join(' ');
+      }
+    }
+
+    // 3) Consultar puntos de carga cargados
+    if (/\b(punto|puntos|cargador|cargadores|carga|cerca|funes|rosario|ruta|ocm|osm)\b/.test(normQ) && Array.isArray(customPuntos) && customPuntos.length) {
+      const sample = customPuntos.slice(0, 3).map(p => `${p.nombre} (${p.kw ? p.kw + ' kW' : 'potencia s/d'})`).join(' • ');
+      return `Tenés ${customPuntos.length} puntos cargados en base. Ejemplos: ${sample}. Podés calcular llegada exacta en "Puntos de carga y llegada en Modo Económico".`;
+    }
+
+    // 4) Orientación general sobre carga / autonomía / PHEV
+    if (/\b(cargar|enchufe|kwh|amp|wallbox|casa|tiempo)\b/.test(normQ)) {
+      return 'El tiempo de carga depende de la capacidad de batería (kWh) y de la potencia real (kW) del cargador y del cargador a bordo del auto. En uso diario se suele priorizar carga doméstica programada.';
+    }
+    if (/\b(hibrido|hibridos|phev|reev|rango extendido|bev|electrico|electricos)\b/.test(normQ)) {
+      return 'Los 100% eléctricos (BEV) usan solo batería y motor eléctrico; los PHEV/REEV combinan batería enchufable para uso diario con apoyo térmico/generador para viajes más largos.';
+    }
+
+    // 5) Fallback directo y claro cuando no sabe o no tiene la respuesta
+    return 'No puedo responder esa duda. Probá consultarme sobre algún modelo del catálogo, carga en casa, baterías, autonomía o puntos de carga.';
+  };
+
+  const togglePanel = (forceState) => {
+    const isOpen = !panel.hidden;
+    const nextOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+    panel.hidden = !nextOpen;
+    fab.setAttribute('aria-expanded', String(nextOpen));
+    if (nextOpen) {
+      setTimeout(() => input.focus(), 40);
+    }
+  };
+
+  fab.addEventListener('click', () => togglePanel());
+  if (closeBtn) closeBtn.addEventListener('click', () => togglePanel(false));
+
+  if (chipsWrap) {
+    chipsWrap.addEventListener('click', (e) => {
+      const chip = e.target.closest('.evea-chip-btn');
+      if (!chip) return;
+      const q = chip.getAttribute('data-q') || chip.textContent || '';
+      if (!q.trim()) return;
+      appendMsg(q.trim(), 'user');
+      appendMsg(buildAnswer(q.trim()), 'bot');
+    });
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = (input.value || '').trim();
+    if (!q) return;
+    appendMsg(q, 'user');
+    appendMsg(buildAnswer(q), 'bot');
+    input.value = '';
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) {
+      togglePanel(false);
+    }
+  });
 })();

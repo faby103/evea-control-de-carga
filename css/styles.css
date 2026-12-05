@@ -1378,7 +1378,7 @@ th {
   border-color: #fbbf24;
 }
 
-/* Noticias EVEA button & modal acordeón (v8.0.1.12) */
+/* Noticias EVEA button & modal acordeón (v8.0.1.15) */
 button.evea-quick-item {
   width: 100%;
   text-align: left;
@@ -1559,7 +1559,7 @@ button.evea-quick-item {
 }
 
 
-/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.12) */
+/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.15) */
 .evea-charger-feed {
   display: inline-flex;
   align-items: center;
@@ -1634,7 +1634,7 @@ button.evea-quick-item {
 }
 
 
-/* Botón flotante para volver al top (v8.0.1.12) */
+/* Botón flotante para volver al top (v8.0.1.15) */
 .scroll-top-btn {
   position: fixed;
   right: 20px;
@@ -1688,7 +1688,7 @@ button.evea-quick-item {
 }
 
 
-/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.12) */
+/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.15) */
 .promo-header {
   gap: 12px;
 }
@@ -1799,4 +1799,178 @@ button.evea-quick-item {
   display: flex;
   justify-content: center;
   margin-top: 4px;
+}
+
+/* Mini Asistente EVEA flotante (v8.0.1.15) */
+.evea-assistant-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 78px;
+  z-index: 9979;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid var(--accent, #22d3ee);
+  background: var(--surface, #111927);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.evea-assistant-fab:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.52);
+}
+
+.evea-assistant-fab img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.evea-assistant-dot {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #22c55e;
+  border: 2px solid var(--surface, #111927);
+}
+
+.evea-assistant-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 140px;
+  z-index: 9982;
+  width: min(350px, calc(100vw - 32px));
+  max-height: min(460px, calc(100vh - 165px));
+  background: var(--surface, #111927);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+  border-radius: 16px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.evea-assistant-panel[hidden] {
+  display: none;
+}
+
+.evea-assistant-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+  background: var(--surface-2, #0b1220);
+}
+
+.evea-assistant-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.evea-assistant-identity img {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  object-fit: cover;
+  object-position: center top;
+  border: 1px solid var(--accent, #22d3ee);
+  flex-shrink: 0;
+}
+
+.evea-assistant-identity strong {
+  display: block;
+  font-size: 0.9rem;
+  line-height: 1.15;
+}
+
+.evea-assistant-identity small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted, #94a3b8);
+}
+
+.evea-assistant-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.16));
+}
+
+.evea-chip-btn {
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  background: transparent;
+  color: var(--accent, #22d3ee);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.evea-chip-btn:hover {
+  background: rgba(34, 211, 238, 0.12);
+}
+
+.evea-assistant-messages {
+  padding: 10px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.evea-msg {
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  line-height: 1.38;
+  word-break: break-word;
+}
+
+.evea-msg-bot {
+  background: var(--surface-2, #0b1220);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+  color: var(--text, #e2e8f0);
+}
+
+.evea-msg-user {
+  align-self: flex-end;
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  color: var(--text, #e2e8f0);
+  max-width: 88%;
+}
+
+.evea-assistant-form {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+  background: var(--surface-2, #0b1220);
+}
+
+.evea-assistant-form input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 8px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+  background: var(--surface, #111927);
+  color: var(--text, #e2e8f0);
+  padding: 6px 9px;
+  font-size: 0.82rem;
 }
