@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.15)</title>
-  <link rel="stylesheet" href="css/styles.css?v=8.0.1.15" />
+  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.17)</title>
+  <link rel="stylesheet" href="css/styles.css?v=8.0.1.17" />
   <style>
     /* Logo EVEA limpio en cabecera + iluminación LED en modo oscuro */
     .evea-logo-wrap {
@@ -266,7 +266,7 @@
       <section class="card calc-card">
         <div class="card-head">
           <h2>Calculadora de carga</h2>
-          <span class="version-pill">v 8.0.1.15</span>
+          <span class="version-pill">v 8.0.1.17</span>
         </div>
 
         <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
@@ -368,7 +368,7 @@
           <h2>Puntos de carga y llegada en Modo Económico</h2>
           <p class="muted-label">Combina tu pestaña <strong>PuntosCarga</strong> en Google Sheets + Open Charge Map + OpenStreetMap con factor de desvío vial</p>
         </div>
-        <span class="version-pill">Modo Eco • v 8.0.1.15</span>
+        <span class="version-pill">Modo Eco • v 8.0.1.17</span>
       </div>
 
       <div class="eco-grid">
@@ -543,8 +543,13 @@
         ¡Hola! Preguntame sobre modelos del catálogo, carga, batería, consumo o puntos de carga.
       </div>
     </div>
+    <div class="evea-assistant-nafta-bar">
+      <label for="eveaNaftaPriceInput">Nafta $/L:</label>
+      <input id="eveaNaftaPriceInput" type="number" min="100" step="10" value="2100" />
+      <span class="evea-nafta-hint">Ahorro vs naftero</span>
+    </div>
     <form id="eveaAssistantForm" class="evea-assistant-form">
-      <input id="eveaAssistantInput" type="search" placeholder="Escribí tu duda..." autocomplete="off" />
+      <input id="eveaAssistantInput" type="search" placeholder="Escribí tu duda o ahorro..." autocomplete="off" />
       <button class="btn btn-outline-success btn-small" type="submit">Preguntar</button>
     </form>
   </aside>
@@ -555,6 +560,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/app.js?v=8.0.1.15"></script>
+  <script src="js/app.js?v=8.0.1.17"></script>
 </body>
 </html>

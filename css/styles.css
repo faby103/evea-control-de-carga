@@ -1378,7 +1378,7 @@ th {
   border-color: #fbbf24;
 }
 
-/* Noticias EVEA button & modal acordeón (v8.0.1.15) */
+/* Noticias EVEA button & modal acordeón (v8.0.1.17) */
 button.evea-quick-item {
   width: 100%;
   text-align: left;
@@ -1559,7 +1559,7 @@ button.evea-quick-item {
 }
 
 
-/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.15) */
+/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.17) */
 .evea-charger-feed {
   display: inline-flex;
   align-items: center;
@@ -1634,7 +1634,7 @@ button.evea-quick-item {
 }
 
 
-/* Botón flotante para volver al top (v8.0.1.15) */
+/* Botón flotante para volver al top (v8.0.1.17) */
 .scroll-top-btn {
   position: fixed;
   right: 20px;
@@ -1688,7 +1688,7 @@ button.evea-quick-item {
 }
 
 
-/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.15) */
+/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.17) */
 .promo-header {
   gap: 12px;
 }
@@ -1801,7 +1801,7 @@ button.evea-quick-item {
   margin-top: 4px;
 }
 
-/* Mini Asistente EVEA flotante (v8.0.1.15) */
+/* Mini Asistente EVEA flotante (v8.0.1.17) */
 .evea-assistant-fab {
   position: fixed;
   right: 20px;
@@ -1973,4 +1973,29 @@ button.evea-quick-item {
   color: var(--text, #e2e8f0);
   padding: 6px 9px;
   font-size: 0.82rem;
+}
+
+.evea-assistant-nafta-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  color: var(--muted, #94a3b8);
+  border-top: 1px solid var(--border, rgba(148, 163, 184, 0.16));
+  background: var(--surface, #111927);
+}
+.evea-assistant-nafta-bar input {
+  width: 76px;
+  border-radius: 6px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+  background: var(--surface-2, #0b1220);
+  color: var(--text, #e2e8f0);
+  padding: 2px 6px;
+  font-size: 0.76rem;
+}
+.evea-nafta-hint {
+  margin-left: auto;
+  font-size: 0.72rem;
+  opacity: 0.85;
 }

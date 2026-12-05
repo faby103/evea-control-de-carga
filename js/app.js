@@ -266,6 +266,67 @@ function resolveChargeCycles(rowObj) {
   return type === 'PHEV' ? 3000 : 2500;
 }
 
+const DEFAULT_NAFTERO_BY_ID = {
+  'byd-dolphin-mini': { ref: 'Citycar / hatch compacto naftero similar', l100: 6.5 },
+  'byd-yuan-pro': { ref: 'SUV compacto naftero similar', l100: 7.8 },
+  'chevrolet-spark-euv': { ref: 'Hatch / SUV urbano naftero similar', l100: 7.2 },
+  'jmev-easy3': { ref: 'Hatch / SUV urbano naftero similar', l100: 7.2 },
+  'arcfox-t1': { ref: 'SUV naftero similar', l100: 8.0 },
+  'arcfox-s5': { ref: 'Sedán mediano naftero similar', l100: 7.5 },
+  'arcfox-t5': { ref: 'SUV grande / familiar naftero similar', l100: 9.5 },
+  'gac-aion-ut': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
+  'dongfeng-box': { ref: 'Hatch / SUV urbano naftero similar', l100: 7.2 },
+  'geely-ex5': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
+  'byd-atto-2': { ref: 'SUV compacto naftero similar', l100: 7.8 },
+  'byd-song-pro': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
+  'chevrolet-captiva-phev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
+  'changan-cs55-plus-phev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
+  'jetour-t1-phev': { ref: 'SUV grande / familiar naftero similar', l100: 9.5 },
+  'byd-shark': { ref: 'Pickup mediana naftera similar', l100: 11.0 },
+  'byd-seal-u-dmi': { ref: 'SUV naftero similar', l100: 8.0 },
+  'chery-tiggo-7-phev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
+  'chery-arrizo-8-phev': { ref: 'Sedán mediano naftero similar', l100: 7.5 },
+  'jac-js6-phev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
+  'leapmotor-b10-phev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
+  'forthing-friday-reev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
+  'leapmotor-c10-phev': { ref: 'SUV grande / familiar naftero similar', l100: 9.5 },
+  'baic-bj30-phev': { ref: 'SUV compacto naftero similar', l100: 7.8 },
+  'baic-bj40-phev': { ref: 'SUV grande / familiar naftero similar', l100: 9.5 },
+  'smart-1-bev': { ref: 'Hatch / SUV urbano naftero similar', l100: 7.2 },
+  'dfsk-e5-plus-phev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
+  'ds7-e-tense-phev': { ref: 'SUV naftero similar', l100: 8.0 },
+  'renault-megane-e-tech-bev': { ref: 'Hatch / SUV urbano naftero similar', l100: 7.2 },
+  'tesla-model-3-performance': { ref: 'Sedán mediano naftero similar', l100: 7.5 },
+  'tesla-model-y-performance': { ref: 'SUV grande / familiar naftero similar', l100: 9.5 },
+  'jac-e30x': { ref: 'Hatch / SUV urbano naftero similar', l100: 7.2 },
+  'audi-etron-gt': { ref: 'SUV naftero similar', l100: 8.0 },
+  'maxus-edeliver-9': { ref: 'Utilitario / furgón naftero similar', l100: 11.5 },
+  'geely-icon': { ref: 'SUV compacto naftero similar', l100: 7.8 }
+};
+
+function resolveNafteroRef(rowObj) {
+  for (const key of ['nafteroref', 'naftero_ref', 'nafteroreferencia', 'naftero_referencia']) {
+    if (rowObj[key] !== undefined && rowObj[key] !== null && String(rowObj[key]).trim() !== '') {
+      return String(rowObj[key]).trim();
+    }
+  }
+  const id = String(rowObj.id || '').trim();
+  if (id && DEFAULT_NAFTERO_BY_ID[id]) return DEFAULT_NAFTERO_BY_ID[id].ref;
+  return 'Vehículo naftero equivalente';
+}
+
+function resolveNafteroL100(rowObj) {
+  for (const key of ['nafterol100', 'naftero_l100', 'nafterol100km', 'naftero_l100km', 'nafteroconsumo', 'naftero_consumo']) {
+    if (rowObj[key] !== undefined && rowObj[key] !== null && rowObj[key] !== '') {
+      const n = parseNum(rowObj[key]);
+      if (!isNaN(n) && n > 0) return Number(n.toFixed(2));
+    }
+  }
+  const id = String(rowObj.id || '').trim();
+  if (id && DEFAULT_NAFTERO_BY_ID[id]) return DEFAULT_NAFTERO_BY_ID[id].l100;
+  return 8.0;
+}
+
 function resolveKwhPer100(rowObj, cap, autonomy) {
   for (const key of ['kwhper100', 'kwh_100km', 'kwh100', 'consumo', 'consumo100', 'consumption']) {
     if (rowObj[key] !== undefined && rowObj[key] !== null && rowObj[key] !== '') {
@@ -498,8 +559,11 @@ async function syncFromGoogleSheets(force = false) {
       const autonomy = resolveAutonomy({ ...obj, id, name, type, cap, notes });
       const chargeCycles = resolveChargeCycles({ ...obj, id, name, type, cap, notes });
 
-      const kwhPer100 = resolveKwhPer100({ ...obj, id, name, type, cap, notes }, cap, autonomy);
-      return { id, name, type, cap, autonomy, maxAcKw, maxBattKw, chargeCycles, kwhPer100, notes, imageUrl };
+      const mergedRow = { ...obj, id, name, type, cap, notes };
+      const kwhPer100 = resolveKwhPer100(mergedRow, cap, autonomy);
+      const nafteroRef = resolveNafteroRef(mergedRow);
+      const nafteroL100 = resolveNafteroL100(mergedRow);
+      return { id, name, type, cap, autonomy, maxAcKw, maxBattKw, chargeCycles, kwhPer100, nafteroRef, nafteroL100, notes, imageUrl };
     }).filter(Boolean);
 
     if (parsed.length > 0) {
@@ -2479,7 +2543,7 @@ initNewsModal();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.15)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.17)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -2517,7 +2581,7 @@ initNewsModal();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — PRECISIÓN, CONVERSACIÓN NATURAL Y LÍMITES (v8.0.1.15)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO DE AHORRO VS NAFTERO (v8.0.1.17)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
@@ -2525,28 +2589,31 @@ initNewsModal();
   const closeBtn = document.getElementById('eveaAssistantClose');
   const form = document.getElementById('eveaAssistantForm');
   const input = document.getElementById('eveaAssistantInput');
+  const naftaInput = document.getElementById('eveaNaftaPriceInput');
   const messagesEl = document.getElementById('eveaAssistantMessages');
   const chipsWrap = document.getElementById('eveaAssistantChips');
 
   if (!fab || !panel || !form || !input || !messagesEl) return;
 
+  let savingsFlow = null;
+
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-  // Stopwords comunes para que palabras como "de", "sos", "los", "que", "como" no disparen falsos positivos
   const STOPWORDS = new Set([
     'de', 'del', 'la', 'las', 'el', 'los', 'un', 'una', 'unos', 'unas',
     'y', 'o', 'u', 'e', 'a', 'en', 'con', 'sin', 'por', 'para', 'sobre',
     'que', 'cual', 'cuales', 'quien', 'quienes', 'como', 'donde', 'cuando', 'cuanto', 'cuanta', 'cuantos', 'cuantas',
     'es', 'son', 'sos', 'ser', 'esta', 'estan', 'estas', 'estoy', 'tengo', 'tiene', 'tienen',
     'me', 'te', 'se', 'nos', 'mi', 'mis', 'tu', 'tus', 'su', 'sus', 'lo', 'le', 'les',
-    'si', 'no', 'mas', 'muy', 'ya', 'hay', 'algo', 'asi', 'eso', 'esa', 'ese', 'este', 'esta', 'esto'
+    'si', 'no', 'mas', 'muy', 'ya', 'hay', 'algo', 'asi', 'eso', 'esa', 'ese', 'este', 'esta', 'esto',
+    'respecto', 'frente', 'contra', 'versus', 'vs', 'pesos', 'peso', 'sale', 'cuesta', 'vale', 'pago', 'pagas', 'nafta', 'litro', 'litros', 'kwh'
   ]);
 
   const extractMeaningfulTerms = (normQ) =>
     normQ
       .split(/\s+/)
       .map(w => w.replace(/[^a-z0-9]/g, ''))
-      .filter(w => w.length >= 3 && !STOPWORDS.has(w));
+      .filter(w => w.length >= 2 && !STOPWORDS.has(w));
 
   const appendMsg = (text, sender = 'bot') => {
     const div = document.createElement('div');
@@ -2556,7 +2623,121 @@ initNewsModal();
     messagesEl.scrollTop = messagesEl.scrollHeight;
   };
 
-  // Detección de lenguaje ofensivo / insultos / agresiones
+  const fmtMoney = (n) => `$${Math.round(n).toLocaleString('es-AR')}`;
+
+  const parsePositiveAmount = (raw) => {
+    const cleaned = String(raw || '')
+      .replace(/\$/g, '')
+      .replace(/kwh/gi, '')
+      .replace(/nafta/gi, '')
+      .replace(/litro(s)?/gi, '')
+      .trim();
+    let normalized = cleaned;
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+      normalized = cleaned.replace(/\./g, '').replace(',', '.');
+    } else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(cleaned)) {
+      normalized = cleaned.replace(/,/g, '');
+    } else {
+      normalized = cleaned.replace(',', '.');
+    }
+    const n = parseFloat(normalized.replace(/[^0-9.-]/g, ''));
+    return (!isNaN(n) && n > 0) ? n : NaN;
+  };
+
+  const findVehiclesMatching = (rawQuery) => {
+    if (!Array.isArray(vehicles) || !vehicles.length) return [];
+    const normQ = normalizeSearchText(rawQuery);
+    const qTokens = normQ
+      .split(/\s+/)
+      .map(t => t.replace(/[^a-z0-9]/g, ''))
+      .filter(t => t.length >= 2 && !STOPWORDS.has(t));
+    if (!qTokens.length) return [];
+
+    const scored = vehicles.map(v => {
+      const vNorm = normalizeSearchText(v.name || '');
+      const vTokens = vNorm.split(/\s+/).filter(t => t.length >= 2);
+      let score = 0;
+      if (normQ.length >= 3 && vNorm.includes(normQ)) score += 10;
+      vTokens.forEach(vt => {
+        qTokens.forEach(qt => {
+          if (vt === qt) score += 3;
+          else if (qt.length >= 3 && vt.startsWith(qt)) score += 2;
+        });
+      });
+      return { v, score };
+    }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+    return scored.map(x => x.v);
+  };
+
+  const formatSavingsResult = (v, tarifaKwh, precioNafta) => {
+    const evKwh100 = Number(v.kwhPer100 || resolveKwhPer100(v, v.cap, v.autonomy) || 15);
+    const naftL100 = Number(v.nafteroL100 || resolveNafteroL100(v) || 8.0);
+    const naftRef = v.nafteroRef || resolveNafteroRef(v);
+
+    const evCost100 = evKwh100 * tarifaKwh;
+    const naftCost100 = naftL100 * precioNafta;
+    const diff100 = naftCost100 - evCost100;
+    const pct = naftCost100 > 0 ? Math.round((diff100 / naftCost100) * 100) : 0;
+
+    if (diff100 >= 0) {
+      return `Cada 100 km con ${v.name} (${fmtNum(evKwh100, 1)} kWh/100 km × ${fmtMoney(tarifaKwh)}/kWh) gastás ${fmtMoney(evCost100)} de luz, frente a ${fmtMoney(naftCost100)} en ${naftRef} (${fmtNum(naftL100, 1)} L/100 km × ${fmtMoney(precioNafta)}/L). Ahorrás ${fmtMoney(diff100)} cada 100 km (${pct}% menos).`;
+    }
+    return `Cada 100 km con ${v.name} (${fmtNum(evKwh100, 1)} kWh/100 km × ${fmtMoney(tarifaKwh)}/kWh) gastás ${fmtMoney(evCost100)} de luz, frente a ${fmtMoney(naftCost100)} en ${naftRef} (${fmtNum(naftL100, 1)} L/100 km × ${fmtMoney(precioNafta)}/L). La diferencia es de ${fmtMoney(Math.abs(diff100))} cada 100 km a favor del naftero.`;
+  };
+
+  const handleGuidedSavingsStep = (rawQuery) => {
+    const normQ = normalizeSearchText(rawQuery);
+    if (/^(cancelar|salir|reset|reiniciar|nada)$/.test(normQ)) {
+      savingsFlow = null;
+      return 'Listo, cancelamos el cálculo de ahorro. ¿En qué otra cosa te ayudo?';
+    }
+
+    if (savingsFlow.step === 'WAIT_VEHICLE') {
+      const matches = findVehiclesMatching(rawQuery);
+      if (!matches.length) {
+        return 'No encontré ese auto en la base de datos. Escribí el nombre o parte del nombre de un modelo cargado (por ejemplo: Leapmotor B10, JMEV Easy 3, GAC Aion UT, Geely Icon).';
+      }
+      if (matches.length > 1 && matches[0].name.toLowerCase() !== normQ) {
+        const names = matches.slice(0, 4).map(m => m.name).join(', ');
+        return `Encontré varios modelos parecidos (${names}). Escribí el nombre exacto de cuál querés calcular.`;
+      }
+      const chosen = matches[0];
+      const evKwh100 = Number(chosen.kwhPer100 || resolveKwhPer100(chosen, chosen.cap, chosen.autonomy) || 15);
+      savingsFlow = { step: 'WAIT_KWH_PRICE', vehicle: chosen };
+      return `Elegiste ${chosen.name} (consume ${fmtNum(evKwh100, 1)} kWh cada 100 km). ¿Cuánto pagás el kWh en pesos?`;
+    }
+
+    if (savingsFlow.step === 'WAIT_KWH_PRICE') {
+      const kwhVal = parsePositiveAmount(rawQuery);
+      if (isNaN(kwhVal)) {
+        return 'Ingresá un valor numérico válido para el kWh (por ejemplo: 180 o 215,5).';
+      }
+      if (elKwhPrice) {
+        elKwhPrice.value = String(kwhVal);
+      }
+      savingsFlow = { step: 'WAIT_NAFTA_PRICE', vehicle: savingsFlow.vehicle, kwhPrice: kwhVal };
+      return `Anotado: ${fmtMoney(kwhVal)}/kWh. Ahora decime, ¿cuánto sale el litro de nafta en pesos?`;
+    }
+
+    if (savingsFlow.step === 'WAIT_NAFTA_PRICE') {
+      const naftaVal = parsePositiveAmount(rawQuery);
+      if (isNaN(naftaVal)) {
+        return 'Ingresá un valor numérico válido para el litro de nafta (por ejemplo: 2100).';
+      }
+      if (naftaInput) {
+        naftaInput.value = String(naftaVal);
+      }
+      const doneVeh = savingsFlow.vehicle;
+      const doneKwh = savingsFlow.kwhPrice;
+      savingsFlow = null;
+      return formatSavingsResult(doneVeh, doneKwh, naftaVal);
+    }
+
+    savingsFlow = null;
+    return null;
+  };
+
   const hasInsult = (normQ) => {
     const patterns = [
       /\b(idiota|estupid[oa]|imbecil|tarad[oa]|bolud[oa]|pelotud[oa]|mogolic[oa]|retardad[oa]|forr[oa]|mierda|basura|put[oa]|puto|culiad[oa]|conchud[oa]|gil|zopenc[oa]|inutil|payas[oa]|fantasma|burr[oa]|sorete|chupapija|la concha|anda a cagar|andate a cagar|vete a la mierda)\b/i,
@@ -2565,69 +2746,63 @@ initNewsModal();
     return patterns.some(re => re.test(normQ));
   };
 
-  // Charla cotidiana, identidad, saludos, agradecimientos y despedidas
   const buildConversationalReply = (normQ) => {
-    // 1) Insultos o faltas de respeto
     if (hasInsult(normQ)) {
       return pick([
-        'Mantengamos el respeto. Si querés consultar sobre autos eléctricos, híbridos enchufables, carga o puntos de carga, acá estoy.',
-        'Hablemos bien. Estoy para ayudarte con dudas de movilidad eléctrica, baterías, consumos o cargadores.',
-        'Sin agresiones, por favor. Si tenés alguna duda sobre EVs, PHEV/REEV o carga, decime y lo vemos.'
+        'Mantengamos el respeto. Si querés consultar sobre autos eléctricos, híbridos enchufables, ahorro vs nafta o puntos de carga, acá estoy.',
+        'Hablemos bien. Estoy para ayudarte con dudas de movilidad eléctrica, baterías, consumos o cargadores.'
       ]);
     }
-
-    // 2) Identidad / nombre / quién sos
     if (/\b(como te llamas|cual es tu nombre|quien sos|quien eres|que sos|que eres|tu nombre|presentate|quien habla)\b/.test(normQ)) {
-      return 'Soy la asistente de EVEA. Te ayudo con dudas sobre movilidad eléctrica, modelos del catálogo, carga, batería y puntos de carga.';
+      return 'Soy la asistente de EVEA. Te ayudo con dudas sobre movilidad eléctrica, modelos del catálogo, ahorro frente a nafteros, carga y puntos de carga.';
     }
-
-    // 3) Qué podés hacer / ayuda
     if (/\b(que podes hacer|que puedes hacer|ayuda|como funciona|para que servis|para que sirves|opciones)\b/.test(normQ)) {
-      return 'Puedo responder preguntas frecuentes de Dudas, buscar datos de autos del catálogo (batería, autonomía, consumo) y orientarte sobre carga o puntos cercanos.';
+      return 'Puedo responder preguntas de Dudas, guiarte paso a paso para calcular cuánto ahorrás cada 100 km frente a un naftero, mostrarte datos de autos y orientarte sobre carga.';
     }
-
-    // 4) Saludos / cómo estás
     if (/^(hola|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hey|holis|que tal|como andas|como estas|todo bien)(\b|[!.?])/.test(normQ) || normQ === 'hola') {
       return pick([
-        '¡Hola! Todo bien por acá. ¿En qué te ayudo hoy con autos eléctricos, híbridos o carga?',
-        '¡Buenas! ¿Qué duda tenés sobre movilidad eléctrica, modelos o puntos de carga?',
-        '¡Hola! Acá estoy, lista para ayudarte con tus consultas de EVEA.'
+        '¡Hola! Todo bien por acá. ¿En qué te ayudo hoy con autos eléctricos, híbridos, ahorro o carga?',
+        '¡Buenas! ¿Qué duda tenés sobre movilidad eléctrica, modelos o ahorro frente a nafta?'
       ]);
     }
-
-    // 5) Agradecimientos
     if (/\b(gracias|muchas gracias|genial|joya|perfecto|excelente|barbaro|de diez|sos crack|messi)\b/.test(normQ) && normQ.split(/\s+/).length <= 5) {
       return pick([
         '¡De nada! Si surge otra duda, acá sigo.',
-        '¡A vos! Cualquier otra consulta sobre movilidad eléctrica o carga, avisame.',
-        '¡Me alegra que sirva! Cuando quieras preguntamos otra cosa.'
+        '¡A vos! Cualquier otra consulta sobre movilidad eléctrica, ahorro o carga, avisame.'
       ]);
     }
-
-    // 6) Despedidas
     if (/\b(chau|adios|hasta luego|nos vemos|me voy|bye)\b/.test(normQ)) {
-      return '¡Nos vemos! Buen viaje y cualquier consulta sobre carga o modelos, acá estoy.';
+      return '¡Nos vemos! Buen viaje y cualquier consulta sobre carga, ahorro o modelos, acá estoy.';
     }
-
     return null;
   };
 
   const buildAnswer = (rawQuery) => {
-    const normQ = normalizeSearchText(rawQuery);
+    if (savingsFlow) {
+      return handleGuidedSavingsStep(rawQuery);
+    }
 
-    // 0) Respuesta conversacional / identidad / insultos
+    const normQ = normalizeSearchText(rawQuery);
     const convReply = buildConversationalReply(normQ);
     if (convReply) return convReply;
 
-    // Extraer solo palabras clave significativas (ignorando "de", "sos", "los", etc.)
     const terms = extractMeaningfulTerms(normQ);
-
-    // Si no hay ninguna palabra clave significativa (ej. "de donde sos?"), no adivinar
     if (!terms.length) {
-      return 'No puedo responder esa duda. Solo tengo información sobre autos eléctricos, híbridos enchufables, carga, baterías y puntos de carga.';
+      return 'No puedo responder esa duda. Solo tengo información sobre autos eléctricos, híbridos enchufables, ahorro frente a nafteros, carga y puntos de carga.';
     }
 
-    // 1) Buscar coincidencia estricta en pestaña Dudas (priorizando coincidencia en la pregunta)
+    if (/\b(ahorro|ahorrar|naftero|nafta|combustible|litros|litro|comparar|comparacion)\b/.test(normQ)) {
+      const directMatches = findVehiclesMatching(rawQuery);
+      if (directMatches.length === 1) {
+        const chosen = directMatches[0];
+        const evKwh100 = Number(chosen.kwhPer100 || resolveKwhPer100(chosen, chosen.cap, chosen.autonomy) || 15);
+        savingsFlow = { step: 'WAIT_KWH_PRICE', vehicle: chosen };
+        return `Tomando ${chosen.name} (${fmtNum(evKwh100, 1)} kWh/100 km). ¿Cuánto pagás el kWh en pesos?`;
+      }
+      savingsFlow = { step: 'WAIT_VEHICLE' };
+      return '¿Sobre qué auto de la base de datos querés calcular el ahorro cada 100 km? Escribí el modelo (por ejemplo: Leapmotor B10, JMEV Easy 3 o GAC Aion UT).';
+    }
+
     if (Array.isArray(dudas) && dudas.length) {
       let bestDuda = null;
       let bestScore = 0;
@@ -2636,7 +2811,6 @@ initNewsModal();
         const normResp = normalizeSearchText(item.respuesta || '');
         const pregWords = normPreg.split(/\s+/);
         const respWords = normResp.split(/\s+/);
-
         let score = 0;
         terms.forEach(t => {
           if (pregWords.some(w => w === t || (t.length >= 4 && w.startsWith(t)))) {
@@ -2645,9 +2819,7 @@ initNewsModal();
             score += 1;
           }
         });
-
-        const minRequired = terms.length >= 2 ? 2 : 2; // exige al menos coincidencia directa en la pregunta o 2 coincidencias en respuesta
-        if (score >= minRequired && score > bestScore) {
+        if (score >= 2 && score > bestScore) {
           bestScore = score;
           bestDuda = item;
         }
@@ -2657,27 +2829,25 @@ initNewsModal();
       }
     }
 
-    // 2) Buscar coincidencia en vehículos cargados (por palabra completa en nombre/tipo/notas)
     if (Array.isArray(vehicles) && vehicles.length) {
       const matchedVeh = vehicles.filter(v => {
         const vehWords = normalizeSearchText(`${v.name || ''} ${v.type || ''} ${v.notes || ''}`).split(/\s+/);
-        return terms.some(t => vehWords.some(w => w === t || (t.length >= 4 && w.startsWith(t))));
+        return terms.some(t => vehWords.some(w => w === t || (t.length >= 3 && w.startsWith(t))));
       });
       if (matchedVeh.length && matchedVeh.length <= 3) {
         return matchedVeh.map(v => {
           const cons = v.kwhPer100 || resolveKwhPer100(v, v.cap, v.autonomy);
-          return `${v.name} (${v.type || 'EV'}): batería ${fmtNum(v.cap, 2)} kWh, autonomía ${v.autonomy || '—'} km, consumo ~${fmtNum(cons, 1)} kWh/100 km.`;
+          const naftInfo = v.nafteroL100 ? ` Ref. nafta: ${v.nafteroRef} (~${fmtNum(v.nafteroL100, 1)} L/100 km).` : '';
+          return `${v.name} (${v.type || 'EV'}): batería ${fmtNum(v.cap, 2)} kWh, autonomía ${v.autonomy || '—'} km, consumo ~${fmtNum(cons, 1)} kWh/100 km.${naftInfo}`;
         }).join(' ');
       }
     }
 
-    // 3) Consultar puntos de carga cargados
     if (/\b(punto|puntos|cargador|cargadores|carga|cerca|funes|rosario|ruta|ocm|osm)\b/.test(normQ) && Array.isArray(customPuntos) && customPuntos.length) {
       const sample = customPuntos.slice(0, 3).map(p => `${p.nombre} (${p.kw ? p.kw + ' kW' : 'potencia s/d'})`).join(' • ');
       return `Tenés ${customPuntos.length} puntos cargados en base. Ejemplos: ${sample}. Podés calcular llegada exacta en "Puntos de carga y llegada en Modo Económico".`;
     }
 
-    // 4) Orientación general sobre carga / autonomía / PHEV
     if (/\b(cargar|enchufe|kwh|amp|wallbox|casa|tiempo)\b/.test(normQ)) {
       return 'El tiempo de carga depende de la capacidad de batería (kWh) y de la potencia real (kW) del cargador y del cargador a bordo del auto. En uso diario se suele priorizar carga doméstica programada.';
     }
@@ -2685,8 +2855,7 @@ initNewsModal();
       return 'Los 100% eléctricos (BEV) usan solo batería y motor eléctrico; los PHEV/REEV combinan batería enchufable para uso diario con apoyo térmico/generador para viajes más largos.';
     }
 
-    // 5) Fallback directo y claro cuando no sabe o no tiene la respuesta
-    return 'No puedo responder esa duda. Probá consultarme sobre algún modelo del catálogo, carga en casa, baterías, autonomía o puntos de carga.';
+    return 'No puedo responder esa duda. Probá consultarme sobre algún modelo del catálogo, ahorro frente a un naftero, carga en casa, baterías, autonomía o puntos de carga.';
   };
 
   const togglePanel = (forceState) => {
