@@ -6,10 +6,12 @@ const DUDAS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/t
 const CACHE_KEY = 'evea_vehicles_cache_v8000';
 const DUDAS_CACHE_KEY = 'evea_dudas_cache_v8000';
 const FLYERS_SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
+const FLYERS_SHEET_GID = '1317618807';
 const FLYERS_SHEET_NAME = 'flyer';
-const FLYERS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${FLYERS_SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent(FLYERS_SHEET_NAME)}`;
-const FLYERS_CSV_URL = `https://docs.google.com/spreadsheets/d/${FLYERS_SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent(FLYERS_SHEET_NAME)}`;
-const FLYERS_CACHE_KEY = 'evea_flyers_cache_v8000';
+const FLYERS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${FLYERS_SHEET_ID}/gviz/tq?tqx=out:json&headers=1&gid=${FLYERS_SHEET_GID}&tq=${encodeURIComponent('select *')}`;
+const FLYERS_GVIZ_BY_NAME_URL = `https://docs.google.com/spreadsheets/d/${FLYERS_SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(FLYERS_SHEET_NAME)}&tq=${encodeURIComponent('select *')}`;
+const FLYERS_CSV_URL = `https://docs.google.com/spreadsheets/d/${FLYERS_SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&gid=${FLYERS_SHEET_GID}&tq=${encodeURIComponent('select *')}`;
+const FLYERS_CACHE_KEY = 'evea_flyers_cache_v80161';
 const THEME_KEY = 'evea_theme_pref_v60';
 
 // Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
@@ -34,29 +36,29 @@ const FLYERS = [
   {
     id: 'ad-sponsor',
     img: 'images/0001.jpeg',
-    title: '¿Querés publicitar en EVEA?',
-    desc: 'Mostrá tu marca, cargadores, seguros o concesionaria frente a conductores EV y PHEV.',
-    ctaText: 'Consultar por WhatsApp',
-    ctaType: 'wa',
-    href: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola! Vi el espacio de publicidad en EVEA Control de Carga y quiero consultar tarifas y disponibilidad.')}`
+    title: 'Publicidad EVEA - Flyer 0001',
+    desc: '',
+    ctaText: '',
+    ctaType: 'ig',
+    href: 'https://www.instagram.com/evea.movilidad/?hl=es-la'
   },
   {
     id: 'ig-promo',
     img: 'images/0002.jpeg',
-    title: 'Seguí @evea.movilidad en Instagram',
-    desc: 'Novedades de autos eléctricos e híbridos enchufables, pruebas y contenido diario.',
-    ctaText: 'Ir a Instagram',
+    title: 'Instagram @cadcomputacion',
+    desc: '',
+    ctaText: '',
     ctaType: 'ig',
-    href: INSTAGRAM_URL
+    href: 'https://www.instagram.com/cadcomputacion/'
   },
   {
     id: 'ad-chargers',
-    img: 'images/0001.jpeg',
+    img: 'images/0003.jpeg',
     title: 'Wallboxes y cargadores domiciliarios',
-    desc: 'Espacio ideal para marcas de cargadores de 3.5 kW a 7.4 kW y tableros de protección.',
-    ctaText: 'Reservar espacio',
-    ctaType: 'primary',
-    href: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola! Me interesa publicitar cargadores / soluciones EV en EVEA.')}`
+    desc: '',
+    ctaText: '',
+    ctaType: 'ig',
+    href: 'https://www.instagram.com/evea.movilidad/?hl=es-la'
   }
 ];
 
@@ -220,6 +222,7 @@ let flyerElectricSettleTimer = null;
 let flyerActiveIdx = 0;
 let discovered00xxFlyers = [];
 let discovery00xxStarted = false;
+let sheetFlyersSynced = false;
 
 function getActiveFlyerList() {
   const baseList = Array.isArray(FLYERS) ? FLYERS : [];
@@ -228,15 +231,18 @@ function getActiveFlyerList() {
 
   const addItem = (item) => {
     if (!item || !item.img) return;
-    const norm = String(item.img).trim().toLowerCase();
-    if (seen.has(norm)) return;
+    const norm = normalizeImgKey(item.img);
+    if (!norm || seen.has(norm)) return;
     seen.add(norm);
     merged.push(item);
   };
 
-  // Siempre respeta todas las imágenes 00XX.jpeg descubiertas en images/
-  discovered00xxFlyers.forEach(addItem);
+  // Prioridad absoluta a la hoja "flyer" de Google Sheets (respeta orden, imagen y link exacto)
   baseList.forEach(addItem);
+  // Si hay imágenes 00XX.jpeg adicionales en images/ cuando la hoja aún no cargó, se agregan al final
+  if (!sheetFlyersSynced) {
+    discovered00xxFlyers.forEach(addItem);
+  }
 
   return merged;
 }
@@ -284,7 +290,7 @@ function probeExisting00xxImages() {
   }
 }
 
-// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.60):
+// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.61):
 // 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
 // 2) Al quedar colocada la imagen, el GIF desaparece suavemente
 // 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
@@ -1145,7 +1151,7 @@ function applySheetFlyerRows(rowsFromSheet) {
     const baseItem = existingById || existingByImg || {};
 
     const finalImg = resolveFlyerImgSrc(rawImg, baseItem.img || 'images/0001.jpeg');
-    const finalHref = cleanUrl || baseItem.href || '';
+    const finalHref = cleanUrl;
     const finalTitle = cleanTitle || baseItem.title || `Flyer EVEA ${idx + 1}`;
     const finalId = cleanId || baseItem.id || `flyer-${idx + 1}`;
     const dedupKey = `${finalId.toLowerCase()}|${normalizeImgKey(finalImg)}|${finalHref.toLowerCase()}`;
@@ -1165,42 +1171,53 @@ function applySheetFlyerRows(rowsFromSheet) {
   });
 
   if (updatedList.length > 0) {
+    sheetFlyersSynced = true;
     FLYERS.splice(0, FLYERS.length, ...updatedList);
     renderFlyers();
   }
+}
+
+async function fetchFlyersGvizEndpoint(endpointUrl) {
+  const url = `${endpointUrl}&_cb=${Date.now()}`;
+  const res = await fetch(url, { cache: 'no-store' });
+  const text = await res.text();
+  const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
+  const data = JSON.parse(jsonStr);
+
+  const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
+  const rows = data.table.rows || [];
+
+  return rows.map((r, idx) => {
+    const cells = r.c || [];
+    const obj = {};
+    cells.forEach((cell, cIdx) => {
+      const key = cols[cIdx] || `col_${cIdx}`;
+      obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
+    });
+
+    const id = String(obj.id || obj.clave || obj.key || (cells[0] && cells[0].v) || '').trim();
+    const img = String(obj.img || obj.imagen || obj.image || obj.foto || obj.archivo || (cells[1] && cells[1].v) || '').trim();
+    const href = String(obj.url || obj.href || obj.link || obj.enlace || obj.destino || (cells[2] && cells[2].v) || '').trim();
+    const title = String(obj.title || obj.titulo || obj.nombre || (cells[3] && cells[3].v) || '').trim();
+
+    if (!img && !href) return null;
+    if (img.toLowerCase() === 'img' && href.toLowerCase() === 'url') return null;
+    return { id: id || `flyer-${idx + 1}`, img, href, title };
+  }).filter(Boolean);
 }
 
 async function syncFlyersFromGoogleSheets() {
   let parsed = [];
 
   try {
-    const url = `${FLYERS_GVIZ_URL}&_cb=${Date.now()}`;
-    const res = await fetch(url, { cache: 'no-store' });
-    const text = await res.text();
-    const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
-    const data = JSON.parse(jsonStr);
-
-    const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
-    const rows = data.table.rows || [];
-
-    parsed = rows.map((r, idx) => {
-      const cells = r.c || [];
-      const obj = {};
-      cells.forEach((cell, cIdx) => {
-        const key = cols[cIdx] || `col_${cIdx}`;
-        obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
-      });
-
-      const id = String(obj.id || obj.clave || obj.key || (cells[0] && cells[0].v) || '').trim();
-      const img = String(obj.img || obj.imagen || obj.image || obj.foto || obj.archivo || (cells[1] && cells[1].v) || '').trim();
-      const href = String(obj.url || obj.href || obj.link || obj.enlace || obj.destino || (cells[2] && cells[2].v) || '').trim();
-      const title = String(obj.title || obj.titulo || obj.nombre || (cells[3] && cells[3].v) || '').trim();
-
-      if (!img && !href) return null;
-      if (img.toLowerCase() === 'img' && href.toLowerCase() === 'url') return null;
-      return { id: id || `flyer-${idx + 1}`, img, href, title };
-    }).filter(Boolean);
+    parsed = await fetchFlyersGvizEndpoint(FLYERS_GVIZ_URL);
   } catch (_) {}
+
+  if (!parsed.length) {
+    try {
+      parsed = await fetchFlyersGvizEndpoint(FLYERS_GVIZ_BY_NAME_URL);
+    } catch (_) {}
+  }
 
   if (!parsed.length) {
     try {
@@ -3012,7 +3029,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.60)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.61)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -3050,7 +3067,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.60)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.61)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
