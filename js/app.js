@@ -284,63 +284,97 @@ function probeExisting00xxImages() {
   }
 }
 
-// Transición premium con barrido luminoso + partículas orgánicas de convergencia (EVEA v8.0.1.39)
-const FLYER_PARTICLE_CONFIG = {
-  repeatDelayMs: 4400,
-  durationMs: 1650,
-  particleCount: 160,
-  minRadius: 1.2,
-  maxRadius: 3.4
+// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.57):
+// 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
+// 2) Al quedar colocada la imagen, el GIF desaparece suavemente
+// 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
+const FLYER_PUSHER_CONFIG = {
+  repeatDelayMs: 8000,
+  pushDurationMs: 1250,
+  gifFadeMs: 360,
+  pusherSrc: 'images/asistenteempujando_2.gif',
+  pusherFallbackSrc: 'images/asistenteempujando.gif',
+  pusherLastFallbackSrc: 'images/asistentefull.jpg'
 };
 
-let flyerParticleRafId = null;
-let flyerParticleState = null;
+let flyerPusherRafId = null;
+let flyerPusherState = null;
+let lastRenderedFlyerSignature = '';
 
-function ensureFlyerParticleCanvas() {
+function ensureFlyerPusherLayer() {
   const viewport = elPromoTrack?.closest('.promo-viewport');
   if (!viewport) return null;
-  let canvas = viewport.querySelector('.evea-particle-canvas');
-  if (!canvas) {
-    canvas = document.createElement('canvas');
-    canvas.className = 'evea-particle-canvas';
-    viewport.appendChild(canvas);
+  let layer = viewport.querySelector('.evea-pusher-layer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.className = 'evea-pusher-layer';
+    layer.setAttribute('aria-hidden', 'true');
+
+    const img = document.createElement('img');
+    img.alt = 'Asistente EVEA empujando';
+    img.loading = 'eager';
+    img.decoding = 'async';
+    img.src = FLYER_PUSHER_CONFIG.pusherSrc;
+
+    img.onerror = () => {
+      if (!img.dataset.fb1) {
+        img.dataset.fb1 = '1';
+        img.src = FLYER_PUSHER_CONFIG.pusherFallbackSrc;
+      } else if (!img.dataset.fb2) {
+        img.dataset.fb2 = '1';
+        img.src = FLYER_PUSHER_CONFIG.pusherLastFallbackSrc;
+      }
+    };
+
+    layer.appendChild(img);
+    viewport.appendChild(layer);
   }
-  return canvas;
+  return layer;
 }
 
-function stopFlyerParticleBurst() {
-  if (flyerParticleRafId) {
-    cancelAnimationFrame(flyerParticleRafId);
-    flyerParticleRafId = null;
+function restartPusherGifPlayback(layer) {
+  const img = layer?.querySelector('img');
+  if (!img) return;
+  const baseSrc = img.dataset.fb1
+    ? (img.dataset.fb2 ? FLYER_PUSHER_CONFIG.pusherLastFallbackSrc : FLYER_PUSHER_CONFIG.pusherFallbackSrc)
+    : FLYER_PUSHER_CONFIG.pusherSrc;
+  img.src = `${baseSrc}?t=${Date.now()}`;
+}
+
+function stopFlyerPusherSequence() {
+  if (flyerPusherRafId) {
+    cancelAnimationFrame(flyerPusherRafId);
+    flyerPusherRafId = null;
   }
-  flyerParticleState = null;
+  flyerPusherState = null;
   const viewport = elPromoTrack?.closest('.promo-viewport');
-  const canvas = viewport?.querySelector('.evea-particle-canvas');
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
-    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const layer = viewport?.querySelector('.evea-pusher-layer');
+  if (layer) {
+    layer.style.opacity = '0';
+    layer.style.visibility = 'hidden';
+    layer.style.left = '0px';
+    layer.style.transform = 'translate3d(-120%, 0, 0)';
   }
 }
 
-function launchParticleImageTransition(slides, prevIdx, nextIdx) {
-  stopFlyerParticleBurst();
-  const prevSlide = slides[prevIdx];
+function launchPusherAdTransition(slides, prevIdx, nextIdx) {
+  stopFlyerPusherSequence();
+  const prevSlide = prevIdx != null && prevIdx >= 0 ? slides[prevIdx] : null;
   const nextSlide = slides[nextIdx];
-  const nextImg = nextSlide?.querySelector('img');
-  const canvas = ensureFlyerParticleCanvas();
+  const layer = ensureFlyerPusherLayer();
 
   slides.forEach((slide, idx) => {
     slide.classList.remove('is-active', 'is-entering', 'is-exiting');
-    if (idx === prevIdx) {
+    if (prevSlide && idx === prevIdx) {
       slide.style.opacity = '1';
       slide.style.visibility = 'visible';
       slide.style.zIndex = '1';
-      slide.style.transform = 'translate3d(0, 0, 0) scale(1.014)';
+      slide.style.transform = 'translate3d(0%, 0, 0) scale(1.012)';
     } else if (idx === nextIdx) {
-      slide.style.opacity = '0';
+      slide.style.opacity = '1';
       slide.style.visibility = 'visible';
       slide.style.zIndex = '2';
-      slide.style.transform = 'translate3d(0, 0, 0) scale(1.025)';
+      slide.style.transform = 'translate3d(-100%, 0, 0) scale(1.012)';
     } else {
       slide.style.opacity = '0';
       slide.style.visibility = 'hidden';
@@ -348,81 +382,52 @@ function launchParticleImageTransition(slides, prevIdx, nextIdx) {
     }
   });
 
-  if (!canvas || !nextImg || !nextImg.complete || !nextImg.naturalWidth) {
+  if (!layer) {
     if (nextSlide) {
       nextSlide.style.opacity = '1';
-      nextSlide.style.transform = 'translate3d(0, 0, 0) scale(1.014)';
+      nextSlide.style.transform = 'translate3d(0%, 0, 0) scale(1.012)';
       nextSlide.classList.add('is-active');
     }
-    if (prevSlide) prevSlide.style.opacity = '0';
-    return;
-  }
-
-  const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(1, Math.round(rect.width));
-  const h = Math.max(1, Math.round(rect.height));
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    if (nextSlide) {
-      nextSlide.style.opacity = '1';
-      nextSlide.classList.add('is-active');
+    if (prevSlide) {
+      prevSlide.style.opacity = '0';
+      prevSlide.style.visibility = 'hidden';
     }
     return;
   }
 
-  const slideRect = nextSlide.getBoundingClientRect();
-  const sx = Math.max(0, slideRect.left - rect.left);
-  const sy = Math.max(0, slideRect.top - rect.top);
-  const sw = Math.max(10, slideRect.width);
-  const sh = Math.max(10, slideRect.height);
+  restartPusherGifPlayback(layer);
 
-  const particles = [];
-  for (let i = 0; i < FLYER_PARTICLE_CONFIG.particleCount; i++) {
-    const nx = Math.random();
-    const ny = Math.random();
-    const tx = sx + nx * sw;
-    const ty = sy + ny * sh;
-    const driftAngle = Math.random() * Math.PI * 2;
-    const driftDist = 18 + Math.random() * 58;
-    particles.push({
-      tx,
-      ty,
-      startX: tx + Math.cos(driftAngle) * driftDist,
-      startY: ty + Math.sin(driftAngle) * driftDist,
-      radius: FLYER_PARTICLE_CONFIG.minRadius + Math.random() * (FLYER_PARTICLE_CONFIG.maxRadius - FLYER_PARTICLE_CONFIG.minRadius),
-      delayRatio: Math.random() * 0.34,
-      hueGreen: i % 3 !== 0
-    });
-  }
+  const viewport = elPromoTrack?.closest('.promo-viewport');
+  const vpW = viewport ? viewport.clientWidth : 600;
+  const slideW = nextSlide ? (nextSlide.clientWidth || Math.min(560, vpW * 0.92)) : Math.min(560, vpW * 0.92);
+  const layerW = layer.clientWidth || Math.min(155, vpW * 0.25);
 
-  flyerParticleState = {
+  const pushMs = FLYER_PUSHER_CONFIG.pushDurationMs;
+  const fadeMs = FLYER_PUSHER_CONFIG.gifFadeMs;
+  const totalMs = pushMs + fadeMs;
+
+  flyerPusherState = {
     startedAt: performance.now(),
     pausedAt: null,
     totalPausedMs: 0,
-    duration: FLYER_PARTICLE_CONFIG.durationMs,
-    particles,
-    ctx,
-    dpr,
-    w,
-    h,
-    sx,
-    sy,
-    sw,
-    sh,
+    pushMs,
+    fadeMs,
+    totalMs,
+    layer,
     prevSlide,
-    nextSlide
+    nextSlide,
+    vpW,
+    slideW,
+    layerW
   };
 
   function step(now) {
-    if (!flyerParticleState) return;
-    const st = flyerParticleState;
+    if (!flyerPusherState) return;
+    const st = flyerPusherState;
     const isPaused = Boolean(elPromoCard?.classList.contains('paused'));
     if (isPaused) {
       if (st.pausedAt == null) st.pausedAt = now;
-      flyerParticleRafId = requestAnimationFrame(step);
+      flyerPusherRafId = requestAnimationFrame(step);
       return;
     } else if (st.pausedAt != null) {
       st.totalPausedMs += now - st.pausedAt;
@@ -430,58 +435,51 @@ function launchParticleImageTransition(slides, prevIdx, nextIdx) {
     }
 
     const elapsed = now - st.startedAt - st.totalPausedMs;
-    const t = Math.min(1, Math.max(0, elapsed / st.duration));
-    const smooth = t * t * (3 - 2 * t);
 
-    // Transición escalonada suave: la nueva toma entra con leve acercamiento y fundido limpio
-    if (st.nextSlide) {
-      const enterProgress = Math.min(1, Math.max(0, (t - 0.1) / 0.78));
-      const enterEase = 1 - Math.pow(1 - enterProgress, 2.6);
-      st.nextSlide.style.opacity = String(enterEase);
-      const scaleVal = 1.028 - 0.014 * enterEase;
-      st.nextSlide.style.transform = `translate3d(0, 0, 0) scale(${scaleVal.toFixed(4)})`;
-    }
-    if (st.prevSlide) {
-      const fadeOut = Math.max(0, 1 - smooth * 1.15);
-      st.prevSlide.style.opacity = String(fadeOut);
-    }
+    if (elapsed <= st.pushMs) {
+      // 1) La imagen entra de izquierda a derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda
+      const p = Math.min(1, Math.max(0, elapsed / st.pushMs));
+      const ease = 1 - Math.pow(1 - p, 2.25);
+      const nextPct = -100 + ease * 100;
+      const prevPct = ease * 100;
 
-    st.ctx.save();
-    st.ctx.scale(st.dpr, st.dpr);
-    st.ctx.clearRect(0, 0, st.w, st.h);
+      const baseSlideLeft = (st.vpW - st.slideW) * 0.5;
+      const curSlideLeftPx = baseSlideLeft + (nextPct / 100) * st.slideW;
+      const gifLeftPx = curSlideLeftPx - st.layerW * 1.05;
 
-    // Haz de luz eléctrico sutil barriendo de izquierda a derecha durante la transición
-    if (t > 0.05 && t < 0.92) {
-      const sweepPos = st.sx + ((t - 0.05) / 0.87) * st.sw;
-      const beamGrad = st.ctx.createLinearGradient(sweepPos - 48, st.sy, sweepPos + 48, st.sy);
-      beamGrad.addColorStop(0, 'rgba(105, 211, 107, 0)');
-      beamGrad.addColorStop(0.5, 'rgba(105, 211, 107, 0.16)');
-      beamGrad.addColorStop(1, 'rgba(105, 211, 107, 0)');
-      st.ctx.fillStyle = beamGrad;
-      st.ctx.fillRect(st.sx, st.sy, st.sw, st.sh);
-    }
+      if (st.nextSlide) {
+        st.nextSlide.style.opacity = '1';
+        st.nextSlide.style.transform = `translate3d(${nextPct.toFixed(2)}%, 0, 0) scale(1.012)`;
+      }
+      if (st.prevSlide) {
+        st.prevSlide.style.opacity = String(Math.max(0, 1 - ease * 0.35));
+        st.prevSlide.style.transform = `translate3d(${prevPct.toFixed(2)}%, 0, 0) scale(1.012)`;
+      }
 
-    // Partículas luminosas que convergen y se disuelven con suavidad
-    for (let i = 0; i < st.particles.length; i++) {
-      const p = st.particles[i];
-      const localT = Math.min(1, Math.max(0, (t - p.delayRatio) / (1 - p.delayRatio)));
-      if (localT <= 0 || localT >= 1) continue;
-      const ease = 1 - Math.pow(1 - localT, 3);
-      const x = p.startX + (p.tx - p.startX) * ease;
-      const y = p.startY + (p.ty - p.startY) * ease;
-      const pulseAlpha = Math.sin(localT * Math.PI) * 0.72;
+      st.layer.style.left = '0px';
+      st.layer.style.visibility = 'visible';
+      st.layer.style.opacity = '1';
+      st.layer.style.transform = `translate3d(${gifLeftPx.toFixed(1)}px, 0, 0)`;
+    } else if (elapsed < st.totalMs) {
+      // 2) Al quedar colocada la foto, el GIF desaparece suavemente
+      const f = Math.min(1, Math.max(0, (elapsed - st.pushMs) / st.fadeMs));
+      const smoothOut = f * f * (3 - 2 * f);
+      const settledSlideLeft = (st.vpW - st.slideW) * 0.5;
+      const settledGifLeftPx = settledSlideLeft - st.layerW * 1.05 - smoothOut * 14;
 
-      st.ctx.globalAlpha = pulseAlpha;
-      st.ctx.fillStyle = p.hueGreen ? '#69D36B' : '#bae6fd';
-      st.ctx.beginPath();
-      st.ctx.arc(x, y, p.radius * (1.15 - 0.35 * localT), 0, Math.PI * 2);
-      st.ctx.fill();
-    }
+      if (st.nextSlide) {
+        st.nextSlide.style.opacity = '1';
+        st.nextSlide.style.transform = 'translate3d(0%, 0, 0) scale(1.012)';
+      }
+      if (st.prevSlide) {
+        st.prevSlide.style.opacity = '0';
+        st.prevSlide.style.visibility = 'hidden';
+      }
 
-    st.ctx.restore();
-
-    if (t < 1) {
-      flyerParticleRafId = requestAnimationFrame(step);
+      st.layer.style.left = '0px';
+      st.layer.style.visibility = 'visible';
+      st.layer.style.opacity = String(Math.max(0, 1 - smoothOut));
+      st.layer.style.transform = `translate3d(${settledGifLeftPx.toFixed(1)}px, 0, 0)`;
     } else {
       if (st.prevSlide) {
         st.prevSlide.style.opacity = '0';
@@ -490,14 +488,18 @@ function launchParticleImageTransition(slides, prevIdx, nextIdx) {
       }
       if (st.nextSlide) {
         st.nextSlide.style.opacity = '1';
-        st.nextSlide.style.transform = 'translate3d(0, 0, 0) scale(1.014)';
+        st.nextSlide.style.visibility = 'visible';
+        st.nextSlide.style.transform = 'translate3d(0%, 0, 0) scale(1.012)';
         st.nextSlide.classList.add('is-active');
       }
-      stopFlyerParticleBurst();
+      stopFlyerPusherSequence();
+      return;
     }
+
+    flyerPusherRafId = requestAnimationFrame(step);
   }
 
-  flyerParticleRafId = requestAnimationFrame(step);
+  flyerPusherRafId = requestAnimationFrame(step);
 }
 
 function startFlyerElectricLoop() {
@@ -512,15 +514,22 @@ function startFlyerElectricLoop() {
     if (elPromoCard?.classList.contains('paused')) return;
     const prevIdx = flyerActiveIdx;
     flyerActiveIdx = (flyerActiveIdx + 1) % slides.length;
-    launchParticleImageTransition(slides, prevIdx, flyerActiveIdx);
-  }, FLYER_PARTICLE_CONFIG.repeatDelayMs);
+    launchPusherAdTransition(slides, prevIdx, flyerActiveIdx);
+  }, FLYER_PUSHER_CONFIG.repeatDelayMs);
 }
 
 function renderFlyers() {
   probeExisting00xxImages();
-  stopFlyerParticleBurst();
   const list = getActiveFlyerList();
   if (!elPromoTrack || !list.length) return;
+
+  const sig = list.map(item => `${item.img}|${item.href || ''}`).join('||');
+  if (sig === lastRenderedFlyerSignature && elPromoTrack.children.length === list.length) {
+    return;
+  }
+  lastRenderedFlyerSignature = sig;
+
+  stopFlyerPusherSequence();
   flyerActiveIdx = 0;
   elPromoTrack.innerHTML = list.map((item, i) => {
     const imgEl = `<img src="${item.img}" alt="${item.title || `Flyer EVEA ${i + 1}`}" loading="eager" />`;
@@ -531,14 +540,10 @@ function renderFlyers() {
   }).join('');
 
   const slides = Array.from(elPromoTrack.querySelectorAll('.flyer-slide'));
+  ensureFlyerPusherLayer();
   if (slides[0]) {
-    slides[0].classList.add('is-active');
-    slides[0].style.opacity = '1';
-    slides[0].style.visibility = 'visible';
-    slides[0].style.zIndex = '2';
-    slides[0].style.transform = 'translate3d(0, 0, 0) scale(1.014)';
+    launchPusherAdTransition(slides, -1, 0);
   }
-  ensureFlyerParticleCanvas();
   startFlyerElectricLoop();
 }
 function parseNum(val) {
@@ -2709,12 +2714,17 @@ function buildNewsMediaHtml(rawUrl) {
 
   const igMatch = url.match(/instagram\.com\/(?:reels?|p)\/([A-Za-z0-9_-]+)/i);
   if (igMatch) {
-    const embedUrl = `https://www.instagram.com/p/${encodeURIComponent(igMatch[1])}/embed`;
+    const shortcode = encodeURIComponent(igMatch[1]);
+    const embedUrl = `https://www.instagram.com/p/${shortcode}/embed`;
     return `
-      <div class="news-item-media">
-        <iframe src="${embedUrl}" allowtransparency="true" allowfullscreen="true" loading="lazy" title="Video de Instagram EVEA"></iframe>
+      <div class="news-item-media news-ig-media" data-ig-embed="${escapeNewsHtml(embedUrl)}">
+        <a class="news-ig-mobile-trigger" href="${safeUrl}" target="_blank" rel="noopener noreferrer">
+          <span class="news-ig-play-badge" aria-hidden="true">▶</span>
+          <span>Reproducir Reel en Instagram</span>
+        </a>
+        <iframe class="news-ig-iframe" src="${embedUrl}" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowtransparency="true" allowfullscreen="true" loading="eager" title="Video de Instagram EVEA"></iframe>
       </div>
-      <div><a class="btn btn-outline-success btn-small" href="${safeUrl}" target="_blank" rel="noopener">Ver reel en Instagram</a></div>
+      <div class="news-ig-actions"><a class="btn btn-outline-success btn-small" href="${safeUrl}" target="_blank" rel="noopener noreferrer">Ver reel en Instagram ↗</a></div>
     `;
   }
 
@@ -3001,7 +3011,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.39)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.57)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -3039,7 +3049,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.39)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.57)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
