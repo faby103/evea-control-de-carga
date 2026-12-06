@@ -215,32 +215,11 @@ function applyTheme(theme) {
     : `${ICONS.moon}<span>Tema oscuro</span>`;
 }
 
-let flyerEngineTimer = null;
-let flyerEngineCommitTimer = null;
+let flyerElectricTimer = null;
+let flyerElectricSettleTimer = null;
 let flyerActiveIdx = 0;
 let discovered00xxFlyers = [];
 let discovery00xxStarted = false;
-let activeSlideAnimations = [];
-
-function cancelAllFlyerAnimations() {
-  if (flyerEngineCommitTimer) {
-    clearTimeout(flyerEngineCommitTimer);
-    flyerEngineCommitTimer = null;
-  }
-  activeSlideAnimations.forEach(anim => {
-    try { anim.cancel(); } catch (_) {}
-  });
-  activeSlideAnimations = [];
-}
-
-function pauseOrResumeFlyerAnimations(paused) {
-  activeSlideAnimations.forEach(anim => {
-    try {
-      if (paused) anim.pause();
-      else anim.play();
-    } catch (_) {}
-  });
-}
 
 function getActiveFlyerList() {
   const baseList = Array.isArray(FLYERS) ? FLYERS : [];
@@ -305,119 +284,57 @@ function probeExisting00xxImages() {
   }
 }
 
-function runCameraPushAnimation(slide, fromScale = 1.0, toScale = 1.12, durationMs = 3400, fadeFromBlack = false) {
-  if (!slide) return null;
-  slide.classList.add('is-visible');
-  slide.style.zIndex = '2';
-  slide.style.pointerEvents = 'auto';
-
-  const keyframes = fadeFromBlack
-    ? [
-        { opacity: 0, filter: 'brightness(0.08)', transform: `translate3d(0, 0, 0) scale(${fromScale})` },
-        { opacity: 1, filter: 'brightness(1)', transform: `translate3d(0, 0, 0) scale(${(fromScale + toScale) * 0.5})` },
-        { opacity: 1, filter: 'brightness(1)', transform: `translate3d(0, -2px, 0) scale(${toScale})` }
-      ]
-    : [
-        { opacity: 1, transform: `translate3d(0, 0, 0) scale(${fromScale})` },
-        { opacity: 1, transform: `translate3d(0, -2px, 0) scale(${toScale})` }
-      ];
-
-  const anim = slide.animate(keyframes, {
-    duration: durationMs,
-    easing: 'ease-out',
-    fill: 'forwards'
-  });
-  activeSlideAnimations.push(anim);
-  return anim;
-}
-
-function runNextPhotoEnterTransition(slides, prevIdx, nextIdx) {
-  cancelAllFlyerAnimations();
-  const prevSlide = slides[prevIdx];
-  const nextSlide = slides[nextIdx];
+function applyElectricSlideState(slides, activeIdx, exitingIdx = -1) {
+  if (flyerElectricSettleTimer) {
+    clearTimeout(flyerElectricSettleTimer);
+    flyerElectricSettleTimer = null;
+  }
 
   slides.forEach((slide, idx) => {
-    if (idx !== prevIdx && idx !== nextIdx) {
-      slide.classList.remove('is-visible');
-      slide.style.opacity = '0';
-      slide.style.visibility = 'hidden';
-      slide.style.zIndex = '1';
-      slide.style.pointerEvents = 'none';
+    slide.classList.remove('is-active', 'is-entering', 'is-exiting');
+    if (idx === activeIdx) {
+      if (exitingIdx >= 0 && exitingIdx !== activeIdx) {
+        void slide.offsetWidth;
+        slide.classList.add('is-entering');
+      } else {
+        slide.classList.add('is-active');
+      }
+    } else if (idx === exitingIdx) {
+      void slide.offsetWidth;
+      slide.classList.add('is-exiting');
     }
   });
 
-  if (prevSlide) {
-    prevSlide.classList.add('is-visible');
-    prevSlide.style.zIndex = '2';
-    prevSlide.style.pointerEvents = 'none';
-    const outAnim = prevSlide.animate(
-      [
-        { opacity: 1, transform: 'translate3d(0, -2px, 0) scale(1.11)' },
-        { opacity: 0, transform: 'translate3d(0, -4px, 0) scale(1.16)' }
-      ],
-      {
-        duration: 900,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        fill: 'forwards'
-      }
-    );
-    activeSlideAnimations.push(outAnim);
+  if (exitingIdx >= 0 && exitingIdx !== activeIdx) {
+    flyerElectricSettleTimer = setTimeout(() => {
+      slides.forEach((slide, idx) => {
+        slide.classList.remove('is-entering', 'is-exiting');
+        if (idx === activeIdx) {
+          slide.classList.add('is-active');
+        }
+      });
+    }, 920);
   }
-
-  if (nextSlide) {
-    nextSlide.classList.add('is-visible');
-    nextSlide.style.zIndex = '3';
-    nextSlide.style.pointerEvents = 'auto';
-    const inAnim = nextSlide.animate(
-      [
-        { opacity: 0, transform: 'translate3d(0, 6px, 0) scale(0.92)' },
-        { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1.01)' },
-        { opacity: 1, transform: 'translate3d(0, -2px, 0) scale(1.12)' }
-      ],
-      {
-        duration: 3300,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        fill: 'forwards'
-      }
-    );
-    activeSlideAnimations.push(inAnim);
-  }
-
-  flyerEngineCommitTimer = setTimeout(() => {
-    flyerActiveIdx = nextIdx;
-    slides.forEach((slide, idx) => {
-      if (idx !== nextIdx) {
-        slide.classList.remove('is-visible');
-        slide.style.opacity = '0';
-        slide.style.visibility = 'hidden';
-        slide.style.zIndex = '1';
-        slide.style.pointerEvents = 'none';
-      } else {
-        slide.style.zIndex = '2';
-      }
-    });
-  }, 920);
 }
 
-function startFlyerVideoLoop() {
-  if (flyerEngineTimer) {
-    clearInterval(flyerEngineTimer);
-    flyerEngineTimer = null;
+function startFlyerElectricLoop() {
+  if (flyerElectricTimer) {
+    clearInterval(flyerElectricTimer);
+    flyerElectricTimer = null;
   }
   const slides = Array.from(elPromoTrack?.querySelectorAll('.flyer-slide') || []);
   if (slides.length <= 1) return;
 
-  flyerEngineTimer = setInterval(() => {
+  flyerElectricTimer = setInterval(() => {
     if (elPromoCard?.classList.contains('paused')) return;
     const prevIdx = flyerActiveIdx;
-    const nextIdx = (prevIdx + 1) % slides.length;
-    runNextPhotoEnterTransition(slides, prevIdx, nextIdx);
-  }, 3300);
+    flyerActiveIdx = (flyerActiveIdx + 1) % slides.length;
+    applyElectricSlideState(slides, flyerActiveIdx, prevIdx);
+  }, 3400);
 }
 
 function renderFlyers() {
   probeExisting00xxImages();
-  cancelAllFlyerAnimations();
   const list = getActiveFlyerList();
   if (!elPromoTrack || !list.length) return;
   flyerActiveIdx = 0;
@@ -430,10 +347,8 @@ function renderFlyers() {
   }).join('');
 
   const slides = Array.from(elPromoTrack.querySelectorAll('.flyer-slide'));
-  if (slides[0]) {
-    runCameraPushAnimation(slides[0], 1.0, 1.12, 3300, true);
-  }
-  startFlyerVideoLoop();
+  applyElectricSlideState(slides, 0, -1);
+  startFlyerElectricLoop();
 }
 
 function parseNum(val) {
@@ -1281,7 +1196,6 @@ elThemeToggle.addEventListener('click', () => {
 
 elPromoToggle.addEventListener('click', () => {
   const isPaused = elPromoCard.classList.toggle('paused');
-  pauseOrResumeFlyerAnimations(isPaused);
   elPromoToggle.innerHTML = isPaused
     ? `${ICONS.play}<span>Reanudar</span>`
     : `${ICONS.pause}<span>Pausar</span>`;
@@ -2694,6 +2608,7 @@ async function loadEveaNews() {
   }
 
   items.sort((a, b) => b.id - a.id);
+  items = items.slice(0, 4);
 
   if (subtitleEl) {
     subtitleEl.textContent = items.length
@@ -2825,7 +2740,7 @@ async function renderFeaturedNewsOnHome() {
   }
 
   items.sort((a, b) => b.id - a.id);
-  const featured = items.slice(0, 3);
+  const featured = items.slice(0, 4);
 
   if (subEl && items.length) {
     subEl.textContent = `Últimas ${featured.length} de ${items.length} novedades cargadas en EVEA`;
@@ -2896,7 +2811,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.33)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.34)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -2934,7 +2849,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.33)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.34)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
