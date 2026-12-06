@@ -284,7 +284,7 @@ function probeExisting00xxImages() {
   }
 }
 
-// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.58):
+// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.59):
 // 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
 // 2) Al quedar colocada la imagen, el GIF desaparece suavemente
 // 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
@@ -2717,12 +2717,12 @@ function buildNewsMediaHtml(rawUrl) {
     const shortcode = encodeURIComponent(igMatch[1]);
     const embedUrl = `https://www.instagram.com/p/${shortcode}/embed`;
     return `
-      <div class="news-item-media news-ig-media" data-ig-embed="${escapeNewsHtml(embedUrl)}">
+      <div class="news-item-media news-ig-media" data-ig-embed="${escapeNewsHtml(embedUrl)}" data-ig-url="${safeUrl}">
         <a class="news-ig-mobile-trigger" href="${safeUrl}" target="_blank" rel="noopener noreferrer">
           <span class="news-ig-play-badge" aria-hidden="true">▶</span>
           <span>Reproducir Reel en Instagram</span>
         </a>
-        <iframe class="news-ig-iframe" src="${embedUrl}" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowtransparency="true" allowfullscreen="true" loading="eager" title="Video de Instagram EVEA"></iframe>
+        <iframe class="news-ig-iframe" src="${embedUrl}" allow="autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture; web-share" allowtransparency="true" allowfullscreen="true" loading="eager" title="Video de Instagram EVEA"></iframe>
       </div>
       <div class="news-ig-actions"><a class="btn btn-outline-success btn-small" href="${safeUrl}" target="_blank" rel="noopener noreferrer">Ver reel en Instagram ↗</a></div>
     `;
@@ -2856,6 +2856,33 @@ async function loadEveaNews() {
 }
 
 function initNewsModal() {
+  const modalBodyForIg = document.getElementById('newsModalBody');
+  if (modalBodyForIg && !modalBodyForIg.dataset.igMobileBound) {
+    modalBodyForIg.dataset.igMobileBound = '1';
+    let igTouchStartY = 0;
+    let igTouchMoved = false;
+    modalBodyForIg.addEventListener('touchstart', (ev) => {
+      igTouchMoved = false;
+      igTouchStartY = ev.touches && ev.touches[0] ? ev.touches[0].clientY : 0;
+    }, { passive: true });
+    modalBodyForIg.addEventListener('touchmove', (ev) => {
+      const curY = ev.touches && ev.touches[0] ? ev.touches[0].clientY : igTouchStartY;
+      if (Math.abs(curY - igTouchStartY) > 10) igTouchMoved = true;
+    }, { passive: true });
+    modalBodyForIg.addEventListener('touchend', (ev) => {
+      if (igTouchMoved || window.innerWidth > 768) return;
+      const mediaBox = ev.target && ev.target.closest ? ev.target.closest('.news-ig-media') : null;
+      const igUrl = mediaBox?.getAttribute('data-ig-url');
+      if (igUrl) {
+        setTimeout(() => {
+          if (document.hasFocus()) {
+            window.open(igUrl, '_blank', 'noopener,noreferrer');
+          }
+        }, 450);
+      }
+    }, { passive: true });
+  }
+
   const openBtn = document.getElementById('newsModalBtn');
   const modal = document.getElementById('newsModal');
   const closeBtn = document.getElementById('newsModalClose');
@@ -3011,7 +3038,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.58)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.59)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -3049,7 +3076,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.58)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.59)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
