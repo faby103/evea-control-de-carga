@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.23)</title>
+  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.33)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=8.0.1.23" />
+  <link rel="stylesheet" href="css/styles.css?v=8.0.1.33" />
   <style>
     /* Logo EVEA limpio en cabecera + iluminación LED en modo oscuro */
     .evea-logo-wrap {
@@ -21,11 +21,11 @@
     }
 
     html[data-theme="dark"] .evea-logo-wrap {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(56, 189, 248, 0.22);
+      background: rgba(16, 24, 32, 0.85);
+      border: 1px solid rgba(163, 230, 53, 0.28);
       box-shadow:
-        0 0 18px rgba(16, 185, 129, 0.22),
-        0 0 34px rgba(56, 189, 248, 0.16),
+        0 0 18px rgba(163, 230, 53, 0.24),
+        0 0 34px rgba(163, 230, 53, 0.14),
         inset 0 0 12px rgba(255, 255, 255, 0.04);
     }
 
@@ -38,7 +38,7 @@
       background: radial-gradient(
         ellipse at center,
         rgba(16, 185, 129, 0.34) 0%,
-        rgba(56, 189, 248, 0.22) 52%,
+        rgba(163, 230, 53, 0.28) 52%,
         rgba(16, 185, 129, 0) 76%
       );
       filter: blur(12px);
@@ -56,7 +56,7 @@
 
     html[data-theme="dark"] .evea-header-logo {
       filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.35))
-              drop-shadow(0 0 14px rgba(56, 189, 248, 0.22));
+              drop-shadow(0 0 14px rgba(163, 230, 53, 0.28));
     }
 
     /* UI Minimalista: 4 accesos limpios en grilla 2x2 */
@@ -182,8 +182,59 @@
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
           <span>Tema claro</span>
         </button>
+        <span class="version-pill topbar-version-pill" aria-label="Versión actual de EVEA">v 8.0.1.33</span>
       </div>
     </header>
+
+    <nav class="evea-pillar-nav" aria-label="Navegación principal EVEA">
+      <a class="evea-pillar-link" href="#noticiasSection">Noticias</a>
+      <a class="evea-pillar-link" href="#autosSection">Autos</a>
+      <a class="evea-pillar-link active" href="#herramientasSection">Herramientas</a>
+      <a class="evea-pillar-link" href="#comunidadSection">Comunidad</a>
+    </nav>
+
+    <section class="evea-hero-editorial" aria-label="Portada editorial EVEA">
+      <div class="evea-hero-copy">
+        <span class="evea-hero-kicker">EVEA • MOVILIDAD ELÉCTRICA</span>
+        <h1>Tu guía clara para elegir, cargar y ahorrar con un auto eléctrico</h1>
+        <p class="evea-hero-lead">
+          Calculá costos reales de carga domiciliaria, compará fichas técnicas de modelos BEV y PHEV en Argentina y seguí las últimas novedades del sector.
+        </p>
+        <div class="evea-hero-actions">
+          <a class="btn btn-primary" href="#herramientasSection">Ir a la Calculadora</a>
+          <a class="btn btn-outline-info" href="#autosSection">Explorar Autos</a>
+          <a class="btn btn-outline-secondary" href="#noticiasSection">Últimas Noticias</a>
+        </div>
+      </div>
+      <div class="evea-hero-metrics" aria-label="Resumen de plataforma">
+        <div class="evea-hero-stat">
+          <span class="evea-hero-stat-label">Herramienta estrella</span>
+          <strong>Calculadora de carga y ahorro</strong>
+          <small>Tarifa eléctrica real, tiempos y comparativa vs. nafta</small>
+        </div>
+        <div class="evea-hero-stat">
+          <span class="evea-hero-stat-label">Comunidad &amp; seguimiento</span>
+          <strong>@evea.movilidad</strong>
+          <small>Dudas frecuentes, puntos en ruta y asistente interactivo</small>
+        </div>
+      </div>
+    </section>
+
+    <section id="noticiasSection" class="card evea-news-featured" aria-label="Noticias destacadas de movilidad eléctrica">
+      <div class="evea-section-head">
+        <div>
+          <span class="evea-section-tag">ACTUALIDAD EV</span>
+          <h2>Noticias destacadas</h2>
+          <p id="featuredNewsSubtitle" class="muted-label">Novedades y lanzamientos de movilidad eléctrica e híbrida</p>
+        </div>
+        <div class="evea-section-actions">
+          <button id="newsModalBtn" class="btn btn-primary btn-small" type="button">Ver todas las noticias</button>
+        </div>
+      </div>
+      <div id="featuredNewsGrid" class="evea-featured-news-grid">
+        <p class="muted-label">Cargando noticias destacadas...</p>
+      </div>
+    </section>
 
     <section id="promoCard" class="promo-card">
       <div class="promo-header">
@@ -215,7 +266,7 @@
       </div>
     </section>
 
-    <main class="grid-main">
+    <main id="herramientasSection" class="grid-main">
       <section class="card sync-top-card" aria-label="Sincronización y datos">
         <h2>Sincronización y datos</h2>
         <p id="syncStatus" class="sync-status">Fuente: iniciando...</p>
@@ -234,15 +285,15 @@
             </span>
           </button>
 
-          <button id="newsModalBtn" class="evea-quick-item" type="button">
+          <a class="evea-quick-item" href="#autosSection">
             <span class="evea-quick-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
             </span>
             <span class="evea-quick-text">
-              <span class="evea-quick-title">Noticias EVEA</span>
-              <span class="evea-quick-meta">Novedades y lanzamientos</span>
+              <span class="evea-quick-title">Catálogo de Autos</span>
+              <span class="evea-quick-meta">Fichas visuales BEV/PHEV</span>
             </span>
-          </button>
+          </a>
 
           <a class="evea-quick-item" href="#ecoPointsSection">
             <span class="evea-quick-badge" aria-hidden="true">
@@ -269,7 +320,6 @@
       <section class="card calc-card">
         <div class="card-head">
           <h2>Calculadora de carga</h2>
-          <span class="version-pill">v 8.0.1.23</span>
         </div>
 
         <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
@@ -371,7 +421,6 @@
           <h2>Puntos de carga y llegada en Modo Económico</h2>
           <p class="muted-label">Combina tu pestaña <strong>PuntosCarga</strong> en Google Sheets + Open Charge Map + OpenStreetMap con factor de desvío vial</p>
         </div>
-        <span class="version-pill">Modo Eco • v 8.0.1.23</span>
       </div>
 
       <div class="eco-grid">
@@ -423,7 +472,7 @@
             <button id="ecoSearchBtn" class="btn btn-outline-success btn-small" type="button">Buscar y evaluar llegada</button>
             <button id="ecoCloseStationsBtn" class="btn btn-outline-danger btn-small" type="button">Cerrar puntos</button>
           </div>
-          <p id="ecoStatusMsg" class="eco-status">Listo para consultar puntos cercanos.</p>
+          <p id="ecoStatusMsg" class="eco-status">Puntos cerrados. Tocá "Buscar y evaluar llegada" o "Usar ubicación GPS" para verlos.</p>
         </div>
 
         <div class="eco-kpis-panel">
@@ -452,10 +501,10 @@
         </div>
       </div>
 
-      <div id="ecoStationsList" class="eco-stations-grid"></div>
+      <div id="ecoStationsList" class="eco-stations-grid" hidden></div>
     </section>
 
-    <section class="card catalog-card">
+    <section id="autosSection" class="card catalog-card">
       <div class="catalog-head">
         <div>
           <h2>Catálogo de vehículos</h2>
@@ -468,10 +517,16 @@
             <button type="button" class="filter-btn btn-outline-info" data-filter="BEV">Eléctricos BEV</button>
             <button type="button" class="filter-btn btn-outline-warning" data-filter="PHEV">Enchufables PHEV</button>
           </div>
+          <div id="catalogViewGroup" class="filter-group" role="group" aria-label="Vista del catálogo">
+            <button type="button" class="filter-btn btn-outline-info active" data-catalog-view="CARDS">Fichas visuales</button>
+            <button type="button" class="filter-btn btn-outline-info" data-catalog-view="TABLE">Tabla técnica</button>
+          </div>
         </div>
       </div>
 
-      <div class="table-wrap">
+      <div id="catalogCards" class="catalog-cards catalog-cards-visual"></div>
+
+      <div id="catalogTableWrap" class="table-wrap" hidden>
         <table>
           <thead>
             <tr>
@@ -487,14 +542,24 @@
           <tbody id="catalogBody"></tbody>
         </table>
       </div>
-
-      <div id="catalogCards" class="catalog-cards"></div>
     </section>
 
-    <section id="dudasSection" class="card dudas-card" aria-label="Dudas frecuentes sobre carga">
-      <div class="dudas-head">
+    <section id="comunidadSection" class="card dudas-card comunidad-card" aria-label="Comunidad EVEA y dudas frecuentes">
+      <div class="comunidad-banner">
         <div>
-          <h2>Dudas frecuentes</h2>
+          <span class="evea-section-tag">COMUNIDAD EVEA</span>
+          <h2>Aprendé, consultá y sumate a la comunidad eléctrica</h2>
+          <p class="muted-label">Seguí nuestras pruebas reales, tips de carga en casa y comparativas en <strong>@evea.movilidad</strong> o consultale al Asistente EVEA.</p>
+        </div>
+        <div class="comunidad-actions">
+          <a class="btn btn-primary btn-small" href="https://www.instagram.com/evea.movilidad/" target="_blank" rel="noopener noreferrer">Seguir @evea.movilidad</a>
+          <button id="openAssistantFromComunidadBtn" class="btn btn-outline-info btn-small" type="button">Abrir Asistente EVEA</button>
+        </div>
+      </div>
+
+      <div id="dudasSection" class="dudas-head" style="margin-top: 16px;">
+        <div>
+          <h3>Dudas frecuentes</h3>
           <p id="dudasCountLabel" class="muted-label">Mostrando las últimas consultas (de mayor a menor) • Hacé clic sobre cada título para ver la respuesta</p>
         </div>
         <div class="dudas-controls">
@@ -571,6 +636,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/app.js?v=8.0.1.23"></script>
+  <script src="js/app.js?v=8.0.1.33"></script>
 </body>
 </html>

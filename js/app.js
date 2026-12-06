@@ -215,15 +215,225 @@ function applyTheme(theme) {
     : `${ICONS.moon}<span>Tema oscuro</span>`;
 }
 
+let flyerEngineTimer = null;
+let flyerEngineCommitTimer = null;
+let flyerActiveIdx = 0;
+let discovered00xxFlyers = [];
+let discovery00xxStarted = false;
+let activeSlideAnimations = [];
+
+function cancelAllFlyerAnimations() {
+  if (flyerEngineCommitTimer) {
+    clearTimeout(flyerEngineCommitTimer);
+    flyerEngineCommitTimer = null;
+  }
+  activeSlideAnimations.forEach(anim => {
+    try { anim.cancel(); } catch (_) {}
+  });
+  activeSlideAnimations = [];
+}
+
+function pauseOrResumeFlyerAnimations(paused) {
+  activeSlideAnimations.forEach(anim => {
+    try {
+      if (paused) anim.pause();
+      else anim.play();
+    } catch (_) {}
+  });
+}
+
+function getActiveFlyerList() {
+  const baseList = Array.isArray(FLYERS) ? FLYERS : [];
+  const merged = [];
+  const seen = new Set();
+
+  const addItem = (item) => {
+    if (!item || !item.img) return;
+    const norm = String(item.img).trim().toLowerCase();
+    if (seen.has(norm)) return;
+    seen.add(norm);
+    merged.push(item);
+  };
+
+  // Siempre respeta todas las imágenes 00XX.jpeg descubiertas en images/
+  discovered00xxFlyers.forEach(addItem);
+  baseList.forEach(addItem);
+
+  return merged;
+}
+
+function probeExisting00xxImages() {
+  if (discovery00xxStarted || typeof Image === 'undefined') return;
+  discovery00xxStarted = true;
+
+  const candidates = [];
+  for (let n = 1; n <= 99; n++) {
+    const code = String(n).padStart(4, '0');
+    candidates.push(`images/${code}.jpeg`);
+  }
+
+  const found = [];
+  let pending = candidates.length;
+
+  candidates.forEach((path, idx) => {
+    const probe = new Image();
+    probe.onload = () => {
+      found.push({ path, idx });
+      done();
+    };
+    probe.onerror = () => {
+      done();
+    };
+    probe.src = path;
+  });
+
+  function done() {
+    pending -= 1;
+    if (pending > 0) return;
+    if (!found.length) return;
+    found.sort((a, b) => a.idx - b.idx);
+    discovered00xxFlyers = found.map((entry, i) => ({
+      id: `flyer-00xx-${entry.idx + 1}`,
+      img: entry.path,
+      title: `Flyer EVEA ${String(entry.idx + 1).padStart(4, '0')}`,
+      desc: '',
+      ctaText: '',
+      ctaType: 'primary',
+      href: i % 2 === 1 ? INSTAGRAM_URL : ''
+    }));
+    renderFlyers();
+  }
+}
+
+function runCameraPushAnimation(slide, fromScale = 1.0, toScale = 1.12, durationMs = 3400, fadeFromBlack = false) {
+  if (!slide) return null;
+  slide.classList.add('is-visible');
+  slide.style.zIndex = '2';
+  slide.style.pointerEvents = 'auto';
+
+  const keyframes = fadeFromBlack
+    ? [
+        { opacity: 0, filter: 'brightness(0.08)', transform: `translate3d(0, 0, 0) scale(${fromScale})` },
+        { opacity: 1, filter: 'brightness(1)', transform: `translate3d(0, 0, 0) scale(${(fromScale + toScale) * 0.5})` },
+        { opacity: 1, filter: 'brightness(1)', transform: `translate3d(0, -2px, 0) scale(${toScale})` }
+      ]
+    : [
+        { opacity: 1, transform: `translate3d(0, 0, 0) scale(${fromScale})` },
+        { opacity: 1, transform: `translate3d(0, -2px, 0) scale(${toScale})` }
+      ];
+
+  const anim = slide.animate(keyframes, {
+    duration: durationMs,
+    easing: 'ease-out',
+    fill: 'forwards'
+  });
+  activeSlideAnimations.push(anim);
+  return anim;
+}
+
+function runNextPhotoEnterTransition(slides, prevIdx, nextIdx) {
+  cancelAllFlyerAnimations();
+  const prevSlide = slides[prevIdx];
+  const nextSlide = slides[nextIdx];
+
+  slides.forEach((slide, idx) => {
+    if (idx !== prevIdx && idx !== nextIdx) {
+      slide.classList.remove('is-visible');
+      slide.style.opacity = '0';
+      slide.style.visibility = 'hidden';
+      slide.style.zIndex = '1';
+      slide.style.pointerEvents = 'none';
+    }
+  });
+
+  if (prevSlide) {
+    prevSlide.classList.add('is-visible');
+    prevSlide.style.zIndex = '2';
+    prevSlide.style.pointerEvents = 'none';
+    const outAnim = prevSlide.animate(
+      [
+        { opacity: 1, transform: 'translate3d(0, -2px, 0) scale(1.11)' },
+        { opacity: 0, transform: 'translate3d(0, -4px, 0) scale(1.16)' }
+      ],
+      {
+        duration: 900,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards'
+      }
+    );
+    activeSlideAnimations.push(outAnim);
+  }
+
+  if (nextSlide) {
+    nextSlide.classList.add('is-visible');
+    nextSlide.style.zIndex = '3';
+    nextSlide.style.pointerEvents = 'auto';
+    const inAnim = nextSlide.animate(
+      [
+        { opacity: 0, transform: 'translate3d(0, 6px, 0) scale(0.92)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1.01)' },
+        { opacity: 1, transform: 'translate3d(0, -2px, 0) scale(1.12)' }
+      ],
+      {
+        duration: 3300,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards'
+      }
+    );
+    activeSlideAnimations.push(inAnim);
+  }
+
+  flyerEngineCommitTimer = setTimeout(() => {
+    flyerActiveIdx = nextIdx;
+    slides.forEach((slide, idx) => {
+      if (idx !== nextIdx) {
+        slide.classList.remove('is-visible');
+        slide.style.opacity = '0';
+        slide.style.visibility = 'hidden';
+        slide.style.zIndex = '1';
+        slide.style.pointerEvents = 'none';
+      } else {
+        slide.style.zIndex = '2';
+      }
+    });
+  }, 920);
+}
+
+function startFlyerVideoLoop() {
+  if (flyerEngineTimer) {
+    clearInterval(flyerEngineTimer);
+    flyerEngineTimer = null;
+  }
+  const slides = Array.from(elPromoTrack?.querySelectorAll('.flyer-slide') || []);
+  if (slides.length <= 1) return;
+
+  flyerEngineTimer = setInterval(() => {
+    if (elPromoCard?.classList.contains('paused')) return;
+    const prevIdx = flyerActiveIdx;
+    const nextIdx = (prevIdx + 1) % slides.length;
+    runNextPhotoEnterTransition(slides, prevIdx, nextIdx);
+  }, 3300);
+}
+
 function renderFlyers() {
-  const loopList = [...FLYERS, ...FLYERS];
-  elPromoTrack.innerHTML = loopList.map(item => {
-    const imgEl = `<img src="${item.img}" alt="${item.title || 'Flyer EVEA'}" loading="lazy" />`;
+  probeExisting00xxImages();
+  cancelAllFlyerAnimations();
+  const list = getActiveFlyerList();
+  if (!elPromoTrack || !list.length) return;
+  flyerActiveIdx = 0;
+  elPromoTrack.innerHTML = list.map((item, i) => {
+    const imgEl = `<img src="${item.img}" alt="${item.title || `Flyer EVEA ${i + 1}`}" loading="eager" />`;
     const body = item.href
       ? `<a href="${item.href}" target="_blank" rel="noopener noreferrer" class="flyer-link">${imgEl}</a>`
       : imgEl;
     return `<article class="flyer-slide">${body}</article>`;
   }).join('');
+
+  const slides = Array.from(elPromoTrack.querySelectorAll('.flyer-slide'));
+  if (slides[0]) {
+    runCameraPushAnimation(slides[0], 1.0, 1.12, 3300, true);
+  }
+  startFlyerVideoLoop();
 }
 
 function parseNum(val) {
@@ -1071,6 +1281,7 @@ elThemeToggle.addEventListener('click', () => {
 
 elPromoToggle.addEventListener('click', () => {
   const isPaused = elPromoCard.classList.toggle('paused');
+  pauseOrResumeFlyerAnimations(isPaused);
   elPromoToggle.innerHTML = isPaused
     ? `${ICONS.play}<span>Reanudar</span>`
     : `${ICONS.pause}<span>Pausar</span>`;
@@ -1554,7 +1765,10 @@ document.getElementById('ecoCloseStationsBtn')?.addEventListener('click', () => 
   const listEl = document.getElementById('ecoStationsList');
   const countEl = document.getElementById('ecoKpiCount');
   const statusEl = document.getElementById('ecoStatusMsg');
-  if (listEl) listEl.innerHTML = '';
+  if (listEl) {
+    listEl.innerHTML = '';
+    listEl.hidden = true;
+  }
   if (countEl) countEl.textContent = '0';
   if (statusEl) statusEl.textContent = 'Puntos cerrados.';
 });
@@ -1588,7 +1802,6 @@ document.getElementById('ecoGeoBtn')?.addEventListener('click', () => {
 
 document.getElementById('ecoSearchBtn')?.addEventListener('click', runEcoSearch);
 getEcoState();
-runEcoSearch();
 
 // ============================================================================
 // Escáner de factura de luz -> detección de importe ($ / kWh)
@@ -2553,11 +2766,137 @@ function initNewsModal() {
   });
 }
 
+async function renderFeaturedNewsOnHome() {
+  const gridEl = document.getElementById('featuredNewsGrid');
+  const subEl = document.getElementById('featuredNewsSubtitle');
+  if (!gridEl) return;
+
+  let items = [];
+  try {
+    const res = await fetch(`${NEWS_GVIZ_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
+    const txt = await res.text();
+    const jsonMatch = txt.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);?\s*$/);
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[1]);
+      const cols = ((parsed.table && parsed.table.cols) || []).map(c => (c.label || c.id || '').trim().toLowerCase());
+      const rows = (parsed.table && parsed.table.rows) || [];
+
+      const idxId = cols.findIndex(c => c === 'id');
+      const idxTitulo = cols.findIndex(c => c.includes('titulo') || c.includes('título'));
+      const idxDesc = cols.findIndex(c => c.includes('descripcion') || c.includes('descripción') || c.includes('detalle'));
+      const idxUrl = cols.findIndex(c => c.includes('url') || c.includes('link') || c.includes('enlace'));
+
+      items = rows.map((r, rowIdx) => {
+        const c = r.c || [];
+        const getVal = idx => (idx >= 0 && c[idx]) ? String(c[idx].v ?? c[idx].f ?? '').trim() : '';
+        if (idxTitulo !== -1 || cols.length >= 4) {
+          const idNum = Number(getVal(idxId !== -1 ? idxId : 0)) || (rowIdx + 1);
+          const titulo = getVal(idxTitulo !== -1 ? idxTitulo : 1);
+          const descripcion = getVal(idxDesc !== -1 ? idxDesc : 2);
+          const url = getVal(idxUrl !== -1 ? idxUrl : 3);
+          return {
+            id: idNum,
+            titulo: titulo || descripcion.split('\n')[0].slice(0, 110) || `Noticia #${idNum}`,
+            descripcion,
+            url
+          };
+        }
+        const idNum = Number(getVal(0)) || (rowIdx + 1);
+        const descripcion = getVal(1);
+        const url = getVal(2);
+        return {
+          id: idNum,
+          titulo: descripcion.split('\n')[0].trim() || `Noticia #${idNum}`,
+          descripcion,
+          url
+        };
+      }).filter(it => it.titulo || it.descripcion || it.url);
+
+      if (items.length) {
+        localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(items));
+      }
+    }
+  } catch (_) {
+    try {
+      items = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || '[]');
+    } catch (__) {
+      items = [];
+    }
+  }
+
+  items.sort((a, b) => b.id - a.id);
+  const featured = items.slice(0, 3);
+
+  if (subEl && items.length) {
+    subEl.textContent = `Últimas ${featured.length} de ${items.length} novedades cargadas en EVEA`;
+  }
+
+  if (!featured.length) {
+    gridEl.innerHTML = '<p class="muted-label">Tocá "Ver todas las noticias" para consultar las últimas novedades.</p>';
+    return;
+  }
+
+  gridEl.innerHTML = featured.map(item => {
+    const mediaHtml = (typeof buildNewsMediaHtml === 'function' && item.url) ? buildNewsMediaHtml(item.url) : '';
+    return `
+      <article class="evea-news-card">
+        <div>
+          ${mediaHtml ? `<div class="evea-news-card-media">${mediaHtml}</div>` : ''}
+          <span class="news-item-badge">Noticia #${item.id}</span>
+          <h3 class="evea-news-card-title">${escapeNewsHtml(item.titulo)}</h3>
+          <p class="evea-news-card-desc">${escapeNewsHtml(item.descripcion || '')}</p>
+        </div>
+        <div class="evea-news-card-foot">
+          <button type="button" class="btn btn-outline-info btn-small js-open-news-modal">Leer completa</button>
+          ${item.url ? `<a class="btn btn-outline-secondary btn-small" href="${escapeNewsHtml(item.url)}" target="_blank" rel="noopener noreferrer">Fuente ↗</a>` : ''}
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  gridEl.querySelectorAll('.js-open-news-modal').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('newsModalBtn')?.click();
+    });
+  });
+}
+
+(function initEditorialNavigationAndViews() {
+  const pillarLinks = Array.from(document.querySelectorAll('.evea-pillar-link'));
+  pillarLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      pillarLinks.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+    });
+  });
+
+  const viewGroup = document.getElementById('catalogViewGroup');
+  const cardsEl = document.getElementById('catalogCards');
+  const tableWrapEl = document.getElementById('catalogTableWrap');
+  if (viewGroup && cardsEl && tableWrapEl) {
+    viewGroup.querySelectorAll('[data-catalog-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-catalog-view');
+        viewGroup.querySelectorAll('[data-catalog-view]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const showTable = mode === 'TABLE';
+        cardsEl.hidden = showTable;
+        tableWrapEl.hidden = !showTable;
+      });
+    });
+  }
+
+  document.getElementById('openAssistantFromComunidadBtn')?.addEventListener('click', () => {
+    document.getElementById('eveaAssistantFab')?.click();
+  });
+})();
+
 initNewsModal();
+renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.23)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.33)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -2595,7 +2934,7 @@ initNewsModal();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.23)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.33)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
@@ -2610,6 +2949,7 @@ initNewsModal();
   if (!fab || !panel || !form || !input || !messagesEl) return;
 
   let savingsFlow = null;
+  let recommendFlow = null;
 
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -2813,6 +3153,140 @@ initNewsModal();
     return `Cada 100 km con ${v.name} (${fmtNum(evKwh100, 1)} kWh/100 km × ${fmtMoney(tarifaKwh)}/kWh) gastás ${fmtMoney(evCost100)} de luz, frente a ${fmtMoney(naftCost100)} en ${naftRef} (${fmtNum(naftL100, 1)} L/100 km × ${fmtMoney(precioNafta)}/L). La diferencia es de ${fmtMoney(Math.abs(diff100))} cada 100 km a favor del naftero. Abrí el detalle en la ventana modal.`;
   };
 
+  const isRecommendTrigger = (normQ) => {
+    const asksRec = /\b(recomenda|recomendas|recomendame|recomendacion|recomendar|conviene|convendria|elegir|elijo|comprar|cual me|que auto|que modelo|mejor auto|busco auto|quiero un auto)\b/.test(normQ);
+    const mentionsVehicle = /\b(auto|autos|vehiculo|vehiculos|modelo|modelos|electrico|electricos|hibrido|hibridos|bev|phev)\b/.test(normQ);
+    return asksRec && (mentionsVehicle || /\b(me recomendas|me conviene|cual me conviene|cual me recomendas)\b/.test(normQ));
+  };
+
+  const parseMonthlyKm = (raw) => {
+    const norm = normalizeSearchText(raw);
+    const num = parsePositiveAmount(raw);
+    if (!Number.isFinite(num) || num <= 0) return NaN;
+    if (/\b(dia|diario|diarios|por dia|al dia)\b/.test(norm)) return Math.round(num * 30);
+    if (/\b(semana|semanal|semanales|por semana)\b/.test(norm)) return Math.round(num * 4.3);
+    if (/\b(ano|anual|anuales|por ano|al ano)\b/.test(norm)) return Math.round(num / 12);
+    return Math.round(num);
+  };
+
+  const buildVehicleRecommendation = (profile) => {
+    if (!Array.isArray(vehicles) || !vehicles.length) {
+      return 'No tengo vehículos cargados en la base de datos en este momento para recomendarte.';
+    }
+
+    const { usage, monthlyKm, homeCharge } = profile;
+    const isLongTrip = usage === 'RUTA' || usage === 'MIXTO';
+    const highKm = monthlyKm >= 1800;
+
+    const ranked = vehicles.map(v => {
+      const typeUpper = String(v.type || 'BEV').toUpperCase();
+      const isPhev = typeUpper.includes('PHEV') || typeUpper.includes('REEV');
+      const autonomy = Number(v.autonomy) || 0;
+      const cap = Number(v.cap) || 0;
+      const cons = Number(v.kwhPer100 || resolveKwhPer100(v, cap, autonomy) || 15);
+      let score = 0;
+
+      if (usage === 'CIUDAD') {
+        if (!isPhev) score += 35;
+        if (autonomy >= 250 && autonomy <= 420) score += 25;
+        if (cons <= 13.5) score += 20;
+        else if (cons <= 15.5) score += 10;
+      } else if (usage === 'RUTA') {
+        if (isPhev) score += 45;
+        if (!isPhev && autonomy >= 400) score += 40;
+        else if (!isPhev && autonomy >= 330) score += 20;
+      } else {
+        // MIXTO
+        if (isPhev) score += 32;
+        if (!isPhev && autonomy >= 350) score += 35;
+        else if (!isPhev && autonomy >= 280) score += 22;
+      }
+
+      if (highKm && !isPhev && cons <= 14.5) score += 15;
+      if (!homeCharge && isPhev) score += 30;
+      if (!homeCharge && !isPhev && autonomy >= 380) score += 15;
+      if (homeCharge && !isPhev) score += 15;
+
+      return { v, score, isPhev, autonomy, cap, cons };
+    }).sort((a, b) => b.score - a.score);
+
+    const top = ranked.slice(0, 3);
+    const usageLabel = usage === 'CIUDAD' ? 'uso urbano/diario' : (usage === 'RUTA' ? 'ruta y viajes largos' : 'uso mixto (ciudad + ruta)');
+    const chargeLabel = homeCharge ? 'con carga en casa' : 'sin cargador en casa';
+
+    const lines = top.map((item, idx) => {
+      const tag = item.isPhev ? 'PHEV' : '100% BEV';
+      return `${idx + 1}) ${item.v.name} (${tag} • ${fmtNum(item.cap, 1)} kWh • ~${item.autonomy} km • ~${fmtNum(item.cons, 1)} kWh/100 km)`;
+    }).join(' | ');
+
+    let tip = '';
+    if (!homeCharge) {
+      tip = ' Como no cargás en casa, prioricé híbridos enchufables (PHEV) o eléctricos de mayor autonomía para darte flexibilidad.';
+    } else if (isLongTrip) {
+      tip = ' Como hacés ruta, prioricé modelos con mayor autonomía o híbridos enchufables para viajar tranquilo.';
+    } else {
+      tip = ' Con carga domiciliaria y uso urbano, un 100% eléctrico eficiente te maximiza el ahorro por kilómetro.';
+    }
+
+    return `Para ${usageLabel}, unos ${fmtNum(monthlyKm, 0)} km/mes y ${chargeLabel}, te recomiendo mirar: ${lines}.${tip} Si querés, decime "cuánto ahorro" y lo calculamos con alguno de estos modelos.`;
+  };
+
+  const handleGuidedRecommendStep = (rawQuery) => {
+    const normQ = normalizeSearchText(rawQuery);
+    if (/^(cancelar|salir|reset|reiniciar|nada)$/.test(normQ)) {
+      recommendFlow = null;
+      return 'Listo, cancelamos la recomendación. ¿En qué otra cosa te ayudo?';
+    }
+
+    if (recommendFlow.step === 'WAIT_USAGE') {
+      let usage = null;
+      if (/\b(mixto|ambos|todo|ciudad y ruta|ruta y ciudad|urbano y ruta)\b/.test(normQ)) {
+        usage = 'MIXTO';
+      } else if (/\b(ruta|rutas|viaje|viajes|autopista|larga distancia|interior|vacaciones)\b/.test(normQ)) {
+        usage = 'RUTA';
+      } else if (/\b(ciudad|urbano|diario|trabajo|trabajar|mandados|colegio|corto|cortos)\b/.test(normQ)) {
+        usage = 'CIUDAD';
+      }
+
+      if (!usage) {
+        return 'Decime si lo vas a usar principalmente en **ciudad**, en **ruta/viajes** o **mixto** (ciudad y ruta).';
+      }
+
+      recommendFlow = { step: 'WAIT_MONTHLY_KM', usage };
+      return '¡Perfecto! ¿Cuántos kilómetros hacés aproximadamente por mes? (Por ejemplo: 1000 km, o decime cuántos hacés por día).';
+    }
+
+    if (recommendFlow.step === 'WAIT_MONTHLY_KM') {
+      const monthlyKm = parseMonthlyKm(rawQuery);
+      if (!Number.isFinite(monthlyKm) || monthlyKm <= 0) {
+        return 'Pasame un número aproximado de kilómetros por mes (por ejemplo: 800, 1500 o 2500).';
+      }
+
+      recommendFlow = { ...recommendFlow, step: 'WAIT_HOME_CHARGE', monthlyKm };
+      return `Anotado (~${fmtNum(monthlyKm, 0)} km/mes). Una última: ¿tenés posibilidad de enchufarlo y cargarlo en tu casa o cochera? (Sí / No)`;
+    }
+
+    if (recommendFlow.step === 'WAIT_HOME_CHARGE') {
+      let homeCharge = null;
+      if (/\b(si|tengo|puedo|casa|cochera|garage|garaje|enchufe|wallbox|obvio|claro)\b/.test(normQ) && !/\b(no|tampoco|imposible|edificio sin)\b/.test(normQ)) {
+        homeCharge = true;
+      } else if (/\b(no|imposible|calle|departamento|sin cochera|publico|afuera)\b/.test(normQ)) {
+        homeCharge = false;
+      }
+
+      if (homeCharge === null) {
+        return 'Respondeme **Sí** o **No**: ¿podés cargarlo en tu casa o cochera?';
+      }
+
+      const finalProfile = { ...recommendFlow, homeCharge };
+      recommendFlow = null;
+      return buildVehicleRecommendation(finalProfile);
+    }
+
+    recommendFlow = null;
+    return null;
+  };
+
   const handleGuidedSavingsStep = (rawQuery) => {
     const normQ = normalizeSearchText(rawQuery);
     if (/^(cancelar|salir|reset|reiniciar|nada)$/.test(normQ)) {
@@ -2903,6 +3377,10 @@ initNewsModal();
   };
 
   const buildAnswer = (rawQuery) => {
+    if (recommendFlow) {
+      return handleGuidedRecommendStep(rawQuery);
+    }
+
     if (savingsFlow) {
       return handleGuidedSavingsStep(rawQuery);
     }
@@ -2910,6 +3388,11 @@ initNewsModal();
     const normQ = normalizeSearchText(rawQuery);
     const convReply = buildConversationalReply(normQ);
     if (convReply) return convReply;
+
+    if (isRecommendTrigger(normQ)) {
+      recommendFlow = { step: 'WAIT_USAGE' };
+      return 'Para recomendarte el auto ideal necesito hacerte 3 preguntas rápidas: primero, ¿para qué lo querés principalmente: uso en ciudad, ruta/viajes largos o mixto?';
+    }
 
     // Búsqueda de cargadores / accesorios en Mercado Libre Argentina
     const mlReply = buildMercadoLibreReply(rawQuery, normQ);
@@ -3118,7 +3601,7 @@ initNewsModal();
     appendMsg(q, 'user');
 
     const normQ = normalizeSearchText(q);
-    if (!savingsFlow && isNearestPointQuery(normQ)) {
+    if (!savingsFlow && !recommendFlow && isNearestPointQuery(normQ)) {
       const thinkingEl = document.createElement('div');
       thinkingEl.className = 'evea-msg evea-msg-bot evea-msg-thinking';
       thinkingEl.textContent = 'Calculando punto de carga más cercano y margen de llegada...';

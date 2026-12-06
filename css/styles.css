@@ -1,16 +1,18 @@
 :root {
-  --bg: #0b1120;
-  --surface: #111827;
-  --surface-2: #1e293b;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --border: rgba(148, 163, 184, 0.22);
-  --accent: #22c55e;
-  --accent-2: #38bdf8;
-  --bev-bg: rgba(56, 189, 248, 0.16);
-  --bev-fg: #7dd3fc;
-  --phev-bg: rgba(250, 204, 21, 0.16);
-  --phev-fg: #fde047;
+  --primary: #69D36B;
+  --background: #F4F6F4;
+  --bg: #111719;
+  --surface: #182023;
+  --surface-2: #202a2e;
+  --text: #F4F6F4;
+  --muted: #a8b4b8;
+  --border: rgba(244, 246, 244, 0.16);
+  --accent: #69D36B;
+  --accent-2: #69D36B;
+  --bev-bg: rgba(105, 211, 107, 0.16);
+  --bev-fg: #69D36B;
+  --phev-bg: rgba(244, 246, 244, 0.12);
+  --phev-fg: #F4F6F4;
     /* Spacing scale base 8px */
   --space-unit: 8px;
   --space-1: 8px;
@@ -36,18 +38,20 @@
 }
 
 [data-theme="light"] {
-  --bg: #f1f5f9;
-  --surface: #ffffff;
-  --surface-2: #f8fafc;
-  --text: #0f172a;
-  --muted: #475569;
-  --border: rgba(15, 23, 42, 0.15);
-  --accent: #16a34a;
-  --accent-2: #0284c7;
-  --bev-bg: rgba(2, 132, 199, 0.12);
-  --bev-fg: #0369a1;
-  --phev-bg: rgba(202, 138, 4, 0.14);
-  --phev-fg: #854d0e;
+  --primary: #69D36B;
+  --background: #F4F6F4;
+  --bg: #F4F6F4;
+  --surface: #F4F6F4;
+  --surface-2: #e8ece8;
+  --text: #111719;
+  --muted: #424e52;
+  --border: rgba(17, 23, 25, 0.16);
+  --accent: #69D36B;
+  --accent-2: #111719;
+  --bev-bg: rgba(105, 211, 107, 0.24);
+  --bev-fg: #111719;
+  --phev-bg: rgba(17, 23, 25, 0.08);
+  --phev-fg: #111719;
   --shadow: var(--box-shadow-ref);
 
   --bs-primary: #0d6efd;
@@ -371,43 +375,76 @@ h1 {
 }
 
 .promo-viewport {
+  position: relative;
   overflow: hidden;
   width: 100%;
+  height: clamp(210px, 32vw, 295px);
+  border-radius: 14px;
+  background: #06090b;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .promo-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
   display: flex;
-  gap: 14px;
-  width: max-content;
-  animation: marqueeScroll 36s linear infinite;
-}
-
-.promo-card.paused .promo-track,
-.promo-viewport:hover .promo-track {
-  animation-play-state: paused;
-}
-
-@keyframes marqueeScroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  align-items: center;
+  justify-content: center;
 }
 
 .flyer-slide {
-  width: 310px;
-  flex: 0 0 auto;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(560px, 92%);
+  height: calc(100% - 18px);
+  border-radius: 12px;
   overflow: hidden;
+  background: #111719;
+  border: 1px solid rgba(105, 211, 107, 0.28);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+  opacity: 0;
+  visibility: hidden;
+  z-index: 1;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.flyer-slide.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.flyer-slide .flyer-link,
+.flyer-slide a {
   display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .flyer-slide img {
   display: block;
   width: 100%;
-  height: 155px;
+  height: 100%;
   object-fit: cover;
-  background: #0f172a;
+  object-position: center;
+  background: #111719;
+}
+
+@media (max-width: 640px) {
+  .promo-viewport {
+    height: 196px;
+  }
+  .flyer-slide {
+    width: 94%;
+    height: calc(100% - 14px);
+  }
 }
 
 .social-links {
@@ -1462,7 +1499,7 @@ th {
   border-color: #fbbf24;
 }
 
-/* Noticias EVEA button & modal acordeón (v8.0.1.23) */
+/* Noticias EVEA button & modal acordeón (v8.0.1.33) */
 button.evea-quick-item {
   width: 100%;
   text-align: left;
@@ -1644,7 +1681,7 @@ button.evea-quick-item {
 }
 
 
-/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.23) */
+/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.33) */
 .evea-charger-feed {
   display: inline-flex;
   align-items: center;
@@ -1719,7 +1756,7 @@ button.evea-quick-item {
 }
 
 
-/* Botón flotante para volver al top (v8.0.1.23) */
+/* Botón flotante para volver al top (v8.0.1.33) */
 .scroll-top-btn {
   position: fixed;
   right: 20px;
@@ -1773,7 +1810,7 @@ button.evea-quick-item {
 }
 
 
-/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.23) */
+/* Efecto Marquee en cabecera de Espacio EVEA (v8.0.1.33) */
 .promo-header {
   gap: 12px;
 }
@@ -1886,7 +1923,7 @@ button.evea-quick-item {
   margin-top: 4px;
 }
 
-/* Mini Asistente EVEA flotante (v8.0.1.23) */
+/* Mini Asistente EVEA flotante (v8.0.1.33) */
 .evea-assistant-fab {
   position: fixed;
   right: 20px;
@@ -2092,7 +2129,7 @@ button.evea-quick-item {
 }
 
 /* ======================================================================
-   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.0.1.23)
+   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.0.1.33)
    ====================================================================== */
 .p-8  { padding: var(--space-1); }
 .p-16 { padding: var(--space-2); }
@@ -2136,7 +2173,7 @@ button.evea-quick-item {
   opacity: 0.92;
 }
 
-/* Modal de resultado de ahorro vs naftero (v8.0.1.23) */
+/* Modal de resultado de ahorro vs naftero (v8.0.1.33) */
 .savings-modal-card {
   width: min(560px, 100%);
 }
@@ -2168,4 +2205,384 @@ button.evea-quick-item {
   .savings-grid {
     grid-template-columns: 1fr;
   }
+}
+
+[data-theme="dark"] {
+  --primary: #69D36B;
+  --background: #111719;
+  --bg: #111719;
+  --surface: #182023;
+  --surface-2: #202a2e;
+  --text: #F4F6F4;
+  --muted: #a8b4b8;
+  --border: rgba(244, 246, 244, 0.16);
+  --accent: #69D36B;
+  --accent-2: #69D36B;
+}
+
+.eco-stations-grid[hidden] {
+  display: none !important;
+}
+
+/* ======================================================================
+   EVEA v8.0.1.33 — Identidad editorial, 4 pilares, Noticias y Fichas visuales
+   ====================================================================== */
+html {
+  scroll-behavior: smooth;
+}
+
+.btn-primary {
+  background: var(--primary, #69D36B);
+  color: #111719;
+  border: 1px solid var(--primary, #69D36B);
+  font-weight: 800;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.evea-pillar-nav {
+  position: sticky;
+  top: 10px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: var(--space-3);
+  border-radius: 16px;
+  background: rgba(16, 24, 32, 0.92);
+  border: 1px solid rgba(163, 230, 53, 0.28);
+  backdrop-filter: blur(10px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.evea-pillar-nav::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-theme="light"] .evea-pillar-nav {
+  background: rgba(241, 245, 249, 0.94);
+  border-color: rgba(16, 24, 32, 0.16);
+}
+
+.evea-pillar-link {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.evea-pillar-link:hover {
+  border-color: rgba(163, 230, 53, 0.5);
+  color: var(--primary, #69D36B);
+}
+
+html[data-theme="light"] .evea-pillar-link:hover {
+  color: #111719;
+  background: rgba(163, 230, 53, 0.28);
+}
+
+.evea-pillar-link.active {
+  background: var(--primary, #69D36B);
+  color: #111719;
+}
+
+/* Portada editorial */
+.evea-hero-editorial {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: clamp(18px, 3vw, 28px);
+  margin-bottom: var(--space-3);
+  border-radius: 20px;
+  background: linear-gradient(135deg, #111719 0%, #16212c 62%, #1d2b38 100%);
+  border: 1px solid rgba(163, 230, 53, 0.32);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+  color: #F4F6F4;
+}
+
+html[data-theme="light"] .evea-hero-editorial {
+  background: linear-gradient(135deg, #111719 0%, #182532 100%);
+  color: #F4F6F4;
+}
+
+.evea-hero-kicker,
+.evea-section-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(163, 230, 53, 0.16);
+  color: #69D36B;
+  border: 1px solid rgba(163, 230, 53, 0.36);
+  margin-bottom: 10px;
+}
+
+.evea-hero-copy h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.35rem, 2.7vw, 2.05rem);
+  line-height: 1.18;
+  color: #F4F6F4;
+}
+
+.evea-hero-lead {
+  margin: 0 0 16px;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.evea-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.evea-hero-editorial .btn-outline-info,
+.evea-hero-editorial .btn-outline-secondary {
+  color: #F4F6F4;
+  border-color: rgba(241, 245, 249, 0.28);
+}
+
+.evea-hero-editorial .btn-outline-info:hover,
+.evea-hero-editorial .btn-outline-secondary:hover {
+  border-color: #69D36B;
+  color: #69D36B;
+}
+
+.evea-hero-metrics {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.evea-hero-stat {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(241, 245, 249, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.evea-hero-stat-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #69D36B;
+  font-weight: 700;
+}
+
+.evea-hero-stat strong {
+  font-size: 0.98rem;
+  color: #F4F6F4;
+}
+
+.evea-hero-stat small {
+  font-size: 0.78rem;
+  color: #9fb0c0;
+}
+
+/* Noticias destacadas en portada */
+.evea-news-featured {
+  margin-bottom: var(--space-3);
+  border-color: rgba(163, 230, 53, 0.26);
+}
+
+.evea-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.evea-section-head h2 {
+  margin: 0 0 4px;
+}
+
+.evea-featured-news-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.evea-news-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.evea-news-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary, #69D36B);
+}
+
+.evea-news-card-media {
+  width: 100%;
+  height: 132px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #111719;
+  border: 1px solid var(--border);
+}
+
+.evea-news-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.evea-news-card-title {
+  margin: 6px 0;
+  font-size: 0.95rem;
+  line-height: 1.32;
+  font-weight: 800;
+}
+
+.evea-news-card-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.evea-news-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+/* Catálogo con fichas visuales siempre prioritarias */
+.catalog-cards.catalog-cards-visual {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.catalog-cards.catalog-cards-visual[hidden],
+.table-wrap[hidden] {
+  display: none !important;
+}
+
+.catalog-cards.catalog-cards-visual .info-card-item {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.catalog-cards.catalog-cards-visual .info-card-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary, #69D36B);
+}
+
+.catalog-cards.catalog-cards-visual .info-card-media {
+  width: 100%;
+  height: 148px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.catalog-cards.catalog-cards-visual .info-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Comunidad EVEA */
+.comunidad-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid rgba(163, 230, 53, 0.28);
+}
+
+.comunidad-banner h2 {
+  margin: 0 0 4px;
+  font-size: 1.18rem;
+}
+
+.comunidad-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 860px) {
+  .evea-hero-editorial {
+    grid-template-columns: 1fr;
+  }
+  .evea-featured-news-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .evea-pillar-nav {
+    top: 6px;
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .evea-pillar-link {
+    padding: 7px 13px;
+    font-size: 0.82rem;
+  }
+  .evea-hero-actions .btn {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
+
+.topbar-version-pill {
+  background: rgba(105, 211, 107, 0.16);
+  color: #69D36B;
+  border-color: rgba(105, 211, 107, 0.45);
+  white-space: nowrap;
+}
+
+html[data-theme="light"] .topbar-version-pill {
+  background: rgba(105, 211, 107, 0.24);
+  color: #111719;
+  border-color: rgba(17, 23, 25, 0.2);
 }
