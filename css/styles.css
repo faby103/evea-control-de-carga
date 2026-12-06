@@ -444,7 +444,7 @@ h1 {
   background: #111719;
 }
 
-/* Capa del GIF empujador transparente (v8.0.1.59): más a la izquierda en PC y móvil */
+/* Capa del GIF empujador transparente (v8.0.1.60): más a la izquierda en PC y móvil */
 .evea-pusher-layer {
   position: absolute;
   top: 6px;
@@ -1614,7 +1614,7 @@ th {
   border-color: #fbbf24;
 }
 
-/* Noticias EVEA button & modal acordeón (v8.0.1.59) */
+/* Noticias EVEA button & modal acordeón (v8.0.1.60) */
 button.evea-quick-item {
   width: 100%;
   text-align: left;
@@ -1796,7 +1796,7 @@ button.evea-quick-item {
 }
 
 
-/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.59) */
+/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.60) */
 .evea-charger-feed {
   display: inline-flex;
   align-items: center;
@@ -1871,7 +1871,7 @@ button.evea-quick-item {
 }
 
 
-/* Botón flotante para volver al top (v8.0.1.59) */
+/* Botón flotante para volver al top (v8.0.1.60) */
 .scroll-top-btn {
   position: fixed;
   right: 20px;
@@ -1925,7 +1925,7 @@ button.evea-quick-item {
 }
 
 
-/* Cabecera de Publicidad y Patrocinadores sobre el carrusel (v8.0.1.59) */
+/* Cabecera de Publicidad y Patrocinadores sobre el carrusel (v8.0.1.60) */
 .promo-sponsor-banner {
   display: flex;
   align-items: center;
@@ -2085,7 +2085,7 @@ button.evea-quick-item {
   margin-top: 4px;
 }
 
-/* Mini Asistente EVEA flotante (v8.0.1.59) */
+/* Mini Asistente EVEA flotante (v8.0.1.60) */
 .evea-assistant-fab {
   position: fixed;
   right: 20px;
@@ -2291,7 +2291,7 @@ button.evea-quick-item {
 }
 
 /* ======================================================================
-   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.0.1.59)
+   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.0.1.60)
    ====================================================================== */
 .p-8  { padding: var(--space-1); }
 .p-16 { padding: var(--space-2); }
@@ -2335,7 +2335,7 @@ button.evea-quick-item {
   opacity: 0.92;
 }
 
-/* Modal de resultado de ahorro vs naftero (v8.0.1.59) */
+/* Modal de resultado de ahorro vs naftero (v8.0.1.60) */
 .savings-modal-card {
   width: min(560px, 100%);
 }
@@ -2387,7 +2387,7 @@ button.evea-quick-item {
 }
 
 /* ======================================================================
-   EVEA v8.0.1.59 — Identidad editorial, 4 pilares, Noticias y Fichas visuales
+   EVEA v8.0.1.60 — Identidad editorial, 4 pilares, Noticias y Fichas visuales
    ====================================================================== */
 html {
   scroll-behavior: smooth;

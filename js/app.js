@@ -284,7 +284,7 @@ function probeExisting00xxImages() {
   }
 }
 
-// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.59):
+// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.60):
 // 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
 // 2) Al quedar colocada la imagen, el GIF desaparece suavemente
 // 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
@@ -2856,32 +2856,6 @@ async function loadEveaNews() {
 }
 
 function initNewsModal() {
-  const modalBodyForIg = document.getElementById('newsModalBody');
-  if (modalBodyForIg && !modalBodyForIg.dataset.igMobileBound) {
-    modalBodyForIg.dataset.igMobileBound = '1';
-    let igTouchStartY = 0;
-    let igTouchMoved = false;
-    modalBodyForIg.addEventListener('touchstart', (ev) => {
-      igTouchMoved = false;
-      igTouchStartY = ev.touches && ev.touches[0] ? ev.touches[0].clientY : 0;
-    }, { passive: true });
-    modalBodyForIg.addEventListener('touchmove', (ev) => {
-      const curY = ev.touches && ev.touches[0] ? ev.touches[0].clientY : igTouchStartY;
-      if (Math.abs(curY - igTouchStartY) > 10) igTouchMoved = true;
-    }, { passive: true });
-    modalBodyForIg.addEventListener('touchend', (ev) => {
-      if (igTouchMoved || window.innerWidth > 768) return;
-      const mediaBox = ev.target && ev.target.closest ? ev.target.closest('.news-ig-media') : null;
-      const igUrl = mediaBox?.getAttribute('data-ig-url');
-      if (igUrl) {
-        setTimeout(() => {
-          if (document.hasFocus()) {
-            window.open(igUrl, '_blank', 'noopener,noreferrer');
-          }
-        }, 450);
-      }
-    }, { passive: true });
-  }
 
   const openBtn = document.getElementById('newsModalBtn');
   const modal = document.getElementById('newsModal');
@@ -3038,7 +3012,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.59)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.60)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -3076,7 +3050,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.59)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.60)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
