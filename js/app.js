@@ -284,37 +284,220 @@ function probeExisting00xxImages() {
   }
 }
 
-function applyElectricSlideState(slides, activeIdx, exitingIdx = -1) {
-  if (flyerElectricSettleTimer) {
-    clearTimeout(flyerElectricSettleTimer);
-    flyerElectricSettleTimer = null;
+// Transición premium con barrido luminoso + partículas orgánicas de convergencia (EVEA v8.0.1.39)
+const FLYER_PARTICLE_CONFIG = {
+  repeatDelayMs: 4400,
+  durationMs: 1650,
+  particleCount: 160,
+  minRadius: 1.2,
+  maxRadius: 3.4
+};
+
+let flyerParticleRafId = null;
+let flyerParticleState = null;
+
+function ensureFlyerParticleCanvas() {
+  const viewport = elPromoTrack?.closest('.promo-viewport');
+  if (!viewport) return null;
+  let canvas = viewport.querySelector('.evea-particle-canvas');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.className = 'evea-particle-canvas';
+    viewport.appendChild(canvas);
   }
+  return canvas;
+}
+
+function stopFlyerParticleBurst() {
+  if (flyerParticleRafId) {
+    cancelAnimationFrame(flyerParticleRafId);
+    flyerParticleRafId = null;
+  }
+  flyerParticleState = null;
+  const viewport = elPromoTrack?.closest('.promo-viewport');
+  const canvas = viewport?.querySelector('.evea-particle-canvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+function launchParticleImageTransition(slides, prevIdx, nextIdx) {
+  stopFlyerParticleBurst();
+  const prevSlide = slides[prevIdx];
+  const nextSlide = slides[nextIdx];
+  const nextImg = nextSlide?.querySelector('img');
+  const canvas = ensureFlyerParticleCanvas();
 
   slides.forEach((slide, idx) => {
     slide.classList.remove('is-active', 'is-entering', 'is-exiting');
-    if (idx === activeIdx) {
-      if (exitingIdx >= 0 && exitingIdx !== activeIdx) {
-        void slide.offsetWidth;
-        slide.classList.add('is-entering');
-      } else {
-        slide.classList.add('is-active');
-      }
-    } else if (idx === exitingIdx) {
-      void slide.offsetWidth;
-      slide.classList.add('is-exiting');
+    if (idx === prevIdx) {
+      slide.style.opacity = '1';
+      slide.style.visibility = 'visible';
+      slide.style.zIndex = '1';
+      slide.style.transform = 'translate3d(0, 0, 0) scale(1.014)';
+    } else if (idx === nextIdx) {
+      slide.style.opacity = '0';
+      slide.style.visibility = 'visible';
+      slide.style.zIndex = '2';
+      slide.style.transform = 'translate3d(0, 0, 0) scale(1.025)';
+    } else {
+      slide.style.opacity = '0';
+      slide.style.visibility = 'hidden';
+      slide.style.zIndex = '1';
     }
   });
 
-  if (exitingIdx >= 0 && exitingIdx !== activeIdx) {
-    flyerElectricSettleTimer = setTimeout(() => {
-      slides.forEach((slide, idx) => {
-        slide.classList.remove('is-entering', 'is-exiting');
-        if (idx === activeIdx) {
-          slide.classList.add('is-active');
-        }
-      });
-    }, 920);
+  if (!canvas || !nextImg || !nextImg.complete || !nextImg.naturalWidth) {
+    if (nextSlide) {
+      nextSlide.style.opacity = '1';
+      nextSlide.style.transform = 'translate3d(0, 0, 0) scale(1.014)';
+      nextSlide.classList.add('is-active');
+    }
+    if (prevSlide) prevSlide.style.opacity = '0';
+    return;
   }
+
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(rect.width));
+  const h = Math.max(1, Math.round(rect.height));
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    if (nextSlide) {
+      nextSlide.style.opacity = '1';
+      nextSlide.classList.add('is-active');
+    }
+    return;
+  }
+
+  const slideRect = nextSlide.getBoundingClientRect();
+  const sx = Math.max(0, slideRect.left - rect.left);
+  const sy = Math.max(0, slideRect.top - rect.top);
+  const sw = Math.max(10, slideRect.width);
+  const sh = Math.max(10, slideRect.height);
+
+  const particles = [];
+  for (let i = 0; i < FLYER_PARTICLE_CONFIG.particleCount; i++) {
+    const nx = Math.random();
+    const ny = Math.random();
+    const tx = sx + nx * sw;
+    const ty = sy + ny * sh;
+    const driftAngle = Math.random() * Math.PI * 2;
+    const driftDist = 18 + Math.random() * 58;
+    particles.push({
+      tx,
+      ty,
+      startX: tx + Math.cos(driftAngle) * driftDist,
+      startY: ty + Math.sin(driftAngle) * driftDist,
+      radius: FLYER_PARTICLE_CONFIG.minRadius + Math.random() * (FLYER_PARTICLE_CONFIG.maxRadius - FLYER_PARTICLE_CONFIG.minRadius),
+      delayRatio: Math.random() * 0.34,
+      hueGreen: i % 3 !== 0
+    });
+  }
+
+  flyerParticleState = {
+    startedAt: performance.now(),
+    pausedAt: null,
+    totalPausedMs: 0,
+    duration: FLYER_PARTICLE_CONFIG.durationMs,
+    particles,
+    ctx,
+    dpr,
+    w,
+    h,
+    sx,
+    sy,
+    sw,
+    sh,
+    prevSlide,
+    nextSlide
+  };
+
+  function step(now) {
+    if (!flyerParticleState) return;
+    const st = flyerParticleState;
+    const isPaused = Boolean(elPromoCard?.classList.contains('paused'));
+    if (isPaused) {
+      if (st.pausedAt == null) st.pausedAt = now;
+      flyerParticleRafId = requestAnimationFrame(step);
+      return;
+    } else if (st.pausedAt != null) {
+      st.totalPausedMs += now - st.pausedAt;
+      st.pausedAt = null;
+    }
+
+    const elapsed = now - st.startedAt - st.totalPausedMs;
+    const t = Math.min(1, Math.max(0, elapsed / st.duration));
+    const smooth = t * t * (3 - 2 * t);
+
+    // Transición escalonada suave: la nueva toma entra con leve acercamiento y fundido limpio
+    if (st.nextSlide) {
+      const enterProgress = Math.min(1, Math.max(0, (t - 0.1) / 0.78));
+      const enterEase = 1 - Math.pow(1 - enterProgress, 2.6);
+      st.nextSlide.style.opacity = String(enterEase);
+      const scaleVal = 1.028 - 0.014 * enterEase;
+      st.nextSlide.style.transform = `translate3d(0, 0, 0) scale(${scaleVal.toFixed(4)})`;
+    }
+    if (st.prevSlide) {
+      const fadeOut = Math.max(0, 1 - smooth * 1.15);
+      st.prevSlide.style.opacity = String(fadeOut);
+    }
+
+    st.ctx.save();
+    st.ctx.scale(st.dpr, st.dpr);
+    st.ctx.clearRect(0, 0, st.w, st.h);
+
+    // Haz de luz eléctrico sutil barriendo de izquierda a derecha durante la transición
+    if (t > 0.05 && t < 0.92) {
+      const sweepPos = st.sx + ((t - 0.05) / 0.87) * st.sw;
+      const beamGrad = st.ctx.createLinearGradient(sweepPos - 48, st.sy, sweepPos + 48, st.sy);
+      beamGrad.addColorStop(0, 'rgba(105, 211, 107, 0)');
+      beamGrad.addColorStop(0.5, 'rgba(105, 211, 107, 0.16)');
+      beamGrad.addColorStop(1, 'rgba(105, 211, 107, 0)');
+      st.ctx.fillStyle = beamGrad;
+      st.ctx.fillRect(st.sx, st.sy, st.sw, st.sh);
+    }
+
+    // Partículas luminosas que convergen y se disuelven con suavidad
+    for (let i = 0; i < st.particles.length; i++) {
+      const p = st.particles[i];
+      const localT = Math.min(1, Math.max(0, (t - p.delayRatio) / (1 - p.delayRatio)));
+      if (localT <= 0 || localT >= 1) continue;
+      const ease = 1 - Math.pow(1 - localT, 3);
+      const x = p.startX + (p.tx - p.startX) * ease;
+      const y = p.startY + (p.ty - p.startY) * ease;
+      const pulseAlpha = Math.sin(localT * Math.PI) * 0.72;
+
+      st.ctx.globalAlpha = pulseAlpha;
+      st.ctx.fillStyle = p.hueGreen ? '#69D36B' : '#bae6fd';
+      st.ctx.beginPath();
+      st.ctx.arc(x, y, p.radius * (1.15 - 0.35 * localT), 0, Math.PI * 2);
+      st.ctx.fill();
+    }
+
+    st.ctx.restore();
+
+    if (t < 1) {
+      flyerParticleRafId = requestAnimationFrame(step);
+    } else {
+      if (st.prevSlide) {
+        st.prevSlide.style.opacity = '0';
+        st.prevSlide.style.visibility = 'hidden';
+        st.prevSlide.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      }
+      if (st.nextSlide) {
+        st.nextSlide.style.opacity = '1';
+        st.nextSlide.style.transform = 'translate3d(0, 0, 0) scale(1.014)';
+        st.nextSlide.classList.add('is-active');
+      }
+      stopFlyerParticleBurst();
+    }
+  }
+
+  flyerParticleRafId = requestAnimationFrame(step);
 }
 
 function startFlyerElectricLoop() {
@@ -329,12 +512,13 @@ function startFlyerElectricLoop() {
     if (elPromoCard?.classList.contains('paused')) return;
     const prevIdx = flyerActiveIdx;
     flyerActiveIdx = (flyerActiveIdx + 1) % slides.length;
-    applyElectricSlideState(slides, flyerActiveIdx, prevIdx);
-  }, 3400);
+    launchParticleImageTransition(slides, prevIdx, flyerActiveIdx);
+  }, FLYER_PARTICLE_CONFIG.repeatDelayMs);
 }
 
 function renderFlyers() {
   probeExisting00xxImages();
+  stopFlyerParticleBurst();
   const list = getActiveFlyerList();
   if (!elPromoTrack || !list.length) return;
   flyerActiveIdx = 0;
@@ -347,10 +531,16 @@ function renderFlyers() {
   }).join('');
 
   const slides = Array.from(elPromoTrack.querySelectorAll('.flyer-slide'));
-  applyElectricSlideState(slides, 0, -1);
+  if (slides[0]) {
+    slides[0].classList.add('is-active');
+    slides[0].style.opacity = '1';
+    slides[0].style.visibility = 'visible';
+    slides[0].style.zIndex = '2';
+    slides[0].style.transform = 'translate3d(0, 0, 0) scale(1.014)';
+  }
+  ensureFlyerParticleCanvas();
   startFlyerElectricLoop();
 }
-
 function parseNum(val) {
   if (val === null || val === undefined || val === '') return NaN;
   if (typeof val === 'number') return val;
@@ -2811,7 +3001,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.34)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.39)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -2849,7 +3039,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.34)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.39)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
