@@ -290,7 +290,7 @@ function probeExisting00xxImages() {
   }
 }
 
-// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.61):
+// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.62):
 // 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
 // 2) Al quedar colocada la imagen, el GIF desaparece suavemente
 // 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
@@ -3029,7 +3029,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.61)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.62)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -3067,7 +3067,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.61)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.62)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
