@@ -446,7 +446,7 @@ h1 {
   background: #0b1013;
 }
 
-/* Capa del GIF empujador transparente (v8.0.1.67): más a la izquierda en PC y móvil */
+/* Capa del GIF empujador transparente (v8.0.1.66): más a la izquierda en PC y móvil */
 .evea-pusher-layer {
   position: absolute;
   top: 6px;
@@ -1618,7 +1618,7 @@ th {
   border-color: #fbbf24;
 }
 
-/* Noticias EVEA button & modal acordeón (v8.0.1.67) */
+/* Noticias EVEA button & modal acordeón (v8.0.1.66) */
 button.evea-quick-item {
   width: 100%;
   text-align: left;
@@ -1800,7 +1800,7 @@ button.evea-quick-item {
 }
 
 
-/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.67) */
+/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.66) */
 .evea-charger-feed {
   display: inline-flex;
   align-items: center;
@@ -1875,7 +1875,7 @@ button.evea-quick-item {
 }
 
 
-/* Botón flotante para volver al top (v8.0.1.67) */
+/* Botón flotante para volver al top (v8.0.1.66) */
 .scroll-top-btn {
   position: fixed;
   right: 20px;
@@ -1929,7 +1929,7 @@ button.evea-quick-item {
 }
 
 
-/* Cabecera de Publicidad y Patrocinadores sobre el carrusel (v8.0.1.67) */
+/* Cabecera de Publicidad y Patrocinadores sobre el carrusel (v8.0.1.66) */
 .promo-sponsor-banner {
   display: flex;
   align-items: center;
@@ -2089,7 +2089,7 @@ button.evea-quick-item {
   margin-top: 4px;
 }
 
-/* Mini Asistente EVEA flotante (v8.0.1.67) */
+/* Mini Asistente EVEA flotante (v8.0.1.66) */
 .evea-assistant-fab {
   position: fixed;
   right: 20px;
@@ -2295,7 +2295,7 @@ button.evea-quick-item {
 }
 
 /* ======================================================================
-   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.0.1.67)
+   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.0.1.66)
    ====================================================================== */
 .p-8  { padding: var(--space-1); }
 .p-16 { padding: var(--space-2); }
@@ -2339,7 +2339,7 @@ button.evea-quick-item {
   opacity: 0.92;
 }
 
-/* Modal de resultado de ahorro vs naftero (v8.0.1.67) */
+/* Modal de resultado de ahorro vs naftero (v8.0.1.66) */
 .savings-modal-card {
   width: min(560px, 100%);
 }
@@ -2391,7 +2391,7 @@ button.evea-quick-item {
 }
 
 /* ======================================================================
-   EVEA v8.0.1.67 — Identidad editorial, 4 pilares, Noticias y Fichas visuales
+   EVEA v8.0.1.66 — Identidad editorial, 4 pilares, Noticias y Fichas visuales
    ====================================================================== */
 html {
   scroll-behavior: smooth;
@@ -2754,7 +2754,7 @@ html[data-theme="light"] .topbar-version-pill {
 }
 
 
-/* Rediseño homogéneo de cards del catálogo (PC y móvil) v8.0.1.67 */
+/* Rediseño homogéneo de cards del catálogo (PC y móvil) v8.0.1.66 */
 .catalog-cards.catalog-cards-visual {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -2949,7 +2949,7 @@ html[data-theme="light"] .topbar-version-pill {
 }
 
 
-/* Estabilidad visual y prevención de saltos de diseño CLS (v8.0.1.67) */
+/* Estabilidad visual y prevención de saltos de diseño CLS (v8.0.1.66) */
 .promo-tag-marquee {
   min-height: 2.35rem;
 }
@@ -2961,294 +2961,4 @@ html[data-theme="light"] .topbar-version-pill {
 
 #vehicleCardImg {
   aspect-ratio: 16 / 9;
-}
-
-
-/* ======================================================================
-   MEJORAS v8.0.1.67: BALANCE DE POTENCIA, DESVÍO VIAL ECO Y COMPARADOR
-   ====================================================================== */
-.power-balance-box {
-  margin-top: 14px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: rgba(15, 23, 42, 0.42);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-html[data-theme="light"] .power-balance-box {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.12);
-}
-
-.power-balance-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.power-balance-title {
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-
-.power-bottleneck-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  background: rgba(245, 158, 11, 0.16);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.35);
-}
-
-html[data-theme="light"] .power-bottleneck-badge {
-  background: #fef3c7;
-  color: #92400e;
-  border-color: #fcd34d;
-}
-
-.power-balance-summary {
-  font-size: 0.82rem;
-  color: var(--muted);
-}
-
-.power-balance-bars {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-@media (max-width: 720px) {
-  .power-balance-bars {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.power-stage-item {
-  padding: 10px 12px;
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(148, 163, 184, 0.15);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-html[data-theme="light"] .power-stage-item {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.1);
-}
-
-.power-stage-item.is-bottleneck {
-  border-color: rgba(245, 158, 11, 0.7);
-  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
-}
-
-.power-stage-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 0.8rem;
-}
-
-.power-stage-top strong {
-  font-variant-numeric: tabular-nums;
-}
-
-.power-meter-track {
-  height: 7px;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.18);
-  overflow: hidden;
-}
-
-.power-meter-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: #10b981;
-  transition: width 0.2s ease;
-}
-
-.power-stage-item.is-bottleneck .power-meter-fill {
-  background: #f59e0b;
-}
-
-.power-stage-sub {
-  font-size: 0.72rem;
-  color: var(--muted);
-}
-
-.eco-road-strip {
-  margin-top: 10px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.22);
-  font-size: 0.8rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.catalog-comparator-box {
-  margin: 14px 0 18px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: rgba(15, 23, 42, 0.42);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-}
-
-html[data-theme="light"] .catalog-comparator-box {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.12);
-}
-
-.catalog-comparator-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-}
-
-.catalog-comparator-head h3 {
-  margin: 0 0 3px;
-  font-size: 1rem;
-}
-
-.catalog-comparator-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-@media (max-width: 860px) {
-  .catalog-comparator-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.comparator-slot {
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-html[data-theme="light"] .comparator-slot {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.12);
-}
-
-.comparator-slot.is-empty {
-  border-style: dashed;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  min-height: 150px;
-  color: var(--muted);
-  font-size: 0.84rem;
-}
-
-.comparator-slot-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.comparator-slot-title {
-  margin: 0;
-  font-size: 0.96rem;
-  font-weight: 700;
-}
-
-.comparator-remove-btn {
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  background: transparent;
-  color: inherit;
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-
-.comparator-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  font-size: 0.78rem;
-}
-
-.comparator-metrics > div {
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: rgba(148, 163, 184, 0.08);
-}
-
-.comparator-metrics span {
-  display: block;
-  color: var(--muted);
-  font-size: 0.7rem;
-}
-
-.comparator-metrics strong {
-  font-variant-numeric: tabular-nums;
-}
-
-.comparator-actions-row {
-  margin-top: auto;
-  display: flex;
-  gap: 8px;
-  padding-top: 4px;
-}
-
-.compare-toggle-btn {
-  margin-top: 8px;
-  width: 100%;
-  padding: 6px 10px;
-  border-radius: 9px;
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  background: rgba(16, 185, 129, 0.08);
-  color: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.compare-toggle-btn:hover,
-.compare-toggle-btn.is-compared {
-  background: rgba(16, 185, 129, 0.22);
-  border-color: #10b981;
-}
-
-.table-compare-btn {
-  padding: 4px 8px;
-  border-radius: 7px;
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  background: rgba(16, 185, 129, 0.08);
-  color: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.table-compare-btn.is-compared {
-  background: rgba(16, 185, 129, 0.24);
-  border-color: #10b981;
 }

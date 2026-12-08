@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EVEA Movilidad" />
-  <meta property="og:title" content="EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.67)" />
+  <meta property="og:title" content="EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.66)" />
   <meta property="og:description" content="Calculadora de carga domiciliaria, autonomía, costos y puntos de carga para autos eléctricos (BEV) e híbridos enchufables (PHEV) en Argentina." />
   <meta property="og:url" content="https://evea-movilidad.com.ar/" />
   <meta property="og:image" content="https://evea-movilidad.com.ar/images/asistentefull.jpg" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=()" />
-  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.67)</title>
+  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.66)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=8.0.1.67" />
+  <link rel="stylesheet" href="css/styles.css?v=8.0.1.66" />
   <style>
     /* Logo EVEA limpio en cabecera + iluminación LED en modo oscuro */
     .evea-logo-wrap {
@@ -191,7 +191,7 @@
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
           <span>Tema claro</span>
         </button>
-        <span class="version-pill topbar-version-pill" aria-label="Versión actual de EVEA">v 8.0.1.67</span>
+        <span class="version-pill topbar-version-pill" aria-label="Versión actual de EVEA">v 8.0.1.66</span>
       </div>
     </header>
 
@@ -425,15 +425,6 @@
             <span id="resRangeTotal" class="res-sub">Ref. 100 %</span>
           </div>
         </div>
-
-        <div id="powerBalanceBox" class="power-balance-box" aria-label="Balance y cuello de botella de potencia de carga">
-          <div class="power-balance-head">
-            <span class="power-balance-title">Balance de potencia (220 V vs. AC auto vs. Batería)</span>
-            <span id="powerBottleneckBadge" class="power-bottleneck-badge">Limitado por: —</span>
-          </div>
-          <div id="powerBalanceSummary" class="power-balance-summary">Potencia efectiva aplicada: 0,0 kW</div>
-          <div id="powerBalanceBars" class="power-balance-bars"></div>
-        </div>
       </section>
     </main>
 
@@ -515,15 +506,10 @@
               <small id="ecoKpiMargin">Colchón de 15 km</small>
             </div>
             <div class="eco-kpi">
-              <span>Factor desvío vial</span>
-              <strong id="ecoKpiRoadFactorVal">x1,20</strong>
-              <small id="ecoKpiRoadImpact">100 km recta → 120,0 km ruta</small>
+              <span>Puntos en radio</span>
+              <strong id="ecoKpiCount">0</strong>
+              <small id="ecoKpiFactor">Desvío vial x1,20</small>
             </div>
-          </div>
-          <div class="eco-road-strip" id="ecoRoadStrip">
-            <span>Puntos en radio: <strong id="ecoKpiCount">0</strong></span>
-            <span>•</span>
-            <span id="ecoKpiFactor">Desvío vial x1,20 (distancia recta × factor)</span>
           </div>
         </div>
       </div>
@@ -549,17 +535,6 @@
             <button type="button" class="filter-btn btn-outline-info" data-catalog-view="TABLE">Tabla técnica</button>
           </div>
         </div>
-      </div>
-
-      <div id="catalogComparatorBox" class="catalog-comparator-box" aria-label="Comparador rápido de hasta 3 modelos">
-        <div class="catalog-comparator-head">
-          <div>
-            <h3>Comparador rápido de modelos (hasta 3)</h3>
-            <p id="comparatorHint" class="muted-label">Seleccioná hasta 3 vehículos desde las fichas o la tabla para comparar batería, autonomía, eficiencia y carga (20–80 % a 32 A).</p>
-          </div>
-          <button id="clearComparatorBtn" class="btn btn-outline-secondary btn-small" type="button">Limpiar selección</button>
-        </div>
-        <div id="catalogComparatorContent" class="catalog-comparator-grid"></div>
       </div>
 
       <div id="catalogCards" class="catalog-cards catalog-cards-visual"></div>
@@ -674,6 +649,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/app.js?v=8.0.1.67"></script>
+  <script src="js/app.js?v=8.0.1.66"></script>
 </body>
 </html>

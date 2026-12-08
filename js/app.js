@@ -1,4 +1,4 @@
-// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.0.1.67)
+// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.0.1.66)
 (function initEveaBrowserSecurity() {
   try {
     if (typeof console !== 'undefined' && typeof console.log === 'function') {
@@ -334,7 +334,7 @@ function probeExisting00xxImages() {
   }
 }
 
-// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.67):
+// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.66):
 // 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
 // 2) Al quedar colocada la imagen, el GIF desaparece suavemente
 // 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
@@ -812,13 +812,6 @@ function calculate() {
   document.getElementById('resRangeTotal').textContent = baseAutonomy
     ? `Ref. 100 %: ${baseAutonomy} km (${v.type === 'PHEV' ? 'modo eléctrico' : 'BEV'})`
     : 'Sin dato de autonomía';
-
-  if (typeof renderPowerBalance === 'function') {
-    renderPowerBalance(chargerKw, v.maxAcKw, v.maxBattKw, effectiveKw, amps);
-  }
-  if (typeof renderComparator === 'function') {
-    renderComparator();
-  }
 }
 
 function updateFilterButtons() {
@@ -863,10 +856,7 @@ function renderCatalog() {
         <td><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></td>
         <td>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</td>
         <td><span class="pill-cycles">~${cycles.toLocaleString('es-AR')}</span></td>
-        <td style="color: var(--muted); font-size: 0.82rem;">
-          <div>${v.notes || ''}</div>
-          <button type="button" class="table-compare-btn ${comparedVehicleIds.includes(v.id) ? 'is-compared' : ''}" data-compare-id="${v.id}">${comparedVehicleIds.includes(v.id) ? '✓ Comparando' : '+ Comparar'}</button>
-        </td>
+        <td style="color: var(--muted); font-size: 0.82rem;">${v.notes || ''}</td>
       </tr>
     `;
   }).join('');
@@ -900,18 +890,14 @@ function renderCatalog() {
             <div><span>Ciclos de carga</span><strong>~${cycles.toLocaleString('es-AR')} ciclos</strong></div>
           </div>
           <div class="info-card-notes">${v.notes || 'Consultar ficha técnica local para más detalles.'}</div>
-          <button type="button" class="compare-toggle-btn ${comparedVehicleIds.includes(v.id) ? 'is-compared' : ''}" data-compare-id="${v.id}">${comparedVehicleIds.includes(v.id) ? '✓ En comparador (máx. 3)' : '+ Comparar modelo'}</button>
         </div>
       </article>
     `;
   }).join('');
-  if (typeof renderComparator === 'function') {
-    renderComparator();
-  }
 }
 
 
-// Sanitización defensiva de valores numéricos importados desde planilla (v8.0.1.67)
+// Sanitización defensiva de valores numéricos importados desde planilla (v8.0.1.66)
 function sanitizePowerKw(val, fallback = 6.6) {
   const n = Number(val);
   if (!Number.isFinite(n) || n <= 0 || n > 350) return fallback;
@@ -1555,24 +1541,12 @@ function selectVehicleFromCatalog(vehicleId) {
 }
 
 elCatalogCards.addEventListener('click', (e) => {
-  const cmpBtn = e.target.closest('[data-compare-id]');
-  if (cmpBtn) {
-    e.stopPropagation();
-    toggleCompareVehicle(cmpBtn.getAttribute('data-compare-id'));
-    return;
-  }
   const card = e.target.closest('[data-vehicle-id]');
   if (!card) return;
   selectVehicleFromCatalog(card.getAttribute('data-vehicle-id'));
 });
 
 elCatalogBody.addEventListener('click', (e) => {
-  const cmpBtn = e.target.closest('[data-compare-id]');
-  if (cmpBtn) {
-    e.stopPropagation();
-    toggleCompareVehicle(cmpBtn.getAttribute('data-compare-id'));
-    return;
-  }
   const row = e.target.closest('[data-vehicle-id]');
   if (!row) return;
   selectVehicleFromCatalog(row.getAttribute('data-vehicle-id'));
@@ -1731,11 +1705,7 @@ function getEcoState() {
   if (elMargin) elMargin.textContent = `Colchón de ${fmtNum(reserveKm, 0)} km`;
   if (elFactor) elFactor.textContent = `Desvío vial x${fmtNum(roadFactor, 2)}`;
 
-  const ecoStateObj = { selectedVehicle, baseKm, consumption100, boostPct, reserveKm, roadFactor, radiusKm, ecoFactor, ecoKm, safeKm, ecoConsumption100, availableKwh, safeKwh };
-  if (typeof updateEcoRoadFactorDisplay === 'function') {
-    updateEcoRoadFactorDisplay(ecoStateObj);
-  }
-  return ecoStateObj;
+  return { selectedVehicle, baseKm, consumption100, boostPct, reserveKm, roadFactor, radiusKm, ecoFactor, ecoKm, safeKm, ecoConsumption100, availableKwh, safeKwh };
 }
 
 async function syncPuntosFromSheets() {
@@ -3116,7 +3086,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.67)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.66)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -3154,7 +3124,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.67)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.66)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
@@ -3852,193 +3822,3 @@ renderFeaturedNewsOnHome();
     }
   });
 })();
-
-
-// ======================================================================
-// BALANCE DE POTENCIA, DESVÍO VIAL ECO Y COMPARADOR DE 3 MODELOS (v8.0.1.67)
-// ======================================================================
-let comparedVehicleIds = [];
-
-function renderPowerBalance(chargerKw, maxAcKw, maxBattKw, effectiveKw, amps) {
-  const badgeEl = document.getElementById('powerBottleneckBadge');
-  const summaryEl = document.getElementById('powerBalanceSummary');
-  const barsEl = document.getElementById('powerBalanceBars');
-  if (!badgeEl || !summaryEl || !barsEl) return;
-
-  const stages = [
-    {
-      key: 'grid',
-      label: `Enchufe / Red (${amps} A)`,
-      kw: Number(chargerKw) || 0,
-      sub: `220 V × ${amps} A`
-    },
-    {
-      key: 'ac',
-      label: 'Cargador a bordo (AC)',
-      kw: Number(maxAcKw) || chargerKw || 0,
-      sub: 'Tope AC del vehículo'
-    },
-    {
-      key: 'batt',
-      label: 'Límite de batería',
-      kw: Number(maxBattKw) || maxAcKw || chargerKw || 0,
-      sub: 'Admisión máx. batería'
-    }
-  ];
-
-  const maxRef = Math.max(...stages.map(s => s.kw), effectiveKw, 1);
-  let bottleneck = stages[0];
-  for (const st of stages) {
-    if (st.kw < bottleneck.kw) bottleneck = st;
-  }
-
-  const eps = 0.05;
-  const activeBottlenecks = stages.filter(s => Math.abs(s.kw - effectiveKw) <= eps);
-  const badgeLabel = activeBottlenecks.length > 0
-    ? activeBottlenecks.map(b => b.label).join(' + ')
-    : bottleneck.label;
-
-  badgeEl.textContent = `Cuello de botella: ${badgeLabel}`;
-  summaryEl.textContent = `Potencia efectiva aplicada: ${fmtNum(effectiveKw, 2)} kW (mínimo entre enchufe, AC del auto y batería).`;
-
-  barsEl.innerHTML = stages.map(st => {
-    const isLim = Math.abs(st.kw - effectiveKw) <= eps;
-    const pct = Math.max(6, Math.min(100, Math.round((st.kw / maxRef) * 100)));
-    return `
-      <div class="power-stage-item ${isLim ? 'is-bottleneck' : ''}">
-        <div class="power-stage-top">
-          <span>${escapeHtml(st.label)}</span>
-          <strong>${fmtNum(st.kw, 2)} kW</strong>
-        </div>
-        <div class="power-meter-track">
-          <div class="power-meter-fill" style="width:${pct}%"></div>
-        </div>
-        <div class="power-stage-sub">${escapeHtml(st.sub)}${isLim ? ' • Limita carga' : ''}</div>
-      </div>
-    `;
-  }).join('');
-}
-
-function updateEcoRoadFactorDisplay(state) {
-  if (!state) return;
-  const valEl = document.getElementById('ecoKpiRoadFactorVal');
-  const impEl = document.getElementById('ecoKpiRoadImpact');
-  const facEl = document.getElementById('ecoKpiFactor');
-  if (valEl) valEl.textContent = `x${fmtNum(state.roadFactor, 2)}`;
-  if (impEl) impEl.textContent = `100 km recta → ${fmtNum(100 * state.roadFactor, 1)} km ruta`;
-  if (facEl) {
-    facEl.textContent = `Desvío vial x${fmtNum(state.roadFactor, 2)} • Alcance seg. ${fmtNum(state.safeKm, 1)} km`;
-  }
-}
-
-function toggleCompareVehicle(vehicleId) {
-  if (!vehicleId) return;
-  const idx = comparedVehicleIds.indexOf(vehicleId);
-  if (idx >= 0) {
-    comparedVehicleIds.splice(idx, 1);
-  } else {
-    if (comparedVehicleIds.length >= 3) {
-      comparedVehicleIds.shift();
-    }
-    comparedVehicleIds.push(vehicleId);
-  }
-  renderComparator();
-  if (typeof renderCatalog === 'function') {
-    renderCatalog();
-  }
-}
-
-function renderComparator() {
-  const wrapEl = document.getElementById('catalogComparatorContent');
-  const hintEl = document.getElementById('comparatorHint');
-  if (!wrapEl) return;
-
-  if (!comparedVehicleIds.length && Array.isArray(vehicles) && vehicles.length) {
-    comparedVehicleIds = vehicles.slice(0, Math.min(2, vehicles.length)).map(v => v.id);
-  }
-
-  const price = Math.max(0, parseFloat(elKwhPrice?.value) || 180);
-  const refChargerKw = (32 * 220) / 1000;
-
-  const slotsHtml = [0, 1, 2].map(slotIdx => {
-    const vId = comparedVehicleIds[slotIdx];
-    const v = vId ? vehicles.find(item => item.id === vId) : null;
-    if (!v) {
-      return `
-        <div class="comparator-slot is-empty">
-          <div>
-            <strong>Espacio ${slotIdx + 1} disponible</strong><br />
-            <span>Usá el botón "Comparar" en cualquier auto del catálogo.</span>
-          </div>
-        </div>
-      `;
-    }
-
-    const aut = Number(v.autonomy) || 0;
-    const cap = Number(v.cap) || 0;
-    const cons = Number(v.kwhPer100 || resolveKwhPer100(v, cap, aut) || 0);
-    const effKmPerKwh = cons > 0 ? (100 / cons) : 0;
-    const net20to80 = cap * 0.6;
-    const grid20to80 = net20to80 / 0.9;
-    const cost20to80 = grid20to80 * price;
-    const effKw32 = Math.min(refChargerKw, v.maxAcKw || refChargerKw, v.maxBattKw || refChargerKw);
-    const mins20to80 = effKw32 > 0 ? Math.round((net20to80 / effKw32) * 60) : 0;
-    const h = Math.floor(mins20to80 / 60);
-    const m = mins20to80 % 60;
-    const timeStr = mins20to80 > 0 ? (h > 0 ? `${h}h ${m}m` : `${m}m`) : '—';
-
-    return `
-      <div class="comparator-slot">
-        <div class="comparator-slot-top">
-          <div>
-            <span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${escapeHtml(v.type)}</span>
-            <h4 class="comparator-slot-title">${escapeHtml(v.name)}</h4>
-          </div>
-          <button type="button" class="comparator-remove-btn" data-remove-compare="${escapeHtml(v.id)}" title="Quitar del comparador">✕</button>
-        </div>
-        <div class="comparator-metrics">
-          <div><span>Batería</span><strong>${fmtNum(cap, 2)} kWh</strong></div>
-          <div><span>Autonomía ref.</span><strong>${aut ? aut + ' km' : '—'}</strong></div>
-          <div><span>Consumo</span><strong>${cons ? fmtNum(cons, 1) + ' kWh/100' : '—'}</strong></div>
-          <div><span>Rendimiento</span><strong>${effKmPerKwh ? fmtNum(effKmPerKwh, 1) + ' km/kWh' : '—'}</strong></div>
-          <div><span>20–80 % (32 A)</span><strong>${timeStr}</strong></div>
-          <div><span>Costo 20–80 %</span><strong>$ ${Math.round(cost20to80).toLocaleString('es-AR')}</strong></div>
-        </div>
-        <div class="comparator-actions-row">
-          <button type="button" class="btn btn-outline-info btn-small" data-calc-compare="${escapeHtml(v.id)}">Calcular carga</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  wrapEl.innerHTML = slotsHtml;
-  if (hintEl) {
-    hintEl.textContent = `Comparando ${comparedVehicleIds.length} de 3 modelos • Estimación 20–80 % a 32 A (7,04 kW) y tarifa $${Math.round(price).toLocaleString('es-AR')}/kWh.`;
-  }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  const clearBtn = document.getElementById('clearComparatorBtn');
-  if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
-      comparedVehicleIds = [];
-      renderComparator();
-      if (typeof renderCatalog === 'function') renderCatalog();
-    });
-  }
-
-  const compBox = document.getElementById('catalogComparatorContent');
-  if (compBox) {
-    compBox.addEventListener('click', (e) => {
-      const remBtn = e.target.closest('[data-remove-compare]');
-      if (remBtn) {
-        toggleCompareVehicle(remBtn.getAttribute('data-remove-compare'));
-        return;
-      }
-      const calcBtn = e.target.closest('[data-calc-compare]');
-      if (calcBtn && typeof selectVehicleFromCatalog === 'function') {
-        selectVehicleFromCatalog(calcBtn.getAttribute('data-calc-compare'));
-      }
-    });
-  }
-});
