@@ -1,4 +1,4 @@
-// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.0.1.64)
+// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.0.1.65)
 (function initEveaBrowserSecurity() {
   try {
     if (typeof console !== 'undefined' && typeof console.log === 'function') {
@@ -334,7 +334,7 @@ function probeExisting00xxImages() {
   }
 }
 
-// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.64):
+// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.65):
 // 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
 // 2) Al quedar colocada la imagen, el GIF desaparece suavemente
 // 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
@@ -864,6 +864,11 @@ function renderCatalog() {
   elCatalogCards.innerHTML = filtered.map(v => {
     const imgSrc = normalizeVehicleImageUrl(v.imageUrl);
     const cycles = resolveChargeCycles(v);
+    const isPhev = v.type === 'PHEV';
+    const typeLabel = isPhev ? 'Híbrido Enchufable' : '100 % Eléctrico';
+    const typeIcon = isPhev
+      ? '<svg class="pill-type-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v6"/><path d="M8 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0V8Z"/><path d="M12 18v4"/></svg>'
+      : '<svg class="pill-type-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
     return `
       <article class="info-card-item" data-vehicle-id="${v.id}" title="Clic para calcular carga de ${v.name}">
         <div class="info-card-media">
@@ -875,8 +880,8 @@ function renderCatalog() {
         </div>
         <div class="info-card-body">
           <div class="info-card-top">
-            <strong>${v.name}</strong>
-            <span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span>
+            <span class="pill-type ${isPhev ? 'pill-phev' : 'pill-bev'}">${typeIcon}<span>${typeLabel}</span></span>
+            <h3 class="info-card-title">${v.name}</h3>
           </div>
           <div class="info-card-meta">
             <div><span>Batería</span><strong>${fmtNum(v.cap, 2)} kWh</strong></div>
@@ -884,7 +889,7 @@ function renderCatalog() {
             <div><span>Tope AC / Bat.</span><strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></div>
             <div><span>Ciclos de carga</span><strong>~${cycles.toLocaleString('es-AR')} ciclos</strong></div>
           </div>
-          ${v.notes ? `<div class="info-card-notes">${v.notes}</div>` : ''}
+          <div class="info-card-notes">${v.notes || 'Consultar ficha técnica local para más detalles.'}</div>
         </div>
       </article>
     `;
@@ -3073,7 +3078,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.64)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.65)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -3111,7 +3116,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.64)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.65)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
