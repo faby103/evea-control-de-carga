@@ -1,4 +1,4 @@
-// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.0.1.66)
+// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.1.0.0)
 (function initEveaBrowserSecurity() {
   try {
     if (typeof console !== 'undefined' && typeof console.log === 'function') {
@@ -334,7 +334,7 @@ function probeExisting00xxImages() {
   }
 }
 
-// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.66):
+// Transición encadenada de izquierda a derecha cada 8s (v8.1.0.0):
 // 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
 // 2) Al quedar colocada la imagen, el GIF desaparece suavemente
 // 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
@@ -897,7 +897,7 @@ function renderCatalog() {
 }
 
 
-// Sanitización defensiva de valores numéricos importados desde planilla (v8.0.1.66)
+// Sanitización defensiva de valores numéricos importados desde planilla (v8.1.0.0)
 function sanitizePowerKw(val, fallback = 6.6) {
   const n = Number(val);
   if (!Number.isFinite(n) || n <= 0 || n > 350) return fallback;
@@ -3086,7 +3086,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.66)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.1.0.0)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -3124,7 +3124,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.66)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.1.0.0)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
@@ -3821,4 +3821,56 @@ renderFeaturedNewsOnHome();
       togglePanel(false);
     }
   });
+})();
+
+
+// Enlaces de botones del bloque hero actualizado (sin romper funciones existentes)
+(function initHeroBlockButtons() {
+  const openAsst = document.getElementById('openAssistantFromHeroBtn');
+  if (openAsst && typeof toggleAssistant === 'function') {
+    openAsst.addEventListener('click', function() {
+      toggleAssistant(true);
+    });
+  }
+
+  async function runFullSyncLikeMainBtn(sourceBtn) {
+    const targetBtn = sourceBtn || document.getElementById('heroSyncBtn') || document.getElementById('syncBtn');
+    if (targetBtn) targetBtn.disabled = true;
+    const statusEl = document.getElementById('heroSyncStatusText');
+    const prevStatus = statusEl ? statusEl.textContent : '';
+    if (statusEl) {
+      statusEl.textContent = 'Sincronizando planilla, catálogo, dudas, flyers y puntos...';
+    }
+    try {
+      if (typeof syncFromGoogleSheets === 'function') {
+        await syncFromGoogleSheets(true);
+      }
+      if (typeof syncDudasFromGoogleSheets === 'function') {
+        await syncDudasFromGoogleSheets(true);
+      }
+      if (typeof syncFlyersFromGoogleSheets === 'function') {
+        await syncFlyersFromGoogleSheets();
+      }
+      if (typeof syncPuntosFromSheets === 'function') {
+        await syncPuntosFromSheets();
+      }
+      if (statusEl) {
+        const nowStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+        const count = Array.isArray(vehicles) ? vehicles.length : 38;
+        statusEl.textContent = `Base activa: ${count} vehículos · última actualización sincronizada ${nowStr}.`;
+      }
+    } catch (_) {
+      if (statusEl && prevStatus) statusEl.textContent = prevStatus;
+    } finally {
+      if (targetBtn) targetBtn.disabled = false;
+    }
+  }
+
+  const heroSync = document.getElementById('heroSyncBtn');
+  if (heroSync) {
+    heroSync.addEventListener('click', function(e) {
+      e.preventDefault();
+      runFullSyncLikeMainBtn(heroSync);
+    });
+  }
 })();

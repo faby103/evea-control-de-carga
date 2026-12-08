@@ -5,18 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EVEA Movilidad" />
-  <meta property="og:title" content="EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.66)" />
+  <meta property="og:title" content="EVEA — Control de Carga y Puntos en Ruta (v 8.1.0.0)" />
   <meta property="og:description" content="Calculadora de carga domiciliaria, autonomía, costos y puntos de carga para autos eléctricos (BEV) e híbridos enchufables (PHEV) en Argentina." />
   <meta property="og:url" content="https://evea-movilidad.com.ar/" />
   <meta property="og:image" content="https://evea-movilidad.com.ar/images/asistentefull.jpg" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=()" />
-  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.66)</title>
+  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.1.0.0)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=8.0.1.66" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=8.1.0.0" />
   <style>
     /* Logo EVEA limpio en cabecera + iluminación LED en modo oscuro */
     .evea-logo-wrap {
@@ -191,7 +193,7 @@
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
           <span>Tema claro</span>
         </button>
-        <span class="version-pill topbar-version-pill" aria-label="Versión actual de EVEA">v 8.0.1.66</span>
+        <span class="version-pill topbar-version-pill" aria-label="Versión actual de EVEA">v 8.1.0.0</span>
       </div>
     </header>
 
@@ -202,29 +204,66 @@
       <a class="evea-pillar-link" href="#comunidadSection">Comunidad</a>
     </nav>
 
-    <section class="evea-hero-editorial" aria-label="Portada editorial EVEA">
-      <div class="evea-hero-copy">
-        <span class="evea-hero-kicker">EVEA • MOVILIDAD ELÉCTRICA</span>
-        <h1>Tu guía clara para elegir, cargar y ahorrar con un auto eléctrico</h1>
-        <p class="evea-hero-lead">
-          Calculá costos reales de carga domiciliaria, compará fichas técnicas de modelos BEV y PHEV en Argentina y seguí las últimas novedades del sector.
-        </p>
-        <div class="evea-hero-actions">
-          <a class="btn btn-primary" href="#herramientasSection">Ir a la Calculadora</a>
-          <a class="btn btn-outline-info" href="#autosSection">Explorar Autos</a>
-          <a class="btn btn-outline-secondary" href="#noticiasSection">Últimas Noticias</a>
+    <section class="evea-hero-light-block" aria-label="Portada EVEA">
+      <div class="evea-hero-top-grid">
+        <div class="evea-hero-left">
+          <div class="evea-hero-eyebrow">EVEA &middot; MOVILIDAD EL&Eacute;CTRICA ARGENTINA</div>
+          <h1 class="evea-hero-title">
+            Tu gu&iacute;a t&eacute;cnica para <strong>elegir, cargar y ahorrar</strong> con un auto el&eacute;ctrico
+          </h1>
+          <p class="evea-hero-desc">
+            Calcul&aacute; costos reales de carga domiciliaria frente a la nafta, evalu&aacute; llegada en Modo Econ&oacute;mico hacia cargadores en ruta, compar&aacute; las 38 fichas t&eacute;cnicas BEV y PHEV del mercado argentino y consult&aacute; dudas frecuentes.
+          </p>
+          <div class="evea-hero-btn-row">
+            <a class="btn btn-primary" href="#herramientasSection">Ir a la Calculadora</a>
+            <a class="btn btn-outline-info" href="#autosSection">Explorar 38 Autos</a>
+            <button id="openAssistantFromHeroBtn" class="btn btn-outline-secondary" type="button">Abrir Asistente EVEA</button>
+          </div>
+        </div>
+
+        <div class="evea-hero-right">
+          <div class="evea-callout-card">
+            <span class="evea-callout-kicker">HERRAMIENTA PRINCIPAL</span>
+            <h2 class="evea-callout-title">Calculadora de carga domiciliaria y ahorro real</h2>
+            <p class="evea-callout-body">
+              Tarifa el&eacute;ctrica en ARS/kWh, eficiencia de red del 90 %, tope AC/bater&iacute;a por modelo y comparativa directa cada 100 km vs. nafta.
+            </p>
+          </div>
+
+          <div class="evea-callout-card">
+            <span class="evea-callout-kicker">COMUNIDAD Y SEGUIMIENTO &middot; @EVEA.MOVILIDAD</span>
+            <h2 class="evea-callout-title">Sincronizado con base de 38 veh&iacute;culos (19 BEV + 19 PHEV)</h2>
+            <p class="evea-callout-body" id="heroSyncStatusText">
+              Base activa: 38 veh&iacute;culos &middot; &uacute;ltima actualizaci&oacute;n sincronizada.
+            </p>
+            <button id="heroSyncBtn" class="evea-sync-link-btn" type="button">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              <span>Sincronizar planilla y cat&aacute;logo</span>
+            </button>
+          </div>
         </div>
       </div>
-      <div class="evea-hero-metrics" aria-label="Resumen de plataforma">
-        <div class="evea-hero-stat">
-          <span class="evea-hero-stat-label">Herramienta estrella</span>
-          <strong>Calculadora de carga y ahorro</strong>
-          <small>Tarifa eléctrica real, tiempos y comparativa vs. nafta</small>
+
+      <div class="evea-kpi-strip" aria-label="Indicadores clave EVEA">
+        <div class="evea-kpi-box is-accent">
+          <span class="evea-kpi-label">BASE ACTIVA EN CAT&Aacute;LOGO</span>
+          <div class="evea-kpi-value">38 modelos</div>
+          <div class="evea-kpi-sub">19 100 % El&eacute;ctricos (BEV) &middot; 19 Enchufables (PHEV)</div>
         </div>
-        <div class="evea-hero-stat">
-          <span class="evea-hero-stat-label">Comunidad &amp; seguimiento</span>
-          <strong>@evea.movilidad</strong>
-          <small>Dudas frecuentes, puntos en ruta y asistente interactivo</small>
+        <div class="evea-kpi-box">
+          <span class="evea-kpi-label">PARQUE ELECTRIFICADO AR</span>
+          <div class="evea-kpi-value">+66.000</div>
+          <div class="evea-kpi-sub">Patentados 9M 2026 &middot; +20.000 enchufables</div>
+        </div>
+        <div class="evea-kpi-box">
+          <span class="evea-kpi-label">EFICIENCIA DE RED ASUMIDA</span>
+          <div class="evea-kpi-value">~90 %</div>
+          <div class="evea-kpi-sub">Limita potencia al m&iacute;nimo entre toma 220 V, OBC y bater&iacute;a</div>
+        </div>
+        <div class="evea-kpi-box">
+          <span class="evea-kpi-label">AHORRO ESTIMADO ACTUAL</span>
+          <div class="evea-kpi-value" id="heroSavingsPct">77 %</div>
+          <div class="evea-kpi-sub" id="heroSavingsDetail">GAC Aion UT Premium: $ 2.400 vs $ 10.625 / 100 km</div>
         </div>
       </div>
     </section>
@@ -649,6 +688,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/app.js?v=8.0.1.66"></script>
+  <script src="js/app.js?v=8.1.0.0"></script>
 </body>
 </html>
