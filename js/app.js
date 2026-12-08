@@ -1,4 +1,4 @@
-// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.0.1.19)
+// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.0.1.20)
 (function initEveaBrowserSecurity() {
   try {
     if (typeof console !== 'undefined' && typeof console.log === 'function') {
@@ -338,7 +338,7 @@ function probeExisting00xxImages() {
   }
 }
 
-// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.19):
+// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.20):
 // 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
 // 2) Al quedar colocada la imagen, el GIF desaparece suavemente
 // 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
@@ -1178,7 +1178,7 @@ function renderCatalog() {
 }
 
 
-// Sanitización defensiva de valores numéricos importados desde planilla (v8.0.1.19)
+// Sanitización defensiva de valores numéricos importados desde planilla (v8.0.1.20)
 function sanitizePowerKw(val, fallback = 6.6) {
   const n = Number(val);
   if (!Number.isFinite(n) || n <= 0 || n > 350) return fallback;
@@ -3272,28 +3272,42 @@ async function loadEveaNews() {
 }
 
 function initNewsModal() {
-
-  const openBtn = document.getElementById('newsModalBtn');
   const modal = document.getElementById('newsModal');
   const closeBtn = document.getElementById('newsModalClose');
-  if (!openBtn || !modal) return;
+  if (!modal) return;
 
   const closeModal = () => {
     modal.hidden = true;
+    modal.classList.remove('is-open', 'open', 'active', 'show');
     document.body.style.overflow = '';
   };
 
-  openBtn.addEventListener('click', () => {
+  const openModal = () => {
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
-    loadEveaNews();
-  });
+    if (typeof loadEveaNews === 'function') {
+      loadEveaNews();
+    }
+  };
 
-  if (closeBtn) closeBtn.addEventListener('click', closeModal);
-  modal.addEventListener('click', e => {
-    if (e.target === modal) closeModal();
+  const openBtn = document.getElementById('newsModalBtn');
+  const heroOpenBtn = document.getElementById('heroNewsModalBtn');
+  if (openBtn) openBtn.addEventListener('click', openModal);
+  if (heroOpenBtn) heroOpenBtn.addEventListener('click', openModal);
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeModal();
+    });
+  }
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal || e.target.closest('#newsModalClose')) {
+      closeModal();
+    }
   });
-  document.addEventListener('keydown', e => {
+  document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !modal.hidden) closeModal();
   });
 }
@@ -3428,7 +3442,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.19)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.20)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -3466,7 +3480,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.19)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.20)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
@@ -4491,11 +4505,4 @@ function applyVentas2026ToDom(row) {
 }
 
 
-// Botón "Noticias" en portada junto a "Asistente" (v8.0.1.19)
-document.getElementById('heroNewsModalBtn')?.addEventListener('click', () => {
-  const modal = document.getElementById('newsModal');
-  if (modal) {
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-  }
-});
+
