@@ -812,7 +812,195 @@ function calculate() {
   document.getElementById('resRangeTotal').textContent = baseAutonomy
     ? `Ref. 100 %: ${baseAutonomy} km (${v.type === 'PHEV' ? 'modo eléctrico' : 'BEV'})`
     : 'Sin dato de autonomía';
+
+  const startSlider = document.getElementById('socStartRange');
+  const endSlider = document.getElementById('socEndRange');
+  if (startSlider && String(startSlider.value) !== String(Math.round(start))) startSlider.value = String(Math.round(start));
+  if (endSlider && String(endSlider.value) !== String(Math.round(end))) endSlider.value = String(Math.round(end));
+
+  document.querySelectorAll('.calc-amp-tile').forEach(tile => {
+    tile.classList.toggle('is-selected', Number(tile.getAttribute('data-amps')) === Number(amps));
+  });
+
+  const icePriceEl = document.getElementById('icePriceRef');
+  const iceConsEl = document.getElementById('iceConsRef');
+  const icePrice = Math.max(0, parseFloat(icePriceEl && icePriceEl.value) || 1250);
+  const iceCons = Math.max(0.1, parseFloat(iceConsEl && iceConsEl.value) || 8.5);
+
+  const evCons100 = baseAutonomy > 0 ? (v.cap / baseAutonomy) * 100 : 14.0;
+  const evCost100 = (evCons100 / 0.90) * price;
+  const iceCost100 = (iceCons / 100) * icePrice * 100;
+  const savingsPer100 = Math.max(0, iceCost100 - evCost100);
+  const savingsPct = iceCost100 > 0 ? Math.max(0, Math.round((savingsPer100 / iceCost100) * 100)) : 0;
+
+  const evKmCharged = gainedKm > 0 ? gainedKm : (baseAutonomy * deltaPct);
+  const iceEquivalentForCharge = (evKmCharged / 100) * iceCons * icePrice;
+  const chargeSavings = Math.max(0, iceEquivalentForCharge - cost);
+  const annualSavings = savingsPer100 * 120;
+
+  const ev100El = document.getElementById('calcEv100Cost');
+  const ice100El = document.getElementById('calcIce100Cost');
+  const chgSavEl = document.getElementById('calcChargeSavings');
+  const annSavEl = document.getElementById('calcAnnualSavings');
+  const badgeEl = document.getElementById('calcSavingsBadge');
+  const heroPctEl = document.getElementById('heroSavingsPct');
+  const heroDetEl = document.getElementById('heroSavingsDetail');
+
+  if (ev100El) ev100El.textContent = `$ ${Math.round(evCost100).toLocaleString('es-AR')}`;
+  if (ice100El) ice100El.textContent = `$ ${Math.round(iceCost100).toLocaleString('es-AR')}`;
+  if (chgSavEl) chgSavEl.textContent = `$ ${Math.round(chargeSavings).toLocaleString('es-AR')}`;
+  if (annSavEl) annSavEl.textContent = `$ ${Math.round(annualSavings).toLocaleString('es-AR')}`;
+  if (badgeEl) badgeEl.textContent = `Ahorrás ${savingsPct} %`;
+  if (heroPctEl) heroPctEl.textContent = `${savingsPct} %`;
+  if (heroDetEl) heroDetEl.textContent = `${v.name}: $ ${Math.round(evCost100).toLocaleString('es-AR')} vs $ ${Math.round(iceCost100).toLocaleString('es-AR')} / 100 km`;
+
+  renderCalcAmpChart(netKwh, v, amps);
 }
+
+function renderCalcAmpChart(netKwh, vehicle, selectedAmps) {
+  const canvas = document.getElementById('calcAmpChartCanvas');
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const options = [
+    { amps: 10, label: '10 A (2,2 kW)' },
+    { amps: 16, label: '16 A (3,5 kW)' },
+    { amps: 20, label: '20 A (4,4 kW)' },
+    { amps: 32, label: '32 A (7,4 kW)' }
+  ];
+
+  const vals = options.map(opt => {
+    const kw = (opt.amps * 220) / 1000;
+    const eff = Math.min(kw, vehicle.maxAcKw || kw, vehicle.maxBattKw || kw);
+    return eff > 0 ? netKwh / eff : 0;
+  });
+
+  const maxVal = Math.max(5, Math.ceil(Math.max(...vals, 1) / 5) * 5);
+  const padLeft = 40;
+  const padRight = 16;
+  const padTop = 14;
+  const padBottom = 34;
+  const plotW = w - padLeft - padRight;
+  const plotH = h - padTop - padBottom;
+
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const gridColor = isLight ? 'rgba(17,23,25,0.12)' : 'rgba(244,246,244,0.10)';
+  const textColor = isLight ? '#525252' : '#a8b4b8';
+  const barInactive = isLight ? '#9aa5a9' : '#6f777a';
+  const barActive = '#69D36B';
+
+  ctx.font = '11px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+
+  const steps = 4;
+  for (let i = 0; i <= steps; i++) {
+    const yVal = (maxVal / steps) * i;
+    const y = padTop + plotH - (yVal / maxVal) * plotH;
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padLeft, y);
+    ctx.lineTo(w - padRight, y);
+    ctx.stroke();
+
+    ctx.fillStyle = textColor;
+    ctx.fillText(`${Math.round(yVal)} h`, padLeft - 8, y);
+  }
+
+  const slotW = plotW / options.length;
+  const barW = Math.min(54, slotW * 0.56);
+
+  options.forEach((opt, idx) => {
+    const hrs = vals[idx];
+    const barH = Math.max(2, (hrs / maxVal) * plotH);
+    const x = padLeft + idx * slotW + (slotW - barW) / 2;
+    const y = padTop + plotH - barH;
+    const isSel = Number(opt.amps) === Number(selectedAmps);
+
+    ctx.fillStyle = isSel ? barActive : barInactive;
+    ctx.fillRect(x, y, barW, barH);
+
+    ctx.fillStyle = textColor;
+    ctx.font = '10px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(opt.label, x + barW / 2, padTop + plotH + 8);
+  });
+}
+
+(function bindCalcV2Controls() {
+  const startNum = document.getElementById('socStart');
+  const endNum = document.getElementById('socEnd');
+  const startRange = document.getElementById('socStartRange');
+  const endRange = document.getElementById('socEndRange');
+  const ampsSel = document.getElementById('ampsSelect');
+  const icePrice = document.getElementById('icePriceRef');
+  const iceCons = document.getElementById('iceConsRef');
+  const applyRefBtn = document.getElementById('applyRefTariffBtn');
+
+  if (startRange && startNum) {
+    startRange.addEventListener('input', () => {
+      startNum.value = startRange.value;
+      calculate();
+    });
+  }
+  if (endRange && endNum) {
+    endRange.addEventListener('input', () => {
+      endNum.value = endRange.value;
+      calculate();
+    });
+  }
+
+  document.querySelectorAll('.calc-amp-tile').forEach(tile => {
+    tile.addEventListener('click', () => {
+      const val = tile.getAttribute('data-amps');
+      if (ampsSel && val) {
+        ampsSel.value = val;
+        ampsSel.dispatchEvent(new Event('change'));
+      }
+      calculate();
+    });
+  });
+
+  document.querySelectorAll('.calc-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-preset');
+      if (mode === 'night') {
+        if (startNum) startNum.value = '20';
+        if (endNum) endNum.value = '80';
+        if (ampsSel) ampsSel.value = '10';
+      } else if (mode === 'wallbox') {
+        if (startNum) startNum.value = '20';
+        if (endNum) endNum.value = '80';
+        if (ampsSel) ampsSel.value = '32';
+      } else if (mode === 'trip') {
+        if (startNum) startNum.value = '10';
+        if (endNum) endNum.value = '100';
+        if (ampsSel) ampsSel.value = '32';
+      }
+      document.querySelectorAll('.calc-preset-btn').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      calculate();
+    });
+  });
+
+  if (icePrice) icePrice.addEventListener('input', calculate);
+  if (iceCons) iceCons.addEventListener('input', calculate);
+  if (applyRefBtn) {
+    applyRefBtn.addEventListener('click', () => {
+      const kwhInput = document.getElementById('kwhPrice');
+      if (kwhInput) {
+        kwhInput.value = '180';
+        kwhInput.dispatchEvent(new Event('input'));
+      }
+      calculate();
+    });
+  }
+})();
 
 function updateFilterButtons() {
   const bevCount = vehicles.filter(v => v.type === 'BEV').length;
@@ -3873,4 +4061,117 @@ renderFeaturedNewsOnHome();
       runFullSyncLikeMainBtn(heroSync);
     });
   }
+})();
+
+
+// Controles y mapa vectorial del módulo Puntos de carga en Modo Económico
+(function initEcoMod2Controls() {
+  let activeConnector = 'ALL';
+  let mapZoom = 1;
+  let mapMode = 'radius'; // 'radius' | 'argentina'
+
+  function drawEcoVectorMap() {
+    const canvas = document.getElementById('ecoMapCanvas');
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+    ctx.fillStyle = isLight ? '#eef2f6' : '#18222a';
+    ctx.fillRect(0, 0, w, h);
+
+    // Grilla coordenada
+    ctx.strokeStyle = isLight ? 'rgba(17,23,25,0.08)' : 'rgba(244,246,244,0.07)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= w; x += 38) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= h; y += 38) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    const lat = parseFloat(document.getElementById('ecoLat')?.value) || -32.918;
+    const lng = parseFloat(document.getElementById('ecoLng')?.value) || -60.812;
+    const radiusKm = Math.max(10, parseFloat(document.getElementById('ecoRadiusKm')?.value) || 100);
+
+    const cx = w / 2;
+    const cy = h / 2;
+    const pxPerKm = (Math.min(w, h) * 0.36 / radiusKm) * mapZoom * (mapMode === 'argentina' ? 0.35 : 1);
+
+    // Círculo de radio de búsqueda
+    ctx.strokeStyle = '#198038';
+    ctx.fillStyle = 'rgba(25, 128, 56, 0.14)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(18, Math.min(h * 0.44, radiusKm * pxPerKm)), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Punto central actual
+    ctx.fillStyle = '#198038';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = isLight ? '#111719' : '#F4F6F4';
+    ctx.font = '11px "IBM Plex Mono", monospace';
+    ctx.fillText(`(${lat.toFixed(2)}, ${lng.toFixed(2)}) · R=${radiusKm} km · ${activeConnector}`, 12, 24);
+  }
+
+  document.querySelectorAll('.eco-mod2-city-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const latEl = document.getElementById('ecoLat');
+      const lngEl = document.getElementById('ecoLng');
+      if (latEl) latEl.value = btn.getAttribute('data-lat');
+      if (lngEl) lngEl.value = btn.getAttribute('data-lng');
+      document.querySelectorAll('.eco-mod2-city-btn').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      drawEcoVectorMap();
+      if (typeof runEcoSearch === 'function') runEcoSearch();
+    });
+  });
+
+  document.querySelectorAll('.eco-mod2-conn-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeConnector = btn.getAttribute('data-connector') || 'ALL';
+      document.querySelectorAll('.eco-mod2-conn-btn').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      drawEcoVectorMap();
+    });
+  });
+
+  document.getElementById('ecoMapArgBtn')?.addEventListener('click', () => {
+    mapMode = 'argentina';
+    mapZoom = 1;
+    drawEcoVectorMap();
+  });
+
+  document.getElementById('ecoMapCenterBtn')?.addEventListener('click', () => {
+    mapMode = 'radius';
+    mapZoom = 1;
+    drawEcoVectorMap();
+  });
+
+  document.getElementById('ecoMapZoomIn')?.addEventListener('click', () => {
+    mapZoom = Math.min(2.5, Number((mapZoom + 0.25).toFixed(2)));
+    drawEcoVectorMap();
+  });
+
+  document.getElementById('ecoMapZoomOut')?.addEventListener('click', () => {
+    mapZoom = Math.max(0.5, Number((mapZoom - 0.25).toFixed(2)));
+    drawEcoVectorMap();
+  });
+
+  ['ecoLat', 'ecoLng', 'ecoRadiusKm'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', drawEcoVectorMap);
+  });
+
+  drawEcoVectorMap();
 })();

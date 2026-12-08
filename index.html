@@ -369,186 +369,327 @@
         </div>
       </section>
 
-      <section class="card calc-card">
-        <div class="card-head">
-          <h2>Calculadora de carga</h2>
-        </div>
-
-        <div id="vehicleCard" class="vehicle-card" aria-label="Ficha visual del vehículo seleccionado">
-          <div class="vehicle-card__media">
-            <img id="vehicleCardImg" src="images/citycar.jpeg" alt="Vehículo eléctrico" />
-            <span id="vehicleCardType" class="vehicle-card__badge">BEV</span>
-          </div>
-          <div class="vehicle-card__content">
-            <div id="vehicleSpecBanner" class="spec-banner"></div>
-            <p id="vehicleCardNotes" class="vehicle-card__notes"></p>
+      <section id="calcSection" class="card calc-card calc-mod-v2" aria-label="Calculadora de carga y ahorro vs. nafta">
+        <div class="calc-mod-top">
+          <div class="calc-mod-eyebrow">M&Oacute;DULO 01 &middot; SIMULACI&Oacute;N ENERG&Eacute;TICA Y ECON&Oacute;MICA</div>
+          <h2 class="calc-mod-heading">Calculadora de <strong>carga y ahorro vs. nafta</strong></h2>
+          <p class="calc-mod-lead">
+            Seleccion&aacute; cualquier veh&iacute;culo del cat&aacute;logo, ajust&aacute; el porcentaje de bater&iacute;a inicial y objetivo, tu tarifa el&eacute;ctrica en pesos argentinos y la corriente disponible en tu instalaci&oacute;n de 220 V.
+          </p>
+          <div class="calc-preset-bar" role="group" aria-label="Atajos de carga">
+            <button type="button" class="calc-preset-btn" data-preset="night">Carga nocturna 20&rarr;80% (10 A)</button>
+            <button type="button" class="calc-preset-btn" data-preset="wallbox">Wallbox 32 A (20&rarr;80%)</button>
+            <button type="button" class="calc-preset-btn" data-preset="trip">Viaje completo (10&rarr;100%)</button>
           </div>
         </div>
 
-        <div class="form-grid">
-          <div class="field field-full">
-            <label for="vehicleSelect">Vehículo (BEV / PHEV)</label>
-            <select id="vehicleSelect"></select>
-          </div>
+        <div class="calc-mod-grid">
+          <div class="calc-mod-left">
+            <div class="field field-full">
+              <label for="vehicleSelect">VEH&Iacute;CULO (BEV / PHEV &mdash; 38 MODELOS)</label>
+              <select id="vehicleSelect"></select>
+            </div>
 
-          <div class="field">
-            <label for="socStart">Carga inicial (%)</label>
-            <input id="socStart" type="number" min="0" max="99" step="1" value="20" />
-          </div>
+            <div id="vehicleCard" class="vehicle-card calc-vcard-box" aria-label="Ficha visual del veh&iacute;culo seleccionado">
+              <div class="vehicle-card__media">
+                <img id="vehicleCardImg" src="images/citycar.jpeg" alt="Veh&iacute;culo el&eacute;ctrico" />
+                <span id="vehicleCardType" class="vehicle-card__badge">BEV</span>
+              </div>
+              <div class="vehicle-card__content">
+                <div id="vehicleSpecBanner" class="spec-banner"></div>
+                <p id="vehicleCardNotes" class="vehicle-card__notes"></p>
+              </div>
+            </div>
 
-          <div class="field">
-            <label for="socEnd">Carga objetivo (%)</label>
-            <input id="socEnd" type="number" min="1" max="100" step="1" value="80" />
-          </div>
+            <div class="calc-soc-row">
+              <div class="field">
+                <div class="calc-soc-head">
+                  <label for="socStart">CARGA INICIAL (%)</label>
+                  <input id="socStart" class="calc-num-mini" type="number" min="0" max="99" step="1" value="20" />
+                </div>
+                <input id="socStartRange" class="calc-slider" type="range" min="0" max="99" step="1" value="20" aria-label="Ajustar carga inicial en porcentaje" />
+              </div>
 
-          <div class="field">
-            <div class="bill-label-row">
-              <label for="kwhPrice">Tarifa eléctrica ($ / kWh)</label>
-              <div class="bill-scan-actions">
-                <button id="scanBillBtn" class="btn-scan-bill" type="button" title="Escanear foto de factura de luz para detectar el valor por kWh">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                  <span>Foto</span>
+              <div class="field">
+                <div class="calc-soc-head">
+                  <label for="socEnd">CARGA OBJETIVO (%)</label>
+                  <input id="socEnd" class="calc-num-mini" type="number" min="1" max="100" step="1" value="80" />
+                </div>
+                <input id="socEndRange" class="calc-slider" type="range" min="1" max="100" step="1" value="80" aria-label="Ajustar carga objetivo en porcentaje" />
+              </div>
+            </div>
+
+            <div class="field field-full">
+              <label for="ampsSelect">CORRIENTE / ENCHUFE (220 V / TRIF&Aacute;SICO)</label>
+              <select id="ampsSelect" class="sr-only-select">
+                <option value="10">10 A (~2,2 kW &bull; Toma com&uacute;n)</option>
+                <option value="16">16 A (~3,5 kW &bull; Reforzado)</option>
+                <option value="20">20 A (~4,4 kW)</option>
+                <option value="32" selected>32 A (~7,0&ndash;7,4 kW &bull; Wallbox / Steck 32A)</option>
+              </select>
+              <div class="calc-amp-grid" role="group" aria-label="Seleccionar corriente de carga">
+                <button type="button" class="calc-amp-tile" data-amps="10">
+                  <strong>10 A (~2,2 kW)</strong>
+                  <span>Toma domiciliaria com&uacute;n</span>
                 </button>
-                <button id="scanBillPdfBtn" class="btn-scan-bill btn-scan-pdf" type="button" title="Leer factura en PDF para detectar el valor por kWh">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-                  <span>PDF</span>
+                <button type="button" class="calc-amp-tile" data-amps="16">
+                  <strong>16 A (~3,5 kW)</strong>
+                  <span>Toma reforzada 20A/16A</span>
+                </button>
+                <button type="button" class="calc-amp-tile" data-amps="20">
+                  <strong>20 A (~4,4 kW)</strong>
+                  <span>Circuito dedicado 20 A</span>
+                </button>
+                <button type="button" class="calc-amp-tile is-selected" data-amps="32">
+                  <strong>32 A (~7,0&ndash;7,4 kW)</strong>
+                  <span>Wallbox / Steck 32 A</span>
                 </button>
               </div>
-              <input id="billFileInput" type="file" accept="image/*" capture="environment" hidden />
-              <input id="billPdfInput" type="file" accept="application/pdf,.pdf" hidden />
             </div>
-            <input id="kwhPrice" type="number" min="0" step="1" value="180" />
-            <div id="billScanPanel" class="bill-scan-panel" hidden>
-              <p id="billScanStatus" class="bill-scan-status"></p>
-              <div id="billScanCandidates" class="bill-scan-candidates"></div>
-              <details class="bill-ocr-details">
-                <summary>Ver texto OCR detectado</summary>
-                <pre id="billOcrRaw" class="bill-ocr-raw"></pre>
-              </details>
+
+            <div class="calc-tariff-row">
+              <div class="field">
+                <label for="kwhPrice">TARIFA EL&Eacute;CTRICA ($ ARS / KWH)</label>
+                <input id="kwhPrice" class="calc-input-box" type="number" min="0" step="1" value="180" />
+              </div>
+
+              <div class="field">
+                <div class="bill-label-row">
+                  <span class="calc-mono-label">LECTURA BOLETA / TARIFA REF.</span>
+                  <div class="bill-scan-actions">
+                    <button id="scanBillBtn" class="btn-scan-bill" type="button" title="Escanear foto de factura de luz para detectar el valor por kWh">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                      <span>Foto</span>
+                    </button>
+                    <button id="scanBillPdfBtn" class="btn-scan-bill btn-scan-pdf" type="button" title="Leer factura en PDF para detectar el valor por kWh">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                      <span>PDF</span>
+                    </button>
+                  </div>
+                  <input id="billFileInput" type="file" accept="image/*" capture="environment" hidden />
+                  <input id="billPdfInput" type="file" accept="application/pdf,.pdf" hidden />
+                </div>
+                <button id="applyRefTariffBtn" class="calc-ocr-pill-btn" type="button">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <span>Aplicar OCR boleta ($180/kWh)</span>
+                </button>
+                <div id="billScanPanel" class="bill-scan-panel" hidden>
+                  <p id="billScanStatus" class="bill-scan-status"></p>
+                  <div id="billScanCandidates" class="bill-scan-candidates"></div>
+                  <details class="bill-ocr-details">
+                    <summary>Ver texto OCR detectado</summary>
+                    <pre id="billOcrRaw" class="bill-ocr-raw"></pre>
+                  </details>
+                </div>
+              </div>
+            </div>
+
+            <div class="calc-tariff-row">
+              <div class="field">
+                <label for="icePriceRef">PRECIO NAFTA REF. ($ ARS / L)</label>
+                <input id="icePriceRef" class="calc-input-box" type="number" min="0" step="1" value="1250" />
+              </div>
+
+              <div class="field">
+                <label for="iceConsRef">CONSUMO NAFTERO EQ. (L / 100 KM)</label>
+                <input id="iceConsRef" class="calc-input-box" type="number" min="1" max="30" step="0.1" value="8.5" />
+              </div>
             </div>
           </div>
 
-          <div class="field">
-            <label for="ampsSelect">Corriente / Enchufe (220 V)</label>
-            <select id="ampsSelect">
-              <option value="10">10 A (~2,2 kW • Toma común)</option>
-              <option value="16">16 A (~3,5 kW • Reforzado)</option>
-              <option value="20">20 A (~4,4 kW)</option>
-              <option value="32" selected>32 A (~7,0–7,4 kW • Wallbox / Steck 32A)</option>
-            </select>
-          </div>
-        </div>
+          <div class="calc-mod-right">
+            <div class="calc-metric-pair">
+              <div class="calc-metric-card is-highlight">
+                <span class="calc-metric-kicker">COSTO ESTIMADO DE CARGA</span>
+                <div id="resCost" class="calc-metric-val">$ 0</div>
+                <div id="resCostPerKm" class="calc-metric-sub">Tarifa aplicada</div>
+              </div>
 
-        <div class="results-grid">
-          <div class="result-box">
-            <span class="res-label">Energía desde red</span>
-            <strong id="resGridKwh" class="res-val">0,0 kWh</strong>
-            <span id="resNetKwh" class="res-sub">0,0 kWh netos a batería</span>
-          </div>
+              <div class="calc-metric-card">
+                <span class="calc-metric-kicker">ENERG&Iacute;A DESDE RED (90 % EF.)</span>
+                <div id="resGridKwh" class="calc-metric-val">0,0 kWh</div>
+                <div id="resNetKwh" class="calc-metric-sub">0,0 kWh netos a bater&iacute;a</div>
+              </div>
+            </div>
 
-          <div class="result-box">
-            <span class="res-label">Costo estimado</span>
-            <strong id="resCost" class="res-val">$ 0</strong>
-            <span id="resCostPerKm" class="res-sub">Tarifa aplicada</span>
-          </div>
+            <div class="calc-metric-pair">
+              <div class="calc-metric-card">
+                <span class="calc-metric-kicker">TIEMPO ESTIMADO</span>
+                <div id="resTime" class="calc-metric-val">0 min</div>
+                <div id="resEffPower" class="calc-metric-sub">Potencia efectiva: 0,0 kW</div>
+              </div>
 
-          <div class="result-box">
-            <span class="res-label">Tiempo estimado</span>
-            <strong id="resTime" class="res-val">0 min</strong>
-            <span id="resEffPower" class="res-sub">Potencia efectiva: 0,0 kW</span>
-          </div>
+              <div class="calc-metric-card">
+                <span class="calc-metric-kicker">AUTONOM&Iacute;A RECUPERADA</span>
+                <div id="resRangeGain" class="calc-metric-val">+0 km</div>
+                <div id="resRangeTotal" class="calc-metric-sub">Ref. 100 %</div>
+              </div>
+            </div>
 
-          <div class="result-box">
-            <span class="res-label">Autonomía recuperada</span>
-            <strong id="resRangeGain" class="res-val">+0 km</strong>
-            <span id="resRangeTotal" class="res-sub">Ref. 100 %</span>
+            <div class="calc-compare-panel">
+              <div class="calc-compare-head">
+                <div>
+                  <span class="calc-metric-kicker">RESULTADO DE AHORRO VS. NAFTERO</span>
+                  <h3 class="calc-compare-title">Comparativa estimada cada 100 km y por recarga</h3>
+                </div>
+                <span id="calcSavingsBadge" class="calc-savings-badge">Ahorr&aacute;s 77 %</span>
+              </div>
+
+              <div class="calc-compare-grid">
+                <div class="calc-substat-box">
+                  <span class="calc-substat-kicker">COSTO EL&Eacute;CTRICO / 100 KM</span>
+                  <strong id="calcEv100Cost" class="calc-substat-val is-white">$ 0</strong>
+                </div>
+                <div class="calc-substat-box">
+                  <span class="calc-substat-kicker">COSTO NAFTA / 100 KM</span>
+                  <strong id="calcIce100Cost" class="calc-substat-val is-white">$ 0</strong>
+                </div>
+                <div class="calc-substat-box">
+                  <span class="calc-substat-kicker">AHORRO EN ESTA RECARGA</span>
+                  <strong id="calcChargeSavings" class="calc-substat-val is-green">$ 0</strong>
+                </div>
+                <div class="calc-substat-box">
+                  <span class="calc-substat-kicker">PROYECCI&Oacute;N ANUAL (12.000 KM)</span>
+                  <strong id="calcAnnualSavings" class="calc-substat-val is-green">$ 0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="calc-chart-panel">
+              <div class="calc-chart-head">
+                <h3 class="calc-chart-title">Tiempo de carga por amperaje (horas) y costo / 100 km</h3>
+                <span class="calc-metric-kicker">HORAS DE CARGA SEG&Uacute;N TOMA 220 V</span>
+              </div>
+              <canvas id="calcAmpChartCanvas" width="540" height="190" aria-label="Gr&aacute;fico de tiempo de carga por amperaje"></canvas>
+            </div>
           </div>
         </div>
       </section>
     </main>
 
-    <section id="ecoPointsSection" class="card eco-card" aria-label="Verificador de puntos de carga y llegada en Modo Eco">
-      <div class="eco-head">
-        <div>
-          <h2>Puntos de carga y llegada en Modo Económico</h2>
-          <p class="muted-label">Combina tu pestaña <strong>PuntosCarga</strong> en Google Sheets + Open Charge Map + OpenStreetMap con factor de desvío vial</p>
+    <section id="ecoPointsSection" class="card eco-card eco-mod2-card" aria-label="Puntos de carga y llegada en Modo Económico">
+      <div class="eco-mod2-top">
+        <div class="eco-mod2-title-col">
+          <h2>Puntos de carga y llegada en <strong>Modo Econ&oacute;mico</strong></h2>
+          <p class="eco-mod2-desc">Combina la base PuntosCarga, referencias Open Charge Map y geometr&iacute;a vectorial con c&aacute;lculo de factor de desv&iacute;o vial, margen de seguridad y filtros por conector Tipo 2, CCS2 y GB/T.</p>
+        </div>
+        <div class="eco-mod2-city-presets" role="group" aria-label="Ciudades de referencia">
+          <button type="button" class="eco-mod2-city-btn" data-lat="-32.92" data-lng="-60.81">Rosario (-32.92, -60.81)</button>
+          <button type="button" class="eco-mod2-city-btn" data-lat="-34.60" data-lng="-58.38">CABA (-34.60, -58.38)</button>
+          <button type="button" class="eco-mod2-city-btn" data-lat="-31.42" data-lng="-64.19">C&oacute;rdoba (-31.42, -64.19)</button>
         </div>
       </div>
 
-      <div class="eco-grid">
-        <div class="eco-controls-panel">
-          <div class="eco-form-grid">
-            <div class="field">
-              <label for="ecoRemainingKm">Autonomía restante (km)</label>
-              <input id="ecoRemainingKm" type="number" min="0" max="1500" step="1" value="95" />
+      <div class="eco-mod2-body">
+        <aside class="eco-mod2-sidebar" aria-label="Par&aacute;metros de autonom&iacute;a y b&uacute;squeda">
+          <div class="eco-mod2-2col">
+            <div class="eco-mod2-field">
+              <label for="ecoRemainingKm">AUTONOM&Iacute;A RESTANTE (KM)</label>
+              <input id="ecoRemainingKm" class="eco-mod2-input" type="number" min="0" max="1500" step="1" value="95" />
             </div>
 
-            <div class="field">
-              <label for="ecoConsumption100">Consumo del auto (kWh/100 km)</label>
-              <input id="ecoConsumption100" type="number" min="0.5" max="80" step="0.1" value="9.2" />
-            </div>
-
-            <div class="field">
-              <label for="ecoBoostPct">Ahorro Modo Eco (%)</label>
-              <input id="ecoBoostPct" type="number" min="0" max="50" step="1" value="15" />
-            </div>
-
-            <div class="field">
-              <label for="ecoReserveKm">Margen seguridad (km)</label>
-              <input id="ecoReserveKm" type="number" min="0" max="200" step="1" value="15" />
-            </div>
-
-            <div class="field">
-              <label for="ecoRoadFactor">Factor desvío vial (x)</label>
-              <input id="ecoRoadFactor" type="number" min="1" max="1.8" step="0.05" value="1.20" />
-            </div>
-
-            <div class="field">
-              <label for="ecoRadiusKm">Radio búsqueda (km)</label>
-              <input id="ecoRadiusKm" type="number" min="5" max="400" step="5" value="100" />
-            </div>
-
-            <div class="field">
-              <label for="ecoLat">Latitud</label>
-              <input id="ecoLat" type="number" step="0.0001" value="-32.9180" />
-            </div>
-
-            <div class="field">
-              <label for="ecoLng">Longitud</label>
-              <input id="ecoLng" type="number" step="0.0001" value="-60.8120" />
+            <div class="eco-mod2-field">
+              <label for="ecoConsumption100">CONSUMO (KWH/100 KM)</label>
+              <input id="ecoConsumption100" class="eco-mod2-input" type="number" min="0.5" max="80" step="0.1" value="12" />
             </div>
           </div>
 
-          <div class="eco-actions">
-            <button id="ecoGeoBtn" class="btn btn-outline-info btn-small" type="button">Usar ubicación GPS</button>
-            <button id="ecoSearchBtn" class="btn btn-outline-success btn-small" type="button">Buscar y evaluar llegada</button>
-            <button id="ecoCloseStationsBtn" class="btn btn-outline-danger btn-small" type="button">Cerrar puntos</button>
-          </div>
-          <p id="ecoStatusMsg" class="eco-status">Puntos cerrados. Tocá "Buscar y evaluar llegada" o "Usar ubicación GPS" para verlos.</p>
-        </div>
+          <div class="eco-mod2-2col">
+            <div class="eco-mod2-field">
+              <label for="ecoBoostPct">AHORRO MODO ECO (%)</label>
+              <input id="ecoBoostPct" class="eco-mod2-input" type="number" min="0" max="50" step="1" value="15" />
+            </div>
 
-        <div class="eco-kpis-panel">
-          <div class="eco-kpi-grid">
-            <div class="eco-kpi">
-              <span>Autonomía restante</span>
-              <strong id="ecoKpiBase">95 km</strong>
-              <small id="ecoKpiVehicle">Vehículo seleccionado</small>
+            <div class="eco-mod2-field">
+              <label for="ecoReserveKm">MARGEN SEGURIDAD (KM)</label>
+              <input id="ecoReserveKm" class="eco-mod2-input" type="number" min="0" max="200" step="1" value="15" />
             </div>
-            <div class="eco-kpi">
-              <span>Alcance en Modo Eco</span>
-              <strong id="ecoKpiEco">109,3 km</strong>
-              <small id="ecoKpiBoost">+15% de eficiencia</small>
+          </div>
+
+          <div class="eco-mod2-2col">
+            <div class="eco-mod2-field">
+              <label for="ecoRoadFactor">FACTOR DESV&Iacute;O VIAL (X)</label>
+              <input id="ecoRoadFactor" class="eco-mod2-input" type="number" min="1" max="1.8" step="0.05" value="1.20" />
             </div>
-            <div class="eco-kpi">
-              <span>Llegada holgada</span>
-              <strong id="ecoKpiSafe">94,3 km</strong>
-              <small id="ecoKpiMargin">Colchón de 15 km</small>
+
+            <div class="eco-mod2-field">
+              <label for="ecoRadiusKm">RADIO B&Uacute;SQUEDA (KM)</label>
+              <input id="ecoRadiusKm" class="eco-mod2-input" type="number" min="5" max="400" step="5" value="100" />
             </div>
-            <div class="eco-kpi">
-              <span>Puntos en radio</span>
-              <strong id="ecoKpiCount">0</strong>
-              <small id="ecoKpiFactor">Desvío vial x1,20</small>
+          </div>
+
+          <div class="eco-mod2-2col">
+            <div class="eco-mod2-field">
+              <label for="ecoLat">LATITUD</label>
+              <input id="ecoLat" class="eco-mod2-input" type="number" step="0.0001" value="-32.9180" />
             </div>
+
+            <div class="eco-mod2-field">
+              <label for="ecoLng">LONGITUD</label>
+              <input id="ecoLng" class="eco-mod2-input" type="number" step="0.0001" value="-60.8120" />
+            </div>
+          </div>
+
+          <div class="eco-mod2-field">
+            <span class="eco-mod2-group-label">FILTRAR CONECTOR</span>
+            <div class="eco-mod2-conn-row" role="group" aria-label="Filtrar por tipo de conector">
+              <button type="button" class="eco-mod2-conn-btn is-active" data-connector="ALL">Todos</button>
+              <button type="button" class="eco-mod2-conn-btn" data-connector="TYPE2">Tipo 2</button>
+              <button type="button" class="eco-mod2-conn-btn" data-connector="CCS2">CCS2</button>
+              <button type="button" class="eco-mod2-conn-btn" data-connector="GBT">GB/T</button>
+            </div>
+          </div>
+
+          <div class="eco-mod2-action-stack">
+            <button id="ecoGeoBtn" class="eco-mod2-gps-btn" type="button">Usar ubicaci&oacute;n GPS</button>
+            <button id="ecoSearchBtn" class="eco-mod2-primary-btn" type="button">Buscar y evaluar llegada</button>
+            <button id="ecoCloseStationsBtn" class="eco-mod2-outline-btn" type="button">Cerrar puntos</button>
+          </div>
+
+          <div id="ecoStatusMsg" class="eco-mod2-status-box">Puntos cerrados. Toc&aacute; &quot;Buscar y evaluar llegada&quot; o &quot;Usar ubicaci&oacute;n GPS&quot; para verlos.</div>
+        </aside>
+
+        <div class="eco-mod2-main">
+          <div class="eco-mod2-kpi-row">
+            <div class="eco-mod2-kpi">
+              <span class="eco-mod2-kpi-kicker">AUTONOM&Iacute;A RESTANTE</span>
+              <strong id="ecoKpiBase" class="eco-mod2-kpi-num">95 km</strong>
+              <small id="ecoKpiVehicle" class="eco-mod2-kpi-note">Veh&iacute;culo seleccionado</small>
+            </div>
+
+            <div class="eco-mod2-kpi is-accent">
+              <span class="eco-mod2-kpi-kicker">ALCANCE MODO ECO</span>
+              <strong id="ecoKpiEco" class="eco-mod2-kpi-num">109,2 km</strong>
+              <small id="ecoKpiBoost" class="eco-mod2-kpi-note">+15% de eficiencia</small>
+            </div>
+
+            <div class="eco-mod2-kpi">
+              <span class="eco-mod2-kpi-kicker">LLEGADA HOLGADA</span>
+              <strong id="ecoKpiSafe" class="eco-mod2-kpi-num">94,2 km</strong>
+              <small id="ecoKpiMargin" class="eco-mod2-kpi-note">Colch&oacute;n de 15 km</small>
+            </div>
+
+            <div class="eco-mod2-kpi">
+              <span class="eco-mod2-kpi-kicker">PUNTOS EN RADIO</span>
+              <strong id="ecoKpiCount" class="eco-mod2-kpi-num">0</strong>
+              <small id="ecoKpiFactor" class="eco-mod2-kpi-note">Desv&iacute;o vial x1,20</small>
+            </div>
+          </div>
+
+          <div class="eco-mod2-map-caption">MAPA VECTORIAL INTERACTIVO &middot; GEOMETR&Iacute;A NATURAL EARTH (DOMINIO P&Uacute;BLICO) + RED PUNTOSCARGA / OPEN CHARGE MAP</div>
+
+          <div class="eco-mod2-map-toolbar">
+            <button type="button" id="ecoMapArgBtn" class="eco-mod2-map-pill">Vista Argentina</button>
+            <button type="button" id="ecoMapCenterBtn" class="eco-mod2-map-pill">Centrar en radio</button>
+          </div>
+
+          <div id="ecoVectorMapBox" class="eco-mod2-map-canvas" aria-label="Mapa vectorial de puntos de carga">
+            <canvas id="ecoMapCanvas" width="760" height="310"></canvas>
+            <div class="eco-mod2-zoom-ctrl" aria-hidden="true">
+              <button type="button" id="ecoMapZoomIn">+</button>
+              <button type="button" id="ecoMapZoomOut">&minus;</button>
+            </div>
+            <div class="eco-mod2-map-attrib">Natural Earth (public domain) &middot; PuntosCarga / OCM</div>
           </div>
         </div>
       </div>
