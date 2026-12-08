@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EVEA Movilidad" />
-  <meta property="og:title" content="EVEA — Control de Carga y Puntos en Ruta (v 8.1.0.0)" />
+  <meta property="og:title" content="EVEA — Control de Carga y Puntos en Ruta (v 8.1.0.11)" />
   <meta property="og:description" content="Calculadora de carga domiciliaria, autonomía, costos y puntos de carga para autos eléctricos (BEV) e híbridos enchufables (PHEV) en Argentina." />
   <meta property="og:url" content="https://evea-movilidad.com.ar/" />
   <meta property="og:image" content="https://evea-movilidad.com.ar/images/asistentefull.jpg" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=()" />
-  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.1.0.0)</title>
+  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.1.0.11)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=8.1.0.0" />
+  <link rel="stylesheet" href="css/styles.css?v=8.1.0.11" />
   <style>
     /* Logo EVEA limpio en cabecera + iluminación LED en modo oscuro */
     .evea-logo-wrap {
@@ -193,7 +193,7 @@
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
           <span>Tema claro</span>
         </button>
-        <span class="version-pill topbar-version-pill" aria-label="Versión actual de EVEA">v 8.1.0.0</span>
+        <span class="version-pill topbar-version-pill" aria-label="Versión actual de EVEA">v 8.1.0.11</span>
       </div>
     </header>
 
@@ -705,6 +705,17 @@
         </div>
         <div class="catalog-controls">
           <input id="searchInput" type="search" placeholder="Buscar modelo, BEV, PHEV, kWh..." />
+          <div class="catalog-sort-wrap">
+            <label for="catalogSortSelect" class="catalog-sort-label">ORDENAR CAT&Aacute;LOGO</label>
+            <select id="catalogSortSelect" class="catalog-sort-select" aria-label="Ordenar catálogo">
+              <option value="alpha-asc" selected>Alfab&eacute;tico A&ndash;Z</option>
+              <option value="autonomy-desc">Mayor autonom&iacute;a (km)</option>
+              <option value="battery-desc">Mayor bater&iacute;a (kWh)</option>
+              <option value="battery-asc">Menor bater&iacute;a (kWh)</option>
+              <option value="consumption-asc">Menor consumo (kWh/100 km)</option>
+              <option value="consumption-desc">Mayor consumo (kWh/100 km)</option>
+            </select>
+          </div>
           <div id="filterGroup" class="filter-group" role="group" aria-label="Filtrar por tipo de vehículo">
             <button type="button" class="filter-btn btn-outline-info active" data-filter="ALL">Todos</button>
             <button type="button" class="filter-btn btn-outline-info" data-filter="BEV">Eléctricos BEV</button>
@@ -829,6 +840,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/app.js?v=8.1.0.0"></script>
+  <script src="js/app.js?v=8.1.0.11"></script>
 </body>
 </html>

@@ -446,7 +446,7 @@ h1 {
   background: #0b1013;
 }
 
-/* Capa del GIF empujador transparente (v8.1.0.0): más a la izquierda en PC y móvil */
+/* Capa del GIF empujador transparente (v8.1.0.11): más a la izquierda en PC y móvil */
 .evea-pusher-layer {
   position: absolute;
   top: 6px;
@@ -1618,7 +1618,7 @@ th {
   border-color: #fbbf24;
 }
 
-/* Noticias EVEA button & modal acordeón (v8.1.0.0) */
+/* Noticias EVEA button & modal acordeón (v8.1.0.11) */
 button.evea-quick-item {
   width: 100%;
   text-align: left;
@@ -1800,7 +1800,7 @@ button.evea-quick-item {
 }
 
 
-/* Cargador minimalista + cable animado alimentando al logo (v8.1.0.0) */
+/* Cargador minimalista + cable animado alimentando al logo (v8.1.0.11) */
 .evea-charger-feed {
   display: inline-flex;
   align-items: center;
@@ -1875,7 +1875,7 @@ button.evea-quick-item {
 }
 
 
-/* Botón flotante para volver al top (v8.1.0.0) */
+/* Botón flotante para volver al top (v8.1.0.11) */
 .scroll-top-btn {
   position: fixed;
   right: 20px;
@@ -1929,7 +1929,7 @@ button.evea-quick-item {
 }
 
 
-/* Cabecera de Publicidad y Patrocinadores sobre el carrusel (v8.1.0.0) */
+/* Cabecera de Publicidad y Patrocinadores sobre el carrusel (v8.1.0.11) */
 .promo-sponsor-banner {
   display: flex;
   align-items: center;
@@ -2089,7 +2089,7 @@ button.evea-quick-item {
   margin-top: 4px;
 }
 
-/* Mini Asistente EVEA flotante (v8.1.0.0) */
+/* Mini Asistente EVEA flotante (v8.1.0.11) */
 .evea-assistant-fab {
   position: fixed;
   right: 20px;
@@ -2295,7 +2295,7 @@ button.evea-quick-item {
 }
 
 /* ======================================================================
-   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.1.0.0)
+   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.1.0.11)
    ====================================================================== */
 .p-8  { padding: var(--space-1); }
 .p-16 { padding: var(--space-2); }
@@ -2339,7 +2339,7 @@ button.evea-quick-item {
   opacity: 0.92;
 }
 
-/* Modal de resultado de ahorro vs naftero (v8.1.0.0) */
+/* Modal de resultado de ahorro vs naftero (v8.1.0.11) */
 .savings-modal-card {
   width: min(560px, 100%);
 }
@@ -2391,7 +2391,7 @@ button.evea-quick-item {
 }
 
 /* ======================================================================
-   EVEA v8.1.0.0 — Identidad editorial, 4 pilares, Noticias y Fichas visuales
+   EVEA v8.1.0.11 — Identidad editorial, 4 pilares, Noticias y Fichas visuales
    ====================================================================== */
 html {
   scroll-behavior: smooth;
@@ -2754,7 +2754,7 @@ html[data-theme="light"] .topbar-version-pill {
 }
 
 
-/* Rediseño homogéneo de cards del catálogo (PC y móvil) v8.1.0.0 */
+/* Rediseño homogéneo de cards del catálogo (PC y móvil) v8.1.0.11 */
 .catalog-cards.catalog-cards-visual {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -2949,7 +2949,7 @@ html[data-theme="light"] .topbar-version-pill {
 }
 
 
-/* Estabilidad visual y prevención de saltos de diseño CLS (v8.1.0.0) */
+/* Estabilidad visual y prevención de saltos de diseño CLS (v8.1.0.11) */
 .promo-tag-marquee {
   min-height: 2.35rem;
 }
@@ -4064,5 +4064,146 @@ html[data-theme="dark"] .eco-mod2-map-attrib {
 @media (max-width: 560px) {
   .eco-mod2-kpi-row {
     grid-template-columns: 1fr;
+  }
+}
+
+
+/* Selector de ordenamiento del catálogo (batería / consumo / mayor o menor) */
+.catalog-sort-select {
+  padding: 8px 12px;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.catalog-sort-select:focus {
+  outline: none;
+  border-color: #69D36B;
+}
+
+
+/* Contenedor y etiqueta ORDENAR CATÁLOGO en el catálogo */
+.catalog-sort-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.catalog-sort-label {
+  font-family: var(--font-label);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.catalog-sort-select {
+  padding: 8px 12px;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.catalog-sort-select:focus {
+  outline: none;
+  border-color: #69D36B;
+}
+
+
+/* Estética limpia y alineada en PC para la barra de controles del catálogo */
+.catalog-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.catalog-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  width: 100%;
+}
+
+.catalog-controls input[type="search"] {
+  height: 38px;
+  padding: 8px 12px;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  border-radius: 6px;
+  flex: 1 1 220px;
+  max-width: 280px;
+}
+
+.catalog-sort-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 195px;
+}
+
+.catalog-sort-label {
+  font-family: var(--font-label);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.catalog-sort-select {
+  height: 38px;
+  padding: 0 12px;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.catalog-sort-select:hover {
+  border-color: rgba(105, 211, 107, 0.55);
+}
+
+.catalog-sort-select:focus {
+  outline: none;
+  border-color: #69D36B;
+}
+
+.catalog-controls .filter-group {
+  height: 38px;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .catalog-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .catalog-controls input[type="search"] {
+    max-width: none;
+    width: 100%;
+  }
+  .catalog-sort-wrap {
+    width: 100%;
+  }
+  .catalog-controls .filter-group {
+    height: auto;
   }
 }

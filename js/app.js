@@ -1,4 +1,4 @@
-// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.1.0.0)
+// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.1.0.11)
 (function initEveaBrowserSecurity() {
   try {
     if (typeof console !== 'undefined' && typeof console.log === 'function') {
@@ -334,7 +334,7 @@ function probeExisting00xxImages() {
   }
 }
 
-// Transición encadenada de izquierda a derecha cada 8s (v8.1.0.0):
+// Transición encadenada de izquierda a derecha cada 8s (v8.1.0.11):
 // 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
 // 2) Al quedar colocada la imagen, el GIF desaparece suavemente
 // 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
@@ -1019,20 +1019,68 @@ function renderCatalog() {
   updateFilterButtons();
 
   const q = (elSearchInput.value || '').trim().toLowerCase();
-  const filtered = sortVehiclesAlphabetically(
-    vehicles.filter(v => {
-      const matchType = currentFilter === 'ALL' || v.type === currentFilter;
-      const matchQuery = !q ||
-        v.name.toLowerCase().includes(q) ||
-        v.type.toLowerCase().includes(q) ||
-        (v.notes && v.notes.toLowerCase().includes(q));
-      return matchType && matchQuery;
-    })
-  );
+  const sortMode = (document.getElementById('catalogSortSelect')?.value) || 'alpha-asc';
+
+  const getBatteryKwh = (v) => {
+    const n = parseFloat(v.cap);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  const getConsumptionKwh100 = (v) => {
+    if (typeof v.kwhPer100 === 'number' && Number.isFinite(v.kwhPer100) && v.kwhPer100 > 0) {
+      return v.kwhPer100;
+    }
+    if (typeof resolveKwhPer100 === 'function') {
+      return resolveKwhPer100(v, v.cap, v.autonomy);
+    }
+    return v.cap > 0 && v.autonomy > 0 ? (v.cap / v.autonomy) * 100 : 12;
+  };
+
+  const rawFiltered = vehicles.filter(v => {
+    const matchType = currentFilter === 'ALL' || v.type === currentFilter;
+    const matchQuery = !q ||
+      v.name.toLowerCase().includes(q) ||
+      v.type.toLowerCase().includes(q) ||
+      (v.notes && v.notes.toLowerCase().includes(q));
+    return matchType && matchQuery;
+  });
+
+  const getAutonomyKm = (v) => {
+    const n = parseFloat(v.autonomy);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  const filtered = [...rawFiltered].sort((a, b) => {
+    if (sortMode === 'autonomy-desc') {
+      return getAutonomyKm(b) - getAutonomyKm(a) || a.name.localeCompare(b.name, 'es');
+    }
+    if (sortMode === 'battery-desc') {
+      return getBatteryKwh(b) - getBatteryKwh(a) || a.name.localeCompare(b.name, 'es');
+    }
+    if (sortMode === 'battery-asc') {
+      return getBatteryKwh(a) - getBatteryKwh(b) || a.name.localeCompare(b.name, 'es');
+    }
+    if (sortMode === 'consumption-desc') {
+      return getConsumptionKwh100(b) - getConsumptionKwh100(a) || a.name.localeCompare(b.name, 'es');
+    }
+    if (sortMode === 'consumption-asc') {
+      return getConsumptionKwh100(a) - getConsumptionKwh100(b) || a.name.localeCompare(b.name, 'es');
+    }
+    return a.name.localeCompare(b.name, 'es', { sensitivity: 'base' });
+  });
+
+  const sortLabels = {
+    'alpha-asc': 'Orden alfabético A–Z',
+    'autonomy-desc': 'Mayor autonomía (km)',
+    'battery-desc': 'Batería: Mayor a menor',
+    'battery-asc': 'Batería: Menor a mayor',
+    'consumption-desc': 'Consumo: Mayor a menor',
+    'consumption-asc': 'Consumo: Menor a menor'
+  };
 
   const bevCount = vehicles.filter(v => v.type === 'BEV').length;
   const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
-  elCatalogCountLabel.textContent = `Base activa: ${vehicles.length} vehículos (${bevCount} BEV + ${phevCount} PHEV) • Mostrando ${filtered.length} • Orden alfabético A–Z`;
+  elCatalogCountLabel.textContent = `Base activa: ${vehicles.length} vehículos (${bevCount} BEV + ${phevCount} PHEV) • Mostrando ${filtered.length} • ${sortLabels[sortMode] || 'Orden alfabético A–Z'}`;
 
   elCatalogBody.innerHTML = filtered.map(v => {
     const cycles = resolveChargeCycles(v);
@@ -1085,7 +1133,7 @@ function renderCatalog() {
 }
 
 
-// Sanitización defensiva de valores numéricos importados desde planilla (v8.1.0.0)
+// Sanitización defensiva de valores numéricos importados desde planilla (v8.1.0.11)
 function sanitizePowerKw(val, fallback = 6.6) {
   const n = Number(val);
   if (!Number.isFinite(n) || n <= 0 || n > 350) return fallback;
@@ -3274,7 +3322,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.1.0.0)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.1.0.11)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -3312,7 +3360,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.1.0.0)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.1.0.11)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
@@ -4175,3 +4223,8 @@ renderFeaturedNewsOnHome();
 
   drawEcoVectorMap();
 })();
+
+
+document.getElementById('catalogSortSelect')?.addEventListener('change', () => {
+  if (typeof renderCatalog === 'function') renderCatalog();
+});
