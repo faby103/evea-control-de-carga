@@ -1,4 +1,4 @@
-// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.1.0.11)
+// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.0.1.15)
 (function initEveaBrowserSecurity() {
   try {
     if (typeof console !== 'undefined' && typeof console.log === 'function') {
@@ -46,6 +46,9 @@ const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
 const DUDAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Dudas')}`;
+const VENTAS_2026_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Ventas 2026')}`;
+const VENTAS_2026_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Ventas 2026')}`;
+const VENTAS_2026_CACHE_KEY = 'evea_ventas_2026_cache_v1';
 const DUDAS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Dudas')}`;
 const CACHE_KEY = 'evea_vehicles_cache_v8000';
 const DUDAS_CACHE_KEY = 'evea_dudas_cache_v8000';
@@ -135,7 +138,8 @@ const FALLBACK_VEHICLES = [
   { id: 'smart-1-bev', name: 'Smart #1 Eléctrico (BEV)', type: 'BEV', cap: 66.0, autonomy: 440, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 2000, imageUrl: '', notes: 'SUV compacto 100% eléctrico de referencia (batería ~66 kWh; carga AC monofásica hasta ~7,4 kW según versión)' },
   { id: 'dfsk-e5-plus-phev', name: 'DFSK E5 Plus (PHEV)', type: 'PHEV', cap: 18.0, autonomy: 97, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'SUV PHEV 7 plazas; batería LiFePO4 ~18 kWh, hasta 97 km WLTC eléctrico y carga AC hasta 6,6 kW' },
   { id: 'ds7-e-tense-phev', name: 'DS 7 E-Tense (PHEV)', type: 'PHEV', cap: 14.2, autonomy: 63, maxAcKw: 7.4, maxBattKw: 7.4, chargeCycles: 1500, imageUrl: '', notes: 'SUV PHEV 4x4 300 CV; batería 14,2 kWh, hasta 63 km WLTP eléctrico y cargador AC hasta 7,4 kW (32 A)' },
-  { id: 'renault-megane-e-tech-bev', name: 'Renault Megane E-Tech (BEV)', type: 'BEV', cap: 60.0, autonomy: 450, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 1800, imageUrl: '', notes: '100% eléctrico (220 CV, 450 km WLTP); batería 60 kWh, carga AC hasta 7,4 kW y rápida DC hasta 130 kW' }
+  { id: 'renault-megane-e-tech-bev', name: 'Renault Megane E-Tech (BEV)', type: 'BEV', cap: 60.0, autonomy: 450, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 1800, imageUrl: '', notes: '100% eléctrico (220 CV, 450 km WLTP); batería 60 kWh, carga AC hasta 7,4 kW y rápida DC hasta 130 kW' },
+  { id: 'ora-03', name: 'ORA 03', type: 'BEV', cap: 48.0, autonomy: 310, maxAcKw: 11.0, maxBattKw: 11.0, chargeCycles: 3500, imageUrl: '', notes: 'Hatch compacto 100% eléctrico (GWM ORA 03 en Argentina; batería LFP 48 kWh y carga AC trifásica hasta 11 kW / ~7 kW monofásica)' }
 ];
 
 const AUTONOMY_BY_ID = Object.fromEntries(FALLBACK_VEHICLES.map(v => [v.id, v.autonomy]));
@@ -334,7 +338,7 @@ function probeExisting00xxImages() {
   }
 }
 
-// Transición encadenada de izquierda a derecha cada 8s (v8.1.0.11):
+// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.15):
 // 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
 // 2) Al quedar colocada la imagen, el GIF desaparece suavemente
 // 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
@@ -1078,6 +1082,7 @@ function renderCatalog() {
     'consumption-asc': 'Consumo: Menor a menor'
   };
 
+  if (typeof updateVehicleCountBadges === 'function') updateVehicleCountBadges();
   const bevCount = vehicles.filter(v => v.type === 'BEV').length;
   const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
   elCatalogCountLabel.textContent = `Base activa: ${vehicles.length} vehículos (${bevCount} BEV + ${phevCount} PHEV) • Mostrando ${filtered.length} • ${sortLabels[sortMode] || 'Orden alfabético A–Z'}`;
@@ -1133,7 +1138,7 @@ function renderCatalog() {
 }
 
 
-// Sanitización defensiva de valores numéricos importados desde planilla (v8.1.0.11)
+// Sanitización defensiva de valores numéricos importados desde planilla (v8.0.1.15)
 function sanitizePowerKw(val, fallback = 6.6) {
   const n = Number(val);
   if (!Number.isFinite(n) || n <= 0 || n > 350) return fallback;
@@ -1143,7 +1148,7 @@ function sanitizePowerKw(val, fallback = 6.6) {
 async function syncFromGoogleSheets(force = false) {
   elSyncStatus.textContent = 'Fuente: consultando Google Sheets en vivo...';
   try {
-    const cacheBuster = force ? `&_cb=${Date.now()}` : '';
+    const cacheBuster = `&_cb=${Date.now()}`;
     const res = await fetch(`${GVIZ_URL}${cacheBuster}`, { cache: 'no-store' });
     const text = await res.text();
     const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
@@ -1214,7 +1219,13 @@ async function syncFromGoogleSheets(force = false) {
   syncEcoConsumptionWithVehicle();
   calculate();
   renderCatalog();
+  const heroStatus = document.getElementById('heroSyncStatusText');
+  if (heroStatus && Array.isArray(vehicles)) {
+    const nowStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    heroStatus.textContent = `Base activa: ${vehicles.length} vehículos · última actualización sincronizada ${nowStr}.`;
+  }
   await syncDudasFromGoogleSheets(force);
+  await syncVentas2026FromGoogleSheets(force);
 }
 
 function escapeHtml(str) {
@@ -1756,12 +1767,24 @@ document.querySelectorAll('[data-filter]').forEach(btn => {
 document.getElementById('syncBtn').addEventListener('click', () => syncFromGoogleSheets(true));
 
 vehicles = sortVehiclesAlphabetically(FALLBACK_VEHICLES);
+try {
+  const cachedVeh = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+  if (cachedVeh && Array.isArray(cachedVeh.vehicles) && cachedVeh.vehicles.length) {
+    vehicles = sortVehiclesAlphabetically(cachedVeh.vehicles);
+  }
+} catch (_) {}
 dudas = sortDudasDescending(FALLBACK_DUDAS);
 populateVehicleSelect();
 calculate();
 renderCatalog();
 renderDudas();
-syncFromGoogleSheets(false);
+if (typeof applyVentas2026ToDom === 'function') {
+  try {
+    const cachedVentas = JSON.parse(localStorage.getItem(VENTAS_2026_CACHE_KEY) || 'null');
+    if (cachedVentas && cachedVentas.row) applyVentas2026ToDom(cachedVentas.row);
+  } catch (_) {}
+}
+syncFromGoogleSheets(true);
 initVisitCounter();
 
 function selectVehicleFromCatalog(vehicleId) {
@@ -3322,7 +3345,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.1.0.11)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.15)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -3360,7 +3383,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.1.0.11)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.15)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
@@ -4090,6 +4113,9 @@ renderFeaturedNewsOnHome();
       if (typeof syncPuntosFromSheets === 'function') {
         await syncPuntosFromSheets();
       }
+      if (typeof syncVentas2026FromGoogleSheets === 'function') {
+        await syncVentas2026FromGoogleSheets(true);
+      }
       if (statusEl) {
         const nowStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
         const count = Array.isArray(vehicles) ? vehicles.length : 38;
@@ -4228,3 +4254,155 @@ renderFeaturedNewsOnHome();
 document.getElementById('catalogSortSelect')?.addEventListener('change', () => {
   if (typeof renderCatalog === 'function') renderCatalog();
 });
+
+
+function updateVehicleCountBadges() {
+  if (!Array.isArray(vehicles)) return;
+  const total = vehicles.length;
+  const bevCount = vehicles.filter(v => v.type === 'BEV').length;
+  const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
+
+  const heroTitle = document.getElementById('heroSyncTitle');
+  if (heroTitle) {
+    heroTitle.textContent = `Sincronizado con base de ${total} vehículos (${bevCount} BEV + ${phevCount} PHEV)`;
+  }
+  const heroExplore = document.getElementById('heroExploreAutosBtn');
+  if (heroExplore) {
+    heroExplore.textContent = `Explorar ${total} Autos`;
+  }
+  const heroLead = document.getElementById('heroLeadCount');
+  if (heroLead) {
+    heroLead.textContent = String(total);
+  }
+  const heroKpi = document.getElementById('heroKpiModels');
+  if (heroKpi) {
+    heroKpi.textContent = `${total} modelos`;
+  }
+  const heroKpiSub = document.getElementById('heroKpiModelsSub');
+  if (heroKpiSub) {
+    heroKpiSub.textContent = `${bevCount} 100 % Eléctricos (BEV) · ${phevCount} Enchufables (PHEV)`;
+  }
+  const vehLabel = document.getElementById('vehicleSelectLabel');
+  if (vehLabel) {
+    vehLabel.textContent = `VEHÍCULO (BEV / PHEV — ${total} MODELOS)`;
+  }
+}
+
+
+async function syncVentas2026FromGoogleSheets(force = false) {
+  let latestRow = null;
+
+  const formatIntAr = (val) => {
+    const clean = String(val ?? '').replace(/[^0-9]/g, '');
+    const n = parseInt(clean, 10);
+    return Number.isFinite(n) ? n.toLocaleString('es-AR') : String(val || '').trim();
+  };
+
+  // 1) Intentar lectura vía GViz JSON de la pestaña "Ventas 2026"
+  try {
+    const url = `${VENTAS_2026_GVIZ_URL}&_cb=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const text = await res.text();
+    const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
+    const data = JSON.parse(jsonStr);
+
+    const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
+    const rows = data.table.rows || [];
+
+    const validRows = rows.map(r => {
+      const cells = r.c || [];
+      const obj = {};
+      cells.forEach((cell, cIdx) => {
+        const key = cols[cIdx] || `col_${cIdx}`;
+        obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
+      });
+
+      const periodo = String(obj.periodo || (cells[0] && cells[0].v) || '').trim();
+      const totalRaw = obj.total_electrificados ?? (cells[1] && cells[1].v) ?? '';
+      const hibridosRaw = obj.hibridos ?? (cells[2] && cells[2].v) ?? '';
+      const electricosRaw = obj.electricos_bev ?? (cells[3] && cells[3].v) ?? '';
+      const kpiMain = String(obj.detalle_kpi_principal || (cells[4] && cells[4].v) || '').trim();
+      const kpiSub = String(obj.detalle_kpi_sub || (cells[5] && cells[5].v) || '').trim();
+      const noticia = String(obj.fuente_noticia || (cells[6] && cells[6].v) || '').trim();
+
+      if (!totalRaw && !kpiMain) return null;
+      if (periodo.toLowerCase() === 'periodo') return null;
+
+      return {
+        periodo,
+        totalFormatted: kpiMain || formatIntAr(totalRaw),
+        hibridosFormatted: formatIntAr(hibridosRaw),
+        electricosFormatted: formatIntAr(electricosRaw),
+        kpiSub,
+        noticia
+      };
+    }).filter(Boolean);
+
+    if (validRows.length > 0) {
+      latestRow = validRows[validRows.length - 1];
+    }
+  } catch (_) {}
+
+  // 2) Respaldo CSV de la pestaña "Ventas 2026"
+  if (!latestRow) {
+    try {
+      const csvRes = await fetch(`${VENTAS_2026_CSV_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
+      const csvText = await csvRes.text();
+      const rows = parseCsvRows(csvText);
+      const validRows = rows.map(cols => {
+        const periodo = String(cols[0] || '').trim();
+        const totalRaw = cols[1] || '';
+        const hibridosRaw = cols[2] || '';
+        const electricosRaw = cols[3] || '';
+        const kpiMain = String(cols[4] || '').trim();
+        const kpiSub = String(cols[5] || '').trim();
+        const noticia = String(cols[6] || '').trim();
+        if (!totalRaw && !kpiMain) return null;
+        if (periodo.toLowerCase() === 'periodo') return null;
+        return {
+          periodo,
+          totalFormatted: kpiMain || formatIntAr(totalRaw),
+          hibridosFormatted: formatIntAr(hibridosRaw),
+          electricosFormatted: formatIntAr(electricosRaw),
+          kpiSub,
+          noticia
+        };
+      }).filter(Boolean);
+
+      if (validRows.length > 0) {
+        latestRow = validRows[validRows.length - 1];
+      }
+    } catch (_) {}
+  }
+
+  if (latestRow) {
+    localStorage.setItem(VENTAS_2026_CACHE_KEY, JSON.stringify({ ts: Date.now(), row: latestRow }));
+  } else {
+    try {
+      const cached = JSON.parse(localStorage.getItem(VENTAS_2026_CACHE_KEY) || 'null');
+      if (cached && cached.row) latestRow = cached.row;
+    } catch (_) {}
+  }
+
+  if (latestRow && typeof applyVentas2026ToDom === 'function') {
+    applyVentas2026ToDom(latestRow);
+  }
+}
+
+function applyVentas2026ToDom(row) {
+  if (!row) return;
+  const valEl = document.getElementById('heroParqueValue');
+  const subEl = document.getElementById('heroParqueSub');
+  if (valEl && row.totalFormatted) {
+    valEl.textContent = row.totalFormatted.startsWith('+')
+      ? row.totalFormatted
+      : `+${row.totalFormatted}`;
+  }
+  if (subEl) {
+    if (row.kpiSub) {
+      subEl.textContent = row.kpiSub;
+    } else if (row.hibridosFormatted && row.electricosFormatted) {
+      subEl.textContent = `${row.periodo || 'Acumulado 2026'} · ${row.hibridosFormatted} híbridos y ${row.electricosFormatted} eléctricos`;
+    }
+  }
+}
