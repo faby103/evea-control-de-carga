@@ -446,7 +446,7 @@ h1 {
   background: #0b1013;
 }
 
-/* Capa del GIF empujador transparente (v8.0.1.15): más a la izquierda en PC y móvil */
+/* Capa del GIF empujador transparente (v8.0.1.18): más a la izquierda en PC y móvil */
 .evea-pusher-layer {
   position: absolute;
   top: 6px;
@@ -1618,7 +1618,7 @@ th {
   border-color: #fbbf24;
 }
 
-/* Noticias EVEA button & modal acordeón (v8.0.1.15) */
+/* Noticias EVEA button & modal acordeón (v8.0.1.18) */
 button.evea-quick-item {
   width: 100%;
   text-align: left;
@@ -1800,7 +1800,7 @@ button.evea-quick-item {
 }
 
 
-/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.15) */
+/* Cargador minimalista + cable animado alimentando al logo (v8.0.1.18) */
 .evea-charger-feed {
   display: inline-flex;
   align-items: center;
@@ -1875,7 +1875,7 @@ button.evea-quick-item {
 }
 
 
-/* Botón flotante para volver al top (v8.0.1.15) */
+/* Botón flotante para volver al top (v8.0.1.18) */
 .scroll-top-btn {
   position: fixed;
   right: 20px;
@@ -1929,7 +1929,7 @@ button.evea-quick-item {
 }
 
 
-/* Cabecera de Publicidad y Patrocinadores sobre el carrusel (v8.0.1.15) */
+/* Cabecera de Publicidad y Patrocinadores sobre el carrusel (v8.0.1.18) */
 .promo-sponsor-banner {
   display: flex;
   align-items: center;
@@ -2089,7 +2089,7 @@ button.evea-quick-item {
   margin-top: 4px;
 }
 
-/* Mini Asistente EVEA flotante (v8.0.1.15) */
+/* Mini Asistente EVEA flotante (v8.0.1.18) */
 .evea-assistant-fab {
   position: fixed;
   right: 20px;
@@ -2295,7 +2295,7 @@ button.evea-quick-item {
 }
 
 /* ======================================================================
-   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.0.1.15)
+   SPACING SCALE BASE 8 + SHADOW UNIFICADO EN BOXES (v8.0.1.18)
    ====================================================================== */
 .p-8  { padding: var(--space-1); }
 .p-16 { padding: var(--space-2); }
@@ -2339,7 +2339,7 @@ button.evea-quick-item {
   opacity: 0.92;
 }
 
-/* Modal de resultado de ahorro vs naftero (v8.0.1.15) */
+/* Modal de resultado de ahorro vs naftero (v8.0.1.18) */
 .savings-modal-card {
   width: min(560px, 100%);
 }
@@ -2391,7 +2391,7 @@ button.evea-quick-item {
 }
 
 /* ======================================================================
-   EVEA v8.0.1.15 — Identidad editorial, 4 pilares, Noticias y Fichas visuales
+   EVEA v8.0.1.18 — Identidad editorial, 4 pilares, Noticias y Fichas visuales
    ====================================================================== */
 html {
   scroll-behavior: smooth;
@@ -2754,7 +2754,7 @@ html[data-theme="light"] .topbar-version-pill {
 }
 
 
-/* Rediseño homogéneo de cards del catálogo (PC y móvil) v8.0.1.15 */
+/* Rediseño homogéneo de cards del catálogo (PC y móvil) v8.0.1.18 */
 .catalog-cards.catalog-cards-visual {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -2949,7 +2949,7 @@ html[data-theme="light"] .topbar-version-pill {
 }
 
 
-/* Estabilidad visual y prevención de saltos de diseño CLS (v8.0.1.15) */
+/* Estabilidad visual y prevención de saltos de diseño CLS (v8.0.1.18) */
 .promo-tag-marquee {
   min-height: 2.35rem;
 }
@@ -4206,4 +4206,128 @@ html[data-theme="dark"] .eco-mod2-map-attrib {
   .catalog-controls .filter-group {
     height: auto;
   }
+}
+
+
+/* =========================================================
+   UNIFORMIDAD GLOBAL: BOTONES BOOTSTRAP OUTLINE + FONT AWESOME (v8.0.1.18)
+   ========================================================= */
+.btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0.48rem 0.95rem;
+  border-radius: 0.5rem;
+  border-width: 1.5px;
+  border-style: solid;
+  background-color: transparent;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn.btn-small {
+  min-height: 33px;
+  padding: 0.34rem 0.78rem;
+  font-size: 0.8rem;
+  border-radius: 0.45rem;
+}
+
+.btn-fa-icon {
+  font-size: 0.92rem;
+  width: 1em;
+  text-align: center;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+.btn-outline-success {
+  color: #69D36B;
+  border-color: #69D36B;
+  background-color: transparent;
+}
+.btn-outline-success:hover,
+.btn-outline-success:focus-visible {
+  background-color: rgba(105, 211, 107, 0.14);
+  border-color: #8be68d;
+  color: #8be68d;
+}
+
+.btn-outline-info {
+  color: #38bdf8;
+  border-color: #38bdf8;
+  background-color: transparent;
+}
+.btn-outline-info:hover,
+.btn-outline-info:focus-visible,
+.btn-outline-info.active {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: #7dd3fc;
+  color: #7dd3fc;
+}
+
+.btn-outline-secondary {
+  color: #e2e8f0;
+  border-color: rgba(226, 232, 240, 0.42);
+  background-color: transparent;
+}
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus-visible {
+  background-color: rgba(226, 232, 240, 0.12);
+  border-color: rgba(226, 232, 240, 0.72);
+  color: #ffffff;
+}
+
+.btn-outline-warning {
+  color: #fbbf24;
+  border-color: #fbbf24;
+  background-color: transparent;
+}
+.btn-outline-warning:hover,
+.btn-outline-warning:focus-visible,
+.btn-outline-warning.active {
+  background-color: rgba(251, 191, 36, 0.16);
+  border-color: #fcd34d;
+  color: #fcd34d;
+}
+
+.btn-outline-danger {
+  color: #f87171;
+  border-color: #f87171;
+  background-color: transparent;
+}
+.btn-outline-danger:hover,
+.btn-outline-danger:focus-visible {
+  background-color: rgba(248, 113, 113, 0.16);
+  border-color: #fca5a5;
+  color: #fca5a5;
+}
+
+html[data-theme="light"] .btn-outline-success {
+  color: #15803d;
+  border-color: #16a34a;
+}
+html[data-theme="light"] .btn-outline-info {
+  color: #0369a1;
+  border-color: #0284c7;
+}
+html[data-theme="light"] .btn-outline-secondary {
+  color: #334155;
+  border-color: #64748b;
+}
+html[data-theme="light"] .btn-outline-warning {
+  color: #b45309;
+  border-color: #d97706;
+}
+html[data-theme="light"] .btn-outline-danger {
+  color: #b91c1c;
+  border-color: #dc2626;
 }

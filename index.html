@@ -5,20 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EVEA Movilidad" />
-  <meta property="og:title" content="EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.15)" />
+  <meta property="og:title" content="EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.18)" />
   <meta property="og:description" content="Calculadora de carga domiciliaria, autonomía, costos y puntos de carga para autos eléctricos (BEV) e híbridos enchufables (PHEV) en Argentina." />
   <meta property="og:url" content="https://evea-movilidad.com.ar/" />
   <meta property="og:image" content="https://evea-movilidad.com.ar/images/asistentefull.jpg" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=()" />
-  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.15)</title>
+  <title>EVEA — Control de Carga y Puntos en Ruta (v 8.0.1.18)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=8.0.1.15" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="css/styles.css?v=8.0.1.18" />
   <style>
     /* Logo EVEA limpio en cabecera + iluminación LED en modo oscuro */
     .evea-logo-wrap {
@@ -189,11 +190,11 @@
           <span>Visitas:</span>
           <strong id="visitCount">...</strong>
         </div>
-        <button id="themeToggle" class="btn btn-outline-info" type="button">
-          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        <button id="themeToggle" class="btn btn-outline-info btn-small" type="button">
+          <i class="fa-regular fa-sun btn-fa-icon" aria-hidden="true"></i>
           <span>Tema claro</span>
         </button>
-        <span class="version-pill topbar-version-pill" aria-label="Versión actual de EVEA">v 8.0.1.15</span>
+        <span class="version-pill topbar-version-pill" aria-label="Versión actual de EVEA">v 8.0.1.18</span>
       </div>
     </header>
 
@@ -215,9 +216,22 @@
             Calcul&aacute; costos reales de carga domiciliaria frente a la nafta, evalu&aacute; llegada en Modo Econ&oacute;mico hacia cargadores en ruta, compar&aacute; las <span id="heroLeadCount">39</span> fichas t&eacute;cnicas BEV y PHEV del mercado argentino y consult&aacute; dudas frecuentes.
           </p>
           <div class="evea-hero-btn-row">
-            <a class="btn btn-primary" href="#herramientasSection">Ir a la Calculadora</a>
-            <a id="heroExploreAutosBtn" class="btn btn-outline-info" href="#autosSection">Explorar 39 Autos</a>
-            <button id="openAssistantFromHeroBtn" class="btn btn-outline-secondary" type="button">Abrir Asistente EVEA</button>
+            <a class="btn btn-outline-success" href="#herramientasSection">
+              <i class="fa-solid fa-calculator btn-fa-icon" aria-hidden="true"></i>
+              <span>Calculadora</span>
+            </a>
+            <a id="heroExploreAutosBtn" class="btn btn-outline-info" href="#autosSection">
+              <i class="fa-solid fa-car-side btn-fa-icon" aria-hidden="true"></i>
+              <span>Explorar</span>
+            </a>
+            <button id="openAssistantFromHeroBtn" class="btn btn-outline-secondary" type="button">
+              <i class="fa-regular fa-comment-dots btn-fa-icon" aria-hidden="true"></i>
+              <span>Asistente</span>
+            </button>
+            <button id="heroNewsModalBtn" class="btn btn-outline-success" type="button">
+              <i class="fa-regular fa-newspaper btn-fa-icon" aria-hidden="true"></i>
+              <span>Noticias</span>
+            </button>
           </div>
         </div>
 
@@ -236,8 +250,8 @@
             <p class="evea-callout-body" id="heroSyncStatusText">
               Base activa: 39 veh&iacute;culos &middot; &uacute;ltima actualizaci&oacute;n sincronizada.
             </p>
-            <button id="heroSyncBtn" class="evea-sync-link-btn" type="button">
-              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <button id="heroSyncBtn" class="btn btn-outline-success btn-small" type="button">
+              <i class="fa-solid fa-rotate btn-fa-icon" aria-hidden="true"></i>
               <span>Sincronizar planilla y cat&aacute;logo</span>
             </button>
           </div>
@@ -268,22 +282,6 @@
       </div>
     </section>
 
-    <section id="noticiasSection" class="card evea-news-featured" aria-label="Noticias destacadas de movilidad eléctrica">
-      <div class="evea-section-head">
-        <div>
-          <span class="evea-section-tag">ACTUALIDAD EV</span>
-          <h2>Noticias destacadas</h2>
-          <p id="featuredNewsSubtitle" class="muted-label">Novedades y lanzamientos de movilidad eléctrica e híbrida</p>
-        </div>
-        <div class="evea-section-actions">
-          <button id="newsModalBtn" class="btn btn-primary btn-small" type="button">Ver todas las noticias</button>
-        </div>
-      </div>
-      <div id="featuredNewsGrid" class="evea-featured-news-grid">
-        <p class="muted-label">Cargando noticias destacadas...</p>
-      </div>
-    </section>
-
     <section id="promoCard" class="promo-card">
       <div class="promo-sponsor-banner">
         <span class="promo-sponsor-pill">PUBLICIDAD &amp; PATROCINADORES</span>
@@ -309,7 +307,7 @@
           </div>
         </div>
         <button id="promoToggle" class="btn btn-outline-secondary btn-small" type="button">
-          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <i class="fa-regular fa-circle-pause btn-fa-icon" aria-hidden="true"></i>
           <span>Pausar</span>
         </button>
       </div>
@@ -457,20 +455,20 @@
                 <div class="bill-label-row">
                   <span class="calc-mono-label">LECTURA BOLETA / TARIFA REF.</span>
                   <div class="bill-scan-actions">
-                    <button id="scanBillBtn" class="btn-scan-bill" type="button" title="Escanear foto de factura de luz para detectar el valor por kWh">
-                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                    <button id="scanBillBtn" class="btn btn-outline-info btn-small" type="button" title="Escanear foto de factura de luz para detectar el valor por kWh">
+                      <i class="fa-regular fa-image btn-fa-icon" aria-hidden="true"></i>
                       <span>Foto</span>
                     </button>
-                    <button id="scanBillPdfBtn" class="btn-scan-bill btn-scan-pdf" type="button" title="Leer factura en PDF para detectar el valor por kWh">
-                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                    <button id="scanBillPdfBtn" class="btn btn-outline-warning btn-small" type="button" title="Leer factura en PDF para detectar el valor por kWh">
+                      <i class="fa-regular fa-file-pdf btn-fa-icon" aria-hidden="true"></i>
                       <span>PDF</span>
                     </button>
                   </div>
                   <input id="billFileInput" type="file" accept="image/*" capture="environment" hidden />
                   <input id="billPdfInput" type="file" accept="application/pdf,.pdf" hidden />
                 </div>
-                <button id="applyRefTariffBtn" class="calc-ocr-pill-btn" type="button">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <button id="applyRefTariffBtn" class="btn btn-outline-success btn-small calc-ocr-pill-btn" type="button">
+                  <i class="fa-regular fa-file-lines btn-fa-icon" aria-hidden="true"></i>
                   <span>Aplicar OCR boleta ($180/kWh)</span>
                 </button>
                 <div id="billScanPanel" class="bill-scan-panel" hidden>
@@ -641,9 +639,9 @@
           </div>
 
           <div class="eco-mod2-action-stack">
-            <button id="ecoGeoBtn" class="eco-mod2-gps-btn" type="button">Usar ubicaci&oacute;n GPS</button>
-            <button id="ecoSearchBtn" class="eco-mod2-primary-btn" type="button">Buscar y evaluar llegada</button>
-            <button id="ecoCloseStationsBtn" class="eco-mod2-outline-btn" type="button">Cerrar puntos</button>
+            <button id="ecoGeoBtn" class="btn btn-outline-info btn-small" type="button"><i class="fa-solid fa-location-crosshairs btn-fa-icon" aria-hidden="true"></i><span>Usar ubicaci&oacute;n GPS</span></button>
+            <button id="ecoSearchBtn" class="btn btn-outline-success btn-small" type="button"><i class="fa-solid fa-magnifying-glass btn-fa-icon" aria-hidden="true"></i><span>Buscar y evaluar llegada</span></button>
+            <button id="ecoCloseStationsBtn" class="btn btn-outline-danger btn-small" type="button"><i class="fa-regular fa-circle-xmark btn-fa-icon" aria-hidden="true"></i><span>Cerrar puntos</span></button>
           </div>
 
           <div id="ecoStatusMsg" class="eco-mod2-status-box">Puntos cerrados. Toc&aacute; &quot;Buscar y evaluar llegada&quot; o &quot;Usar ubicaci&oacute;n GPS&quot; para verlos.</div>
@@ -717,13 +715,13 @@
             </select>
           </div>
           <div id="filterGroup" class="filter-group" role="group" aria-label="Filtrar por tipo de vehículo">
-            <button type="button" class="filter-btn btn-outline-info active" data-filter="ALL">Todos</button>
-            <button type="button" class="filter-btn btn-outline-info" data-filter="BEV">Eléctricos BEV</button>
-            <button type="button" class="filter-btn btn-outline-warning" data-filter="PHEV">Enchufables PHEV</button>
+            <button type="button" class="btn btn-outline-info btn-small filter-btn active" data-filter="ALL"><i class="fa-solid fa-layer-group btn-fa-icon" aria-hidden="true"></i><span>Todos</span></button>
+            <button type="button" class="btn btn-outline-info btn-small filter-btn" data-filter="BEV"><i class="fa-solid fa-bolt btn-fa-icon" aria-hidden="true"></i><span>Eléctricos BEV</span></button>
+            <button type="button" class="btn btn-outline-warning btn-small filter-btn" data-filter="PHEV"><i class="fa-solid fa-plug btn-fa-icon" aria-hidden="true"></i><span>Enchufables PHEV</span></button>
           </div>
           <div id="catalogViewGroup" class="filter-group" role="group" aria-label="Vista del catálogo">
-            <button type="button" class="filter-btn btn-outline-info active" data-catalog-view="CARDS">Fichas visuales</button>
-            <button type="button" class="filter-btn btn-outline-info" data-catalog-view="TABLE">Tabla técnica</button>
+            <button type="button" class="btn btn-outline-info btn-small filter-btn active" data-catalog-view="CARDS"><i class="fa-regular fa-id-card btn-fa-icon" aria-hidden="true"></i><span>Fichas visuales</span></button>
+            <button type="button" class="btn btn-outline-info btn-small filter-btn" data-catalog-view="TABLE"><i class="fa-solid fa-table-list btn-fa-icon" aria-hidden="true"></i><span>Tabla técnica</span></button>
           </div>
         </div>
       </div>
@@ -756,8 +754,8 @@
           <p class="muted-label">Seguí nuestras pruebas reales, tips de carga en casa y comparativas en <strong>@evea.movilidad</strong> o consultale al Asistente EVEA.</p>
         </div>
         <div class="comunidad-actions">
-          <a class="btn btn-primary btn-small" href="https://www.instagram.com/evea.movilidad/" target="_blank" rel="noopener noreferrer">Seguir @evea.movilidad</a>
-          <button id="openAssistantFromComunidadBtn" class="btn btn-outline-info btn-small" type="button">Abrir Asistente EVEA</button>
+          <a class="btn btn-outline-success btn-small" href="https://www.instagram.com/evea.movilidad/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram btn-fa-icon" aria-hidden="true"></i><span>Seguir @evea.movilidad</span></a>
+          <button id="openAssistantFromComunidadBtn" class="btn btn-outline-info btn-small" type="button"><i class="fa-regular fa-comment-dots btn-fa-icon" aria-hidden="true"></i><span>Abrir Asistente EVEA</span></button>
         </div>
       </div>
 
@@ -782,7 +780,7 @@
           <h2 id="savingsModalTitle">Resultado de ahorro vs. naftero</h2>
           <p id="savingsModalSubtitle" class="muted-label">Comparativa estimada cada 100 km</p>
         </div>
-        <button id="savingsModalClose" class="btn btn-outline-info btn-small" type="button" aria-label="Cerrar resultado de ahorro">Cerrar</button>
+        <button id="savingsModalClose" class="btn btn-outline-info btn-small" type="button" aria-label="Cerrar resultado de ahorro"><i class="fa-regular fa-circle-xmark btn-fa-icon" aria-hidden="true"></i><span>Cerrar</span></button>
       </div>
       <div id="savingsModalBody" class="news-modal-body savings-modal-body"></div>
     </div>
@@ -795,7 +793,7 @@
           <h2 id="newsModalTitle">Noticias EVEA</h2>
           <p id="newsModalSubtitle" class="muted-label">Novedades de movilidad eléctrica e híbrida</p>
         </div>
-        <button id="newsModalClose" class="btn btn-outline-info btn-small" type="button" aria-label="Cerrar noticias">Cerrar</button>
+        <button id="newsModalClose" class="btn btn-outline-info btn-small" type="button" aria-label="Cerrar noticias"><i class="fa-regular fa-circle-xmark btn-fa-icon" aria-hidden="true"></i><span>Cerrar</span></button>
       </div>
       <div id="newsModalBody" class="news-modal-body"></div>
     </div>
@@ -815,7 +813,7 @@
           <small>Dudas, autos y puntos de carga</small>
         </div>
       </div>
-      <button id="eveaAssistantClose" class="btn btn-outline-info btn-small" type="button" aria-label="Cerrar asistente">Cerrar</button>
+      <button id="eveaAssistantClose" class="btn btn-outline-info btn-small" type="button" aria-label="Cerrar asistente"><i class="fa-regular fa-circle-xmark btn-fa-icon" aria-hidden="true"></i><span>Cerrar</span></button>
     </div>
     <div class="evea-assistant-chips" id="eveaAssistantChips">
       <button type="button" class="evea-chip-btn" data-q="cuanto ahorro">Cuánto ahorro</button>
@@ -830,7 +828,7 @@
     </div>
     <form id="eveaAssistantForm" class="evea-assistant-form">
       <input id="eveaAssistantInput" type="search" placeholder="Escribí tu duda o ahorro..." autocomplete="off" />
-      <button class="btn btn-outline-success btn-small" type="submit">Preguntar</button>
+      <button class="btn btn-outline-success btn-small" type="submit"><i class="fa-regular fa-paper-plane btn-fa-icon" aria-hidden="true"></i><span>Preguntar</span></button>
     </form>
   </aside>
 
@@ -840,6 +838,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/app.js?v=8.0.1.15"></script>
+  <script src="js/app.js?v=8.0.1.18"></script>
 </body>
 </html>
