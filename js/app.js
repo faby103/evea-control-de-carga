@@ -1,4 +1,4 @@
-// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.0.1.18)
+// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.0.1.19)
 (function initEveaBrowserSecurity() {
   try {
     if (typeof console !== 'undefined' && typeof console.log === 'function') {
@@ -338,7 +338,7 @@ function probeExisting00xxImages() {
   }
 }
 
-// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.18):
+// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.19):
 // 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
 // 2) Al quedar colocada la imagen, el GIF desaparece suavemente
 // 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
@@ -602,9 +602,31 @@ function renderFlyers() {
 }
 function parseNum(val) {
   if (val === null || val === undefined || val === '') return NaN;
-  if (typeof val === 'number') return val;
-  const cleaned = String(val).replace(/[^0-9.,-]/g, '').replace(',', '.');
-  return parseFloat(cleaned);
+  if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
+  let str = String(val).trim();
+  if (!str) return NaN;
+  // If a spreadsheet cell contains a semicolon formula or list, take the first numeric token
+  if (str.includes(';')) {
+    const parts = str.split(';').map(s => s.trim()).filter(Boolean);
+    for (const p of parts) {
+      const n = parseNum(p);
+      if (!isNaN(n)) return n;
+    }
+  }
+  str = str.replace(/[^0-9.,-]/g, '');
+  if (!str) return NaN;
+  // Support both comma (es-AR) and dot decimal separators cleanly
+  if (str.includes(',') && str.includes('.')) {
+    if (str.lastIndexOf(',') > str.lastIndexOf('.')) {
+      str = str.replace(/\./g, '').replace(',', '.');
+    } else {
+      str = str.replace(/,/g, '');
+    }
+  } else if (str.includes(',')) {
+    str = str.replace(',', '.');
+  }
+  const parsed = parseFloat(str);
+  return Number.isFinite(parsed) ? parsed : NaN;
 }
 
 function extractAutonomyFromNotes(notes) {
@@ -690,15 +712,32 @@ function resolveNafteroRef(rowObj) {
 }
 
 function resolveNafteroL100(rowObj) {
-  for (const key of ['nafterol100', 'naftero_l100', 'nafterol100km', 'naftero_l100km', 'nafteroconsumo', 'naftero_consumo']) {
-    if (rowObj[key] !== undefined && rowObj[key] !== null && rowObj[key] !== '') {
+  const keys = [
+    'col_13',
+    'n',
+    'consumo naftero eq. (l / 100 km)',
+    'consumo naftero eq (l / 100 km)',
+    'consumo naftero',
+    'consumo_naftero',
+    'nafterol100',
+    'naftero_l100',
+    'nafterol100km',
+    'naftero_l100km',
+    'nafteroconsumo',
+    'naftero_consumo',
+    'l100',
+    'l_100',
+    'nafta'
+  ];
+  for (const key of keys) {
+    if (rowObj[key] !== undefined && rowObj[key] !== null && String(rowObj[key]).trim() !== '') {
       const n = parseNum(rowObj[key]);
       if (!isNaN(n) && n > 0) return Number(n.toFixed(2));
     }
   }
   const id = String(rowObj.id || '').trim();
   if (id && DEFAULT_NAFTERO_BY_ID[id]) return DEFAULT_NAFTERO_BY_ID[id].l100;
-  return 8.0;
+  return 8.5;
 }
 
 function resolveKwhPer100(rowObj, cap, autonomy) {
@@ -828,8 +867,9 @@ function calculate() {
 
   const icePriceEl = document.getElementById('icePriceRef');
   const iceConsEl = document.getElementById('iceConsRef');
-  const icePrice = Math.max(0, parseFloat(icePriceEl && icePriceEl.value) || 1250);
-  const iceCons = Math.max(0.1, parseFloat(iceConsEl && iceConsEl.value) || 8.5);
+  const icePrice = Math.max(0, parseNum(icePriceEl && icePriceEl.value) || 1250);
+  const rawIceCons = parseNum(iceConsEl && iceConsEl.value);
+  const iceCons = (!isNaN(rawIceCons) && rawIceCons > 0) ? rawIceCons : Math.max(0.1, Number(v.nafteroL100 || 8.5));
 
   const evCons100 = baseAutonomy > 0 ? (v.cap / baseAutonomy) * 100 : 14.0;
   const evCost100 = (evCons100 / 0.90) * price;
@@ -1138,7 +1178,7 @@ function renderCatalog() {
 }
 
 
-// Sanitización defensiva de valores numéricos importados desde planilla (v8.0.1.18)
+// Sanitización defensiva de valores numéricos importados desde planilla (v8.0.1.19)
 function sanitizePowerKw(val, fallback = 6.6) {
   const n = Number(val);
   if (!Number.isFinite(n) || n <= 0 || n > 350) return fallback;
@@ -1160,8 +1200,10 @@ async function syncFromGoogleSheets(force = false) {
     const parsed = rows.map(r => {
       const obj = {};
       (r.c || []).forEach((cell, cIdx) => {
+        const rawVal = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
         const key = cols[cIdx] || `col_${cIdx}`;
-        obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
+        obj[key] = rawVal;
+        obj[`col_${cIdx}`] = rawVal;
       });
 
       const name = String(obj.name || obj.vehiculo || obj.modelo || '').trim();
@@ -1217,6 +1259,7 @@ async function syncFromGoogleSheets(force = false) {
 
   populateVehicleSelect();
   syncEcoConsumptionWithVehicle();
+  syncNafteroConsumptionWithVehicle();
   calculate();
   renderCatalog();
   const heroStatus = document.getElementById('heroSyncStatusText');
@@ -1720,7 +1763,28 @@ elPromoToggle.addEventListener('click', () => {
 renderFlyers();
 syncFlyersFromGoogleSheets();
 
-[elVehicleSelect, elSocStart, elSocEnd, elKwhPrice, elAmpsSelect].forEach(el => {
+if (elVehicleSelect) {
+  elVehicleSelect.addEventListener('change', () => {
+    syncNafteroConsumptionWithVehicle();
+    calculate();
+  });
+  elVehicleSelect.addEventListener('input', () => {
+    syncNafteroConsumptionWithVehicle();
+    calculate();
+  });
+}
+const elIceConsInput = document.getElementById('iceConsRef');
+if (elIceConsInput) {
+  elIceConsInput.addEventListener('input', calculate);
+  elIceConsInput.addEventListener('change', () => {
+    const parsedVal = parseNum(elIceConsInput.value);
+    if (!isNaN(parsedVal) && parsedVal > 0) {
+      elIceConsInput.value = formatCommaDecimal(parsedVal);
+    }
+    calculate();
+  });
+}
+[elSocStart, elSocEnd, elKwhPrice, elAmpsSelect].forEach(el => {
   el.addEventListener('input', calculate);
   el.addEventListener('change', calculate);
 });
@@ -1792,6 +1856,8 @@ function selectVehicleFromCatalog(vehicleId) {
   const exists = Array.from(elVehicleSelect.options).some(opt => opt.value === vehicleId);
   if (!exists) return;
   elVehicleSelect.value = vehicleId;
+  syncEcoConsumptionWithVehicle();
+  syncNafteroConsumptionWithVehicle();
   calculate();
   const calcSection = document.querySelector('.calc-card');
   if (calcSection) {
@@ -1929,6 +1995,23 @@ function syncEcoConsumptionWithVehicle() {
     consInput.value = Number(val).toFixed(1);
   }
 }
+
+function formatCommaDecimal(num) {
+  const n = parseNum(num);
+  if (isNaN(n) || n <= 0) return '8,5';
+  return String(Number(n.toFixed(2))).replace('.', ',');
+}
+
+function syncNafteroConsumptionWithVehicle() {
+  const iceConsEl = document.getElementById('iceConsRef');
+  if (!iceConsEl || !elVehicleSelect) return;
+  const v = vehicles.find(item => item.id === elVehicleSelect.value) || vehicles[0];
+  if (!v) return;
+  const val = resolveNafteroL100(v);
+  v.nafteroL100 = val;
+  iceConsEl.value = formatCommaDecimal(val);
+}
+
 
 function getEcoState() {
   const selectedVehicle = vehicles.find(v => v.id === elVehicleSelect?.value) || vehicles[0];
@@ -3345,7 +3428,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.18)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.19)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -3383,7 +3466,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.18)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.19)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
@@ -4408,7 +4491,7 @@ function applyVentas2026ToDom(row) {
 }
 
 
-// Botón "Noticias" en portada junto a "Asistente" (v8.0.1.18)
+// Botón "Noticias" en portada junto a "Asistente" (v8.0.1.19)
 document.getElementById('heroNewsModalBtn')?.addEventListener('click', () => {
   const modal = document.getElementById('newsModal');
   if (modal) {
