@@ -1,3 +1,47 @@
+// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.0.1.64)
+(function initEveaBrowserSecurity() {
+  try {
+    if (typeof console !== 'undefined' && typeof console.log === 'function') {
+      console.log(
+        '%c¡Detente!',
+        'color:#ef4444;font-size:48px;font-weight:900;text-shadow:1px 1px 0 #000;'
+      );
+      console.log(
+        '%cEsta función del navegador está pensada solo para desarrolladores. Si alguien te pidió que copies y pegues código aquí para "desbloquear funciones" o modificar datos en EVEA Movilidad, se trata de una estafa y podrían acceder a la información guardada en este navegador.',
+        'font-size:15px;line-height:1.45;'
+      );
+    }
+  } catch (_) {}
+
+  function hardenExternalLinks(root = document) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    root.querySelectorAll('a[target="_blank"]').forEach((anchor) => {
+      const rel = new Set((anchor.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
+      rel.add('noopener');
+      rel.add('noreferrer');
+      anchor.setAttribute('rel', Array.from(rel).join(' '));
+    });
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => hardenExternalLinks(document), { once: true });
+    } else {
+      hardenExternalLinks(document);
+    }
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      const obs = new MutationObserver(() => hardenExternalLinks(document));
+      obs.observe(document.body, { childList: true, subtree: true });
+    } else if (typeof MutationObserver !== 'undefined') {
+      document.addEventListener('DOMContentLoaded', () => {
+        if (!document.body) return;
+        const obs = new MutationObserver(() => hardenExternalLinks(document));
+        obs.observe(document.body, { childList: true, subtree: true });
+      }, { once: true });
+    }
+  }
+})();
+
 const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
 const SHEET_GID = '2079314614';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
@@ -290,7 +334,7 @@ function probeExisting00xxImages() {
   }
 }
 
-// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.62):
+// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.64):
 // 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
 // 2) Al quedar colocada la imagen, el GIF desaparece suavemente
 // 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
@@ -3029,7 +3073,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.62)
+// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.64)
 // ======================================================================
 (function initScrollTopButton() {
   const btn = document.getElementById('scrollTopBtn');
@@ -3067,7 +3111,7 @@ renderFeaturedNewsOnHome();
 
 
 // ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.62)
+// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.64)
 // ======================================================================
 (function initEveaLocalAssistant() {
   const fab = document.getElementById('eveaAssistantFab');
