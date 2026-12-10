@@ -222,15 +222,28 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 .visit-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-xs);
   padding: var(--space-xs) var(--space-md);
   min-height: 2.75rem;
+  min-width: 8.6rem;
   border-radius: var(--rounded);
   background: var(--surface-container-low);
   border: 1px solid var(--outline-variant);
   color: var(--on-surface);
   font-size: var(--label-size);
   font-weight: 500;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+.visit-badge.is-scrambling {
+  border-color: var(--primary, #22c55e);
+}
+#visitCount {
+  display: inline-block;
+  min-width: 5.5ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .theme-toggle {
@@ -286,7 +299,17 @@ h1.page-title, h2.section-title {
   margin: 0;
   color: var(--on-surface);
 }
-h1.page-title { font-size: var(--display-size); max-width: 24ch; }
+h1.page-title {
+  font-size: clamp(1.35rem, 3vw, var(--display-size));
+  max-width: none;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  h1.page-title {
+    white-space: normal;
+    font-size: clamp(1.2rem, 5vw, 1.75rem);
+  }
+}
 h2.section-title { font-size: var(--headline-size); }
 h3.tile-title { font-family: var(--font-headline); font-weight: 600; font-size: var(--subhead-size); letter-spacing: -0.015em; line-height: 1.2; margin: 0; color: var(--on-surface); }
 .lede { color: var(--on-surface-variant); max-width: 58ch; margin: 0; }
@@ -689,7 +712,7 @@ textarea:focus-visible {
   }
 }
 
-/* EVEA v9.0.1.60 - Cargador EV en CSS, línea animada y colores de referencia */
+/* EVEA v9.0.1.65 - Cargador EV en CSS, línea animada y colores de referencia */
 :root {
   --evea-pill-blue: #0d3554;
   --evea-pill-amber: #583b04;
@@ -822,7 +845,7 @@ textarea:focus-visible {
   }
 }
 
-/* EVEA v9.0.1.60 - PuntosCarga con scroll fantasma y estados sin verde */
+/* EVEA v9.0.1.65 - PuntosCarga con scroll fantasma y estados sin verde */
 .eco-coords-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

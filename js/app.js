@@ -925,13 +925,16 @@ function renderCatalogCards() {
     const card = document.createElement('article');
     card.className = 'vehicle-card';
     const cardImgUrl = resolveDriveImageUrl(v.imageUrl || v.imagen || v.foto || '');
+    const safeCardImgUrl = sanitizeSafeUrl(cardImgUrl);
+    const safeSecLabel = escapeHtml(v.seccion || (v.type === 'PHEV' ? 'Híbrido Enchufable' : '100 % Eléctrico'));
+    const safeVehName = escapeHtml(v.name || '');
     card.innerHTML = `
       <div class="vehicle-card-head">
         <div>
-          <span class="badge ${v.type === 'PHEV' ? 'badge-phev' : 'badge-bev'}">${v.seccion || (v.type === 'PHEV' ? 'Híbrido Enchufable' : '100 % Eléctrico')}</span>
-          <h3 class="tile-title" style="margin-top:var(--space-xs);">${v.name}</h3>
+          <span class="badge ${v.type === 'PHEV' ? 'badge-phev' : 'badge-bev'}">${safeSecLabel}</span>
+          <h3 class="tile-title" style="margin-top:var(--space-xs);">${safeVehName}</h3>
         </div>
-        ${cardImgUrl ? `<img src="${cardImgUrl}" alt="${v.name}" data-model-name="${escapeHtml(v.name)}" class="catalog-card-thumb" loading="lazy" onerror="this.style.display='none'" />` : ''}
+        ${safeCardImgUrl ? `<img src="${escapeHtml(safeCardImgUrl)}" alt="${safeVehName}" data-model-name="${safeVehName}" class="catalog-card-thumb" loading="lazy" onerror="this.style.display='none'" />` : ''}
       </div>
       <div class="vehicle-metrics">
         <div class="spec-item"><span class="spec-key">Batería</span><span class="spec-val">${fmtNum(v.cap, 2)} kWh</span></div>
@@ -1067,6 +1070,24 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+function sanitizeSafeUrl(rawUrl, allowRelative = true) {
+  const s = String(rawUrl || '').trim();
+  if (!s) return '';
+  const lower = s.toLowerCase();
+  if (lower.startsWith('javascript:') || lower.startsWith('data:') || lower.startsWith('vbscript:')) {
+    return '';
+  }
+  if (s.startsWith('https://')) return s;
+  if (s.startsWith('http://')) {
+    return 'https://' + s.slice(7);
+  }
+  if (allowRelative && (s.startsWith('./') || s.startsWith('/') || (!s.includes(':') && !s.startsWith('//')))) {
+    return s;
+  }
+  return '';
+}
+
 
 function updateEcoPanel() {
   const v = getSelectedVehicle();
@@ -1788,26 +1809,71 @@ async function incrementSharedGlobalCounter(minBaseline) {
 }
 
 let __eveaVisitCounterRan = false;
+let __eveaVisitScrambleToken = 0;
+let __eveaVisitFinalNumber = null;
+
+function scrambleVisitCounterTo(elCount, targetNum, durationMs = 1000) {
+  if (!elCount) return;
+  const token = ++__eveaVisitScrambleToken;
+  const finalVal = Math.max(0, Math.floor(Number(targetNum) || 0));
+  const formattedTarget = finalVal.toLocaleString('es-AR');
+  const badgeEl = elCount.closest ? elCount.closest('.visit-badge') : null;
+  if (badgeEl) badgeEl.classList.add('is-scrambling');
+
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      elCount.textContent = formattedTarget;
+      if (badgeEl) badgeEl.classList.remove('is-scrambling');
+      return;
+    }
+  } catch (_) {}
+
+  const startTime = performance.now ? performance.now() : Date.now();
+  const digits = '0123456789';
+
+  function step(nowTs) {
+    if (token !== __eveaVisitScrambleToken) return;
+    const now = typeof nowTs === 'number' ? nowTs : (performance.now ? performance.now() : Date.now());
+    const elapsed = now - startTime;
+    const progress = Math.min(1, Math.max(0, elapsed / durationMs));
+
+    if (progress >= 1) {
+      elCount.textContent = formattedTarget;
+      if (badgeEl) badgeEl.classList.remove('is-scrambling');
+      return;
+    }
+
+    const settledChars = Math.floor(progress * formattedTarget.length);
+    let out = '';
+    for (let i = 0; i < formattedTarget.length; i++) {
+      const ch = formattedTarget[i];
+      if (!/[0-9]/.test(ch)) {
+        out += ch;
+      } else if (i < settledChars) {
+        out += ch;
+      } else {
+        out += digits[Math.floor(Math.random() * digits.length)];
+      }
+    }
+    elCount.textContent = out;
+    requestAnimationFrame(step);
+  }
+
+  requestAnimationFrame(step);
+}
+
 async function initVisitCounter() {
   const elCount = document.getElementById('visitCount');
   if (!elCount) return;
 
-  const persistCount = (val) => {
-    const safeVal = Math.max(1, Math.floor(Number(val) || 1353));
-    window.__eveaVisitCount = safeVal;
-    try { localStorage.setItem(VISITAS_CACHE_KEY, JSON.stringify({ count: safeVal, sheet: COUNTER_DB_VISITAS_SHEET, ts: Date.now() })); } catch (_) {}
-    try { sessionStorage.setItem(VISITAS_CACHE_KEY, String(safeVal)); } catch (_) {}
-    return safeVal;
-  };
-
-  if (__eveaVisitCounterRan) {
-    const existing = typeof window.__eveaVisitCount === 'number' && Number.isFinite(window.__eveaVisitCount)
-      ? window.__eveaVisitCount
-      : 1353;
-    elCount.textContent = existing.toLocaleString('es-AR');
+  if (__eveaVisitCounterRan && typeof __eveaVisitFinalNumber === 'number') {
+    scrambleVisitCounterTo(elCount, __eveaVisitFinalNumber, 1000);
     return;
   }
+  if (__eveaVisitCounterRan) return;
   __eveaVisitCounterRan = true;
+
+  elCount.textContent = '0';
 
   let prevLocal = null;
   try {
@@ -1817,47 +1883,42 @@ async function initVisitCounter() {
     }
   } catch (_) {}
 
-  let currentCount = prevLocal !== null ? prevLocal + 1 : 1353;
-  elCount.textContent = currentCount.toLocaleString('es-AR');
-
   const [sheetResult, txtSeed] = await Promise.all([
     fetchVisitasFromSheetCandidates(),
     fetchOptionalTxtSeed()
   ]);
   const sheetCount = sheetResult && sheetResult.count !== null ? sheetResult.count : null;
-  const baseline = Math.max(1353, sheetCount || 0, txtSeed || 0);
+  const knownBase = Math.max(1353, prevLocal || 0, sheetCount || 0, txtSeed || 0);
 
-  if (sheetCount !== null) {
-    currentCount = Math.max(currentCount, sheetCount + 1);
-  } else if (txtSeed !== null) {
-    currentCount = Math.max(currentCount, txtSeed + 1);
-  }
+  // Sumar exactamente +1 en esta carga
+  const finalCount = knownBase + 1;
+  __eveaVisitFinalNumber = finalCount;
+  window.__eveaVisitCount = finalCount;
 
-  currentCount = persistCount(currentCount);
-  elCount.textContent = currentCount.toLocaleString('es-AR');
+  try {
+    localStorage.setItem(VISITAS_CACHE_KEY, JSON.stringify({
+      count: finalCount,
+      sheet: COUNTER_DB_VISITAS_SHEET,
+      ts: Date.now()
+    }));
+  } catch (_) {}
+  try {
+    sessionStorage.setItem(VISITAS_CACHE_KEY, String(finalCount));
+  } catch (_) {}
 
-  let sharedCount = await syncCounterToGoogleSheet(currentCount);
+  // Notificar en segundo plano sin volver a alterar ni duplicar finalCount
+  syncCounterToGoogleSheet(finalCount).catch(() => {});
 
-  if (sharedCount === null || sharedCount < currentCount) {
-    const apiGlobal = await incrementSharedGlobalCounter(baseline);
-    if (apiGlobal !== null && apiGlobal >= currentCount) {
-      sharedCount = apiGlobal;
-    }
-  }
-
-  if (sharedCount !== null && sharedCount >= currentCount) {
-    currentCount = persistCount(sharedCount);
-    elCount.textContent = currentCount.toLocaleString('es-AR');
-  }
+  scrambleVisitCounterTo(elCount, finalCount, 1000);
 
   window.__eveaVisitDebug = {
     sheetId: COUNTER_DB_SHEET_ID,
     sheetName: COUNTER_DB_VISITAS_SHEET,
     gid: COUNTER_DB_VISITAS_GID,
+    prevLocal: prevLocal || null,
     sheetResult: sheetResult || null,
     txtSeed: txtSeed || null,
-    sharedCount: sharedCount || null,
-    finalCount: currentCount,
+    finalCount,
     origin: typeof window !== 'undefined' && window.location ? window.location.origin : ''
   };
 }
