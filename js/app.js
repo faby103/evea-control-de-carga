@@ -1888,10 +1888,22 @@ async function initVisitCounter() {
     fetchOptionalTxtSeed()
   ]);
   const sheetCount = sheetResult && sheetResult.count !== null ? sheetResult.count : null;
-  const knownBase = Math.max(1353, prevLocal || 0, sheetCount || 0, txtSeed || 0);
+  const sharedBaseline = Math.max(1353, sheetCount || 0, txtSeed || 0);
 
-  // Sumar exactamente +1 en esta carga
-  const finalCount = knownBase + 1;
+  // Consultar el contador global compartido entre todos los dispositivos (+1 real por visita)
+  let globalVal = await incrementSharedGlobalCounter(sharedBaseline);
+  let finalCount;
+
+  if (globalVal !== null && Number.isFinite(Number(globalVal))) {
+    const gv = Math.floor(Number(globalVal));
+    // Evitar que un dispositivo con caché local más alta retroceda, pero priorizar el contador global
+    finalCount = prevLocal !== null && prevLocal >= gv ? prevLocal + 1 : gv;
+  } else {
+    // Fallback si no hay red/API global: avanzar +1 sobre la base compartida conocida
+    const fallbackBase = Math.max(sharedBaseline, prevLocal || 0);
+    finalCount = fallbackBase + 1;
+  }
+
   __eveaVisitFinalNumber = finalCount;
   window.__eveaVisitCount = finalCount;
 
@@ -1906,7 +1918,7 @@ async function initVisitCounter() {
     sessionStorage.setItem(VISITAS_CACHE_KEY, String(finalCount));
   } catch (_) {}
 
-  // Notificar en segundo plano sin volver a alterar ni duplicar finalCount
+  // Notificar en segundo plano a Apps Script si está disponible
   syncCounterToGoogleSheet(finalCount).catch(() => {});
 
   scrambleVisitCounterTo(elCount, finalCount, 1000);
@@ -1915,9 +1927,8 @@ async function initVisitCounter() {
     sheetId: COUNTER_DB_SHEET_ID,
     sheetName: COUNTER_DB_VISITAS_SHEET,
     gid: COUNTER_DB_VISITAS_GID,
-    prevLocal: prevLocal || null,
-    sheetResult: sheetResult || null,
-    txtSeed: txtSeed || null,
+    sharedBaseline,
+    globalVal: globalVal || null,
     finalCount,
     origin: typeof window !== 'undefined' && window.location ? window.location.origin : ''
   };
