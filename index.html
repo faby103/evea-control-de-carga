@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 9.0.1.71)</title>
+  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 9.0.1.84)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="css/styles.css?v=9.0.1.71">
+  <link rel="stylesheet" href="css/styles.css?v=9.0.1.84">
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; frame-src 'self' https:; connect-src 'self' https: data: blob:; font-src 'self' https: data:;" />
@@ -39,7 +39,7 @@
             <span class="brand-title">EVEA Movilidad</span>
             <span class="brand-meta">
               <span>Control de Carga y Puntos en Ruta</span>
-              <span class="mono">v 9.0.1.71</span>
+              <span class="mono">v 9.0.1.84</span>
             </span>
           </div>
         </div>
@@ -266,7 +266,12 @@
                 </div>
 
                 <div class="inline-note is-positive">
-                  <span id="petrolSavingNote">Ahorrás $ 8.225 cada 100 km (~$ 1.233.750 al año en 15.000 km).</span>
+                  <div class="saving-note-row">
+                    <span id="petrolSavingNote">Ahorrás $ 8.225 cada 100 km (~$ 1.233.750 al año en 15.000 km).</span>
+                    <button type="button" class="saving-info-btn" id="openSavingModalBtn" aria-label="Ver detalle de ahorro cada 100, 1.000, 10.000 y 100.000 km" title="Ver ahorro cada 100, 1.000, 10.000 y 100.000 km">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -427,7 +432,216 @@
         <h2 class="section-title" id="secPatroTitle">Patrocinadores</h2>
         <div class="flyer-sponsors-grid" id="eveaFlyersGrid"></div>
       </section>
+
+      <section id="sec-balanceo" class="sub-section" aria-labelledby="secBalanceoTitle">
+        <div class="bms-sec-head">
+          <div>
+            <h2 class="section-title" id="secBalanceoTitle">Balanceo de Celdas y Degradación (BMS)</h2>
+            <p class="lede">Simulador interactivo del BMS: diferencia entre cargar al 80 % o al 100 % y cómo el balanceador empareja las celdas del pack.</p>
+          </div>
+          <div class="bms-head-actions">
+            <button type="button" class="btn-secondary bms-info-trigger" id="bmsOpenDegradacionBtn" onclick="openMoreSection('sec-degradacion');" title="Ir a Degradación (0 a 10 años)">
+              <i class="bi bi-graph-down" aria-hidden="true"></i>
+              <span>Degradación</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tile bms-sim-card">
+          <div class="bms-sim-top">
+            <span class="bms-sim-label">Simulador de Pack de Celdas</span>
+            <span class="bms-mode-badge is-blue" id="bmsModeBadge">Modo: Carga al 80 % (Uso diario)</span>
+          </div>
+
+          <div class="bms-controls-bar">
+            <div class="bms-seg-group" role="group" aria-label="Nivel de carga">
+              <button type="button" class="bms-ctrl-btn is-active" id="bmsBtn80">Cargar al 80 %</button>
+              <button type="button" class="bms-ctrl-btn" id="bmsBtn100">Cargar al 100 %</button>
+            </div>
+            <div class="bms-seg-group" role="group" aria-label="Acciones del balanceador">
+              <button type="button" class="bms-ctrl-btn is-warn-outline" id="bmsBtnDesbalancear">Simular desbalance</button>
+              <button type="button" class="bms-ctrl-btn is-accent-outline" id="bmsBtnBalancear">Ejecutar balanceo BMS</button>
+            </div>
+          </div>
+
+          <div class="bms-cells-grid" id="bmsCellsGrid"></div>
+
+          <div class="bms-kpi-strip">
+            <div class="bms-kpi">
+              <span class="bms-kpi-label">Diferencia máx. entre celdas (ΔV)</span>
+              <span class="bms-kpi-val tabular" id="bmsDeltaV">0.009 V</span>
+            </div>
+            <div class="bms-kpi">
+              <span class="bms-kpi-label">Estado del balanceador</span>
+              <span class="bms-kpi-val" id="bmsBalStatus">Equilibrado</span>
+            </div>
+            <div class="bms-kpi">
+              <span class="bms-kpi-label">Estimación SoC / BMS</span>
+              <span class="bms-kpi-val tabular" id="bmsSocStatus">80 % · Prom. 3.319 V</span>
+            </div>
+          </div>
+
+          <div class="bms-explain-box" id="bmsSimExplanation">
+            <strong>Carga al 80 %:</strong> ideal para el uso cotidiano. Reduce el estrés en el tramo alto de tensión y deja margen para el frenado regenerativo desde el primer kilómetro.
+          </div>
+
+
+
+          
+      </section>
+
+      <section id="sec-degradacion" class="sub-section" aria-labelledby="secDegradacionTitle">
+        <div class="bms-sec-head">
+          <div>
+            <h2 class="section-title" id="secDegradacionTitle">Degradación Estimada de Batería (0 a 10 Años)</h2>
+            <p class="lede">Simulador mes a mes (0 a 120 meses · se detiene en Año 10). Compará <strong>carga lenta / domiciliaria</strong> (AC en casa, menor exigencia térmica) frente a <strong>carga rápida</strong> (DC / alta potencia, mayor estrés térmico y químico).</p>
+          </div>
+          <div class="bms-head-actions">
+            <button type="button" class="btn-secondary bms-info-trigger" onclick="openMoreSection('sec-balanceo');">
+              <i class="bi bi-sliders" aria-hidden="true"></i>
+              <span>Balanceo</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tile bms-sim-card">
+          <div class="bms-deg-card-top">
+            <div class="bms-deg-tabs" role="tablist" aria-label="Perfiles de carga">
+            <button type="button" class="bms-deg-tab is-active" data-deg-profile="casa_siempre">100 % CARGA LENTA / DOMICILIARIA</button>
+            <button type="button" class="bms-deg-tab" data-deg-profile="80_20">80 % CARGA LENTA / DOMICILIARIA · 20 % CARGA RÁPIDA</button>
+            <button type="button" class="bms-deg-tab" data-deg-profile="50_50">50 % CARGA LENTA / DOMICILIARIA · 50 % CARGA RÁPIDA</button>
+            <button type="button" class="bms-deg-tab" data-deg-profile="20_80">20 % CARGA LENTA / DOMICILIARIA · 80 % CARGA RÁPIDA</button>
+            <button type="button" class="bms-deg-tab" data-deg-profile="100_pct">100 % (CARGA RÁPIDA / MÁXIMA)</button>
+          </div>
+            <button type="button" class="bms-deg-info-btn" id="openDegInfoModalBtn" aria-label="Información sobre degradación y perfiles de carga" title="Información sobre degradación y perfiles de carga">
+              <i class="bi bi-info-circle" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="bms-deg-chart-card">
+            <div class="bms-deg-chart-head">
+              <div>
+                <strong>Evolución mes a mes (0 a 120 meses · 10 años)</strong>
+                <span class="bms-deg-chart-sub" id="bmsDegTimelineReadout">Mes 0 / 120 (Año 0, Mes 0) · Salud: 100.00 %</span>
+              </div>
+              <div class="bms-deg-anim-actions">
+                <label for="bmsFastChargeSelect" class="bms-deg-fast-label">Carga rápida:</label>
+                <select id="bmsFastChargeSelect" class="input-control bms-deg-fast-select" aria-label="Potencia de carga rápida">
+                  <option value="50kw">Carga rápida 50 kW</option>
+                  <option value="100kw" selected>Carga rápida 100 kW</option>
+                  <option value="150kw">Carga rápida 150 kW</option>
+                </select>
+                <button type="button" class="bms-ctrl-btn is-accent-outline" id="bmsDegReplayBtn">
+                  <i class="bi bi-play-fill" aria-hidden="true"></i> Simular desde 100 %
+                </button>
+              </div>
+            </div>
+
+            <div class="bms-deg-slider-row">
+              <label for="bmsDegMonthRange" class="bms-deg-slider-label">Mes:</label>
+              <input type="range" id="bmsDegMonthRange" class="range-slider bms-deg-slider" min="0" max="120" step="1" value="0">
+              <span class="bms-deg-month-pill tabular" id="bmsDegMonthBadge">100.00% · 0m</span>
+            </div>
+
+            <div class="bms-deg-canvas-wrap">
+              <canvas id="bmsDegLineChart" width="660" height="250"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-bms-balanceador" class="sub-section" aria-labelledby="secBmsBalTitle">
+        <div class="bms-sec-head">
+          <div>
+            <h2 class="section-title" id="secBmsBalTitle">¿Qué hace el balanceador de celdas?</h2>
+            <p class="lede">Celdas parejas, cuello de botella y balanceo pasivo vs. activo en el pack.</p>
+          </div>
+          <div class="bms-head-actions">
+            <button type="button" class="btn-secondary bms-info-trigger" onclick="openMoreSection('sec-balanceo');">
+              <i class="bi bi-battery-charging" aria-hidden="true"></i>
+              <span>Balanceo</span>
+            </button>
+          </div>
+        </div>
+        <div class="tile bms-sim-card">
+          <ul>
+            <li><strong>¿Por qué se desbalancean?</strong> Pequeñas diferencias de fabricación, temperatura o autodescarga hacen que una celda llegue antes a un voltaje que las demás.</li>
+            <li><strong>El cuello de botella:</strong> el pack se frena cuando la <em>primera</em> celda toca su límite superior (en carga) o cuando la <em>más débil</em> cae primero (en descarga).</li>
+            <li><strong>Balanceo pasivo:</strong> disipa como calor el excedente de la celda más alta mediante una resistencia (suele actuar cerca del final de la carga).</li>
+            <li><strong>Balanceo activo:</strong> transfiere energía desde las celdas más cargadas hacia las más bajas con menor pérdida térmica.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="sec-bms-80-100" class="sub-section" aria-labelledby="secBms80100Title">
+        <div class="bms-sec-head">
+          <div>
+            <h2 class="section-title" id="secBms80100Title">80 % vs. 100 %: ¿cuándo conviene cada uno?</h2>
+            <p class="lede">Uso cotidiano, estrés en celdas, regeneración y calibración LFP.</p>
+          </div>
+          <div class="bms-head-actions">
+            <button type="button" class="btn-secondary bms-info-trigger" onclick="openMoreSection('sec-balanceo');">
+              <i class="bi bi-battery-charging" aria-hidden="true"></i>
+              <span>Balanceo</span>
+            </button>
+          </div>
+        </div>
+        <div class="tile bms-sim-card">
+          <table class="bms-modal-table">
+            <thead>
+              <tr>
+                <th>Aspecto</th>
+                <th>Carga al 80 %</th>
+                <th>Carga al 100 %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Uso cotidiano</strong></td>
+                <td>Recomendado para rutina diaria y traslados habituales.</td>
+                <td>Útil antes de viajes largos o para calibrar/balancear periódicamente.</td>
+              </tr>
+              <tr>
+                <td><strong>Estrés en celdas</strong></td>
+                <td>Menor tensión máxima y menor estrés térmico prolongado.</td>
+                <td>Mayor tensión en el tramo final; conviene no dejarlo días al 100 % sin usar.</td>
+              </tr>
+              <tr>
+                <td><strong>Regeneración</strong></td>
+                <td>Tiene espacio libre para frenar regenerativo desde el arranque.</td>
+                <td>Al 100 %, la regeneración puede verse limitada hasta bajar unos puntos.</td>
+              </tr>
+              <tr>
+                <td><strong>Calibración / LFP</strong></td>
+                <td>Mantiene buen ritmo diario.</td>
+                <td>Ayuda a calibrar el SoC y a que el BMS empareje celdas (especialmente en LFP).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </main>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-item is-active" id="navCalcBtn">
+          <span class="nav-icon-pill"><i class="bi bi-lightning-charge" aria-hidden="true"></i></span>
+          <span class="nav-label">Calculadora</span>
+        </button>
+        <button type="button" class="nav-item" id="navCatalogBtn">
+          <span class="nav-icon-pill"><i class="bi bi-car-front" aria-hidden="true"></i></span>
+          <span class="nav-label">Catálogo</span>
+        </button>
+        <button type="button" class="nav-item" id="navMoreBtn">
+          <span class="nav-icon-pill"><i class="bi bi-grid" aria-hidden="true"></i></span>
+          <span class="nav-label">Más</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+
+
 
     <!-- Sheet / Menú "Herramientas EVEA" al tocar "Más" -->
     <div class="tools-sheet-backdrop" id="toolsSheetBackdrop" role="dialog" aria-modal="true" aria-labelledby="toolsSheetTitle">
@@ -476,6 +690,17 @@
           </button>
 
 
+          <button type="button" class="tools-menu-item" data-open-section="sec-balanceo">
+            <div class="tools-menu-left">
+              <span class="tools-menu-icon" aria-hidden="true"><i class="bi bi-battery-charging"></i></span>
+              <span class="tools-menu-text">
+                <span class="tools-menu-title">Balanceo y Degradación</span>
+                <span class="tools-menu-desc">Simulador BMS, carga al 80 % vs 100 % y celdas</span>
+              </span>
+            </div>
+            <span class="tools-menu-chevron" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
+          </button>
+
           <button type="button" class="tools-menu-item" data-open-section="sec-patrocinadores">
             <div class="tools-menu-left">
               <span class="tools-menu-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
@@ -488,25 +713,6 @@
         </div>
       </div>
     </div>
-
-    <nav class="bottom-nav" aria-label="Navegación principal">
-      <div class="bottom-nav-inner">
-        <button type="button" class="nav-item is-active" id="navCalcBtn">
-          <span class="nav-icon-pill"><i class="bi bi-lightning-charge" aria-hidden="true"></i></span>
-          <span class="nav-label">Calculadora</span>
-        </button>
-        <button type="button" class="nav-item" id="navCatalogBtn">
-          <span class="nav-icon-pill"><i class="bi bi-car-front" aria-hidden="true"></i></span>
-          <span class="nav-label">Catálogo</span>
-        </button>
-        <button type="button" class="nav-item" id="navMoreBtn">
-          <span class="nav-icon-pill"><i class="bi bi-grid" aria-hidden="true"></i></span>
-          <span class="nav-label">Más</span>
-        </button>
-      </div>
-    </nav>
-  </div>
-
 
   <div id="eveaImageLightbox" class="evea-lightbox" role="dialog" aria-modal="true" aria-labelledby="eveaImageLightboxModel" hidden>
     <div class="evea-lightbox-backdrop" data-lightbox-close="true"></div>
@@ -525,6 +731,67 @@
     <i class="bi bi-arrow-up" aria-hidden="true"></i>
   </button>
 
-  <script src="js/app.js?v=9.0.1.71"></script>
+  <div class="saving-modal-backdrop" id="savingBreakdownModal" role="dialog" aria-modal="true" aria-labelledby="savingModalTitle">
+    <div class="saving-modal-card">
+      <div class="saving-modal-head">
+        <div>
+          <h3 class="saving-modal-title" id="savingModalTitle">Detalle de ahorro vs. naftero</h3>
+          <span class="kpi-caption" id="savingModalSubtitle">Comparativa por tramos: 100 km, 1.000 km, 10.000 km y 100.000 km</span>
+        </div>
+        <button type="button" class="tools-close-btn" id="closeSavingModalBtn">
+          <i class="bi bi-x-lg" aria-hidden="true"></i> Cerrar
+        </button>
+      </div>
+      <div id="savingModalBody"></div>
+    </div>
+  </div>
+
+  <div class="saving-modal-backdrop" id="degInfoModal" role="dialog" aria-modal="true" aria-labelledby="degInfoModalTitle">
+    <div class="saving-modal-card">
+      <div class="saving-modal-head">
+        <div>
+          <h3 class="saving-modal-title" id="degInfoModalTitle">Cómo interpretar la degradación de batería (SOH)</h3>
+          <span class="kpi-caption">Diferencias entre carga lenta / domiciliaria (CA) y carga rápida (CC)</span>
+        </div>
+        <button type="button" class="tools-close-btn" id="closeDegInfoModalBtn">
+          <i class="bi bi-x-lg" aria-hidden="true"></i> Cerrar
+        </button>
+      </div>
+      <div id="degInfoModalBody" style="display:flex;flex-direction:column;gap:0.75rem;font-size:0.9rem;line-height:1.5;color:var(--on-surface);">
+        <p style="margin:0;">El <strong>Estado de Salud (SOH)</strong> mide la capacidad útil disponible respecto de la batería nueva (100 %). En los primeros 12 a 18 meses ocurre una estabilización química inicial más marcada y luego la curva se aplana.</p>
+        <div class="saving-modal-table-wrap">
+          <table class="saving-modal-table">
+            <thead>
+              <tr>
+                <th>Tipo de carga</th>
+                <th>Qué significa</th>
+                <th>Impacto térmico y químico</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Carga lenta / domiciliaria</strong></td>
+                <td>Cargador en casa en corriente alterna (CA · 2,2 a 7,4 kW)</td>
+                <td>Baja temperatura de celdas y mínimo estrés; ideal para uso diario al 80 %.</td>
+              </tr>
+              <tr>
+                <td><strong>Carga rápida</strong></td>
+                <td>Estaciones rápidas en corriente continua (CC · 50 kW, 100 kW o más)</td>
+                <td>Mayor corriente y temperatura acumulada a 50 kW, 100 kW o más; usada seguido acelera la pérdida de SOH.</td>
+              </tr>
+              <tr>
+                <td><strong>100 % habitual</strong></td>
+                <td>Llevar al 100 % con frecuencia o dejar el auto estacionado al máximo</td>
+                <td>Mayor tensión por celda; conviene reservar el 100 % para viajes o calibración periódica LFP.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="kpi-caption" style="margin:0;">Los valores proyectados a Año 5 (mes 60) y Año 10 (mes 120) son estimaciones orientativas basadas en curvas típicas de packs automotrices refrigerados.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js?v=9.0.1.84"></script>
 </body>
 </html>

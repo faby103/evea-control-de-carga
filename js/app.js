@@ -1287,8 +1287,8 @@ function calculate() {
   const costPerKm = kmAdded > 0 ? totalCost / kmAdded : 0;
 
   const kwhPer100 = v.autonomy > 0 ? ((v.cap / efficiency) / v.autonomy) * 100 : 12;
-  const evCost100 = (kwhPer100 / 100) * tariff;
-  const gasCost100 = (petrolCons / 100) * petrolPrice;
+  const evCost100 = kwhPer100 * tariff;
+  const gasCost100 = petrolCons * petrolPrice;
   const diff100 = Math.max(0, gasCost100 - evCost100);
   const pctSaved = gasCost100 > 0 ? Math.round((diff100 / gasCost100) * 100) : 0;
   const annualSaved = Math.round(diff100 * 150);
@@ -1338,6 +1338,25 @@ function calculate() {
   setText('specLimits', `${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW`);
   setText('specCycles', `~${(v.chargeCycles || 3500).toLocaleString('es-AR')} ciclos`);
   setText('specNotes', v.notes || 'Carga domiciliaria en corriente alterna 220 V.');
+
+  const evCostPerKm = evCost100 / 100;
+  const gasCostPerKm = gasCost100 / 100;
+  const diffPerKm = diff100 / 100;
+
+  window.__eveaLastSaving = {
+    vehicleName: v.name || 'Vehículo seleccionado',
+    kwhPer100,
+    evCost100,
+    gasCost100,
+    diff100,
+    evCostPerKm,
+    gasCostPerKm,
+    diffPerKm,
+    pctSaved,
+    tariff,
+    petrolPrice,
+    petrolCons
+  };
 
   setText('petrolSavingBadge', `${pctSaved} % de ahorro`);
   setText('evCost100Text', `${fmtMoney(evCost100)} / 100 km`);
@@ -2304,6 +2323,10 @@ function formatDudaRichHtml(rawText) {
   }
 
   out += escapeHtml(src.slice(lastIdx)).replace(/\r?\n/g, '<br>');
+  out = out.replace(
+    /#sec-balanceo\b/gi,
+    '<button type="button" class="duda-action-pill" onclick="event.stopPropagation(); openMoreSection(\'sec-balanceo\');"><i class="bi bi-battery-charging" aria-hidden="true"></i> Abrir simulador Balanceo y Degradación</button>'
+  );
   return out;
 }
 
@@ -3718,4 +3741,639 @@ if (typeof caches !== 'undefined' && caches.keys) {
       }
     });
   }
+})();
+
+
+
+(function initEveaBmsBalanceoModule() {
+  const cellsGrid = document.getElementById('bmsCellsGrid');
+  const btn80 = document.getElementById('bmsBtn80');
+  const btn100 = document.getElementById('bmsBtn100');
+  const btnDesbalancear = document.getElementById('bmsBtnDesbalancear');
+  const btnBalancear = document.getElementById('bmsBtnBalancear');
+  const alwaysBalBarBtn = document.getElementById('bmsAlwaysBalanceoBtn');
+  const modeBadge = document.getElementById('bmsModeBadge');
+  const deltaVEl = document.getElementById('bmsDeltaV');
+  const balStatusEl = document.getElementById('bmsBalStatus');
+  const socStatusEl = document.getElementById('bmsSocStatus');
+  const simExplanationEl = document.getElementById('bmsSimExplanation');
+
+  let targetCharge = 80;
+  let isBalancing = false;
+  let balanceTimer = null;
+  let cellVoltages = [3.318, 3.321, 3.315, 3.324, 3.319, 3.320];
+
+  function setPresetVoltages(mode, imbalanced) {
+    if (mode === 80) {
+      cellVoltages = imbalanced
+        ? [3.332, 3.285, 3.328, 3.279, 3.325, 3.290]
+        : [3.318, 3.321, 3.315, 3.324, 3.319, 3.320];
+    } else {
+      cellVoltages = imbalanced
+        ? [3.635, 3.555, 3.628, 3.548, 3.630, 3.562]
+        : [3.588, 3.591, 3.586, 3.593, 3.589, 3.590];
+    }
+  }
+
+  function renderCells() {
+    if (!cellsGrid) return;
+    const minV = Math.min(...cellVoltages);
+    const maxV = Math.max(...cellVoltages);
+    const diffV = maxV - minV;
+    const avgV = cellVoltages.reduce((a, b) => a + b, 0) / cellVoltages.length;
+
+    cellsGrid.innerHTML = '';
+    cellVoltages.forEach((v, idx) => {
+      const isHigh = diffV > 0.035 && v >= maxV - 0.008;
+      const pct = Math.max(20, Math.min(100, ((v - 3.10) / (3.66 - 3.10)) * 100));
+
+      const box = document.createElement('div');
+      box.className = 'bms-cell-box' + (isBalancing && isHigh ? ' is-balancing' : '');
+
+      const label = document.createElement('div');
+      label.className = 'bms-cell-name';
+      label.textContent = `Celda #${idx + 1}`;
+
+      const cap = document.createElement('div');
+      cap.className = 'bms-cell-cap';
+
+      const meter = document.createElement('div');
+      meter.className = 'bms-cell-meter';
+
+      const fill = document.createElement('div');
+      fill.className = 'bms-cell-fill';
+      fill.style.height = `${pct.toFixed(0)}%`;
+      meter.appendChild(fill);
+
+      const volt = document.createElement('div');
+      volt.className = 'bms-cell-volt tabular';
+      volt.textContent = `${v.toFixed(3)} V`;
+
+      const state = document.createElement('div');
+      state.className = 'bms-cell-state' + (isBalancing && isHigh ? ' is-bal' : '');
+      if (isBalancing && isHigh) {
+        state.textContent = 'Balanceando';
+      } else if (diffV > 0.035 && v === maxV) {
+        state.textContent = 'Más alta';
+      } else if (diffV > 0.035 && v === minV) {
+        state.textContent = 'Más baja';
+      } else {
+        state.textContent = 'Equilibrada';
+      }
+
+      box.appendChild(label);
+      box.appendChild(cap);
+      box.appendChild(meter);
+      box.appendChild(volt);
+      box.appendChild(state);
+      cellsGrid.appendChild(box);
+    });
+
+    if (deltaVEl) {
+      deltaVEl.textContent = `${diffV.toFixed(3)} V`;
+      deltaVEl.style.color = diffV > 0.035 ? '#fbbf24' : 'var(--primary)';
+    }
+
+    if (balStatusEl) {
+      if (isBalancing) {
+        balStatusEl.textContent = 'Activo · Emparejando';
+        balStatusEl.style.color = '#fbbf24';
+      } else if (diffV > 0.035) {
+        balStatusEl.textContent = 'Desbalance detectado';
+        balStatusEl.style.color = '#fbbf24';
+      } else {
+        balStatusEl.textContent = 'Equilibrado';
+        balStatusEl.style.color = 'var(--primary)';
+      }
+    }
+
+    if (targetCharge === 80) {
+      if (modeBadge) {
+        modeBadge.textContent = 'Modo: Carga al 80 % (Uso diario)';
+        modeBadge.className = 'bms-mode-badge is-blue';
+      }
+      if (socStatusEl) socStatusEl.textContent = `80 % · Prom. ${avgV.toFixed(3)} V`;
+      if (simExplanationEl) {
+        simExplanationEl.innerHTML =
+          '<strong>Carga al 80 %:</strong> ideal para el uso cotidiano. Reduce el estrés en el tramo alto de tensión y deja margen para el frenado regenerativo desde el primer kilómetro.';
+      }
+    } else {
+      if (modeBadge) {
+        modeBadge.textContent = 'Modo: Carga al 100 % (Viaje / Calibración)';
+        modeBadge.className = 'bms-mode-badge is-green';
+      }
+      if (socStatusEl) socStatusEl.textContent = `100 % · Prom. ${avgV.toFixed(3)} V`;
+      if (simExplanationEl) {
+        simExplanationEl.innerHTML =
+          '<strong>Carga al 100 %:</strong> aprovecha toda la capacidad disponible y facilita que el BMS calibre el SoC y complete el balanceo al llegar arriba; conviene salir a rodar sin dejarlo días al 100 %.';
+      }
+    }
+  }
+
+  function stopBalancing() {
+    isBalancing = false;
+    if (balanceTimer) {
+      clearInterval(balanceTimer);
+      balanceTimer = null;
+    }
+  }
+
+  function triggerBalanceAnimation() {
+    stopBalancing();
+    isBalancing = true;
+    renderCells();
+
+    balanceTimer = setInterval(() => {
+      const target = targetCharge === 80 ? 3.319 : 3.589;
+      cellVoltages = cellVoltages.map((v) => {
+        const step = (target - v) * 0.28;
+        const nextV = Math.abs(step) < 0.001 ? target : v + step;
+        return Number(nextV.toFixed(3));
+      });
+
+      const maxDelta = Math.max(...cellVoltages) - Math.min(...cellVoltages);
+      renderCells();
+
+      if (maxDelta <= 0.006) {
+        stopBalancing();
+        renderCells();
+      }
+    }, 260);
+  }
+
+  if (btn80) {
+    btn80.addEventListener('click', () => {
+      stopBalancing();
+      targetCharge = 80;
+      btn80.classList.add('is-active');
+      if (btn100) btn100.classList.remove('is-active');
+      setPresetVoltages(80, false);
+      renderCells();
+    });
+  }
+
+  if (btn100) {
+    btn100.addEventListener('click', () => {
+      stopBalancing();
+      targetCharge = 100;
+      btn100.classList.add('is-active');
+      if (btn80) btn80.classList.remove('is-active');
+      setPresetVoltages(100, false);
+      renderCells();
+    });
+  }
+
+  if (btnDesbalancear) {
+    btnDesbalancear.addEventListener('click', () => {
+      stopBalancing();
+      setPresetVoltages(targetCharge, true);
+      renderCells();
+    });
+  }
+
+  if (btnBalancear) btnBalancear.addEventListener('click', triggerBalanceAnimation);
+  if (alwaysBalBarBtn) alwaysBalBarBtn.addEventListener('click', triggerBalanceAnimation);
+
+  // Sección Degradación (line chart mes a mes hasta 10 años en vivo)
+  const DEG_PROFILES = {
+    casa_siempre: {
+      title: '100 % CARGA LENTA / DOMICILIARIA (CASA)',
+      initDrop: 1.55,
+      annualRate: 0.42,
+      color: '#00d48a',
+      stress: 'Bajo · Carga lenta / domiciliaria',
+      tip: 'Carga lenta / domiciliaria en casa (CA): menor temperatura y menor estrés en celdas. Si usás química LFP, hacé una carga al 100 % periódica para calibrar el BMS.'
+    },
+    '80_20': {
+      title: '80 % CARGA LENTA / DOMICILIARIA · 20 % CARGA RÁPIDA',
+      initDrop: 1.85,
+      annualRate: 0.52,
+      color: '#38bdf8',
+      stress: 'Bajo–Moderado · 80 % lenta / 20 % rápida',
+      tip: 'Predomina la carga lenta / domiciliaria en casa (80 %) con un 20 % de carga rápida ocasional en ruta o ciudad, manteniendo un desgaste contenido.'
+    },
+    '50_50': {
+      title: '50 % CARGA LENTA / DOMICILIARIA · 50 % CARGA RÁPIDA',
+      initDrop: 2.30,
+      annualRate: 0.68,
+      color: '#a78bfa',
+      stress: 'Moderado · 50 % lenta / 50 % rápida',
+      tip: 'Mitad de cargas lentas / domiciliarias y mitad de cargas rápidas: mayor temperatura acumulada que en casa, conviene evitar dejar el auto al 100 % con calor.'
+    },
+    '20_80': {
+      title: '20 % CARGA LENTA / DOMICILIARIA · 80 % CARGA RÁPIDA',
+      initDrop: 2.85,
+      annualRate: 0.86,
+      color: '#fbbf24',
+      stress: 'Moderado–Alto · 20 % lenta / 80 % rápida',
+      tip: 'Predominio marcado de carga rápida (80 %, con puntos de 50 kW, 100 kW o más) frente a carga lenta / domiciliaria (20 %): mayor exigencia térmica y de corriente en el pack.'
+    },
+    '100_pct': {
+      title: 'CARGA AL 100 % HABITUAL (ALTA TENSIÓN / RÁPIDA)',
+      initDrop: 3.40,
+      annualRate: 1.05,
+      color: '#fb7185',
+      stress: 'Alto · 100 % / exigencia elevada',
+      tip: 'Llevar siempre al 100 % (especialmente con carga rápida de 50 kW, 100 kW o más, o dejando el auto estacionado a carga máxima) aumenta el estrés químico; reservá el 100 % para viajes o calibración.'
+    }
+  };
+
+  // Potencia de carga rápida seleccionada en el <select>: 50 kW, 100 kW o 150 kW
+  const FAST_CHARGE_POWER_SPECS = {
+    '50kw':  { kw: 50,  label: 'Carga rápida 50 kW',  deteriorationMult: 0.88 },
+    '100kw': { kw: 100, label: 'Carga rápida 100 kW', deteriorationMult: 1.00 },
+    '150kw': { kw: 150, label: 'Carga rápida 150 kW', deteriorationMult: 1.18 }
+  };
+
+  function getSelectedFastPowerKey() {
+    const sel = document.getElementById('bmsFastChargeSelect');
+    const val = sel ? sel.value : '100kw';
+    return FAST_CHARGE_POWER_SPECS[val] ? val : '100kw';
+  }
+
+  function getFastDcShare(key) {
+    if (key === '80_20') return 0.20;
+    if (key === '50_50') return 0.50;
+    if (key === '20_80') return 0.80;
+    if (key === '100_pct') return 1.00;
+    return 0.0;
+  }
+
+  // Calcula el deterioro (pérdida de SOH) en función de la potencia rápida (50 / 100 / 150 kW) y el perfil
+  function getMonthlySohSeries(prof, fastPowerKey = getSelectedFastPowerKey()) {
+    const spec = FAST_CHARGE_POWER_SPECS[fastPowerKey] || FAST_CHARGE_POWER_SPECS['100kw'];
+    const dcShare = getFastDcShare(activeDegKey);
+    const powerFactor = dcShare > 0 ? (1 + dcShare * (spec.deteriorationMult - 1)) : 1.0;
+    const series = [];
+    for (let m = 0; m <= 120; m++) {
+      const knee = (prof.initDrop * powerFactor) * (1 - Math.exp(-m / 14));
+      const linear = (prof.annualRate * powerFactor) * (m / 12);
+      const val = Math.max(50, Math.min(100, 100 - knee - linear));
+      series.push(Number(val.toFixed(2)));
+    }
+    return series;
+  }
+
+  let activeDegKey = 'casa_siempre';
+  let currentDegMonth = 0;
+  let degAnimTimer = null;
+
+  function stopDegAnimation() {
+    if (degAnimTimer) {
+      clearInterval(degAnimTimer);
+      degAnimTimer = null;
+    }
+  }
+
+  function drawDegLineChart(prof, series, upToMonth) {
+    const canvas = document.getElementById('bmsDegLineChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const padL = 46;
+    const padR = 18;
+    const padT = 16;
+    const padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const minY = 82;
+    const maxY = 101;
+
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.font = '11px Inter, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let yPct = 84; yPct <= 100; yPct += 4) {
+      const yPos = padT + plotH * (1 - (yPct - minY) / (maxY - minY));
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, yPos);
+      ctx.lineTo(padL + plotW, yPos);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`${yPct}%`, padL - 7, yPos);
+    }
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let yr = 0; yr <= 10; yr++) {
+      const mTick = yr * 12;
+      const xPos = padL + plotW * (mTick / 120);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(xPos, padT);
+      ctx.lineTo(xPos, padT + plotH);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`${yr}a`, xPos, padT + plotH + 8);
+    }
+
+    const maxIdx = Math.max(0, Math.min(120, upToMonth));
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    for (let m = 0; m <= 120; m++) {
+      const x = padL + plotW * (m / 120);
+      const y = padT + plotH * (1 - (series[m] - minY) / (maxY - minY));
+      if (m === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = prof.color || '#00d48a';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    for (let m = 0; m <= maxIdx; m++) {
+      const x = padL + plotW * (m / 120);
+      const y = padT + plotH * (1 - (series[m] - minY) / (maxY - minY));
+      if (m === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const curX = padL + plotW * (maxIdx / 120);
+    const curY = padT + plotH * (1 - (series[maxIdx] - minY) / (maxY - minY));
+    ctx.fillStyle = prof.color || '#00d48a';
+    ctx.beginPath();
+    ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#07111a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function updateDegReadout(prof, series, monthVal, isLiveRunning = false) {
+    const clampedMonth = Math.max(0, Math.min(120, Number(monthVal) || 0));
+    const valNow = series[clampedMonth].toFixed(2);
+    const lostNow = (100 - series[clampedMonth]).toFixed(2);
+    const yrNow = Math.floor(clampedMonth / 12);
+    const moInYr = clampedMonth % 12;
+    const readoutEl = document.getElementById('bmsDegTimelineReadout');
+    const badgeEl = document.getElementById('bmsDegMonthBadge');
+    const statusTag = isLiveRunning
+      ? ' · EN VIVO'
+      : (clampedMonth === 120 ? ' · FINAL A 10 AÑOS' : '');
+    const fastSpec = FAST_CHARGE_POWER_SPECS[getSelectedFastPowerKey()] || FAST_CHARGE_POWER_SPECS['100kw'];
+    const fastTag = getFastDcShare(activeDegKey) > 0 ? ` · ${fastSpec.label}` : '';
+    if (readoutEl) {
+      readoutEl.textContent = `Mes ${clampedMonth} / 120 (Año ${yrNow}, Mes ${moInYr}) · Salud: ${valNow} % (-${lostNow} %)${fastTag}${statusTag}`;
+    }
+    if (badgeEl) {
+      badgeEl.textContent = `${valNow}% · ${clampedMonth}m`;
+    }
+    drawDegLineChart(prof, series, clampedMonth);
+  }
+
+  function renderDegProfile(key, startLiveFrom100 = true) {
+    activeDegKey = DEG_PROFILES[key] ? key : 'casa_siempre';
+    const prof = DEG_PROFILES[activeDegKey];
+    const fastKey = getSelectedFastPowerKey();
+    const series = getMonthlySohSeries(prof, fastKey);
+
+    document.querySelectorAll('[data-deg-profile]').forEach((tab) => {
+      tab.classList.toggle('is-active', tab.getAttribute('data-deg-profile') === activeDegKey);
+    });
+
+    window.__eveaLastDegInfo = {
+      title: prof.title,
+      soh5: series[60].toFixed(1),
+      soh10: series[120].toFixed(1),
+      stress: prof.stress,
+      tip: prof.tip
+    };
+    if (typeof window.__eveaRenderDegInfoModal === 'function') {
+      window.__eveaRenderDegInfoModal();
+    }
+
+    stopDegAnimation();
+
+    if (startLiveFrom100) {
+      currentDegMonth = 0;
+      const rangeEl = document.getElementById('bmsDegMonthRange');
+      if (rangeEl) rangeEl.value = '0';
+      updateDegReadout(prof, series, currentDegMonth, true);
+
+      degAnimTimer = setInterval(() => {
+        if (currentDegMonth < 120) {
+          currentDegMonth += 1;
+          const rangeEl2 = document.getElementById('bmsDegMonthRange');
+          if (rangeEl2) rangeEl2.value = String(currentDegMonth);
+          const stillAnimating = currentDegMonth < 120;
+          updateDegReadout(prof, series, currentDegMonth, stillAnimating);
+          if (!stillAnimating) {
+            stopDegAnimation();
+          }
+        } else {
+          stopDegAnimation();
+          updateDegReadout(prof, series, 120, false);
+        }
+      }, 95);
+    } else {
+      const rangeEl = document.getElementById('bmsDegMonthRange');
+      currentDegMonth = rangeEl ? Math.max(0, Math.min(120, Number(rangeEl.value) || 0)) : 0;
+      updateDegReadout(prof, series, currentDegMonth, false);
+    }
+  }
+
+  document.querySelectorAll('[data-deg-profile]').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      renderDegProfile(tab.getAttribute('data-deg-profile'), true);
+    });
+  });
+
+  const degReplayBtn = document.getElementById('bmsDegReplayBtn');
+  if (degReplayBtn) {
+    degReplayBtn.addEventListener('click', () => {
+      renderDegProfile(activeDegKey, true);
+    });
+  }
+
+  const degRangeEl = document.getElementById('bmsDegMonthRange');
+  if (degRangeEl) {
+    degRangeEl.addEventListener('input', () => {
+      stopDegAnimation();
+      renderDegProfile(activeDegKey, false);
+    });
+  }
+
+  const fastChargeSelectEl = document.getElementById('bmsFastChargeSelect');
+  if (fastChargeSelectEl) {
+    fastChargeSelectEl.addEventListener('change', () => {
+      renderDegProfile(activeDegKey, true);
+    });
+  }
+
+  renderDegProfile(activeDegKey, true);
+  renderCells();
+})();
+
+
+(function initSavingBreakdownModal() {
+  const modalEl = document.getElementById('savingBreakdownModal');
+  const openBtn = document.getElementById('openSavingModalBtn');
+  const closeBtn = document.getElementById('closeSavingModalBtn');
+  const bodyEl = document.getElementById('savingModalBody');
+  if (!modalEl || !openBtn || !bodyEl) return;
+
+  function renderSavingModal() {
+    const d = window.__eveaLastSaving || {
+      vehicleName: 'Vehículo seleccionado',
+      evCost100: 0,
+      gasCost100: 0,
+      diff100: 0,
+      pctSaved: 0
+    };
+
+    const baseEvPerKm = (typeof d.evCostPerKm === 'number' && Number.isFinite(d.evCostPerKm)) ? d.evCostPerKm : ((d.evCost100 || 0) / 100);
+    const baseGasPerKm = (typeof d.gasCostPerKm === 'number' && Number.isFinite(d.gasCostPerKm)) ? d.gasCostPerKm : ((d.gasCost100 || 0) / 100);
+    const baseDiffPerKm = (typeof d.diffPerKm === 'number' && Number.isFinite(d.diffPerKm)) ? d.diffPerKm : ((d.diff100 || 0) / 100);
+
+    const tramos = [
+      { label: 'Cada 100 km', km: 100 },
+      { label: 'Cada 1.000 km', km: 1000 },
+      { label: 'Cada 10.000 km', km: 10000 },
+      { label: 'Cada 100.000 km', km: 100000 }
+    ];
+
+    const rows = tramos.map((t) => {
+      const evAmt = baseEvPerKm * t.km;
+      const gasAmt = baseGasPerKm * t.km;
+      const netSave = baseDiffPerKm * t.km;
+      return `
+        <tr>
+          <td><strong>${escapeHtml(t.label)}</strong></td>
+          <td class="tabular">${fmtMoney(evAmt)}</td>
+          <td class="tabular">${fmtMoney(gasAmt)}</td>
+          <td class="tabular" style="color:var(--positive);font-weight:700;">${fmtMoney(netSave)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    bodyEl.innerHTML = `
+      <p style="margin:0;font-size:0.88rem;color:var(--on-surface-variant);">
+        Vehículo: <strong style="color:var(--on-surface);">${escapeHtml(d.vehicleName)}</strong> · Ahorro relativo: <strong style="color:var(--positive);">${escapeHtml(String(d.pctSaved))} %</strong>
+      </p>
+      <div class="saving-modal-table-wrap">
+        <table class="saving-modal-table">
+          <thead>
+            <tr>
+              <th>Distancia</th>
+              <th>Costo EV</th>
+              <th>Costo Nafta</th>
+              <th>Ahorro</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function openModal() {
+    renderSavingModal();
+    modalEl.classList.add('is-open');
+  }
+
+  function closeModal() {
+    modalEl.classList.remove('is-open');
+  }
+
+  openBtn.addEventListener('click', openModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modalEl.addEventListener('click', (ev) => {
+    if (ev.target === modalEl) closeModal();
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && modalEl.classList.contains('is-open')) {
+      closeModal();
+    }
+  });
+})();
+
+
+(function initDegInfoModal() {
+  const modalEl = document.getElementById('degInfoModal');
+  const openBtn = document.getElementById('openDegInfoModalBtn');
+  const closeBtn = document.getElementById('closeDegInfoModalBtn');
+  const bodyEl = document.getElementById('degInfoModalBody');
+  if (!modalEl || !openBtn) return;
+
+  function renderDegModalContent() {
+    if (!bodyEl) return;
+    const info = window.__eveaLastDegInfo || {
+      title: '100 % CARGA LENTA / DOMICILIARIA (CASA)',
+      soh5: '96.4',
+      soh10: '94.3',
+      stress: 'Bajo · Carga lenta / domiciliaria',
+      tip: 'Carga lenta / domiciliaria en casa (CA): menor temperatura y menor estrés en celdas. Si usás química LFP, hacé una carga al 100 % periódica para calibrar el BMS.'
+    };
+
+    bodyEl.innerHTML = `
+      <div class="saving-modal-table-wrap">
+        <table class="saving-modal-table">
+          <thead>
+            <tr>
+              <th>Tipo de carga</th>
+              <th>Qué significa</th>
+              <th>Impacto térmico y químico</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Carga lenta / domiciliaria</strong></td>
+              <td>Cargador en casa en corriente alterna (CA · 2,2 a 7,4 kW)</td>
+              <td>Baja temperatura de celdas y mínimo estrés; ideal para uso diario al 80 %.</td>
+            </tr>
+            <tr>
+              <td><strong>Carga rápida</strong></td>
+              <td>Estaciones rápidas en corriente continua (CC · 50 kW, 100 kW o más)</td>
+              <td>Mayor corriente y temperatura acumulada a 50 kW, 100 kW o más; usada seguido acelera la pérdida de SOH.</td>
+            </tr>
+            <tr>
+              <td><strong>100 % habitual</strong></td>
+              <td>Llevar al 100 % con frecuencia o dejar el auto estacionado al máximo</td>
+              <td>Mayor tensión por celda; conviene reservar el 100 % para viajes o calibración periódica LFP.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="kpi-caption" style="margin:0;">El Estado de Salud (SOH) proyectado a Año 5 y Año 10 es una estimación orientativa basada en curvas típicas de packs refrigerados.</p>
+    `;
+  }
+
+  window.__eveaRenderDegInfoModal = renderDegModalContent;
+
+  function openModal() {
+    renderDegModalContent();
+    modalEl.classList.add('is-open');
+  }
+
+  function closeModal() {
+    modalEl.classList.remove('is-open');
+  }
+
+  openBtn.addEventListener('click', openModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modalEl.addEventListener('click', (ev) => {
+    if (ev.target === modalEl) closeModal();
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && modalEl.classList.contains('is-open')) {
+      closeModal();
+    }
+  });
 })();
