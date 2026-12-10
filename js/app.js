@@ -2996,27 +2996,59 @@ try { loadEveaNewsFromGoogleSheet(); } catch (_) {}
 // Patrocinadores / Flyers desde Google Sheet (pestaña "flyer", gid=1317618807) — solo imagen + link, sin title
 const FLYER_SHEET_NAME = 'flyer';
 const FLYER_SHEET_GID = '1317618807';
-const FLYER_GVIZ_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent(FLYER_SHEET_NAME);
-const FLYER_CACHE_KEY = 'evea_flyers_cache_v90126';
+const FLYER_GVIZ_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent(FLYER_SHEET_NAME) + '&gid=' + FLYER_SHEET_GID;
+const FLYER_GVIZ_GID_ONLY_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&gid=' + FLYER_SHEET_GID;
+const FLYER_CACHE_KEY = 'evea_flyers_cache_v90168';
 
 const FALLBACK_EVEA_FLYERS = [
-  { id: 'ad-sponsor', img: 'images/0001.jpeg', url: 'https://www.instagram.com/evea.movilidad/' },
-  { id: 'ig-promo', img: 'images/0002.jpeg', url: 'https://www.instagram.com/cadcomputacion/' },
-  { id: 'ad-chargers', img: 'images/0003.jpeg', url: 'https://www.instagram.com/evea.movilidad/' },
-  { id: 'ad-publicidad', img: 'images/0004.jpeg', url: 'https://www.instagram.com/evea.movilidad/' },
-  { id: 'ad-gac', img: 'images/0005.jpeg', url: 'https://www.instagram.com/evea.movilidad/' }
+  { id: 'ad-sponsor', img: 'images/0001.jpeg', url: 'https://www.instagram.com/evea.movilidad/?hl=es-la', title: 'Publicidad EVEA - Flyer 0001' },
+  { id: 'ig-promo', img: 'images/0002.jpeg', url: 'https://www.instagram.com/cadcomputacion/', title: 'Instagram @cadcomputacion' },
+  { id: 'ad-chargers', img: 'images/0003.jpeg', url: 'https://www.instagram.com/evea.movilidad/?hl=es-la', title: 'Wallboxes y cargadores domiciliarios' },
+  { id: 'ad-publicidad', img: 'images/0004.jpeg', url: 'https://www.instagram.com/evea.movilidad/?hl=es-la', title: 'Wallboxes y cargadores domiciliarios' },
+  { id: 'ad-gac', img: 'images/0005.jpeg', url: 'https://www.instagram.com/gac.rosario/', title: 'Wallboxes y cargadores domiciliarios' }
 ];
 
 let eveaFlyerItems = FALLBACK_EVEA_FLYERS.slice();
 
 function resolveFlyerImageSrc(rawImg) {
-  const s = String(rawImg || '').trim();
+  let s = String(rawImg || '').trim();
   if (!s) return '';
-  if (/drive\.google\.com/i.test(s)) {
+  // Quitar comillas envolventes o fórmulas simples si vienen de la celda
+  s = s.replace(/^["']+|["']+$/g, '').trim();
+  const formulaMatch = s.match(/^=\s*(?:HYPERLINK|IMAGE)\(\s*["']([^"']+)["']/i);
+  if (formulaMatch && formulaMatch[1]) {
+    s = formulaMatch[1].trim();
+  }
+  if (!s) return '';
+
+  // Normalizar enlaces de Google Drive a URL directa de imagen
+  if (/drive\.google\.com|docs\.google\.com\/uc/i.test(s)) {
     const mFile = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-    if (mFile && mFile[1]) return 'https://lh3.googleusercontent.com/d/' + mFile[1];
+    if (mFile && mFile[1]) {
+      return 'https://lh3.googleusercontent.com/d/' + mFile[1];
+    }
     const mId = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-    if (mId && mId[1]) return 'https://lh3.googleusercontent.com/d/' + mId[1];
+    if (mId && mId[1]) {
+      return 'https://lh3.googleusercontent.com/d/' + mId[1];
+    }
+    const mD = s.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (mD && mD[1]) {
+      return 'https://lh3.googleusercontent.com/d/' + mD[1];
+    }
+  }
+
+  // Normalizar rutas locales tipo ./images/... o /images/... o images/...
+  if (/^http:\/\//i.test(s)) {
+    return 'https://' + s.slice(7);
+  }
+  if (/^https:\/\//i.test(s)) {
+    return s;
+  }
+  if (s.startsWith('./')) {
+    return s.slice(2);
+  }
+  if (s.startsWith('/')) {
+    return s.slice(1);
   }
   return s;
 }
@@ -3038,23 +3070,66 @@ function parseFlyersFromGvizText(text) {
     const r = rows[rIdx];
     const cells = r && r.c ? r.c : [];
     const rowMap = {};
+    const cellValues = [];
+
     for (let cIdx = 0; cIdx < cells.length; cIdx++) {
       const cell = cells[cIdx];
-      const val = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
+      const rawV = cell ? cell.v : '';
+      const rawF = cell ? cell.f : '';
+      const val = (rawV !== null && rawV !== undefined && String(rawV).trim() !== '')
+        ? rawV
+        : (rawF !== null && rawF !== undefined ? rawF : '');
       const key = cols[cIdx] || ('col_' + cIdx);
       rowMap[key] = val;
+      cellValues.push(String(val || '').trim());
     }
 
-    const rawId = String(rowMap.id || ('flyer-' + rIdx)).trim();
-    const rawImg = String(rowMap.img || rowMap.imagen || rowMap.image || rowMap.ruta || rowMap.col_1 || '').trim();
-    const rawUrl = String(rowMap.url || rowMap.link || rowMap.enlace || rowMap.href || rowMap.col_2 || '').trim();
+    const rawId = String(rowMap.id || cellValues[0] || ('flyer-' + rIdx)).trim();
+    let rawImg = String(
+      rowMap.img ||
+      rowMap.imagen ||
+      rowMap.image ||
+      rowMap.imgurl ||
+      rowMap.imageurl ||
+      rowMap.urlimagen ||
+      rowMap.foto ||
+      rowMap.ruta ||
+      cellValues[1] ||
+      ''
+    ).trim();
 
-    if (!rawImg || /^img$/i.test(rawImg)) continue;
+    let rawUrl = String(
+      rowMap.url ||
+      rowMap.link ||
+      rowMap.enlace ||
+      rowMap.href ||
+      cellValues[2] ||
+      ''
+    ).trim();
+
+    const rawTitle = String(rowMap.title || rowMap.titulo || cellValues[3] || '').trim();
+
+    // Si alguien pegó la URL de la imagen en columna url y dejó img vacía, rescatarla
+    if (!rawImg && /^https?:\/\/.*\.(?:png|jpe?g|webp|gif|avif)(?:\?.*)?$/i.test(rawUrl)) {
+      rawImg = rawUrl;
+      rawUrl = '#';
+    }
+
+    if (!rawImg || /^img$/i.test(rawImg) || /^imagen$/i.test(rawImg)) continue;
+
+    const resolvedImg = resolveFlyerImageSrc(rawImg);
+    const safeImg = typeof sanitizeSafeUrl === 'function' ? sanitizeSafeUrl(resolvedImg, true) : resolvedImg;
+    if (!safeImg) continue;
+
+    const safeHref = rawUrl && rawUrl !== '#'
+      ? (typeof sanitizeSafeUrl === 'function' ? sanitizeSafeUrl(rawUrl, true) : rawUrl)
+      : '';
 
     parsed.push({
       id: rawId,
-      img: resolveFlyerImageSrc(rawImg),
-      url: rawUrl || '#'
+      img: safeImg,
+      url: safeHref || '#',
+      title: rawTitle
     });
   }
 
@@ -3072,16 +3147,23 @@ function renderEveaFlyersGrid() {
   grid.innerHTML = validItems.map(function(item) {
     const href = String(item.url || '').trim();
     const hasLink = href && href !== '#';
+    const altText = escapeHtml(item.title || item.id || 'Flyer EVEA');
+    const imgSrc = escapeHtml(item.img);
+    const fallbackSrc = escapeHtml(
+      (FALLBACK_EVEA_FLYERS.find(function(f) { return f.id === item.id; }) || {}).img || 'images/0001.jpeg'
+    );
+    const onErrAttr = ' onerror="if(!this.dataset.fbApplied){this.dataset.fbApplied=\'1\';this.src=\'' + fallbackSrc + '\';}"';
+
     if (hasLink) {
       return (
         '<a class="flyer-sponsor-link" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' +
-          '<img class="flyer-sponsor-img" src="' + escapeHtml(item.img) + '" alt="" loading="lazy" />' +
+          '<img class="flyer-sponsor-img" src="' + imgSrc + '" alt="' + altText + '" loading="lazy"' + onErrAttr + ' />' +
         '</a>'
       );
     }
     return (
       '<div class="flyer-sponsor-link">' +
-        '<img class="flyer-sponsor-img" src="' + escapeHtml(item.img) + '" alt="" loading="lazy" />' +
+        '<img class="flyer-sponsor-img" src="' + imgSrc + '" alt="' + altText + '" loading="lazy"' + onErrAttr + ' />' +
       '</div>'
     );
   }).join('');
@@ -3096,24 +3178,31 @@ async function loadEveaFlyersFromGoogleSheet() {
     }
   } catch (_) {}
 
-  try {
-    const txt = await fetchSheetTextSmart(FLYER_GVIZ_URL + '&_cb=' + Date.now(), 6000);
-    if (txt) {
-      const parsed = parseFlyersFromGvizText(txt);
-      if (parsed && parsed.length > 0) {
-        eveaFlyerItems = parsed;
-        try {
-          localStorage.setItem(FLYER_CACHE_KEY, JSON.stringify({ items: eveaFlyerItems, ts: Date.now() }));
-        } catch (_) {}
-        renderEveaFlyersGrid();
+  const urlsToTry = [
+    FLYER_GVIZ_GID_ONLY_URL + '&_cb=' + Date.now(),
+    FLYER_GVIZ_URL + '&_cb=' + Date.now()
+  ];
+
+  for (let i = 0; i < urlsToTry.length; i++) {
+    try {
+      const txt = await fetchSheetTextSmart(urlsToTry[i], 6000);
+      if (txt) {
+        const parsed = parseFlyersFromGvizText(txt);
+        if (parsed && parsed.length > 0) {
+          eveaFlyerItems = parsed;
+          try {
+            localStorage.setItem(FLYER_CACHE_KEY, JSON.stringify({ items: eveaFlyerItems, ts: Date.now() }));
+          } catch (_) {}
+          renderEveaFlyersGrid();
+          break;
+        }
       }
-    }
-  } catch (_) {}
+    } catch (_) {}
+  }
 }
 
 renderEveaFlyersGrid();
 try { loadEveaFlyersFromGoogleSheet(); } catch (_) {}
-
 
 // Recargar catálogo y todas las hojas de la planilla (sin tocar el contador de visitas)
 async function reloadCatalogAndSheets() {
