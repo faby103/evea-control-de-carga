@@ -689,7 +689,7 @@ textarea:focus-visible {
   }
 }
 
-/* EVEA v9.0.1.56 - Cargador EV en CSS, línea animada y colores de referencia */
+/* EVEA v9.0.1.58 - Cargador EV en CSS, línea animada y colores de referencia */
 :root {
   --evea-pill-blue: #0d3554;
   --evea-pill-amber: #583b04;
@@ -822,7 +822,7 @@ textarea:focus-visible {
   }
 }
 
-/* EVEA v9.0.1.56 - PuntosCarga con scroll fantasma y estados sin verde */
+/* EVEA v9.0.1.58 - PuntosCarga con scroll fantasma y estados sin verde */
 .eco-coords-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
