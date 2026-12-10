@@ -1577,10 +1577,8 @@ function fetchJsonpWithTimeout(baseUrl, timeoutMs = 5000) {
 
 const COUNTER_DB_SHEET_ID = '1MynpDT3Jd8ej2VMwCWcF1qfV0P2XgJZaZkXCVTmP-RI';
 const COUNTER_DB_VISITAS_SHEET = 'Visitas';
-const COUNTER_DB_VISITAS_GID = '977510425';
+const COUNTER_DB_VISITAS_GID = '484780070';
 const VISITAS_GID = COUNTER_DB_VISITAS_GID;
-const GLOBAL_COUNTER_UP_URL = 'https://api.counterapi.dev/v1/evea-movilidad-visitas/total/up';
-const GLOBAL_COUNTER_GET_URL = 'https://api.counterapi.dev/v1/evea-movilidad-visitas/total';
 
 function parseVisitasNumber(val) {
   if (typeof val === 'number' && Number.isFinite(val)) {
@@ -1621,6 +1619,8 @@ function parseVisitasFromGvizText(text) {
 
   for (const r of rows) {
     const cells = r.c || [];
+    const keyCell = cells[0] ? String(cells[0].v ?? cells[0].f ?? '').trim() : '';
+    if (keyCell && keyCell !== COUNTER_KEY && rows.length > 1) continue;
     if (visitasColIdx >= 0 && visitasColIdx < cells.length) {
       const cell = cells[visitasColIdx];
       if (cell) {
@@ -1690,30 +1690,38 @@ function parseVisitasFromCsvText(text) {
 
 async function fetchVisitasFromSheetCandidates() {
   const ts = Date.now();
+  // Priorizar gid=484780070 directamente (sin sheet= que puede pisar el gid si el nombre difiere)
   const candidates = [
+    {
+      url: `https://docs.google.com/spreadsheets/d/${COUNTER_DB_SHEET_ID}/gviz/tq?tqx=out:json&gid=${COUNTER_DB_VISITAS_GID}&_cb=${ts}`,
+      parser: parseVisitasFromGvizText,
+      label: 'counter-db-gviz-gid-484780070',
+      useJsonpFirst: true
+    },
+    {
+      url: `https://docs.google.com/spreadsheets/d/${COUNTER_DB_SHEET_ID}/gviz/tq?tqx=out:csv&gid=${COUNTER_DB_VISITAS_GID}&_cb=${ts}`,
+      parser: parseVisitasFromCsvText,
+      label: 'counter-db-csv-gid-484780070',
+      useJsonpFirst: false
+    },
     {
       url: `https://docs.google.com/spreadsheets/d/${COUNTER_DB_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(COUNTER_DB_VISITAS_SHEET)}&gid=${COUNTER_DB_VISITAS_GID}&_cb=${ts}`,
       parser: parseVisitasFromGvizText,
-      label: 'counter-db-gviz-sheet-gid'
-    },
-    {
-      url: `https://docs.google.com/spreadsheets/d/${COUNTER_DB_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(COUNTER_DB_VISITAS_SHEET)}&gid=${COUNTER_DB_VISITAS_GID}&_cb=${ts}`,
-      parser: parseVisitasFromCsvText,
-      label: 'counter-db-csv-sheet-gid'
-    },
-    {
-      url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(VISITAS_SHEET_NAME)}&_cb=${ts}`,
-      parser: parseVisitasFromGvizText,
-      label: 'main-sheet-gviz'
+      label: 'counter-db-gviz-sheet-gid',
+      useJsonpFirst: true
     }
   ];
 
   for (const cand of candidates) {
     try {
       let rawText = '';
-      if (typeof fetchSheetTextSmart === 'function') {
+      if (cand.useJsonpFirst && typeof fetchSheetGvizJsonp === 'function') {
+        rawText = await fetchSheetGvizJsonp(cand.url, 4500);
+      }
+      if (!rawText && typeof fetchSheetTextSmart === 'function') {
         rawText = await fetchSheetTextSmart(cand.url, 4500);
-      } else {
+      }
+      if (!rawText) {
         const res = await fetch(cand.url, { cache: 'no-store' });
         if (res && res.ok) rawText = await res.text();
       }
@@ -1740,69 +1748,53 @@ async function fetchOptionalTxtSeed() {
   }
 }
 
-async function syncCounterToGoogleSheet(baseOrNextVal) {
+async function syncCounterToGoogleSheet(nextVal) {
   try {
     if (!DRIVE_COUNTER_API_URL || DRIVE_COUNTER_API_URL.includes('TU_ID_DE_IMPLEMENTACION')) return null;
     const ts = Date.now();
-    const params = `id=${encodeURIComponent(COUNTER_KEY)}&clave=${encodeURIComponent(COUNTER_KEY)}&sheetId=${encodeURIComponent(COUNTER_DB_SHEET_ID)}&hoja=${encodeURIComponent(COUNTER_DB_VISITAS_SHEET)}&gid=${encodeURIComponent(COUNTER_DB_VISITAS_GID)}&action=increment&inc=1&count=${encodeURIComponent(String(baseOrNextVal))}&_cb=${ts}`;
+    const params = `id=${encodeURIComponent(COUNTER_KEY)}&clave=${encodeURIComponent(COUNTER_KEY)}&sheetId=${encodeURIComponent(COUNTER_DB_SHEET_ID)}&hoja=${encodeURIComponent(COUNTER_DB_VISITAS_SHEET)}&gid=${encodeURIComponent(COUNTER_DB_VISITAS_GID)}&action=increment&inc=1&count=${encodeURIComponent(String(nextVal))}&_cb=${ts}`;
     const sep = DRIVE_COUNTER_API_URL.includes('?') ? '&' : '?';
     const fullUrl = `${DRIVE_COUNTER_API_URL}${sep}${params}`;
 
     let remoteVal = null;
     if (typeof fetchJsonWithTimeout === 'function') {
-      const jsonPayload = await fetchJsonWithTimeout(fullUrl, 3500);
+      const jsonPayload = await fetchJsonWithTimeout(fullUrl, 4000);
       remoteVal = typeof extractGlobalCountFromPayload === 'function' ? extractGlobalCountFromPayload(jsonPayload) : null;
     }
     if (remoteVal === null && typeof fetchJsonpWithTimeout === 'function') {
-      const jsonpPayload = await fetchJsonpWithTimeout(fullUrl, 3500);
+      const jsonpPayload = await fetchJsonpWithTimeout(fullUrl, 4000);
       remoteVal = typeof extractGlobalCountFromPayload === 'function' ? extractGlobalCountFromPayload(jsonpPayload) : null;
     }
 
-    try {
-      fetch(DRIVE_COUNTER_API_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        cache: 'no-store',
-        keepalive: true,
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'increment',
-          id: COUNTER_KEY,
-          clave: COUNTER_KEY,
-          sheetId: COUNTER_DB_SHEET_ID,
-          hoja: COUNTER_DB_VISITAS_SHEET,
-          gid: COUNTER_DB_VISITAS_GID,
-          inc: 1,
-          count: baseOrNextVal,
-          ts
-        })
-      }).catch(() => {});
-    } catch (_) {}
+    // Disparar POST solo si GET/JSONP no devolvió respuesta confirmada (evita sumar +2 en Apps Script)
+    if (remoteVal === null) {
+      try {
+        fetch(DRIVE_COUNTER_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          cache: 'no-store',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'increment',
+            id: COUNTER_KEY,
+            clave: COUNTER_KEY,
+            sheetId: COUNTER_DB_SHEET_ID,
+            hoja: COUNTER_DB_VISITAS_SHEET,
+            gid: COUNTER_DB_VISITAS_GID,
+            inc: 1,
+            count: nextVal,
+            ts
+          })
+        }).catch(() => {});
+      } catch (_) {}
+    }
 
     if (remoteVal !== null && Number.isFinite(Number(remoteVal))) {
       const n = Math.floor(Number(remoteVal));
       if (n > 0 && n < 1000000) return n;
     }
     return null;
-  } catch (_) {
-    return null;
-  }
-}
-
-async function incrementSharedGlobalCounter(minBaseline) {
-  try {
-    const res = await fetch(`${GLOBAL_COUNTER_UP_URL}?_cb=${Date.now()}`, { cache: 'no-store' });
-    if (!res || !res.ok) return null;
-    const data = await res.json();
-    const rawCount = typeof extractGlobalCountFromPayload === 'function'
-      ? extractGlobalCountFromPayload(data)
-      : (data && (data.count ?? data.value ?? data.visits ?? data.total));
-    const n = parseVisitasNumber(rawCount);
-    if (n === null) return null;
-    if (minBaseline && n < minBaseline) {
-      return minBaseline + n;
-    }
-    return n;
   } catch (_) {
     return null;
   }
@@ -1875,42 +1867,48 @@ async function initVisitCounter() {
 
   elCount.textContent = '0';
 
-  let prevLocal = null;
-  try {
-    const cached = JSON.parse(localStorage.getItem(VISITAS_CACHE_KEY) || 'null');
-    if (cached && Number.isFinite(Number(cached.count)) && Number(cached.count) < 1000000) {
-      prevLocal = Math.max(1, Math.floor(Number(cached.count)));
-    }
-  } catch (_) {}
-
+  // 1) Leer SIEMPRE la planilla oficial (gid=484780070) como fuente de verdad global
   const [sheetResult, txtSeed] = await Promise.all([
     fetchVisitasFromSheetCandidates(),
     fetchOptionalTxtSeed()
   ]);
   const sheetCount = sheetResult && sheetResult.count !== null ? sheetResult.count : null;
-  const sharedBaseline = Math.max(1353, sheetCount || 0, txtSeed || 0);
 
-  // Consultar el contador global compartido entre todos los dispositivos (+1 real por visita)
-  let globalVal = await incrementSharedGlobalCounter(sharedBaseline);
-  let finalCount;
-
-  if (globalVal !== null && Number.isFinite(Number(globalVal))) {
-    const gv = Math.floor(Number(globalVal));
-    // Evitar que un dispositivo con caché local más alta retroceda, pero priorizar el contador global
-    finalCount = prevLocal !== null && prevLocal >= gv ? prevLocal + 1 : gv;
+  let finalCount = null;
+  if (sheetCount !== null) {
+    // Tomar el valor real de la hoja + 1 para esta nueva visita
+    finalCount = sheetCount + 1;
+    const scriptConfirmed = await syncCounterToGoogleSheet(finalCount);
+    if (scriptConfirmed !== null && scriptConfirmed >= sheetCount + 1) {
+      finalCount = scriptConfirmed;
+    }
   } else {
-    // Fallback si no hay red/API global: avanzar +1 sobre la base compartida conocida
-    const fallbackBase = Math.max(sharedBaseline, prevLocal || 0);
-    finalCount = fallbackBase + 1;
+    // Si la lectura directa de la hoja no respondió, consultar Apps Script directamente
+    const scriptConfirmed = await syncCounterToGoogleSheet(txtSeed || 1509);
+    if (scriptConfirmed !== null) {
+      finalCount = scriptConfirmed;
+    } else {
+      // Último recurso solo si no hubo conexión ni a Sheets ni a Apps Script
+      let prevLocal = null;
+      try {
+        const cached = JSON.parse(localStorage.getItem(VISITAS_CACHE_KEY) || 'null');
+        if (cached && Number.isFinite(Number(cached.count)) && Number(cached.count) < 1000000) {
+          prevLocal = Math.max(1, Math.floor(Number(cached.count)));
+        }
+      } catch (_) {}
+      finalCount = Math.max(1509, txtSeed || 0, prevLocal || 0) + 1;
+    }
   }
 
   __eveaVisitFinalNumber = finalCount;
   window.__eveaVisitCount = finalCount;
 
+  // Sobrescribir el caché local con el valor global real para eliminar cualquier desfase entre dispositivos
   try {
     localStorage.setItem(VISITAS_CACHE_KEY, JSON.stringify({
       count: finalCount,
       sheet: COUNTER_DB_VISITAS_SHEET,
+      gid: COUNTER_DB_VISITAS_GID,
       ts: Date.now()
     }));
   } catch (_) {}
@@ -1918,17 +1916,14 @@ async function initVisitCounter() {
     sessionStorage.setItem(VISITAS_CACHE_KEY, String(finalCount));
   } catch (_) {}
 
-  // Notificar en segundo plano a Apps Script si está disponible
-  syncCounterToGoogleSheet(finalCount).catch(() => {});
-
   scrambleVisitCounterTo(elCount, finalCount, 1000);
 
   window.__eveaVisitDebug = {
     sheetId: COUNTER_DB_SHEET_ID,
     sheetName: COUNTER_DB_VISITAS_SHEET,
     gid: COUNTER_DB_VISITAS_GID,
-    sharedBaseline,
-    globalVal: globalVal || null,
+    sheetResult: sheetResult || null,
+    txtSeed: txtSeed || null,
     finalCount,
     origin: typeof window !== 'undefined' && window.location ? window.location.origin : ''
   };
