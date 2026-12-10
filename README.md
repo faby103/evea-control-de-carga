@@ -1,8 +1,8 @@
-# EVEA — Control de Carga en Batería (v9.0.1.53)
+# EVEA — Control de Carga en Batería (v9.0.1.56)
 
 Paquete completo listo para subir a GitHub o abrir en el navegador.
 
-## Novedades en v9.0.1.53
+## Novedades en v9.0.1.56
 - Se incorporaron **Bootstrap Icons** (`bootstrap-icons` outline) para los íconos de navegación inferior (*Calculadora*, *Catálogo*, *Más*), cierre del menú y opciones de **Herramientas EVEA** (*Puntos de Carga*, *Asistente EVEA*, *Noticias*, *FAQ — Dudas frecuentes*, *Patrocinadores*), manteniendo la base y estética de `v9.0.1.0`.
 
 ## Estructura
@@ -22,7 +22,7 @@ Paquete completo listo para subir a GitHub o abrir en el navegador.
 - Sentido de cable animado del cargador hacia el logo EVEA.
 - Pestaña PuntosCarga integrada con GPS, selector de vehículo y porcentaje de batería, evaluación de llegada (Llega bien / Llega justo / No llega), 3 puntos más cercanos iniciales, scroll fantasma y botón Cargar más.
 
-- Versión 9.0.1.53 empaquetada en ZIP completo.
+- Versión 9.0.1.56 empaquetada en ZIP completo.
 - Corregido bucle infinito en populateVehicleSelect() que congelaba el navegador.
 - Corregidos: no cambia de auto al editar km, sincronización de barra/porcentaje de batería, botones de GPS y Buscar, y contador de visitas inmediato sin quedar en '...'.
 - Reforzados controles de Batería actual (%) y botones GPS / Buscar con eventos directos y delegación en #sec-puntos.
@@ -38,8 +38,8 @@ Paquete completo listo para subir a GitHub o abrir en el navegador.
 - Asistente EVEA configurado para mostrar las últimas 4 consultas de Dudas por defecto y buscar en todo el Google Sheet (máx. 4 resultados).
 - Eliminado el botón 'Consultar' del formulario del Asistente EVEA y agregado el ícono en images/asistente.jfif arriba a la derecha.
 - Eliminado el badge/label del encabezado del Asistente EVEA y quitado el borde alrededor de images/asistente.jfif.
-- Eliminados operadores (?.) y (??) y corregidas secuencias de escape en js/app.js (v9.0.1.53).
-- Corregido bloque condicional huérfano en renderDudasCards() de js/app.js que provocaba SyntaxError: Unexpected token '?' (v9.0.1.53).
+- Eliminados operadores (?.) y (??) y corregidas secuencias de escape en js/app.js (v9.0.1.56).
+- Corregido bloque condicional huérfano en renderDudasCards() de js/app.js que provocaba SyntaxError: Unexpected token '?' (v9.0.1.56).
 - Noticias EVEA cargadas desde pestaña news del Google Sheet (últimas 6 ordenadas de la última hacia atrás) en formato acordeón desplegable con reproducción de reel.
 - Vinculadas las URLs reales de reels e imágenes de la pestaña news del Google Sheet y fallback actualizado con las últimas 6 noticias.
 - Reproducción del reel en el mismo lugar al tocar play (embed de Instagram cuando aplica) conservando el botón 'Ver reel'.
@@ -61,7 +61,7 @@ Paquete completo listo para subir a GitHub o abrir en el navegador.
 - Configurada la lectura de vehículos siempre desde la pestaña 'Untitled' (`sheet=Untitled`) con respaldo a `gid=2079314614`.
 - Ordenamiento del catálogo configurado alfabéticamente (A-Z) pero comenzando siempre por 'Aion UT'.
 - Ajustado el criterio para que 'GAC Aion UT Premium' (y cualquier variante 'Aion UT') siempre quede primero, seguido del resto en orden alfabético.
-- Corregida caché de assets en index.html (?v=9.0.1.53), limpieza de Service Worker/CacheStorage y modo forzado sin caché en loadVehiclesFromGoogleSheet(true) para que F5 y 'Recargar catálogo' actualicen y recalculen todo.
+- Corregida caché de assets en index.html (?v=9.0.1.56), limpieza de Service Worker/CacheStorage y modo forzado sin caché en loadVehiclesFromGoogleSheet(true) para que F5 y 'Recargar catálogo' actualicen y recalculen todo.
 - Corregida la lectura de la pestaña 'Untitled' comparando respuestas JSON y CSV de Google Sheets y combinando todos los vehículos sin perder filas (41 modelos en planilla).
 - Agregado soporte JSONP (`fetchSheetGvizJsonp` / `fetchSheetTextSmart`) para evitar bloqueos CORS cuando se abre la app desde origen `null` (`file://`) o entorno local.
 - Agregado el Forthing V9 (PHEV, 50 kWh, 160 km de autonomía eléctrica, 31,25 kWh/100 km) con imagen por defecto 'images/citycar.png'.
@@ -74,3 +74,6 @@ Paquete completo listo para subir a GitHub o abrir en el navegador.
 - Mejorado lector de facturas EPE: soporte para PDF con texto, PDF escaneado vía renderizado canvas + OCR, formato de importes con asteriscos de la EPE y selección rápida entre Total/kWh, promedio de tramos y último tramo.
 - Refinado OCR y extracción de Consumo (kWh) e Importe Total ($) en boletas escaneadas o fotos de EPE con preprocesamiento de contraste y visualización explícita de consumo y total.
 - Lector de facturas EPE simplificado para mostrar y aplicar únicamente Total factura / kWh.
+- Corregida la lectura del contador de visitas desde la columna 'visitas' de la pestaña 'visitas' (gid=561255157) y depurado valores cacheados inválidos.
+- Agregado soporte explícito de gid=561255157 en candidatos de lectura de la pestaña 'visitas' y diagnóstico window.__eveaVisitDebug.
+- Agregado envío de pulso de actualización al endpoint del contador y sincronización de contador en web.

@@ -1554,45 +1554,63 @@ function fetchJsonpWithTimeout(baseUrl, timeoutMs = 5000) {
   });
 }
 
+const VISITAS_GID = '561255157';
+
+function parseVisitasNumber(val) {
+  if (typeof val === 'number' && Number.isFinite(val)) {
+    const n = Math.floor(val);
+    return n > 0 ? n : null;
+  }
+  if (val === null || val === undefined) return null;
+  let s = String(val).trim();
+  if (!s) return null;
+  if (/^-?\d{1,3}(?:\.\d{3})+$/.test(s)) {
+    s = s.replace(/\./g, '');
+  } else if (s.includes('.') && s.includes(',')) {
+    s = s.replace(/\./g, '').replace(',', '.');
+  } else if (s.includes(',')) {
+    s = s.split(',')[0].replace(/[^0-9]/g, '');
+  }
+  const cleaned = s.replace(/[^0-9]/g, '');
+  if (!/^\d+$/.test(cleaned)) return null;
+  const n = Number(cleaned);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : null;
+}
+
 function parseVisitasFromGvizText(text) {
   if (!text) return null;
   const s = text.indexOf('{');
   const e = text.lastIndexOf('}');
   if (s === -1 || e === -1) return null;
   const data = JSON.parse(text.substring(s, e + 1));
-  const cols = ((data.table ? data.table.cols : null) || []).map(c => String(c.label || c.id || '').trim().toLowerCase());
+  const cols = ((data.table ? data.table.cols : null) || []).map(c =>
+    String(c.label || c.id || '').trim().toLowerCase()
+  );
   const rows = (data.table ? data.table.rows : null) || [];
-  let maxVal = null;
+
+  let visitasColIdx = cols.findIndex(c => ['visitas', 'visits', 'count', 'total', 'valor', 'value'].includes(c));
+  if (visitasColIdx === -1 && cols.length >= 2) {
+    visitasColIdx = 1;
+  }
 
   for (const r of rows) {
     const cells = r.c || [];
-    for (let i = 0; i < cells.length; i++) {
-      const cell = cells[i];
-      if (!cell) continue;
-      const raw = cell.v !== null && cell.v !== undefined ? cell.v : cell.f;
-      if (typeof raw === 'number' && Number.isFinite(raw)) {
-        const n = Math.floor(raw);
-        if (n >= VISITAS_START_VALUE && (maxVal === null || n > maxVal)) maxVal = n;
-      } else if (typeof raw === 'string') {
-        const cleaned = raw.replace(/[^0-9]/g, '');
-        if (/^\d+$/.test(cleaned)) {
-          const n = Number(cleaned);
-          if (Number.isFinite(n) && n >= VISITAS_START_VALUE && (maxVal === null || n > maxVal)) maxVal = n;
-        }
+    if (visitasColIdx >= 0 && visitasColIdx < cells.length) {
+      const cell = cells[visitasColIdx];
+      if (cell) {
+        const raw = cell.v !== null && cell.v !== undefined ? cell.v : cell.f;
+        const parsed = parseVisitasNumber(raw);
+        if (parsed !== null) return parsed;
       }
     }
   }
-  if (maxVal !== null) return maxVal;
 
-  // Also check column labels/first numeric value if rows are empty or below threshold
   for (const r of rows) {
     for (const cell of (r.c || [])) {
       if (!cell) continue;
       const raw = cell.v !== null && cell.v !== undefined ? cell.v : cell.f;
-      const n = Number(String(raw !== undefined && raw !== null ? raw : '').replace(/[^0-9]/g, ''));
-      if (Number.isFinite(n) && n > 0) {
-        return Math.max(VISITAS_START_VALUE, Math.floor(n));
-      }
+      const parsed = parseVisitasNumber(raw);
+      if (parsed !== null) return parsed;
     }
   }
   return null;
@@ -1601,27 +1619,109 @@ function parseVisitasFromGvizText(text) {
 function parseVisitasFromCsvText(text) {
   if (!text) return null;
   const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  for (const line of lines) {
-    const parts = line.split(',');
-    for (const p of parts) {
-      const cleaned = p.replace(/^"|"$/g, '').replace(/[^0-9]/g, '');
-      if (/^\d+$/.test(cleaned)) {
-        const n = Number(cleaned);
-        if (Number.isFinite(n) && n > 0) {
-          return Math.max(VISITAS_START_VALUE, Math.floor(n));
-        }
+  if (lines.length === 0) return null;
+
+  const splitCsvRow = (line) => {
+    const out = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        inQuotes = !inQuotes;
+      } else if (ch === ',' && !inQuotes) {
+        out.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
       }
+    }
+    out.push(cur.trim());
+    return out;
+  };
+
+  const headers = splitCsvRow(lines[0]).map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
+  let visitasIdx = headers.findIndex(h => ['visitas', 'visits', 'count', 'total', 'valor', 'value'].includes(h));
+  if (visitasIdx === -1) visitasIdx = 1;
+
+  for (let r = 1; r < lines.length; r++) {
+    const cols = splitCsvRow(lines[r]);
+    if (visitasIdx >= 0 && visitasIdx < cols.length) {
+      const parsed = parseVisitasNumber(cols[visitasIdx].replace(/^"|"$/g, ''));
+      if (parsed !== null) return parsed;
+    }
+  }
+
+  for (const line of lines) {
+    const cols = splitCsvRow(line);
+    for (const c of cols) {
+      const parsed = parseVisitasNumber(c.replace(/^"|"$/g, ''));
+      if (parsed !== null) return parsed;
     }
   }
   return null;
 }
+
+async function fetchVisitasFromSheetCandidates() {
+  const ts = Date.now();
+  const candidates = [
+    {
+      url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(VISITAS_SHEET_NAME)}&gid=${VISITAS_GID}&_cb=${ts}`,
+      parser: parseVisitasFromGvizText,
+      label: 'gviz-sheet-gid'
+    },
+    {
+      url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${VISITAS_GID}&_cb=${ts}`,
+      parser: parseVisitasFromGvizText,
+      label: 'gviz-gid-only'
+    },
+    {
+      url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(VISITAS_SHEET_NAME)}&gid=${VISITAS_GID}&_cb=${ts}`,
+      parser: parseVisitasFromCsvText,
+      label: 'csv-sheet-gid'
+    },
+    {
+      url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${VISITAS_GID}&_cb=${ts}`,
+      parser: parseVisitasFromCsvText,
+      label: 'csv-gid-only'
+    }
+  ];
+
+  for (const cand of candidates) {
+    try {
+      let rawText = '';
+      if (typeof fetchSheetTextSmart === 'function') {
+        rawText = await fetchSheetTextSmart(cand.url, 5000);
+      } else {
+        const res = await fetch(cand.url, { cache: 'no-store' });
+        if (res && res.ok) rawText = await res.text();
+      }
+      if (rawText) {
+        const val = cand.parser(rawText);
+        if (val !== null && Number.isFinite(val) && val > 0 && val < 1000000) {
+          return { count: val, source: cand.label };
+        }}
+    } catch (_) {}
+  }
+  return null;
+}
+
+function notifyCounterScriptIncrement(nextVal) {
+  try {
+    if (!DRIVE_COUNTER_API_URL || DRIVE_COUNTER_API_URL.includes('TU_ID_DE_IMPLEMENTACION')) return;
+    const sep = DRIVE_COUNTER_API_URL.includes('?') ? '&' : '?';
+    const url = `${DRIVE_COUNTER_API_URL}${sep}clave=${encodeURIComponent(COUNTER_KEY)}&hoja=${encodeURIComponent(VISITAS_SHEET_NAME)}&action=hit&count=${encodeURIComponent(String(nextVal))}&_cb=${Date.now()}`;
+    fetch(url, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+  } catch (_) {}
+}
+
 let __eveaVisitCounterRan = false;
 async function initVisitCounter() {
   const elCount = document.getElementById('visitCount');
   if (!elCount) return;
 
   const persistCount = (val) => {
-    const safeVal = Math.max(VISITAS_START_VALUE, Math.floor(Number(val) || VISITAS_START_VALUE));
+    const safeVal = Math.max(1, Math.floor(Number(val) || VISITAS_START_VALUE));
     window.__eveaVisitCount = safeVal;
     try { localStorage.setItem(VISITAS_CACHE_KEY, JSON.stringify({ count: safeVal, sheet: VISITAS_SHEET_NAME, ts: Date.now() })); } catch (_) {}
     try { sessionStorage.setItem(VISITAS_CACHE_KEY, String(safeVal)); } catch (_) {}
@@ -1637,62 +1737,48 @@ async function initVisitCounter() {
   }
   __eveaVisitCounterRan = true;
 
+  let currentCount = VISITAS_START_VALUE;
+  elCount.textContent = currentCount.toLocaleString('es-AR');
+
+  const sheetResult = await fetchVisitasFromSheetCandidates();
+  window.__eveaVisitDebug = {
+    sheetId: SHEET_ID,
+    sheetName: VISITAS_SHEET_NAME,
+    gid: VISITAS_GID,
+    sheetResult: sheetResult || null,
+    origin: typeof window !== 'undefined' && window.location ? window.location.origin : ''
+  };
+
+  if (sheetResult && sheetResult.count !== null) {
+    let sessionStep = 0;
+    try {
+      const prevSessionBase = Number(sessionStorage.getItem('evea_visitas_sheet_base') || '0');
+      const prevSessionCount = Number(sessionStorage.getItem(VISITAS_CACHE_KEY) || '0');
+      if (prevSessionBase === sheetResult.count && prevSessionCount >= sheetResult.count) {
+        sessionStep = prevSessionCount - sheetResult.count + 1;
+      } else {
+        sessionStep = 0;
+      }
+      sessionStorage.setItem('evea_visitas_sheet_base', String(sheetResult.count));
+    } catch (_) {}
+    currentCount = persistCount(sheetResult.count + sessionStep);
+    elCount.textContent = currentCount.toLocaleString('es-AR');
+    notifyCounterScriptIncrement(currentCount);
+    return;
+  }
+
   let prevVal = null;
   try {
     const cached = JSON.parse(localStorage.getItem(VISITAS_CACHE_KEY) || 'null');
-    if (cached && Number.isFinite(Number(cached.count))) {
+    if (cached && Number.isFinite(Number(cached.count)) && Number(cached.count) < 1000000) {
       prevVal = Math.max(VISITAS_START_VALUE, Math.floor(Number(cached.count)));
     }
   } catch (_) {}
-  try {
-    const ss = Number(sessionStorage.getItem(VISITAS_CACHE_KEY) || '0');
-    if (Number.isFinite(ss) && ss >= VISITAS_START_VALUE) {
-      prevVal = prevVal === null ? Math.floor(ss) : Math.max(prevVal, Math.floor(ss));
-    }
-  } catch (_) {}
-
-  // Primera carga: arranca en 1.350; en recargas posteriores suma exactamente +1
-  const initialCandidate = prevVal === null ? VISITAS_START_VALUE : prevVal + 1;
-  let currentCount = persistCount(initialCandidate);
+  currentCount = persistCount(prevVal === null ? VISITAS_START_VALUE : prevVal + 1);
   elCount.textContent = currentCount.toLocaleString('es-AR');
-
-  // 1) Intentar leer desde Google Sheet pestaña "visitas" (sin volver a sumar +1 encima)
-  try {
-    const res = await fetch(`${VISITAS_GVIZ_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
-    if (res && res.ok) {
-      const txt = await res.text();
-      const sheetCount = parseVisitasFromGvizText(txt);
-      if (sheetCount !== null) {
-        currentCount = persistCount(Math.max(currentCount, sheetCount));
-        elCount.textContent = currentCount.toLocaleString('es-AR');
-      }
-    }
-  } catch (_) {}
-
-  // 2) Si hay endpoint de Apps Script configurado, consultar sin duplicar incrementos
-  try {
-    const hasCustomDriveUrl =
-      DRIVE_COUNTER_API_URL &&
-      !DRIVE_COUNTER_API_URL.includes('TU_ID_DE_IMPLEMENTACION') &&
-      !DRIVE_COUNTER_API_URL.includes('AKfycbx_EVEA_CONTADOR_GLOBAL_V60');
-
-    if (hasCustomDriveUrl) {
-      const query = `clave=${encodeURIComponent(COUNTER_KEY)}&hoja=${encodeURIComponent(VISITAS_SHEET_NAME)}&inicio=${VISITAS_START_VALUE}&action=get&_cb=${Date.now()}`;
-      const sep = DRIVE_COUNTER_API_URL.includes('?') ? '&' : '?';
-      const url = `${DRIVE_COUNTER_API_URL}${sep}${query}`;
-      let payload = await fetchJsonWithTimeout(url, 2000);
-      let totalGlobal = extractGlobalCountFromPayload(payload);
-      if (totalGlobal === null) {
-        payload = await fetchJsonpWithTimeout(url, 2000);
-        totalGlobal = extractGlobalCountFromPayload(payload);
-      }
-      if (totalGlobal !== null) {
-        currentCount = persistCount(Math.max(currentCount, totalGlobal));
-        elCount.textContent = currentCount.toLocaleString('es-AR');
-      }
-    }
-  } catch (_) {}
+  notifyCounterScriptIncrement(currentCount);
 }
+
 // Sheet de Herramientas EVEA ("Más")
 const elToolsSheet = document.getElementById('toolsSheetBackdrop');
 const elOpenToolsBtn = document.getElementById('navMoreBtn');
