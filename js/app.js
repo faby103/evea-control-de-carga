@@ -2264,6 +2264,49 @@ function matchDudas(queryText, topicKey) {
   return scored.slice(0, 4).map((x) => x.item);
 }
 
+function formatDudaRichHtml(rawText) {
+  const src = String(rawText || '');
+  // Detectar URLs http/https incluyendo corchetes, paréntesis y parámetros de Mercado Libre
+  const urlRegex = /https?:\/\/[^\s<>"']+/gi;
+  let out = '';
+  let lastIdx = 0;
+  let match;
+
+  while ((match = urlRegex.exec(src)) !== null) {
+    const start = match.index;
+    let rawUrl = match[0];
+    // Quitar puntuación final suelta si no pertenece a la URL (ej. punto o coma final)
+    let trailing = '';
+    while (rawUrl.length > 0 && /[.,;:!?)]$/.test(rawUrl)) {
+      if (rawUrl.endsWith(')') && (rawUrl.match(/\(/g) || []).length >= (rawUrl.match(/\)/g) || []).length) {
+        break;
+      }
+      trailing = rawUrl.slice(-1) + trailing;
+      rawUrl = rawUrl.slice(0, -1);
+    }
+
+    out += escapeHtml(src.slice(lastIdx, start)).replace(/\r?\n/g, '<br>');
+
+    const safeHref = typeof sanitizeSafeUrl === 'function' ? sanitizeSafeUrl(rawUrl, true) : rawUrl;
+    if (safeHref) {
+      let labelText = rawUrl;
+      if (/mercadolibre\.com/i.test(rawUrl)) {
+        labelText = 'Ver opciones en Mercado Libre ↗';
+      } else if (labelText.length > 52) {
+        labelText = labelText.slice(0, 49) + '...';
+      }
+      out += '<a class="duda-inline-link" href="' + escapeHtml(safeHref) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();">' + escapeHtml(labelText) + '</a>';
+    } else {
+      out += escapeHtml(rawUrl);
+    }
+    out += escapeHtml(trailing);
+    lastIdx = start + match[0].length;
+  }
+
+  out += escapeHtml(src.slice(lastIdx)).replace(/\r?\n/g, '<br>');
+  return out;
+}
+
 function renderDudasCards() {
   const quickListEl = document.getElementById('assistantQuickMatches');
   const badgeEl = document.getElementById('assistantSourceBadge');
@@ -2285,21 +2328,32 @@ function renderDudasCards() {
   quickListEl.innerHTML = matches
     .map(
       (d) => `
-      <button type="button" class="assistant-qa-card" data-duda-id="${escapeHtml(d.id)}" title="Ver respuesta en el chat">
+      <div role="button" tabindex="0" class="assistant-qa-card" data-duda-id="${escapeHtml(d.id)}" title="Ver respuesta en el chat">
         <span class="assistant-qa-tag">${escapeHtml(String(d.tematica || '').toUpperCase())}</span>
         <span class="assistant-qa-q">${escapeHtml(d.pregunta)}</span>
-        <span class="assistant-qa-a">${escapeHtml(d.respuesta)}</span>
-      </button>`
+        <span class="assistant-qa-a">${formatDudaRichHtml(d.respuesta)}</span>
+      </div>`
     )
     .join('');
 
   const allPool = [...dudasData, ...sheetGlobalRecords];
-  quickListEl.querySelectorAll('.assistant-qa-card').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.getAttribute('data-duda-id');
+  quickListEl.querySelectorAll('.assistant-qa-card').forEach((cardEl) => {
+    const openInChat = () => {
+      const id = cardEl.getAttribute('data-duda-id');
       const selected = allPool.find((x) => x.id === id);
       if (!selected) return;
       appendAssistantExchange(selected.pregunta, `[${selected.tematica}] ${selected.respuesta}`);
+    };
+    cardEl.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('a')) return;
+      openInChat();
+    });
+    cardEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target && e.target.closest && e.target.closest('a')) return;
+        e.preventDefault();
+        openInChat();
+      }
     });
   });
 }
@@ -2315,7 +2369,7 @@ function appendAssistantExchange(userText, botText) {
 
   const botDiv = document.createElement('div');
   botDiv.className = 'chat-msg is-bot';
-  botDiv.textContent = botText;
+  botDiv.innerHTML = formatDudaRichHtml(botText);
   chatBox.appendChild(botDiv);
   chatBox.scrollTop = chatBox.scrollHeight;
 }
