@@ -1,16 +1,76 @@
-# EVEA — Control de Carga en Batería (v6.0)
+# EVEA — Control de Carga en Batería (v9.0.1.53)
 
 Paquete completo listo para subir a GitHub o abrir en el navegador.
 
+## Novedades en v9.0.1.53
+- Se incorporaron **Bootstrap Icons** (`bootstrap-icons` outline) para los íconos de navegación inferior (*Calculadora*, *Catálogo*, *Más*), cierre del menú y opciones de **Herramientas EVEA** (*Puntos de Carga*, *Asistente EVEA*, *Noticias*, *FAQ — Dudas frecuentes*, *Patrocinadores*), manteniendo la base y estética de `v9.0.1.0`.
+
 ## Estructura
-- `index.html`: interfaz principal de calculadora, sincronización y catálogo.
+- `index.html`: interfaz principal de calculadora, sincronización y catálogo con íconos outline de Bootstrap Icons.
 - `css/styles.css`: estilos responsivos en modo oscuro y claro, con vista de tarjetas en tablet y móvil y botones de filtro estilizados.
 - `js/app.js`: cálculo de carga/costo/autonomía, orden alfabético automático, botones de filtro con íconos y cantidades dinámicas, sincronización con Google Sheets y contador 100 % global compartido.
 - `google_apps_script_counter.gs`: script listo para publicar como Web App en Google Sheets y registrar el contador global en tu hoja de Drive.
-- `images/`: colocá acá `0001.jpeg`, `0002.jpeg`, etc. para los flyers.
+- `images/`: colocá acá `logoevea.png`, `0001.jpeg`, `0002.jpeg`, etc. para el logo y los flyers.
 
 ## Conexión del contador global a Google Sheets / Apps Script
 1. Abrí tu hoja de cálculo de visitas en Google Drive y entrá a **Extensiones > Apps Script**.
 2. Pegá el contenido de `google_apps_script_counter.gs` y guardá.
 3. Publicá el script como **Aplicación web** (*Ejecutar como: Yo* y *Acceso: Cualquier persona*).
 4. Copiá la URL `/exec` generada y pegala en `DRIVE_COUNTER_API_URL` dentro de `js/app.js`.
+
+- Se incorporó el cargador EV animado en CSS y el flujo de conexión junto a la marca, manteniendo la base de `EVEA_v9.0.1.0.zip`.
+- Sentido de cable animado del cargador hacia el logo EVEA.
+- Pestaña PuntosCarga integrada con GPS, selector de vehículo y porcentaje de batería, evaluación de llegada (Llega bien / Llega justo / No llega), 3 puntos más cercanos iniciales, scroll fantasma y botón Cargar más.
+
+- Versión 9.0.1.53 empaquetada en ZIP completo.
+- Corregido bucle infinito en populateVehicleSelect() que congelaba el navegador.
+- Corregidos: no cambia de auto al editar km, sincronización de barra/porcentaje de batería, botones de GPS y Buscar, y contador de visitas inmediato sin quedar en '...'.
+- Reforzados controles de Batería actual (%) y botones GPS / Buscar con eventos directos y delegación en #sec-puntos.
+- Contador de visitas configurado para hoja 'visitas' arrancando desde 1350 y actualizándose automáticamente.
+- Contador de visitas inicializado en 1.350 en HTML y protegido con try/catch + DOMContentLoaded para nunca quedar en '...'.
+- Contador de visitas mejorado con persistencia multinivel (localStorage + sessionStorage + memoria) y sincronización con la hoja 'visitas' a partir de 1350.
+- Corregido SyntaxError en expresión regular de parseVisitasFromCsvText (/\r?\n/).
+- Corregida expresión regular rota en parseVisitasFromCsvText que provocaba SyntaxError en app.js.
+- Agregada función escapeHtml en js/app.js y resuelto bloqueo/espera del GPS en modo archivo local o sin señal.
+- Ajustado incremento persistente del contador de visitas desde 1.350.
+- Corregido el contador de visitas para que sume de a 1 por recarga (evitando incremento doble).
+- Asistente EVEA conectado a la pestaña Dudas (gid=1657820788) con límite de 4 resultados visibles, búsqueda por temática/palabra clave y mejoras visuales.
+- Asistente EVEA configurado para mostrar las últimas 4 consultas de Dudas por defecto y buscar en todo el Google Sheet (máx. 4 resultados).
+- Eliminado el botón 'Consultar' del formulario del Asistente EVEA y agregado el ícono en images/asistente.jfif arriba a la derecha.
+- Eliminado el badge/label del encabezado del Asistente EVEA y quitado el borde alrededor de images/asistente.jfif.
+- Eliminados operadores (?.) y (??) y corregidas secuencias de escape en js/app.js (v9.0.1.53).
+- Corregido bloque condicional huérfano en renderDudasCards() de js/app.js que provocaba SyntaxError: Unexpected token '?' (v9.0.1.53).
+- Noticias EVEA cargadas desde pestaña news del Google Sheet (últimas 6 ordenadas de la última hacia atrás) en formato acordeón desplegable con reproducción de reel.
+- Vinculadas las URLs reales de reels e imágenes de la pestaña news del Google Sheet y fallback actualizado con las últimas 6 noticias.
+- Reproducción del reel en el mismo lugar al tocar play (embed de Instagram cuando aplica) conservando el botón 'Ver reel'.
+- Mostrado directamente el embed del reel de Instagram cuando la noticia tiene enlace de reel (sin mostrar el avatar como previo).
+- Eliminado el botón/ítem 'FAQ — Dudas frecuentes' del menú de herramientas ya que las dudas están integradas en el Asistente EVEA.
+- Cambiado el texto del ítem de patrocinadores en el menú para que diga únicamente 'Sponsors EVEA'.
+- Sección 'Patrocinadores' actualizada dejando únicamente el título 'Patrocinadores' y cargando dinámicamente desde la pestaña 'flyer' del Google Sheet solo las imágenes (`img`) con su enlace clicable (`url`), sin mostrar textos ni títulos.
+- Fondo configurado con sprite pequeño repetido usando images/spriteclaro.png en tema claro y images/spriteoscuro.png en tema oscuro.
+- Ajustado --background en modo oscuro a gris oscuro (#141416) para probar el contraste con el sprite.
+- Oscurecido el fondo del modo oscuro a #171717 y ajustada la opacidad del sprite oscuro para lograr un gris bien oscuro.
+- Oscurecido aún más el fondo en modo oscuro (#0c0c0d) y aplicado mix-blend-mode: multiply con menor opacidad (0.12) sobre el sprite oscuro para evitar el tono gris claro.
+- Configurado --background en modo oscuro a #1e1e1e.
+- Corregida la proporción del sprite en modo claro (background-size: auto 24px) y reducida la opacidad a 0.07 para que apenas se note.
+- Aumentada ligeramente la opacidad del sprite en modo claro de 0.07 a 0.14 manteniendo proporciones.
+- Reducida la opacidad del sprite en modo claro a 0.03 para que quede muy sutil y apenas se note.
+- Iconos de tema claro/oscuro pasados a Bootstrap Icons outline (bi-sun / bi-moon) y agregado botón 'Recargar catálogo' al lado con icono bi-arrow-clockwise para refrescar todas las hojas sin alterar el contador de visitas.
+- Agregado el Arcfox Kaola S (BEV, 58,8 kWh LFP CATL, 500 km CLTC, 120 kW / 163 CV, 240 Nm, carga DC 30-80% en ~26 min) con fallback de imagen en 'images/citycar.png'.
+- Corregido el flujo de recarga y recálculo completo al presionar 'Recargar catálogo' o recargar la página (F5), actualizando selectores, chips, tarjetas, comparador eco y cálculos sin alterar el contador de visitas.
+- Configurada la lectura de vehículos siempre desde la pestaña 'Untitled' (`sheet=Untitled`) con respaldo a `gid=2079314614`.
+- Ordenamiento del catálogo configurado alfabéticamente (A-Z) pero comenzando siempre por 'Aion UT'.
+- Ajustado el criterio para que 'GAC Aion UT Premium' (y cualquier variante 'Aion UT') siempre quede primero, seguido del resto en orden alfabético.
+- Corregida caché de assets en index.html (?v=9.0.1.53), limpieza de Service Worker/CacheStorage y modo forzado sin caché en loadVehiclesFromGoogleSheet(true) para que F5 y 'Recargar catálogo' actualicen y recalculen todo.
+- Corregida la lectura de la pestaña 'Untitled' comparando respuestas JSON y CSV de Google Sheets y combinando todos los vehículos sin perder filas (41 modelos en planilla).
+- Agregado soporte JSONP (`fetchSheetGvizJsonp` / `fetchSheetTextSmart`) para evitar bloqueos CORS cuando se abre la app desde origen `null` (`file://`) o entorno local.
+- Agregado el Forthing V9 (PHEV, 50 kWh, 160 km de autonomía eléctrica, 31,25 kWh/100 km) con imagen por defecto 'images/citycar.png'.
+- Revertidos los cambios de la versión 9.0.1.44 (eliminado Forthing V9).
+- Corregida la carga y recarga de 'Dudas' y búsqueda global en el Asistente EVEA usando `fetchSheetTextSmart` (JSONP en `file://`/origen `null`) y `loadDudasFromGoogleSheet(true)`.
+- Corregido el mapeo de columnas en `parseDudasFromGvizText` (id / pregunta / respuesta) para que las tarjetas del Asistente EVEA muestren arriba la temática en mayúsculas, al medio la pregunta y abajo la respuesta como en la primera captura.
+- Agregado botón flotante para ir arriba (`#scrollToTopBtn`) y modal/lightbox centrado al hacer clic en una imagen mostrando el nombre del modelo debajo.
+- Invertido el sentido de animación del flujo de carga para que el puesto de carga alimente hacia el logo EVEA.
+- Agregados botones para leer facturas de la EPE en PDF y foto/OCR aplicándose directamente a la tarifa de la calculadora.
+- Mejorado lector de facturas EPE: soporte para PDF con texto, PDF escaneado vía renderizado canvas + OCR, formato de importes con asteriscos de la EPE y selección rápida entre Total/kWh, promedio de tramos y último tramo.
+- Refinado OCR y extracción de Consumo (kWh) e Importe Total ($) en boletas escaneadas o fotos de EPE con preprocesamiento de contraste y visualización explícita de consumo y total.
+- Lector de facturas EPE simplificado para mostrar y aplicar únicamente Total factura / kWh.

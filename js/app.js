@@ -1,3095 +1,1066 @@
-// Advertencia de seguridad anti-Self-XSS en consola y protección de enlaces externos (v8.0.1.21)
-(function initEveaBrowserSecurity() {
-  try {
-    if (typeof console !== 'undefined' && typeof console.log === 'function') {
-      console.log(
-        '%c¡Detente!',
-        'color:#ef4444;font-size:48px;font-weight:900;text-shadow:1px 1px 0 #000;'
-      );
-      console.log(
-        '%cEsta función del navegador está pensada solo para desarrolladores. Si alguien te pidió que copies y pegues código aquí para "desbloquear funciones" o modificar datos en EVEA Movilidad, se trata de una estafa y podrían acceder a la información guardada en este navegador.',
-        'font-size:15px;line-height:1.45;'
-      );
-    }
-  } catch (_) {}
-
-  function hardenExternalLinks(root = document) {
-    if (!root || typeof root.querySelectorAll !== 'function') return;
-    root.querySelectorAll('a[target="_blank"]').forEach((anchor) => {
-      const rel = new Set((anchor.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
-      rel.add('noopener');
-      rel.add('noreferrer');
-      anchor.setAttribute('rel', Array.from(rel).join(' '));
-    });
-  }
-
-  if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => hardenExternalLinks(document), { once: true });
-    } else {
-      hardenExternalLinks(document);
-    }
-    if (typeof MutationObserver !== 'undefined' && document.body) {
-      const obs = new MutationObserver(() => hardenExternalLinks(document));
-      obs.observe(document.body, { childList: true, subtree: true });
-    } else if (typeof MutationObserver !== 'undefined') {
-      document.addEventListener('DOMContentLoaded', () => {
-        if (!document.body) return;
-        const obs = new MutationObserver(() => hardenExternalLinks(document));
-        obs.observe(document.body, { childList: true, subtree: true });
-      }, { once: true });
-    }
-  }
-})();
-
-const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
-const SHEET_GID = '2079314614';
-const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
-const DUDAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Dudas')}`;
-const VENTAS_2026_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Ventas 2026')}`;
-const VENTAS_2026_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Ventas 2026')}`;
-const VENTAS_2026_CACHE_KEY = 'evea_ventas_2026_cache_v1';
-const DUDAS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('Dudas')}`;
-const CACHE_KEY = 'evea_vehicles_cache_v8000';
-const DUDAS_CACHE_KEY = 'evea_dudas_cache_v8000';
-const FLYERS_SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
-const FLYERS_SHEET_GID = '1317618807';
-const FLYERS_SHEET_NAME = 'flyer';
-const FLYERS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${FLYERS_SHEET_ID}/gviz/tq?tqx=out:json&headers=1&gid=${FLYERS_SHEET_GID}&tq=${encodeURIComponent('select *')}`;
-const FLYERS_GVIZ_BY_NAME_URL = `https://docs.google.com/spreadsheets/d/${FLYERS_SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(FLYERS_SHEET_NAME)}&tq=${encodeURIComponent('select *')}`;
-const FLYERS_CSV_URL = `https://docs.google.com/spreadsheets/d/${FLYERS_SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&gid=${FLYERS_SHEET_GID}&tq=${encodeURIComponent('select *')}`;
-const FLYERS_CACHE_KEY = 'evea_flyers_cache_v80161';
 const THEME_KEY = 'evea_theme_pref_v60';
-
-// Web App de Google Apps Script / Google Sheets conectada a la hoja "EVEA Contador de Visitas DB".
+const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
+const VISITAS_SHEET_NAME = 'visitas';
+const VISITAS_START_VALUE = 1350;
+const VISITAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(VISITAS_SHEET_NAME)}`;
+const VISITAS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(VISITAS_SHEET_NAME)}`;
+const VISITAS_CACHE_KEY = 'evea_visitas_cache_v9016';
+const VEHICLES_SHEET_NAME = 'Untitled';
+const SHEET_GID = '2079314614';
+const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(VEHICLES_SHEET_NAME)}`;
+const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(VEHICLES_SHEET_NAME)}`;
+const CACHE_KEY = 'evea_vehicles_cache_v9011';
 const DRIVE_COUNTER_API_URL = 'https://script.google.com/macros/s/AKfycbxbTEUnkR_wLzDGz3ST3KUcoWkaw9rmK14N9eZzPNJ2ORbz5LtbkAjOK51yQsjyIUjcjA/exec';
 const COUNTER_KEY = 'evea-control-carga';
 
-const WHATSAPP_NUMBER = '5493410000000';
-const INSTAGRAM_URL = 'https://www.instagram.com/evea.movilidad?jplx=c25yMXBlNjEyZW53';
-
-// Íconos flat SVG chicos (0.88em: proporcionales al texto y con stroke="currentColor")
-const ICONS = {
-  sun: '<i class="fa-regular fa-sun btn-fa-icon" aria-hidden="true"></i>',
-  moon: '<i class="fa-regular fa-moon btn-fa-icon" aria-hidden="true"></i>',
-  pause: '<i class="fa-regular fa-circle-pause btn-fa-icon" aria-hidden="true"></i>',
-  play: '<i class="fa-regular fa-circle-play btn-fa-icon" aria-hidden="true"></i>',
-  grid: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
-  bolt: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-  plug: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8z"/></svg>'
-};
-
-const FLYERS = [
-  {
-    id: 'ad-sponsor',
-    img: 'images/0001.jpeg',
-    title: 'Publicidad EVEA - Flyer 0001',
-    desc: '',
-    ctaText: '',
-    ctaType: 'ig',
-    href: 'https://www.instagram.com/evea.movilidad/?hl=es-la'
-  },
-  {
-    id: 'ig-promo',
-    img: 'images/0002.jpeg',
-    title: 'Instagram @cadcomputacion',
-    desc: '',
-    ctaText: '',
-    ctaType: 'ig',
-    href: 'https://www.instagram.com/cadcomputacion/'
-  },
-  {
-    id: 'ad-chargers',
-    img: 'images/0003.jpeg',
-    title: 'Wallboxes y cargadores domiciliarios',
-    desc: '',
-    ctaText: '',
-    ctaType: 'ig',
-    href: 'https://www.instagram.com/evea.movilidad/?hl=es-la'
-  }
-];
-
 const FALLBACK_VEHICLES = [
-  { id: 'byd-dolphin-mini', name: 'BYD Dolphin Mini', type: 'BEV', cap: 30.08, autonomy: 280, maxAcKw: 7.0, maxBattKw: 6.6, chargeCycles: 3500, imageUrl: '', notes: 'Líder BEV en Argentina (versión GS 43,2 kWh; AC doméstico monofásico habitual hasta ~6,6-7 kW)' },
-  { id: 'byd-yuan-pro', name: 'BYD Yuan Pro', type: 'BEV', cap: 45.12, autonomy: 380, maxAcKw: 7.0, maxBattKw: 6.6, chargeCycles: 3500, imageUrl: '', notes: 'Top BEV Argentina; admitiría hasta ~7 kW en AC' },
-  { id: 'chevrolet-spark-euv', name: 'Chevrolet Spark EUV', type: 'BEV', cap: 42.0, autonomy: 360, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top BEV Argentina; cargador AC de referencia ~6,6 kW' },
-  { id: 'jmev-easy3', name: 'JMEV Easy 3', type: 'BEV', cap: 30.24, autonomy: 330, maxAcKw: 3.2, maxBattKw: 3.0, chargeCycles: 2500, imageUrl: '', notes: 'Tope real en batería ~3,0 kW' },
-  { id: 'arcfox-t1', name: 'Arcfox T1', type: 'BEV', cap: 33.4, autonomy: 320, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top BEV Argentina; verificar ficha AC exacta según versión' },
-  { id: 'arcfox-s5', name: 'Arcfox S5', type: 'BEV', cap: 65.0, autonomy: 520, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 2500, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
-  { id: 'arcfox-t5', name: 'Arcfox T5', type: 'BEV', cap: 65.0, autonomy: 520, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 2500, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
-  { id: 'gac-aion-ut', name: 'GAC Aion UT Premium', type: 'BEV', cap: 60.0, autonomy: 500, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 3500, imageUrl: '', notes: 'Batería 60 kWh; aprovecha carga monofásica hasta ~7,0 kW (32 A)' },
-  { id: 'dongfeng-box', name: 'Dongfeng Box', type: 'BEV', cap: 42.3, autonomy: 340, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
-  { id: 'geely-ex5', name: 'Geely EX5', type: 'BEV', cap: 60.22, autonomy: 430, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 3500, imageUrl: '', notes: 'Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha' },
-  { id: 'geely-icon', name: 'Geely Icon', type: 'PHEV', cap: 18.0, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'B-SUV (1.5 Turbo 177-181 CV / 7DCT, tanque 51 L, 6,3 L/100 km); completar URL y valores definitivos en planilla' },
-  { id: 'byd-atto-2', name: 'BYD Atto 2 PHEV', type: 'PHEV', cap: 18.3, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Líder PHEV Argentina; batería chica de híbrido enchufable, ajustar kWh y kW exactos' },
-  { id: 'byd-song-pro', name: 'BYD Song Pro DM-i', type: 'PHEV', cap: 18.3, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC de la versión comercializada' },
-  { id: 'chevrolet-captiva-phev', name: 'Chevrolet Captiva PHEV', type: 'PHEV', cap: 20.5, autonomy: 95, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
-  { id: 'changan-cs55-plus-phev', name: 'Changan CS55 Plus PHEV', type: 'PHEV', cap: 18.4, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
-  { id: 'jetour-t1-phev', name: 'Jetour T1 PHEV', type: 'PHEV', cap: 26.7, autonomy: 130, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local' },
-  { id: 'byd-shark', name: 'BYD Shark', type: 'PHEV', cap: 29.58, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Pickup PHEV top en Argentina; ajustar tope AC según ficha oficial' },
-  { id: 'byd-seal-u-dmi', name: 'BYD Seal U DM-i', type: 'PHEV', cap: 18.3, autonomy: 80, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según versión' },
-  { id: 'chery-tiggo-7-phev', name: 'Chery Tiggo 7 PHEV', type: 'PHEV', cap: 19.27, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 2000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
-  { id: 'chery-arrizo-8-phev', name: 'Chery Arrizo 8 PHEV', type: 'PHEV', cap: 18.7, autonomy: 105, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 2000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
-  { id: 'jac-js6-phev', name: 'JAC JS6 PHEV', type: 'PHEV', cap: 21.6, autonomy: 100, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica' },
-  { id: 'leapmotor-b10-phev', name: 'Leapmotor B10 REEV (PHEV)', type: 'PHEV', cap: 18.8, autonomy: 105, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Híbrido enchufable de autonomía extendida (EREV/REEV); batería LFP 18,8 kWh y carga AC hasta ~6,6 kW' },
-  { id: 'leapmotor-c10-phev', name: 'Leapmotor C10 REEV (PHEV)', type: 'PHEV', cap: 28.4, autonomy: 145, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'Híbrido enchufable de autonomía extendida (REEV); batería LFP 28,4 kWh y carga AC OBC hasta 6,6 kW' },
-  { id: 'baic-bj30-phev', name: 'BAIC BJ30 Híbrido / Enchufable', type: 'PHEV', cap: 18.0, autonomy: 90, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 1800, imageUrl: '', notes: 'SUV enchufable/híbrido de referencia; ajustar capacidad kWh y tope AC según ficha técnica local' },
-  { id: 'baic-bj40-phev', name: 'BAIC BJ40 Enchufable', type: 'PHEV', cap: 20.5, autonomy: 95, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 1800, imageUrl: '', notes: 'Todoterreno enchufable de referencia; ajustar capacidad kWh y tope AC según ficha técnica local' },
-  { id: 'smart-1-bev', name: 'Smart #1 Eléctrico (BEV)', type: 'BEV', cap: 66.0, autonomy: 440, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 2000, imageUrl: '', notes: 'SUV compacto 100% eléctrico de referencia (batería ~66 kWh; carga AC monofásica hasta ~7,4 kW según versión)' },
-  { id: 'dfsk-e5-plus-phev', name: 'DFSK E5 Plus (PHEV)', type: 'PHEV', cap: 18.0, autonomy: 97, maxAcKw: 6.6, maxBattKw: 6.6, chargeCycles: 3000, imageUrl: '', notes: 'SUV PHEV 7 plazas; batería LiFePO4 ~18 kWh, hasta 97 km WLTC eléctrico y carga AC hasta 6,6 kW' },
-  { id: 'ds7-e-tense-phev', name: 'DS 7 E-Tense (PHEV)', type: 'PHEV', cap: 14.2, autonomy: 63, maxAcKw: 7.4, maxBattKw: 7.4, chargeCycles: 1500, imageUrl: '', notes: 'SUV PHEV 4x4 300 CV; batería 14,2 kWh, hasta 63 km WLTP eléctrico y cargador AC hasta 7,4 kW (32 A)' },
-  { id: 'renault-megane-e-tech-bev', name: 'Renault Megane E-Tech (BEV)', type: 'BEV', cap: 60.0, autonomy: 450, maxAcKw: 7.4, maxBattKw: 7.0, chargeCycles: 1800, imageUrl: '', notes: '100% eléctrico (220 CV, 450 km WLTP); batería 60 kWh, carga AC hasta 7,4 kW y rápida DC hasta 130 kW' },
-  { id: 'ora-03', name: 'ORA 03', type: 'BEV', cap: 48.0, autonomy: 310, maxAcKw: 11.0, maxBattKw: 11.0, chargeCycles: 3500, imageUrl: '', notes: 'Hatch compacto 100% eléctrico (GWM ORA 03 en Argentina; batería LFP 48 kWh y carga AC trifásica hasta 11 kW / ~7 kW monofásica)' }
-];
-
-const AUTONOMY_BY_ID = Object.fromEntries(FALLBACK_VEHICLES.map(v => [v.id, v.autonomy]));
-const CYCLES_BY_ID = Object.fromEntries(FALLBACK_VEHICLES.map(v => [v.id, v.chargeCycles]));
-
-const KWH100_BY_ID = {
-  'byd-dolphin-mini': 10.74,
-  'byd-yuan-pro': 11.87,
-  'chevrolet-spark-euv': 11.67,
-  'jmev-easy3': 9.16,
-  'arcfox-t1': 10.44,
-  'arcfox-s5': 12.5,
-  'arcfox-t5': 12.5,
-  'gac-aion-ut': 12.0,
-  'dongfeng-box': 12.44,
-  'geely-ex5': 14.0,
-  'byd-atto-2': 20.33,
-  'byd-song-pro': 18.3,
-  'chevrolet-captiva-phev': 21.58,
-  'changan-cs55-plus-phev': 18.4,
-  'jetour-t1-phev': 20.54,
-  'byd-shark': 29.58,
-  'byd-seal-u-dmi': 22.88,
-  'chery-tiggo-7-phev': 21.41,
-  'chery-arrizo-8-phev': 17.81,
-  'jac-js6-phev': 21.6,
-  'leapmotor-b10-phev': 17.9,
-  'leapmotor-c10-phev': 19.59,
-  'baic-bj30-phev': 20.0,
-  'baic-bj40-phev': 21.58,
-  'smart-1-bev': 15.0,
-  'dfsk-e5-plus-phev': 18.56,
-  'ds7-e-tense-phev': 22.54,
-  'renault-megane-e-tech-bev': 13.33,
-  'tesla-model-3-performance': 13.84,
-  'tesla-model-y-performance': 13.62
-};
-
-const FALLBACK_DUDAS = [
   {
-    id: 'duda-1',
-    pregunta: '¿Qué significa un ciclo de carga en la batería?',
-    respuesta: 'Un ciclo equivale a utilizar y recargar el 100 % de la capacidad total de la batería, aunque sea en cargas parciales (por ejemplo, dos cargas del 50 % suman 1 ciclo). Al cumplir los ciclos estimados, la batería suele conservar alrededor del 70–80 % de su salud original.'
+    "id": "byd-dolphin-mini",
+    "name": "BYD Dolphin Mini",
+    "type": "BEV",
+    "cap": 30.08,
+    "autonomy": 280,
+    "maxAcKw": 7.0,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3500,
+    "kwhPer100": 10.74,
+    "refNafta": "Citycar / hatch compacto naftero similar",
+    "refL100Km": 6.5,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1JwqA3vdw_8CmFbZ5BaCfhMEAJvVECh7p",
+    "notes": "Líder BEV en Argentina (versión GS 43,2 kWh; AC doméstico monofásico habitual hasta ~6,6-7 kW)"
   },
   {
-    id: 'duda-2',
-    pregunta: '¿Conviene cargar todos los días al 80 % o al 100 %?',
-    respuesta: 'Para uso diario se recomienda cargar hasta el 80 % para reducir el estrés químico y prolongar la vida útil. En baterías LFP (como BYD Blade o Aion) conviene hacer una carga completa al 100 % una vez por semana o cada 15 días para calibrar el BMS.'
+    "id": "byd-yuan-pro",
+    "name": "BYD Yuan Pro",
+    "type": "BEV",
+    "cap": 45.12,
+    "autonomy": 380,
+    "maxAcKw": 7.0,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3500,
+    "kwhPer100": 11.87,
+    "refNafta": "SUV compacto naftero similar",
+    "refL100Km": 7.8,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1hQtB_vje_mNE2pvbjrxWOq85F8cuATcr",
+    "notes": "Top BEV Argentina; admitiría hasta ~7 kW en AC"
   },
   {
-    id: 'duda-3',
-    pregunta: '¿Por qué el auto carga a menos potencia que mi cargador de 7,4 kW (32 A)?',
-    respuesta: 'La velocidad real la define el valor más bajo entre el cargador de pared, el cargador interno del auto (OBC en AC) y el límite que admite la batería según temperatura y porcentaje de carga.'
+    "id": "chevrolet-spark-euv",
+    "name": "Chevrolet Spark EUV",
+    "type": "BEV",
+    "cap": 42.0,
+    "autonomy": 360,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 11.67,
+    "refNafta": "Hatch / SUV urbano naftero similar",
+    "refL100Km": 7.2,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1_LpNCPvlw-ta_KPHbWj7FPm4Jdj8VayC",
+    "notes": "Top BEV Argentina; cargador AC de referencia ~6,6 kW"
   },
   {
-    id: 'duda-4',
-    pregunta: '¿Por qué la energía tomada de la red es mayor que los kWh que entran a la batería?',
-    respuesta: 'Durante la conversión de corriente alterna (220 V AC) a corriente continua (DC) y la gestión térmica del vehículo se pierde aproximadamente un 10 % de energía, por eso la calculadora estima ~90 % de eficiencia.'
+    "id": "jmev-easy3",
+    "name": "JMEV Easy 3",
+    "type": "BEV",
+    "cap": 30.24,
+    "autonomy": 330,
+    "maxAcKw": 3.2,
+    "maxBattKw": 3.0,
+    "plugIn": true,
+    "chargeCycles": 2500,
+    "kwhPer100": 9.16,
+    "refNafta": "Hatch / SUV urbano naftero similar",
+    "refL100Km": 7.2,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1_U0Mi_esjEqI5TmPnke0R7UMvv31v78t",
+    "notes": "Tope real en batería ~3,0 kW"
   },
   {
-    id: 'duda-5',
-    pregunta: '¿Puedo cargar con un toma común de 10 A?',
-    respuesta: 'Sí, para cargas ocasionales o nocturnas lentas (~2,2 kW), siempre que el tomacorriente y el cableado estén en buen estado y con puesta a tierra. Para uso diario en baterías grandes se recomienda un circuito dedicado de 32 A con protecciones térmicas y disyuntor.'
+    "id": "arcfox-t1",
+    "name": "Arcfox T1",
+    "type": "BEV",
+    "cap": 33.4,
+    "autonomy": 320,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 10.44,
+    "refNafta": "SUV naftero similar",
+    "refL100Km": 8.0,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1c9Db7rqv74QjMMGxyPwF8eMDDWd0T499",
+    "notes": "Top BEV Argentina; verificar ficha AC exacta según versión"
   },
   {
-    id: 'duda-6',
-    pregunta: '¿Las baterías de los autos eléctricos se arruinan rápido?',
-    respuesta: 'No. Están diseñadas para durar muchos años. Como cualquier batería, pierden capacidad gradualmente, pero cuentan con sistemas de gestión que controlan temperatura, carga y funcionamiento.'
+    "id": "arcfox-s5",
+    "name": "Arcfox S5",
+    "type": "BEV",
+    "cap": 65.0,
+    "autonomy": 520,
+    "maxAcKw": 7.4,
+    "maxBattKw": 7.0,
+    "plugIn": true,
+    "chargeCycles": 2500,
+    "kwhPer100": 12.5,
+    "refNafta": "Sedán mediano naftero similar",
+    "refL100Km": 7.5,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1SAUeRiF1bmUQ1v5j3AQvvQ4x1PtlFIx6",
+    "notes": "Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha"
+  },
+  {
+    "id": "arcfox-t5",
+    "name": "Arcfox T5",
+    "type": "BEV",
+    "cap": 65.0,
+    "autonomy": 520,
+    "maxAcKw": 7.4,
+    "maxBattKw": 7.0,
+    "plugIn": true,
+    "chargeCycles": 2500,
+    "kwhPer100": 12.5,
+    "refNafta": "SUV grande / familiar naftero similar",
+    "refL100Km": 9.5,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1c6WBaP39RfbNwJbwkh6SC61vTgvzi6AY",
+    "notes": "Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha"
+  },
+  {
+    "id": "gac-aion-ut",
+    "name": "GAC Aion UT Premium",
+    "type": "BEV",
+    "cap": 60.0,
+    "autonomy": 500,
+    "maxAcKw": 7.4,
+    "maxBattKw": 7.0,
+    "plugIn": true,
+    "chargeCycles": 3500,
+    "kwhPer100": 12.0,
+    "refNafta": "SUV mediano (C-SUV) naftero similar",
+    "refL100Km": 8.5,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1FisKvUMv1ji2V1AnK9WI-xdmFTINPtZ3",
+    "notes": "Batería 60 kWh; aprovecha carga monofásica hasta ~7,0 kW (32 A)"
+  },
+  {
+    "id": "dongfeng-box",
+    "name": "Dongfeng Box",
+    "type": "BEV",
+    "cap": 42.3,
+    "autonomy": 340,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 12.44,
+    "refNafta": "Hatch / SUV urbano naftero similar",
+    "refL100Km": 7.2,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1VE-Wnz9dnaYxnyC1KdX-z1Yx-BdPl4EC",
+    "notes": "Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha"
+  },
+  {
+    "id": "geely-ex5",
+    "name": "Geely EX5",
+    "type": "BEV",
+    "cap": 60.22,
+    "autonomy": 430,
+    "maxAcKw": 7.4,
+    "maxBattKw": 7.0,
+    "plugIn": true,
+    "chargeCycles": 3500,
+    "kwhPer100": 14.0,
+    "refNafta": "SUV mediano (C-SUV) naftero similar",
+    "refL100Km": 8.5,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1Nt5BoyziHOGLuoTvPL5Y-yG98UwAWhjr",
+    "notes": "Top BEV Argentina; valor AC estimado de referencia, ajustar a ficha"
+  },
+  {
+    "id": "byd-atto-2",
+    "name": "BYD Atto 2 PHEV",
+    "type": "PHEV",
+    "cap": 18.3,
+    "autonomy": 90,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 20.33,
+    "refNafta": "SUV compacto naftero similar",
+    "refL100Km": 7.8,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/12WFztpMVtUdfc2x9dx7jgqI9m2oNrJH7",
+    "notes": "Líder PHEV Argentina; batería chica de híbrido enchufable, ajustar kWh y kW exactos"
+  },
+  {
+    "id": "byd-song-pro",
+    "name": "BYD Song Pro DM-i",
+    "type": "PHEV",
+    "cap": 18.3,
+    "autonomy": 100,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 18.3,
+    "refNafta": "SUV mediano (C-SUV) naftero similar",
+    "refL100Km": 8.5,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1LhIe_SO2J9V0SVsbk-z9CUR-SHMDn2be",
+    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC de la versión comercializada"
+  },
+  {
+    "id": "chevrolet-captiva-phev",
+    "name": "Chevrolet Captiva PHEV",
+    "type": "PHEV",
+    "cap": 20.5,
+    "autonomy": 95,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 21.58,
+    "refNafta": "SUV mediano (C-SUV) naftero similar",
+    "refL100Km": 8.5,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1NqrlmogF1EgIlKHphSG8xq0oErII5jh6",
+    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local"
+  },
+  {
+    "id": "changan-cs55-plus-phev",
+    "name": "Changan CS55 Plus PHEV",
+    "type": "PHEV",
+    "cap": 18.4,
+    "autonomy": 100,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 18.4,
+    "refNafta": "SUV mediano (C-SUV) naftero similar",
+    "refL100Km": 8.5,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1c-q4tdLQ5IGbxpxdUDVP9sHw4edoTUSG",
+    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local"
+  },
+  {
+    "id": "jetour-t1-phev",
+    "name": "Jetour T1 PHEV",
+    "type": "PHEV",
+    "cap": 26.7,
+    "autonomy": 130,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 20.54,
+    "refNafta": "SUV grande / familiar naftero similar",
+    "refL100Km": 9.5,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1mWcTyRO6SpFuDuaz4LX2TeeRgVCSR1Wj",
+    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica local"
+  },
+  {
+    "id": "byd-shark",
+    "name": "BYD Shark",
+    "type": "PHEV",
+    "cap": 29.58,
+    "autonomy": 100,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 29.58,
+    "refNafta": "Pickup mediana naftera similar",
+    "refL100Km": 11.0,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1NRXGPXDAPYAWLCA54pAkInGKEECnOCVS",
+    "notes": "Pickup PHEV top en Argentina; ajustar tope AC según ficha oficial"
+  },
+  {
+    "id": "byd-seal-u-dmi",
+    "name": "BYD Seal U DM-i",
+    "type": "PHEV",
+    "cap": 18.3,
+    "autonomy": 80,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 22.88,
+    "refNafta": "SUV naftero similar",
+    "refL100Km": 8.0,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1E0U49vHz636Pp-N7cTYH-50T2SG6OZ6A",
+    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según versión"
+  },
+  {
+    "id": "chery-tiggo-7-phev",
+    "name": "Chery Tiggo 7 PHEV",
+    "type": "PHEV",
+    "cap": 19.27,
+    "autonomy": 90,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 2000,
+    "kwhPer100": 21.41,
+    "refNafta": "SUV mediano (C-SUV) naftero similar",
+    "refL100Km": 8.5,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1FTL3l7qQxO6di9SVcbcpEsFv0UXYnKGn",
+    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica"
+  },
+  {
+    "id": "chery-arrizo-8-phev",
+    "name": "Chery Arrizo 8 PHEV",
+    "type": "PHEV",
+    "cap": 18.7,
+    "autonomy": 105,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 2000,
+    "kwhPer100": 17.81,
+    "refNafta": "Sedán mediano naftero similar",
+    "refL100Km": 7.5,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1Hkc38JihuS6U73XPpPJx-nrrEH-ZYtmy",
+    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica"
+  },
+  {
+    "id": "jac-js6-phev",
+    "name": "JAC JS6 PHEV",
+    "type": "PHEV",
+    "cap": 21.6,
+    "autonomy": 100,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 21.6,
+    "refNafta": "SUV mediano (C-SUV) naftero similar",
+    "refL100Km": 8.5,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1Sv81irbLB1iV_8dagYfBhY1u9WoE_lc4",
+    "notes": "Top PHEV Argentina; ajustar capacidad y tope AC según ficha técnica"
+  },
+  {
+    "id": "leapmotor-b10-phev",
+    "name": "Leapmotor B10 REEV (PHEV)",
+    "type": "PHEV",
+    "cap": 18.8,
+    "autonomy": 105,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 17.9,
+    "refNafta": "SUV mediano (C-SUV) naftero similar",
+    "refL100Km": 8.5,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/15fTwvCe5MbYPmcfq1B-673n9UjxTxRJD",
+    "notes": "Híbrido enchufable de autonomía extendida (EREV/REEV); batería LFP 18,8 kWh y carga AC hasta ~6,6 kW"
+  },
+  {
+    "id": "forthing-friday-reev",
+    "name": "Forthing Friday REEV",
+    "type": "PHEV",
+    "cap": 31.94,
+    "autonomy": 200,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 15.97,
+    "refNafta": "SUV mediano (C-SUV) naftero similar",
+    "refL100Km": 8.5,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1RlN9ySL3isZdm0nwckJaIUsUL6YmC-7O",
+    "notes": "SUV híbrido enchufable de rango extendido (REEV): motor eléctrico 163 CV + generador naftero 1.5L 101 CV; batería LFP 31,94 kWh, hasta 200 km eléctricos y hasta 1.050 km combinados"
+  },
+  {
+    "id": "leapmotor-c10-phev",
+    "name": "Leapmotor C10 REEV (PHEV)",
+    "type": "PHEV",
+    "cap": 28.4,
+    "autonomy": 145,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 19.59,
+    "refNafta": "SUV grande / familiar naftero similar",
+    "refL100Km": 9.5,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1IwiMSYCNuBR_-4zaia-oKCo_rl_fUZmD",
+    "notes": "Híbrido enchufable de autonomía extendida (REEV); batería LFP 28,4 kWh y carga AC OBC hasta 6,6 kW"
+  },
+  {
+    "id": "baic-bj30-phev",
+    "name": "BAIC BJ30 Híbrido / Enchufable",
+    "type": "PHEV",
+    "cap": 18.0,
+    "autonomy": 90,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 1800,
+    "kwhPer100": 20.0,
+    "refNafta": "SUV compacto naftero similar",
+    "refL100Km": 7.8,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1zijUWo4kKnKOvOLGBeuek3JaxlKRZ3HU",
+    "notes": "SUV enchufable/híbrido de referencia; ajustar capacidad kWh y tope AC según ficha técnica local"
+  },
+  {
+    "id": "baic-bj40-phev",
+    "name": "BAIC BJ40 Enchufable",
+    "type": "PHEV",
+    "cap": 20.5,
+    "autonomy": 95,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 1800,
+    "kwhPer100": 21.58,
+    "refNafta": "SUV grande / familiar naftero similar",
+    "refL100Km": 9.5,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1uKeTD7Qwnh6pIQ_j7EvFlPUIcts-EJxP",
+    "notes": "Todoterreno enchufable de referencia; ajustar capacidad kWh y tope AC según ficha técnica local"
+  },
+  {
+    "id": "smart-1-bev",
+    "name": "Smart #1 Eléctrico (BEV)",
+    "type": "BEV",
+    "cap": 66.0,
+    "autonomy": 440,
+    "maxAcKw": 7.4,
+    "maxBattKw": 7.0,
+    "plugIn": true,
+    "chargeCycles": 2000,
+    "kwhPer100": 15.0,
+    "refNafta": "Hatch / SUV urbano naftero similar",
+    "refL100Km": 7.2,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1UiZ9u-Ch-404wFv-OiXEQZmmI8HFqx7r",
+    "notes": "SUV compacto 100% eléctrico de referencia (batería ~66 kWh; carga AC monofásica hasta ~7,4 kW según versión)"
+  },
+  {
+    "id": "dfsk-e5-plus-phev",
+    "name": "DFSK E5 Plus (PHEV)",
+    "type": "PHEV",
+    "cap": 18.0,
+    "autonomy": 97,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 18.56,
+    "refNafta": "SUV mediano (C-SUV) naftero similar",
+    "refL100Km": 8.5,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1PldFf8OmnAGc2eQdNG5rVh2g7v17uN3p",
+    "notes": "SUV PHEV 7 plazas; batería LiFePO4 ~18 kWh, hasta 97 km WLTC eléctrico y carga AC hasta 6,6 kW"
+  },
+  {
+    "id": "ds7-e-tense-phev",
+    "name": "DS 7 E-Tense (PHEV)",
+    "type": "PHEV",
+    "cap": 14.2,
+    "autonomy": 63,
+    "maxAcKw": 7.4,
+    "maxBattKw": 7.4,
+    "plugIn": true,
+    "chargeCycles": 1500,
+    "kwhPer100": 22.54,
+    "refNafta": "SUV naftero similar",
+    "refL100Km": 8.0,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1YRafpdbkUNl72ptVV7BHM_rVd3lT13p1/",
+    "notes": "SUV PHEV 4x4 300 CV; batería 14,2 kWh, hasta 63 km WLTP eléctrico y cargador AC hasta 7,4 kW (32 A)"
+  },
+  {
+    "id": "renault-megane-e-tech-bev",
+    "name": "Renault Megane E-Tech (BEV)",
+    "type": "BEV",
+    "cap": 60.0,
+    "autonomy": 450,
+    "maxAcKw": 7.4,
+    "maxBattKw": 7.0,
+    "plugIn": true,
+    "chargeCycles": 1800,
+    "kwhPer100": 13.33,
+    "refNafta": "Hatch / SUV urbano naftero similar",
+    "refL100Km": 7.2,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1AA1nIjBBu8nGTtXowPU8RXdPNPbK3y_7",
+    "notes": "100% eléctrico (220 CV, 450 km WLTP); batería 60 kWh, carga AC hasta 7,4 kW y rápida DC hasta 130 kW"
+  },
+  {
+    "id": "tesla-model-3-performance",
+    "name": "Tesla Model 3 Performance",
+    "type": "BEV",
+    "cap": 79.0,
+    "autonomy": 571,
+    "maxAcKw": 7.4,
+    "maxBattKw": 7.4,
+    "plugIn": true,
+    "chargeCycles": 2500,
+    "kwhPer100": 13.84,
+    "refNafta": "Sedán mediano naftero similar",
+    "refL100Km": 7.5,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1JzlVxJqZoMEprdFpyHo_Ukliam1lWN57",
+    "notes": "Tope de gama AWD (~618 CV, 0-100 en 3,1 s, 571 km WLTP); batería útil 79 kWh (82 kWh bruta), carga AC monofásica hasta 7,4 kW (11 kW trifásica) y DC hasta 250 kW"
+  },
+  {
+    "id": "tesla-model-y-performance",
+    "name": "Tesla Model Y Performance",
+    "type": "BEV",
+    "cap": 79.0,
+    "autonomy": 580,
+    "maxAcKw": 7.4,
+    "maxBattKw": 7.4,
+    "plugIn": true,
+    "chargeCycles": 2500,
+    "kwhPer100": 13.62,
+    "refNafta": "SUV grande / familiar naftero similar",
+    "refL100Km": 9.5,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/17hSxTqvCTEhJiaIQJjxvcwvqotwNriO7/",
+    "notes": "SUV tope de gama AWD (0-100 en 3,5 s, 580 km WLTP); batería útil 79 kWh (82 kWh bruta), carga AC monofásica hasta 7,4 kW (11 kW trifásica) y DC hasta 250 kW"
+  },
+  {
+    "id": "jac-e30x",
+    "name": "JAC E30X (EV30X)",
+    "type": "BEV",
+    "cap": 41.0,
+    "autonomy": 330,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3500,
+    "kwhPer100": 12.42,
+    "refNafta": "Hatch / SUV urbano naftero similar",
+    "refL100Km": 7.2,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1efwALHsK5kc1t0SZl-l9prZtRfksWe-4",
+    "notes": "Hatchback 100% eléctrico (BEV); batería LFP 41 kWh (hasta 405 km CLTC / 330 km WLTP) y carga AC monofásica hasta 6,6 kW"
+  },
+  {
+    "id": "audi-etron-gt",
+    "name": "Audi RS e-tron GT",
+    "type": "BEV",
+    "cap": 85.0,
+    "autonomy": 472,
+    "maxAcKw": 11.0,
+    "maxBattKw": 11.0,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 18.01,
+    "refNafta": "SUV naftero similar",
+    "refL100Km": 8.0,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1yBUsNDyoZsZeTAU28TZNuwrQPndi7qcJ",
+    "notes": "Sedán deportivo 800V. Batería 93,4 kWh bruta (85 kWh neta). Carga AC hasta 11 kW (22 kW opcional) y DC hasta 270 kW."
+  },
+  {
+    "id": "maxus-edeliver-9",
+    "name": "Maxus eDeliver 9",
+    "type": "BEV",
+    "cap": 88.5,
+    "autonomy": 315,
+    "maxAcKw": 11.0,
+    "maxBattKw": 11.0,
+    "plugIn": true,
+    "chargeCycles": 3500,
+    "kwhPer100": 28.1,
+    "refNafta": "Utilitario / furgón naftero similar",
+    "refL100Km": 11.5,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1_3tBdFMqaOm_Yic6euE60qg6R44hdbzs",
+    "notes": "Furgón 100% eléctrico. Batería LFP 88,5 kWh. Carga AC trifásica hasta 11 kW y DC hasta 78-80 kW."
+  },
+  {
+    "id": "geely-icon",
+    "name": "Geely Icon",
+    "type": "PHEV",
+    "cap": 18.0,
+    "autonomy": 100,
+    "maxAcKw": 7.0,
+    "maxBattKw": 7.0,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 18.0,
+    "refNafta": "SUV compacto naftero similar",
+    "refL100Km": 7.8,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1dGJmDfYVyi_aQctn9PYhmKtDucDAoTHd",
+    "notes": "B-SUV (1.5 Turbo 177-181 CV / 7DCT, tanque 51 L, 6,3 L/100 km)"
+  },
+  {
+    "id": "gac-s7",
+    "name": "GAC S7",
+    "type": "PHEV",
+    "cap": 36.3,
+    "autonomy": 150,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3000,
+    "kwhPer100": 24.2,
+    "refNafta": "SUV grande / familiar naftero similar",
+    "refL100Km": 9.5,
+    "seccion": "Vehículos Híbridos Enchufables (PHEV)",
+    "imageUrl": "https://drive.google.com/file/d/1kwi_PHNK53b7Scr_8YanDt7ub-mHH-bx",
+    "notes": "SUV híbrido enchufable AWD 492 CV (1.5T + doble motor eléctrico); batería Magazine 36,3 kWh, 150 km NEDC eléctrico, carga AC 6,6 kW"
+  },
+  {
+    "id": "gac-aion-v",
+    "name": "GAC Aion V",
+    "type": "BEV",
+    "cap": 75.26,
+    "autonomy": 602,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3500,
+    "kwhPer100": 12.5,
+    "refNafta": "SUV mediano (C-SUV) naftero similar",
+    "refL100Km": 8.5,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1-4mUTddE_ntmfs2XRJ8BZfTM_1fr_fXV",
+    "notes": "SUV 100% eléctrico (versión Luxury 75,26 kWh LFP / 602 km NEDC; versión Premium 64,5 kWh / 505 km NEDC); carga AC 6,6 kW"
+  },
+  {
+    "id": "gac-aion-es",
+    "name": "GAC Aion ES",
+    "type": "BEV",
+    "cap": 55.2,
+    "autonomy": 442,
+    "maxAcKw": 6.6,
+    "maxBattKw": 6.6,
+    "plugIn": true,
+    "chargeCycles": 3500,
+    "kwhPer100": 12.49,
+    "refNafta": "Sedán mediano naftero similar",
+    "refL100Km": 7.5,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1hzIoIHYaLpsD38-l6Gjjr2JbFuEZ-Fuh/",
+    "notes": "Sedán 100% eléctrico (136 CV / 100 kW, batería LFP 55,2 kWh, 442 km NEDC); carga AC estimada 6,6 kW"
+  },
+  {
+    "id": "ora-03",
+    "name": "ORA 03",
+    "type": "BEV",
+    "cap": 48.0,
+    "autonomy": 310,
+    "maxAcKw": 11.0,
+    "maxBattKw": 11.0,
+    "plugIn": true,
+    "chargeCycles": 3500,
+    "kwhPer100": 15.48,
+    "refNafta": "Hatch compacto / segmento B naftero similar",
+    "refL100Km": 6.8,
+    "seccion": "Vehículos Eléctricos (BEV)",
+    "imageUrl": "https://drive.google.com/file/d/1n7FkyNG0neG7jPFZEpdMi8dHpMmIRnNQ",
+    "notes": "Hatch compacto 100% eléctrico (GWM ORA 03 en Argentina; batería LFP 48 kWh y carga AC trifásica hasta 11 kW / ~7 kW monofásica)"
   }
-];
+]
 
-const DEFAULT_VEHICLE_IMAGE = 'images/citycar.jpeg';
+let vehicles = [...FALLBACK_VEHICLES,
+  {
+      "id": "arcfox-kaola-s",
+      "name": "Arcfox Kaola S",
+      "type": "BEV",
+      "cap": 58.8,
+      "autonomy": 500,
+      "maxAcKw": 7.0,
+      "maxBattKw": 50.0,
+      "plugIn": true,
+      "chargeCycles": 3500,
+      "kwhPer100": 11.76,
+      "refNafta": "Minivan / SUV familiar compacto naftero similar",
+      "refL100Km": 7.8,
+      "seccion": "Vehículos Eléctricos (BEV)",
+      "imageUrl": "images/citycar.png",
+      "notes": "Eléctrico familiar 5 plazas con batería LFP CATL 58,8 kWh, hasta 500 km CLTC (470 km NEDC / 370 km WLTC), 120 kW (163 CV) / 240 Nm, carga rápida DC 30-80% en ~26 min y V2L/V2V"
+  }];;
+vehicles.sort(compareVehiclesCatalogOrder);
+let selectedAmps = 32;
+let catalogFilter = 'ALL';
+let catalogSearch = '';
 
-function normalizeVehicleImageUrl(rawUrl) {
-  const clean = String(rawUrl || '').trim();
-  if (!clean) return DEFAULT_VEHICLE_IMAGE;
-
-  const driveMatch =
-    clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
-    clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (clean.includes('drive.google.com') && driveMatch) {
-    return `https://lh3.googleusercontent.com/d/${driveMatch[1]}=w1200`;
-  }
-  return clean;
+function compareVehiclesCatalogOrder(a, b) {
+  const nameA = String((a && a.name) || '').trim();
+  const nameB = String((b && b.name) || '').trim();
+  const isAionA = nameA.toLowerCase().includes('aion ut');
+  const isAionB = nameB.toLowerCase().includes('aion ut');
+  if (isAionA && !isAionB) return -1;
+  if (!isAionA && isAionB) return 1;
+  return nameA.localeCompare(nameB, 'es', { sensitivity: 'base' });
 }
 
-let vehicles = [];
-let dudas = [];
-let currentFilter = 'ALL';
-
-const elVehicleSelect = document.getElementById('vehicleSelect');
-const elSocStart = document.getElementById('socStart');
-const elSocEnd = document.getElementById('socEnd');
-const elKwhPrice = document.getElementById('kwhPrice');
-const elAmpsSelect = document.getElementById('ampsSelect');
-const elSpecBanner = document.getElementById('vehicleSpecBanner');
-const elCatalogBody = document.getElementById('catalogBody');
-const elCatalogCards = document.getElementById('catalogCards');
-const elCatalogCountLabel = document.getElementById('catalogCountLabel');
-const elSyncStatus = document.getElementById('syncStatus');
-const elSearchInput = document.getElementById('searchInput');
-const elThemeToggle = document.getElementById('themeToggle');
-const elPromoCard = document.getElementById('promoCard');
-const elPromoToggle = document.getElementById('promoToggle');
-const elPromoTrack = document.getElementById('promoTrack');
-const elDudasList = document.getElementById('dudasList');
-const elDudasSearchInput = document.getElementById('dudasSearchInput');
-const elDudasCountLabel = document.getElementById('dudasCountLabel');
-const elDudasJumpBtn = document.getElementById('dudasJumpBtn');
-
-function sortVehiclesAlphabetically(list) {
-  return [...list].sort((a, b) =>
-    String(a.name || '').localeCompare(String(b.name || ''), 'es', { sensitivity: 'base' })
-  );
-}
-
-function applyTheme(theme) {
-  const mode = theme === 'light' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', mode);
-  localStorage.setItem(THEME_KEY, mode);
-  elThemeToggle.innerHTML = mode === 'dark'
-    ? `${ICONS.sun}<span>Tema claro</span>`
-    : `${ICONS.moon}<span>Tema oscuro</span>`;
-}
-
-let flyerElectricTimer = null;
-let flyerElectricSettleTimer = null;
-let flyerActiveIdx = 0;
-let discovered00xxFlyers = [];
-let discovery00xxStarted = false;
-let sheetFlyersSynced = false;
-
-function getActiveFlyerList() {
-  const baseList = Array.isArray(FLYERS) ? FLYERS : [];
-  const merged = [];
-  const seen = new Set();
-
-  const addItem = (item) => {
-    if (!item || !item.img) return;
-    const norm = normalizeImgKey(item.img);
-    if (!norm || seen.has(norm)) return;
-    seen.add(norm);
-    merged.push(item);
-  };
-
-  // Prioridad absoluta a la hoja "flyer" de Google Sheets (respeta orden, imagen y link exacto)
-  baseList.forEach(addItem);
-  // Si hay imágenes 00XX.jpeg adicionales en images/ cuando la hoja aún no cargó, se agregan al final
-  if (!sheetFlyersSynced) {
-    discovered00xxFlyers.forEach(addItem);
-  }
-
-  return merged;
-}
-
-function probeExisting00xxImages() {
-  if (discovery00xxStarted || typeof Image === 'undefined') return;
-  discovery00xxStarted = true;
-
-  const candidates = [];
-  for (let n = 1; n <= 99; n++) {
-    const code = String(n).padStart(4, '0');
-    candidates.push(`images/${code}.jpeg`);
-  }
-
-  const found = [];
-  let pending = candidates.length;
-
-  candidates.forEach((path, idx) => {
-    const probe = new Image();
-    probe.onload = () => {
-      found.push({ path, idx });
-      done();
-    };
-    probe.onerror = () => {
-      done();
-    };
-    probe.src = path;
-  });
-
-  function done() {
-    pending -= 1;
-    if (pending > 0) return;
-    if (!found.length) return;
-    found.sort((a, b) => a.idx - b.idx);
-    discovered00xxFlyers = found.map((entry, i) => ({
-      id: `flyer-00xx-${entry.idx + 1}`,
-      img: entry.path,
-      title: `Flyer EVEA ${String(entry.idx + 1).padStart(4, '0')}`,
-      desc: '',
-      ctaText: '',
-      ctaType: 'primary',
-      href: i % 2 === 1 ? INSTAGRAM_URL : ''
-    }));
-    renderFlyers();
-  }
-}
-
-// Transición encadenada de izquierda a derecha cada 8s (v8.0.1.21):
-// 1) Entra la imagen desde la izquierda hacia la derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda empujando el borde
-// 2) Al quedar colocada la imagen, el GIF desaparece suavemente
-// 3) Cada 8 segundos entra la siguiente imagen empujando a la anterior de la misma forma en PC y móvil
-const FLYER_PUSHER_CONFIG = {
-  repeatDelayMs: 8000,
-  pushDurationMs: 1250,
-  gifFadeMs: 360,
-  pusherSrc: 'images/asistenteempujando_2.gif',
-  pusherFallbackSrc: 'images/asistenteempujando.gif',
-  pusherLastFallbackSrc: 'images/asistentefull.jpg'
-};
-
-let flyerPusherRafId = null;
-let flyerPusherState = null;
-let lastRenderedFlyerSignature = '';
-
-function ensureFlyerPusherLayer() {
-  const viewport = elPromoTrack?.closest('.promo-viewport');
-  if (!viewport) return null;
-  let layer = viewport.querySelector('.evea-pusher-layer');
-  if (!layer) {
-    layer = document.createElement('div');
-    layer.className = 'evea-pusher-layer';
-    layer.setAttribute('aria-hidden', 'true');
-
-    const img = document.createElement('img');
-    img.alt = 'Asistente EVEA empujando';
-    img.loading = 'eager';
-    img.decoding = 'async';
-    img.src = FLYER_PUSHER_CONFIG.pusherSrc;
-
-    img.onerror = () => {
-      if (!img.dataset.fb1) {
-        img.dataset.fb1 = '1';
-        img.src = FLYER_PUSHER_CONFIG.pusherFallbackSrc;
-      } else if (!img.dataset.fb2) {
-        img.dataset.fb2 = '1';
-        img.src = FLYER_PUSHER_CONFIG.pusherLastFallbackSrc;
-      }
-    };
-
-    layer.appendChild(img);
-    viewport.appendChild(layer);
-  }
-  return layer;
-}
-
-function restartPusherGifPlayback(layer) {
-  const img = layer?.querySelector('img');
-  if (!img) return;
-  const baseSrc = img.dataset.fb1
-    ? (img.dataset.fb2 ? FLYER_PUSHER_CONFIG.pusherLastFallbackSrc : FLYER_PUSHER_CONFIG.pusherFallbackSrc)
-    : FLYER_PUSHER_CONFIG.pusherSrc;
-  img.src = `${baseSrc}?t=${Date.now()}`;
-}
-
-function stopFlyerPusherSequence() {
-  if (flyerPusherRafId) {
-    cancelAnimationFrame(flyerPusherRafId);
-    flyerPusherRafId = null;
-  }
-  flyerPusherState = null;
-  const viewport = elPromoTrack?.closest('.promo-viewport');
-  const layer = viewport?.querySelector('.evea-pusher-layer');
-  if (layer) {
-    layer.style.opacity = '0';
-    layer.style.visibility = 'hidden';
-    layer.style.left = '0px';
-    layer.style.transform = 'translate3d(-120%, 0, 0)';
-  }
-}
-
-function launchPusherAdTransition(slides, prevIdx, nextIdx) {
-  stopFlyerPusherSequence();
-  const prevSlide = prevIdx != null && prevIdx >= 0 ? slides[prevIdx] : null;
-  const nextSlide = slides[nextIdx];
-  const layer = ensureFlyerPusherLayer();
-
-  slides.forEach((slide, idx) => {
-    slide.classList.remove('is-active', 'is-entering', 'is-exiting');
-    if (prevSlide && idx === prevIdx) {
-      slide.style.opacity = '1';
-      slide.style.visibility = 'visible';
-      slide.style.zIndex = '1';
-      slide.style.transform = 'translate3d(0%, 0, 0) scale(1.012)';
-    } else if (idx === nextIdx) {
-      slide.style.opacity = '1';
-      slide.style.visibility = 'visible';
-      slide.style.zIndex = '2';
-      slide.style.transform = 'translate3d(-100%, 0, 0) scale(1.012)';
-    } else {
-      slide.style.opacity = '0';
-      slide.style.visibility = 'hidden';
-      slide.style.zIndex = '1';
-    }
-  });
-
-  if (!layer) {
-    if (nextSlide) {
-      nextSlide.style.opacity = '1';
-      nextSlide.style.transform = 'translate3d(0%, 0, 0) scale(1.012)';
-      nextSlide.classList.add('is-active');
-    }
-    if (prevSlide) {
-      prevSlide.style.opacity = '0';
-      prevSlide.style.visibility = 'hidden';
-    }
-    return;
-  }
-
-  restartPusherGifPlayback(layer);
-
-  const viewport = elPromoTrack?.closest('.promo-viewport');
-  const vpW = viewport ? viewport.clientWidth : 600;
-  const slideW = nextSlide ? (nextSlide.clientWidth || Math.min(560, vpW * 0.92)) : Math.min(560, vpW * 0.92);
-  const layerW = layer.clientWidth || Math.min(155, vpW * 0.25);
-
-  const pushMs = FLYER_PUSHER_CONFIG.pushDurationMs;
-  const fadeMs = FLYER_PUSHER_CONFIG.gifFadeMs;
-  const totalMs = pushMs + fadeMs;
-
-  flyerPusherState = {
-    startedAt: performance.now(),
-    pausedAt: null,
-    totalPausedMs: 0,
-    pushMs,
-    fadeMs,
-    totalMs,
-    layer,
-    prevSlide,
-    nextSlide,
-    vpW,
-    slideW,
-    layerW
-  };
-
-  function step(now) {
-    if (!flyerPusherState) return;
-    const st = flyerPusherState;
-    const isPaused = Boolean(elPromoCard?.classList.contains('paused'));
-    if (isPaused) {
-      if (st.pausedAt == null) st.pausedAt = now;
-      flyerPusherRafId = requestAnimationFrame(step);
-      return;
-    } else if (st.pausedAt != null) {
-      st.totalPausedMs += now - st.pausedAt;
-      st.pausedAt = null;
-    }
-
-    const elapsed = now - st.startedAt - st.totalPausedMs;
-
-    if (elapsed <= st.pushMs) {
-      // 1) La imagen entra de izquierda a derecha (-100% -> 0%) con el GIF apenas un poco más a la izquierda
-      const p = Math.min(1, Math.max(0, elapsed / st.pushMs));
-      const ease = 1 - Math.pow(1 - p, 2.25);
-      const nextPct = -100 + ease * 100;
-      const prevPct = ease * 100;
-
-      const baseSlideLeft = (st.vpW - st.slideW) * 0.5;
-      const curSlideLeftPx = baseSlideLeft + (nextPct / 100) * st.slideW;
-      const gifLeftPx = curSlideLeftPx - st.layerW * 1.05;
-
-      if (st.nextSlide) {
-        st.nextSlide.style.opacity = '1';
-        st.nextSlide.style.transform = `translate3d(${nextPct.toFixed(2)}%, 0, 0) scale(1.012)`;
-      }
-      if (st.prevSlide) {
-        st.prevSlide.style.opacity = String(Math.max(0, 1 - ease * 0.35));
-        st.prevSlide.style.transform = `translate3d(${prevPct.toFixed(2)}%, 0, 0) scale(1.012)`;
-      }
-
-      st.layer.style.left = '0px';
-      st.layer.style.visibility = 'visible';
-      st.layer.style.opacity = '1';
-      st.layer.style.transform = `translate3d(${gifLeftPx.toFixed(1)}px, 0, 0)`;
-    } else if (elapsed < st.totalMs) {
-      // 2) Al quedar colocada la foto, el GIF desaparece suavemente
-      const f = Math.min(1, Math.max(0, (elapsed - st.pushMs) / st.fadeMs));
-      const smoothOut = f * f * (3 - 2 * f);
-      const settledSlideLeft = (st.vpW - st.slideW) * 0.5;
-      const settledGifLeftPx = settledSlideLeft - st.layerW * 1.05 - smoothOut * 14;
-
-      if (st.nextSlide) {
-        st.nextSlide.style.opacity = '1';
-        st.nextSlide.style.transform = 'translate3d(0%, 0, 0) scale(1.012)';
-      }
-      if (st.prevSlide) {
-        st.prevSlide.style.opacity = '0';
-        st.prevSlide.style.visibility = 'hidden';
-      }
-
-      st.layer.style.left = '0px';
-      st.layer.style.visibility = 'visible';
-      st.layer.style.opacity = String(Math.max(0, 1 - smoothOut));
-      st.layer.style.transform = `translate3d(${settledGifLeftPx.toFixed(1)}px, 0, 0)`;
-    } else {
-      if (st.prevSlide) {
-        st.prevSlide.style.opacity = '0';
-        st.prevSlide.style.visibility = 'hidden';
-        st.prevSlide.style.transform = 'translate3d(0, 0, 0) scale(1)';
-      }
-      if (st.nextSlide) {
-        st.nextSlide.style.opacity = '1';
-        st.nextSlide.style.visibility = 'visible';
-        st.nextSlide.style.transform = 'translate3d(0%, 0, 0) scale(1.012)';
-        st.nextSlide.classList.add('is-active');
-      }
-      stopFlyerPusherSequence();
-      return;
-    }
-
-    flyerPusherRafId = requestAnimationFrame(step);
-  }
-
-  flyerPusherRafId = requestAnimationFrame(step);
-}
-
-function startFlyerElectricLoop() {
-  if (flyerElectricTimer) {
-    clearInterval(flyerElectricTimer);
-    flyerElectricTimer = null;
-  }
-  const slides = Array.from(elPromoTrack?.querySelectorAll('.flyer-slide') || []);
-  if (slides.length <= 1) return;
-
-  flyerElectricTimer = setInterval(() => {
-    if (elPromoCard?.classList.contains('paused')) return;
-    const prevIdx = flyerActiveIdx;
-    flyerActiveIdx = (flyerActiveIdx + 1) % slides.length;
-    launchPusherAdTransition(slides, prevIdx, flyerActiveIdx);
-  }, FLYER_PUSHER_CONFIG.repeatDelayMs);
-}
-
-function renderFlyers() {
-  probeExisting00xxImages();
-  const list = getActiveFlyerList();
-  if (!elPromoTrack || !list.length) return;
-
-  const sig = list.map(item => `${item.img}|${item.href || ''}`).join('||');
-  if (sig === lastRenderedFlyerSignature && elPromoTrack.children.length === list.length) {
-    return;
-  }
-  lastRenderedFlyerSignature = sig;
-
-  stopFlyerPusherSequence();
-  flyerActiveIdx = 0;
-  elPromoTrack.innerHTML = list.map((item, i) => {
-    const imgEl = `<img src="${item.img}" alt="${item.title || `Flyer EVEA ${i + 1}`}" loading="eager" />`;
-    const body = item.href
-      ? `<a href="${item.href}" target="_blank" rel="noopener noreferrer" class="flyer-link">${imgEl}</a>`
-      : imgEl;
-    return `<article class="flyer-slide">${body}</article>`;
-  }).join('');
-
-  const slides = Array.from(elPromoTrack.querySelectorAll('.flyer-slide'));
-  ensureFlyerPusherLayer();
-  if (slides[0]) {
-    launchPusherAdTransition(slides, -1, 0);
-  }
-  startFlyerElectricLoop();
-}
-function parseNum(val) {
-  if (val === null || val === undefined || val === '') return NaN;
-  if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
-  let str = String(val).trim();
-  if (!str) return NaN;
-  // If a spreadsheet cell contains a semicolon formula or list, take the first numeric token
-  if (str.includes(';')) {
-    const parts = str.split(';').map(s => s.trim()).filter(Boolean);
-    for (const p of parts) {
-      const n = parseNum(p);
-      if (!isNaN(n)) return n;
-    }
-  }
-  str = str.replace(/[^0-9.,-]/g, '');
-  if (!str) return NaN;
-  // Support both comma (es-AR) and dot decimal separators cleanly
-  if (str.includes(',') && str.includes('.')) {
-    if (str.lastIndexOf(',') > str.lastIndexOf('.')) {
-      str = str.replace(/\./g, '').replace(',', '.');
-    } else {
-      str = str.replace(/,/g, '');
-    }
-  } else if (str.includes(',')) {
-    str = str.replace(',', '.');
-  }
-  const parsed = parseFloat(str);
-  return Number.isFinite(parsed) ? parsed : NaN;
-}
-
-function extractAutonomyFromNotes(notes) {
-  if (!notes) return null;
-  const match = String(notes).match(/(\d{2,3})\s*km/i);
-  return match ? parseInt(match[1], 10) : null;
-}
-
-function resolveAutonomy(rowObj) {
-  for (const key of ['autonomy', 'autonomia', 'km', 'range', 'wltp', 'nedc']) {
-    if (rowObj[key] !== undefined && rowObj[key] !== null && rowObj[key] !== '') {
-      const n = parseNum(rowObj[key]);
-      if (!isNaN(n) && n > 0) return Math.round(n);
-    }
-  }
-  const fromNotes = extractAutonomyFromNotes(rowObj.notes);
-  if (fromNotes) return fromNotes;
-  if (rowObj.id && AUTONOMY_BY_ID[rowObj.id]) return AUTONOMY_BY_ID[rowObj.id];
-  const cap = parseNum(rowObj.cap) || 0;
-  const type = String(rowObj.type || 'BEV').toUpperCase();
-  return type === 'PHEV' ? Math.round(cap * 5.0) : Math.round(cap * 7.5);
-}
-
-function resolveChargeCycles(rowObj) {
-  for (const key of ['chargecycles', 'ciclos', 'ciclosdecarga', 'ciclos_carga', 'cycles']) {
-    if (rowObj[key] !== undefined && rowObj[key] !== null && rowObj[key] !== '') {
-      const n = parseNum(rowObj[key]);
-      if (!isNaN(n) && n > 0) return Math.round(n);
-    }
-  }
-  if (rowObj.id && CYCLES_BY_ID[rowObj.id]) return CYCLES_BY_ID[rowObj.id];
-  const type = String(rowObj.type || 'BEV').toUpperCase();
-  return type === 'PHEV' ? 3000 : 2500;
-}
-
-const DEFAULT_NAFTERO_BY_ID = {
-  'byd-dolphin-mini': { ref: 'Citycar / hatch compacto naftero similar', l100: 6.5 },
-  'byd-yuan-pro': { ref: 'SUV compacto naftero similar', l100: 7.8 },
-  'chevrolet-spark-euv': { ref: 'Hatch / SUV urbano naftero similar', l100: 7.2 },
-  'jmev-easy3': { ref: 'Hatch / SUV urbano naftero similar', l100: 7.2 },
-  'arcfox-t1': { ref: 'SUV naftero similar', l100: 8.0 },
-  'arcfox-s5': { ref: 'Sedán mediano naftero similar', l100: 7.5 },
-  'arcfox-t5': { ref: 'SUV grande / familiar naftero similar', l100: 9.5 },
-  'gac-aion-ut': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
-  'dongfeng-box': { ref: 'Hatch / SUV urbano naftero similar', l100: 7.2 },
-  'geely-ex5': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
-  'byd-atto-2': { ref: 'SUV compacto naftero similar', l100: 7.8 },
-  'byd-song-pro': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
-  'chevrolet-captiva-phev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
-  'changan-cs55-plus-phev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
-  'jetour-t1-phev': { ref: 'SUV grande / familiar naftero similar', l100: 9.5 },
-  'byd-shark': { ref: 'Pickup mediana naftera similar', l100: 11.0 },
-  'byd-seal-u-dmi': { ref: 'SUV naftero similar', l100: 8.0 },
-  'chery-tiggo-7-phev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
-  'chery-arrizo-8-phev': { ref: 'Sedán mediano naftero similar', l100: 7.5 },
-  'jac-js6-phev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
-  'leapmotor-b10-phev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
-  'forthing-friday-reev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
-  'leapmotor-c10-phev': { ref: 'SUV grande / familiar naftero similar', l100: 9.5 },
-  'baic-bj30-phev': { ref: 'SUV compacto naftero similar', l100: 7.8 },
-  'baic-bj40-phev': { ref: 'SUV grande / familiar naftero similar', l100: 9.5 },
-  'smart-1-bev': { ref: 'Hatch / SUV urbano naftero similar', l100: 7.2 },
-  'dfsk-e5-plus-phev': { ref: 'SUV mediano (C-SUV) naftero similar', l100: 8.5 },
-  'ds7-e-tense-phev': { ref: 'SUV naftero similar', l100: 8.0 },
-  'renault-megane-e-tech-bev': { ref: 'Hatch / SUV urbano naftero similar', l100: 7.2 },
-  'tesla-model-3-performance': { ref: 'Sedán mediano naftero similar', l100: 7.5 },
-  'tesla-model-y-performance': { ref: 'SUV grande / familiar naftero similar', l100: 9.5 },
-  'jac-e30x': { ref: 'Hatch / SUV urbano naftero similar', l100: 7.2 },
-  'audi-etron-gt': { ref: 'SUV naftero similar', l100: 8.0 },
-  'maxus-edeliver-9': { ref: 'Utilitario / furgón naftero similar', l100: 11.5 },
-  'geely-icon': { ref: 'SUV compacto naftero similar', l100: 7.8 }
-};
-
-function resolveNafteroRef(rowObj) {
-  for (const key of ['nafteroref', 'naftero_ref', 'nafteroreferencia', 'naftero_referencia']) {
-    if (rowObj[key] !== undefined && rowObj[key] !== null && String(rowObj[key]).trim() !== '') {
-      return String(rowObj[key]).trim();
-    }
-  }
-  const id = String(rowObj.id || '').trim();
-  if (id && DEFAULT_NAFTERO_BY_ID[id]) return DEFAULT_NAFTERO_BY_ID[id].ref;
-  return 'Vehículo naftero equivalente';
-}
-
-function resolveNafteroL100(rowObj) {
-  const keys = [
-    'col_13',
-    'n',
-    'consumo naftero eq. (l / 100 km)',
-    'consumo naftero eq (l / 100 km)',
-    'consumo naftero',
-    'consumo_naftero',
-    'nafterol100',
-    'naftero_l100',
-    'nafterol100km',
-    'naftero_l100km',
-    'nafteroconsumo',
-    'naftero_consumo',
-    'l100',
-    'l_100',
-    'nafta'
-  ];
-  for (const key of keys) {
-    if (rowObj[key] !== undefined && rowObj[key] !== null && String(rowObj[key]).trim() !== '') {
-      const n = parseNum(rowObj[key]);
-      if (!isNaN(n) && n > 0) return Number(n.toFixed(2));
-    }
-  }
-  const id = String(rowObj.id || '').trim();
-  if (id && DEFAULT_NAFTERO_BY_ID[id]) return DEFAULT_NAFTERO_BY_ID[id].l100;
-  return 8.5;
-}
-
-function resolveKwhPer100(rowObj, cap, autonomy) {
-  for (const key of ['kwhper100', 'kwh_100km', 'kwh100', 'consumo', 'consumo100', 'consumption']) {
-    if (rowObj[key] !== undefined && rowObj[key] !== null && rowObj[key] !== '') {
-      const n = parseNum(rowObj[key]);
-      if (!isNaN(n) && n > 0) return Number(n.toFixed(2));
-    }
-  }
-  if (rowObj.id && KWH100_BY_ID[rowObj.id]) return Number(KWH100_BY_ID[rowObj.id]);
-  if (cap > 0 && autonomy > 0) return Number(((cap / autonomy) * 100).toFixed(2));
-  return 12.0;
-}
-
-function fmtNum(n, dec = 1) {
-  return Number(n).toLocaleString('es-AR', {
-    minimumFractionDigits: dec,
-    maximumFractionDigits: dec
-  });
-}
-
-function populateVehicleSelect() {
-  const prevId = elVehicleSelect.value;
-  elVehicleSelect.innerHTML = '';
-
-  const sorted = sortVehiclesAlphabetically(vehicles);
-  const bevGroup = document.createElement('optgroup');
-  bevGroup.label = '100% Eléctricos (BEV)';
-  const phevGroup = document.createElement('optgroup');
-  phevGroup.label = 'Híbridos Enchufables (PHEV)';
-
-  sorted.forEach(v => {
-    const opt = document.createElement('option');
-    opt.value = v.id;
-    const autTxt = v.autonomy ? ` • ~${v.autonomy} km` : '';
-    opt.textContent = `${v.name} (${fmtNum(v.cap, 1)} kWh${autTxt})`;
-    if (v.type === 'PHEV') phevGroup.appendChild(opt);
-    else bevGroup.appendChild(opt);
-  });
-
-  if (bevGroup.children.length) elVehicleSelect.appendChild(bevGroup);
-  if (phevGroup.children.length) elVehicleSelect.appendChild(phevGroup);
-
-  if (prevId && sorted.some(v => v.id === prevId)) {
-    elVehicleSelect.value = prevId;
-  } else if (sorted.some(v => v.id === 'gac-aion-ut')) {
-    elVehicleSelect.value = 'gac-aion-ut';
-  }
-}
-
-function calculate() {
-  const v = vehicles.find(item => item.id === elVehicleSelect.value) || vehicles[0];
-  if (!v) return;
-
-  let start = Math.max(0, Math.min(99, parseFloat(elSocStart.value) || 0));
-  let end = Math.max(1, Math.min(100, parseFloat(elSocEnd.value) || 0));
-  if (end <= start) end = Math.min(100, start + 1);
-
-  const price = Math.max(0, parseFloat(elKwhPrice.value) || 0);
-  const amps = parseFloat(elAmpsSelect.value) || 32;
-  const chargerKw = (amps * 220) / 1000;
-
-  const deltaPct = (end - start) / 100;
-  const netKwh = v.cap * deltaPct;
-  const gridKwh = netKwh / 0.90;
-  const cost = gridKwh * price;
-
-  const effectiveKw = Math.min(chargerKw, v.maxAcKw || chargerKw, v.maxBattKw || chargerKw);
-  const hours = effectiveKw > 0 ? (netKwh / effectiveKw) : 0;
-  const totalMins = Math.round(hours * 60);
-  const hh = Math.floor(totalMins / 60);
-  const mm = totalMins % 60;
-
-  const baseAutonomy = v.autonomy || 0;
-  const gainedKm = Math.round(baseAutonomy * deltaPct);
-  const cyclesVal = resolveChargeCycles(v);
-
-  const cardImgEl = document.getElementById('vehicleCardImg');
-  const cardTypeEl = document.getElementById('vehicleCardType');
-  const cardNotesEl = document.getElementById('vehicleCardNotes');
-
-  if (cardImgEl) {
-    const targetImg = normalizeVehicleImageUrl(v.imageUrl);
-    cardImgEl.onerror = () => {
-      if (cardImgEl.getAttribute('src') !== DEFAULT_VEHICLE_IMAGE) {
-        cardImgEl.src = DEFAULT_VEHICLE_IMAGE;
-      }
-    };
-    cardImgEl.src = targetImg;
-    cardImgEl.alt = v.name || 'Vehículo eléctrico';
-  }
-  if (cardTypeEl) cardTypeEl.textContent = v.type || 'BEV';
-  if (cardNotesEl) cardNotesEl.textContent = v.notes || '';
-
-  elSpecBanner.innerHTML = `
-    <span><strong>${v.name}</strong> (${v.type})</span>
-    <span>Batería: <strong>${fmtNum(v.cap, 2)} kWh</strong></span>
-    <span>Autonomía ref.: <strong>${baseAutonomy ? baseAutonomy + ' km' : '—'}</strong></span>
-    <span>Tope AC / Bat.: <strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></span>
-    <span>Ciclos de carga: <strong>~${cyclesVal.toLocaleString('es-AR')} ciclos</strong></span>
-  `;
-
-  document.getElementById('resGridKwh').textContent = `${fmtNum(gridKwh, 1)} kWh`;
-  document.getElementById('resNetKwh').textContent = `${fmtNum(netKwh, 1)} kWh netos a batería`;
-
-  document.getElementById('resCost').textContent = `$ ${Math.round(cost).toLocaleString('es-AR')}`;
-  document.getElementById('resCostPerKm').textContent = gainedKm > 0
-    ? `~$ ${fmtNum(cost / gainedKm, 1)} por km cargado`
-    : 'Tarifa aplicada';
-
-  document.getElementById('resTime').textContent = hh > 0 ? `${hh} h ${mm} min` : `${mm} min`;
-  document.getElementById('resEffPower').textContent = `Potencia efectiva: ${fmtNum(effectiveKw, 1)} kW`;
-
-  document.getElementById('resRangeGain').textContent = baseAutonomy ? `+${gainedKm} km` : '—';
-  document.getElementById('resRangeTotal').textContent = baseAutonomy
-    ? `Ref. 100 %: ${baseAutonomy} km (${v.type === 'PHEV' ? 'modo eléctrico' : 'BEV'})`
-    : 'Sin dato de autonomía';
-
-  const startSlider = document.getElementById('socStartRange');
-  const endSlider = document.getElementById('socEndRange');
-  if (startSlider && String(startSlider.value) !== String(Math.round(start))) startSlider.value = String(Math.round(start));
-  if (endSlider && String(endSlider.value) !== String(Math.round(end))) endSlider.value = String(Math.round(end));
-
-  document.querySelectorAll('.calc-amp-tile').forEach(tile => {
-    tile.classList.toggle('is-selected', Number(tile.getAttribute('data-amps')) === Number(amps));
-  });
-
-  const icePriceEl = document.getElementById('icePriceRef');
-  const iceConsEl = document.getElementById('iceConsRef');
-  const icePrice = Math.max(0, parseNum(icePriceEl && icePriceEl.value) || 1250);
-  const rawIceCons = parseNum(iceConsEl && iceConsEl.value);
-  const iceCons = (!isNaN(rawIceCons) && rawIceCons > 0) ? rawIceCons : Math.max(0.1, Number(v.nafteroL100 || 8.5));
-
-  const evCons100 = baseAutonomy > 0 ? (v.cap / baseAutonomy) * 100 : 14.0;
-  const evCost100 = (evCons100 / 0.90) * price;
-  const iceCost100 = (iceCons / 100) * icePrice * 100;
-  const savingsPer100 = Math.max(0, iceCost100 - evCost100);
-  const savingsPct = iceCost100 > 0 ? Math.max(0, Math.round((savingsPer100 / iceCost100) * 100)) : 0;
-
-  const evKmCharged = gainedKm > 0 ? gainedKm : (baseAutonomy * deltaPct);
-  const iceEquivalentForCharge = (evKmCharged / 100) * iceCons * icePrice;
-  const chargeSavings = Math.max(0, iceEquivalentForCharge - cost);
-  const annualSavings = savingsPer100 * 120;
-
-  const ev100El = document.getElementById('calcEv100Cost');
-  const ice100El = document.getElementById('calcIce100Cost');
-  const chgSavEl = document.getElementById('calcChargeSavings');
-  const annSavEl = document.getElementById('calcAnnualSavings');
-  const badgeEl = document.getElementById('calcSavingsBadge');
-  const heroPctEl = document.getElementById('heroSavingsPct');
-  const heroDetEl = document.getElementById('heroSavingsDetail');
-
-  if (ev100El) ev100El.textContent = `$ ${Math.round(evCost100).toLocaleString('es-AR')}`;
-  if (ice100El) ice100El.textContent = `$ ${Math.round(iceCost100).toLocaleString('es-AR')}`;
-  if (chgSavEl) chgSavEl.textContent = `$ ${Math.round(chargeSavings).toLocaleString('es-AR')}`;
-  if (annSavEl) annSavEl.textContent = `$ ${Math.round(annualSavings).toLocaleString('es-AR')}`;
-  if (badgeEl) badgeEl.textContent = `Ahorrás ${savingsPct} %`;
-  if (heroPctEl) heroPctEl.textContent = `${savingsPct} %`;
-  if (heroDetEl) heroDetEl.textContent = `${v.name}: $ ${Math.round(evCost100).toLocaleString('es-AR')} vs $ ${Math.round(iceCost100).toLocaleString('es-AR')} / 100 km`;
-
-  renderCalcAmpChart(netKwh, v, amps);
-}
-
-function renderCalcAmpChart(netKwh, vehicle, selectedAmps) {
-  const canvas = document.getElementById('calcAmpChartCanvas');
-  if (!canvas || !canvas.getContext) return;
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width;
-  const h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-
-  const options = [
-    { amps: 10, label: '10 A (2,2 kW)' },
-    { amps: 16, label: '16 A (3,5 kW)' },
-    { amps: 20, label: '20 A (4,4 kW)' },
-    { amps: 32, label: '32 A (7,4 kW)' }
-  ];
-
-  const vals = options.map(opt => {
-    const kw = (opt.amps * 220) / 1000;
-    const eff = Math.min(kw, vehicle.maxAcKw || kw, vehicle.maxBattKw || kw);
-    return eff > 0 ? netKwh / eff : 0;
-  });
-
-  const maxVal = Math.max(5, Math.ceil(Math.max(...vals, 1) / 5) * 5);
-  const padLeft = 40;
-  const padRight = 16;
-  const padTop = 14;
-  const padBottom = 34;
-  const plotW = w - padLeft - padRight;
-  const plotH = h - padTop - padBottom;
-
-  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-  const gridColor = isLight ? 'rgba(17,23,25,0.12)' : 'rgba(244,246,244,0.10)';
-  const textColor = isLight ? '#525252' : '#a8b4b8';
-  const barInactive = isLight ? '#9aa5a9' : '#6f777a';
-  const barActive = '#69D36B';
-
-  ctx.font = '11px "IBM Plex Mono", monospace';
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'middle';
-
-  const steps = 4;
-  for (let i = 0; i <= steps; i++) {
-    const yVal = (maxVal / steps) * i;
-    const y = padTop + plotH - (yVal / maxVal) * plotH;
-    ctx.strokeStyle = gridColor;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(padLeft, y);
-    ctx.lineTo(w - padRight, y);
-    ctx.stroke();
-
-    ctx.fillStyle = textColor;
-    ctx.fillText(`${Math.round(yVal)} h`, padLeft - 8, y);
-  }
-
-  const slotW = plotW / options.length;
-  const barW = Math.min(54, slotW * 0.56);
-
-  options.forEach((opt, idx) => {
-    const hrs = vals[idx];
-    const barH = Math.max(2, (hrs / maxVal) * plotH);
-    const x = padLeft + idx * slotW + (slotW - barW) / 2;
-    const y = padTop + plotH - barH;
-    const isSel = Number(opt.amps) === Number(selectedAmps);
-
-    ctx.fillStyle = isSel ? barActive : barInactive;
-    ctx.fillRect(x, y, barW, barH);
-
-    ctx.fillStyle = textColor;
-    ctx.font = '10px "IBM Plex Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText(opt.label, x + barW / 2, padTop + plotH + 8);
-  });
-}
-
-(function bindCalcV2Controls() {
-  const startNum = document.getElementById('socStart');
-  const endNum = document.getElementById('socEnd');
-  const startRange = document.getElementById('socStartRange');
-  const endRange = document.getElementById('socEndRange');
-  const ampsSel = document.getElementById('ampsSelect');
-  const icePrice = document.getElementById('icePriceRef');
-  const iceCons = document.getElementById('iceConsRef');
-  const applyRefBtn = document.getElementById('applyRefTariffBtn');
-
-  if (startRange && startNum) {
-    startRange.addEventListener('input', () => {
-      startNum.value = startRange.value;
-      calculate();
-    });
-  }
-  if (endRange && endNum) {
-    endRange.addEventListener('input', () => {
-      endNum.value = endRange.value;
-      calculate();
-    });
-  }
-
-  document.querySelectorAll('.calc-amp-tile').forEach(tile => {
-    tile.addEventListener('click', () => {
-      const val = tile.getAttribute('data-amps');
-      if (ampsSel && val) {
-        ampsSel.value = val;
-        ampsSel.dispatchEvent(new Event('change'));
-      }
-      calculate();
-    });
-  });
-
-  document.querySelectorAll('.calc-preset-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const mode = btn.getAttribute('data-preset');
-      if (mode === 'night') {
-        if (startNum) startNum.value = '20';
-        if (endNum) endNum.value = '80';
-        if (ampsSel) ampsSel.value = '10';
-      } else if (mode === 'wallbox') {
-        if (startNum) startNum.value = '20';
-        if (endNum) endNum.value = '80';
-        if (ampsSel) ampsSel.value = '32';
-      } else if (mode === 'trip') {
-        if (startNum) startNum.value = '10';
-        if (endNum) endNum.value = '100';
-        if (ampsSel) ampsSel.value = '32';
-      }
-      document.querySelectorAll('.calc-preset-btn').forEach(b => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      calculate();
-    });
-  });
-
-  if (icePrice) icePrice.addEventListener('input', calculate);
-  if (iceCons) iceCons.addEventListener('input', calculate);
-  if (applyRefBtn) {
-    applyRefBtn.addEventListener('click', () => {
-      const kwhInput = document.getElementById('kwhPrice');
-      if (kwhInput) {
-        kwhInput.value = '180';
-        kwhInput.dispatchEvent(new Event('input'));
-      }
-      calculate();
-    });
-  }
-})();
-
-function updateFilterButtons() {
-  const bevCount = vehicles.filter(v => v.type === 'BEV').length;
-  const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
-
-  const btnAll = document.querySelector('[data-filter="ALL"]');
-  const btnBev = document.querySelector('[data-filter="BEV"]');
-  const btnPhev = document.querySelector('[data-filter="PHEV"]');
-
-  if (btnAll) btnAll.innerHTML = `${ICONS.grid}<span>Todos</span>`;
-  if (btnBev) btnBev.innerHTML = `${ICONS.bolt}<span>Eléctricos BEV (${bevCount})</span>`;
-  if (btnPhev) btnPhev.innerHTML = `${ICONS.plug}<span>Enchufables PHEV (${phevCount})</span>`;
-}
-
-function renderCatalog() {
-  updateFilterButtons();
-
-  const q = (elSearchInput.value || '').trim().toLowerCase();
-  const sortMode = (document.getElementById('catalogSortSelect')?.value) || 'alpha-asc';
-
-  const getBatteryKwh = (v) => {
-    const n = parseFloat(v.cap);
-    return Number.isFinite(n) ? n : 0;
-  };
-
-  const getConsumptionKwh100 = (v) => {
-    if (typeof v.kwhPer100 === 'number' && Number.isFinite(v.kwhPer100) && v.kwhPer100 > 0) {
-      return v.kwhPer100;
-    }
-    if (typeof resolveKwhPer100 === 'function') {
-      return resolveKwhPer100(v, v.cap, v.autonomy);
-    }
-    return v.cap > 0 && v.autonomy > 0 ? (v.cap / v.autonomy) * 100 : 12;
-  };
-
-  const rawFiltered = vehicles.filter(v => {
-    const matchType = currentFilter === 'ALL' || v.type === currentFilter;
-    const matchQuery = !q ||
-      v.name.toLowerCase().includes(q) ||
-      v.type.toLowerCase().includes(q) ||
-      (v.notes && v.notes.toLowerCase().includes(q));
-    return matchType && matchQuery;
-  });
-
-  const getAutonomyKm = (v) => {
-    const n = parseFloat(v.autonomy);
-    return Number.isFinite(n) ? n : 0;
-  };
-
-  const filtered = [...rawFiltered].sort((a, b) => {
-    if (sortMode === 'autonomy-desc') {
-      return getAutonomyKm(b) - getAutonomyKm(a) || a.name.localeCompare(b.name, 'es');
-    }
-    if (sortMode === 'battery-desc') {
-      return getBatteryKwh(b) - getBatteryKwh(a) || a.name.localeCompare(b.name, 'es');
-    }
-    if (sortMode === 'battery-asc') {
-      return getBatteryKwh(a) - getBatteryKwh(b) || a.name.localeCompare(b.name, 'es');
-    }
-    if (sortMode === 'consumption-desc') {
-      return getConsumptionKwh100(b) - getConsumptionKwh100(a) || a.name.localeCompare(b.name, 'es');
-    }
-    if (sortMode === 'consumption-asc') {
-      return getConsumptionKwh100(a) - getConsumptionKwh100(b) || a.name.localeCompare(b.name, 'es');
-    }
-    return a.name.localeCompare(b.name, 'es', { sensitivity: 'base' });
-  });
-
-  const sortLabels = {
-    'alpha-asc': 'Orden alfabético A–Z',
-    'autonomy-desc': 'Mayor autonomía (km)',
-    'battery-desc': 'Batería: Mayor a menor',
-    'battery-asc': 'Batería: Menor a mayor',
-    'consumption-desc': 'Consumo: Mayor a menor',
-    'consumption-asc': 'Consumo: Menor a menor'
-  };
-
-  if (typeof updateVehicleCountBadges === 'function') updateVehicleCountBadges();
-  const bevCount = vehicles.filter(v => v.type === 'BEV').length;
-  const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
-  elCatalogCountLabel.textContent = `Base activa: ${vehicles.length} vehículos (${bevCount} BEV + ${phevCount} PHEV) • Mostrando ${filtered.length} • ${sortLabels[sortMode] || 'Orden alfabético A–Z'}`;
-
-  elCatalogBody.innerHTML = filtered.map(v => {
-    const cycles = resolveChargeCycles(v);
-    return `
-      <tr data-vehicle-id="${v.id}" title="Clic para calcular carga de ${v.name}">
-        <td><strong>${v.name}</strong></td>
-        <td><span class="pill-type ${v.type === 'PHEV' ? 'pill-phev' : 'pill-bev'}">${v.type}</span></td>
-        <td>${fmtNum(v.cap, 2)} kWh</td>
-        <td><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></td>
-        <td>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</td>
-        <td><span class="pill-cycles">~${cycles.toLocaleString('es-AR')}</span></td>
-        <td style="color: var(--muted); font-size: 0.82rem;">${v.notes || ''}</td>
-      </tr>
-    `;
-  }).join('');
-
-  elCatalogCards.innerHTML = filtered.map(v => {
-    const imgSrc = normalizeVehicleImageUrl(v.imageUrl);
-    const cycles = resolveChargeCycles(v);
-    const isPhev = v.type === 'PHEV';
-    const typeLabel = isPhev ? 'Híbrido Enchufable' : '100 % Eléctrico';
-    const typeIcon = isPhev
-      ? '<svg class="pill-type-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v6"/><path d="M8 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0V8Z"/><path d="M12 18v4"/></svg>'
-      : '<svg class="pill-type-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
-    return `
-      <article class="info-card-item" data-vehicle-id="${v.id}" title="Clic para calcular carga de ${v.name}">
-        <div class="info-card-media">
-          <img
-            src="${imgSrc}"
-            alt="${v.name || 'Vehículo eléctrico'}"
-            onerror="if (this.getAttribute('src') !== '${DEFAULT_VEHICLE_IMAGE}') { this.src = '${DEFAULT_VEHICLE_IMAGE}'; }"
-          />
-        </div>
-        <div class="info-card-body">
-          <div class="info-card-top">
-            <span class="pill-type ${isPhev ? 'pill-phev' : 'pill-bev'}">${typeIcon}<span>${typeLabel}</span></span>
-            <h3 class="info-card-title">${v.name}</h3>
-          </div>
-          <div class="info-card-meta">
-            <div><span>Batería</span><strong>${fmtNum(v.cap, 2)} kWh</strong></div>
-            <div><span>Autonomía ref.</span><span class="pill-autonomy">${v.autonomy ? v.autonomy + ' km' : '—'}</span></div>
-            <div><span>Tope AC / Bat.</span><strong>${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</strong></div>
-            <div><span>Ciclos de carga</span><strong>~${cycles.toLocaleString('es-AR')} ciclos</strong></div>
-          </div>
-          <div class="info-card-notes">${v.notes || 'Consultar ficha técnica local para más detalles.'}</div>
-        </div>
-      </article>
-    `;
-  }).join('');
-}
-
-
-// Sanitización defensiva de valores numéricos importados desde planilla (v8.0.1.21)
-function sanitizePowerKw(val, fallback = 6.6) {
-  const n = Number(val);
-  if (!Number.isFinite(n) || n <= 0 || n > 350) return fallback;
-  return Number(n.toFixed(2));
-}
-
-async function syncFromGoogleSheets(force = false) {
-  elSyncStatus.textContent = 'Fuente: consultando Google Sheets en vivo...';
+function isFileOrNullOrigin() {
   try {
-    const cacheBuster = `&_cb=${Date.now()}`;
-    const res = await fetch(`${GVIZ_URL}${cacheBuster}`, { cache: 'no-store' });
-    const text = await res.text();
-    const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
-    const data = JSON.parse(jsonStr);
-
-    const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
-    const rows = data.table.rows || [];
-
-    const parsed = rows.map(r => {
-      const obj = {};
-      (r.c || []).forEach((cell, cIdx) => {
-        const rawVal = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
-        const key = cols[cIdx] || `col_${cIdx}`;
-        obj[key] = rawVal;
-        obj[`col_${cIdx}`] = rawVal;
-      });
-
-      const name = String(obj.name || obj.vehiculo || obj.modelo || '').trim();
-      if (!name) return null;
-
-      const id = String(obj.id || name.toLowerCase().replace(/[^a-z0-9]+/g, '-')).trim();
-      const type = String(obj.type || obj.tipo || 'BEV').trim().toUpperCase() === 'PHEV' ? 'PHEV' : 'BEV';
-      const cap = parseNum(obj.cap || obj.bateria || obj.kwh) || 0;
-      const maxAcKw = parseNum(obj.maxackw || obj.ac) || 6.6;
-      const maxBattKw = parseNum(obj.maxbattkw || obj.bat) || maxAcKw;
-      const plugInVal = obj.plugin;
-      const isPlugIn = plugInVal === '' || plugInVal === undefined || plugInVal === true || String(plugInVal).toUpperCase() === 'TRUE';
-      if (!isPlugIn) return null;
-
-      const notes = String(obj.notes || obj.observacion || '').trim();
-      const imageUrl = String(
-        obj.imageurl || obj.image_url || obj.imagen || obj.img || obj.foto || obj.url || ''
-      ).trim();
-      const autonomy = resolveAutonomy({ ...obj, id, name, type, cap, notes });
-      const chargeCycles = resolveChargeCycles({ ...obj, id, name, type, cap, notes });
-
-      const mergedRow = { ...obj, id, name, type, cap, notes };
-      const kwhPer100 = resolveKwhPer100(mergedRow, cap, autonomy);
-      const nafteroRef = resolveNafteroRef(mergedRow);
-      const nafteroL100 = resolveNafteroL100(mergedRow);
-      return { id, name, type, cap, autonomy, maxAcKw, maxBattKw, chargeCycles, kwhPer100, nafteroRef, nafteroL100, notes, imageUrl };
-    }).filter(Boolean);
-
-    if (parsed.length > 0) {
-      vehicles = sortVehiclesAlphabetically(parsed);
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), vehicles }));
-      const nowStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-      elSyncStatus.textContent = `Fuente: sincronizado en vivo con Google Sheets (${vehicles.length} vehículos • ${nowStr})`;
-    } else {
-      throw new Error('Sin filas válidas');
-    }
-  } catch (err) {
-    const cachedRaw = localStorage.getItem(CACHE_KEY);
-    if (cachedRaw) {
-      try {
-        const cached = JSON.parse(cachedRaw);
-        if (Array.isArray(cached.vehicles) && cached.vehicles.length) {
-          vehicles = sortVehiclesAlphabetically(cached.vehicles);
-          elSyncStatus.textContent = `Fuente: caché local (${vehicles.length} vehículos)`;
-        }
-      } catch (_) {}
-    }
-    if (!vehicles.length) {
-      vehicles = sortVehiclesAlphabetically(FALLBACK_VEHICLES);
-      elSyncStatus.textContent = `Fuente: respaldo local integrado (${vehicles.length} vehículos)`;
-    }
-  }
-
-  populateVehicleSelect();
-  syncEcoConsumptionWithVehicle();
-  syncNafteroConsumptionWithVehicle();
-  calculate();
-  renderCatalog();
-  const heroStatus = document.getElementById('heroSyncStatusText');
-  if (heroStatus && Array.isArray(vehicles)) {
-    const nowStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-    heroStatus.textContent = `Base activa: ${vehicles.length} vehículos · última actualización sincronizada ${nowStr}.`;
-  }
-  await syncDudasFromGoogleSheets(force);
-  await syncVentas2026FromGoogleSheets(force);
-}
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function normalizeSearchText(str) {
-  return String(str || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-}
-
-function extractDudaOrderNumber(item, fallbackIndex = 0) {
-  const idStr = String(item && item.id ? item.id : '');
-  const match = idStr.match(/(\d+)/);
-  if (match) return parseInt(match[1], 10);
-  return fallbackIndex + 1;
-}
-
-function sortDudasDescending(list) {
-  return list
-    .map((item, idx) => ({ item, order: extractDudaOrderNumber(item, idx), idx }))
-    .sort((a, b) => (b.order - a.order) || (b.idx - a.idx))
-    .map(entry => entry.item);
-}
-
-function parseCsvRows(csvText) {
-  const rows = [];
-  let row = [];
-  let cell = '';
-  let inQuotes = false;
-  for (let i = 0; i < csvText.length; i++) {
-    const ch = csvText[i];
-    const next = csvText[i + 1];
-    if (inQuotes) {
-      if (ch === '"' && next === '"') {
-        cell += '"';
-        i++;
-      } else if (ch === '"') {
-        inQuotes = false;
-      } else {
-        cell += ch;
-      }
-    } else {
-      if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ',') {
-        row.push(cell);
-        cell = '';
-      } else if (ch === '\n') {
-        row.push(cell.replace(/\r$/, ''));
-        rows.push(row);
-        row = [];
-        cell = '';
-      } else {
-        cell += ch;
-      }
-    }
-  }
-  if (cell.length > 0 || row.length > 0) {
-    row.push(cell.replace(/\r$/, ''));
-    rows.push(row);
-  }
-  return rows;
-}
-
-function renderDudas() {
-  if (!elDudasList) return;
-  const rawQuery = (elDudasSearchInput ? elDudasSearchInput.value : '').trim();
-  const normQuery = normalizeSearchText(rawQuery);
-  const terms = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
-
-  // Siempre ordenadas de mayor a menor (ej: duda-6, duda-5, duda-4...)
-  const orderedDudas = sortDudasDescending(dudas);
-
-  let itemsToShow = [];
-  if (!terms.length) {
-    // Sin búsqueda: mostrar siempre las 5 últimas de mayor a menor
-    itemsToShow = orderedDudas.slice(0, 5);
-  } else {
-    // Con búsqueda: buscar en TODA la base las coincidencias en el título (también de mayor a menor)
-    itemsToShow = orderedDudas.filter(item => {
-      const normTitle = normalizeSearchText(item.pregunta);
-      return terms.every(word => normTitle.includes(word));
-    });
-  }
-
-  if (elDudasCountLabel) {
-    if (!terms.length) {
-      elDudasCountLabel.textContent = `Mostrando las ${itemsToShow.length} últimas de ${orderedDudas.length} consultas (ordenadas de mayor a menor)`;
-    } else {
-      elDudasCountLabel.textContent = `Resultados para "${rawQuery}": ${itemsToShow.length} coincidencia${itemsToShow.length === 1 ? '' : 's'} en títulos (de ${orderedDudas.length} totales)`;
-    }
-  }
-
-  if (!itemsToShow.length) {
-    elDudasList.innerHTML = `<p class="muted-label">No se encontraron títulos que coincidan con "${escapeHtml(rawQuery)}".</p>`;
-    return;
-  }
-
-  elDudasList.innerHTML = itemsToShow.map(item => `
-    <details class="duda-box">
-      <summary class="duda-box-title">
-        <span class="duda-title-text">${escapeHtml(item.pregunta)}</span>
-        <span class="duda-chevron" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </span>
-      </summary>
-      <div class="duda-box-body">${escapeHtml(item.respuesta)}</div>
-    </details>
-  `).join('');
-}
-
-async function syncDudasFromGoogleSheets(force = false) {
-  let parsed = [];
-
-  // 1) Intentar lectura vía GViz JSON (con cache-buster en vivo)
-  try {
-    const url = `${DUDAS_GVIZ_URL}&_cb=${Date.now()}`;
-    const res = await fetch(url, { cache: 'no-store' });
-    const text = await res.text();
-    const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
-    const data = JSON.parse(jsonStr);
-
-    const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
-    const rows = data.table.rows || [];
-
-    parsed = rows.map((r, idx) => {
-      const cells = r.c || [];
-      const obj = {};
-      cells.forEach((cell, cIdx) => {
-        const key = cols[cIdx] || `col_${cIdx}`;
-        obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
-      });
-
-      const id = String(obj.id || (cells[0] && cells[0].v) || `duda-${idx + 1}`).trim();
-      const pregunta = String(obj.pregunta || obj.question || obj.titulo || (cells[1] && cells[1].v) || '').trim();
-      const respuesta = String(obj.respuesta || obj.answer || obj.detalle || (cells[2] && cells[2].v) || '').trim();
-      if (!pregunta || !respuesta) return null;
-      if (pregunta.toLowerCase() === 'pregunta' && respuesta.toLowerCase() === 'respuesta') return null;
-      return { id, pregunta, respuesta };
-    }).filter(Boolean);
-  } catch (_) {}
-
-  // 2) Respaldo directo vía CSV público de la pestaña "Dudas" (evita problemas si GViz no detecta encabezados)
-  if (!parsed.length) {
-    try {
-      const csvRes = await fetch(`${DUDAS_CSV_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
-      const csvText = await csvRes.text();
-      const rows = parseCsvRows(csvText);
-      parsed = rows.map((cols, idx) => {
-        const id = String(cols[0] || `duda-${idx + 1}`).trim();
-        const pregunta = String(cols[1] || '').trim();
-        const respuesta = String(cols[2] || '').trim();
-        if (!pregunta || !respuesta) return null;
-        if (pregunta.toLowerCase() === 'pregunta' && respuesta.toLowerCase() === 'respuesta') return null;
-        return { id, pregunta, respuesta };
-      }).filter(Boolean);
-    } catch (_) {}
-  }
-
-  if (parsed.length > 0) {
-    dudas = sortDudasDescending(parsed);
-    localStorage.setItem(DUDAS_CACHE_KEY, JSON.stringify({ ts: Date.now(), dudas }));
-  } else {
-    const cachedRaw = localStorage.getItem(DUDAS_CACHE_KEY);
-    if (cachedRaw) {
-      try {
-        const cached = JSON.parse(cachedRaw);
-        if (Array.isArray(cached.dudas) && cached.dudas.length) {
-          dudas = sortDudasDescending(cached.dudas);
-        }
-      } catch (__) {}
-    }
-    if (!dudas.length) {
-      dudas = sortDudasDescending(FALLBACK_DUDAS);
-    }
-  }
-
-  renderDudas();
-}
-
-// Contador 100% GLOBAL (compartido por todos los visitantes)
-function normalizeImgKey(val) {
-  return String(val || '')
-    .trim()
-    .replace(/^[./]+/, '')
-    .replace(/^images\//i, '')
-    .toLowerCase();
-}
-
-function resolveFlyerImgSrc(rawImg, fallbackImg) {
-  const s = String(rawImg || '').trim();
-  if (!s) return fallbackImg || 'images/0001.jpeg';
-  if (/^(https?:\/\/|data:|\.\/|\/)/i.test(s)) return s;
-  if (/^images\//i.test(s)) return s;
-  return `images/${s}`;
-}
-
-function applySheetFlyerRows(rowsFromSheet) {
-  if (!Array.isArray(rowsFromSheet) || !rowsFromSheet.length) return;
-
-  const updatedList = [];
-  const seenKeys = new Set();
-
-  rowsFromSheet.forEach((row, idx) => {
-    const cleanUrl = String(row.href || '').trim();
-    const rawImg = String(row.img || '').trim();
-    const cleanId = String(row.id || '').trim();
-    const cleanTitle = String(row.title || '').trim();
-
-    if (!cleanUrl && !rawImg) return;
-
-    const existingById = cleanId
-      ? FLYERS.find(item => String(item.id || '').trim().toLowerCase() === cleanId.toLowerCase())
-      : null;
-    const normImg = normalizeImgKey(rawImg);
-    const existingByImg = normImg
-      ? FLYERS.find(item => normalizeImgKey(item.img) === normImg)
-      : null;
-    const baseItem = existingById || existingByImg || {};
-
-    const finalImg = resolveFlyerImgSrc(rawImg, baseItem.img || 'images/0001.jpeg');
-    const finalHref = cleanUrl;
-    const finalTitle = cleanTitle || baseItem.title || `Flyer EVEA ${idx + 1}`;
-    const finalId = cleanId || baseItem.id || `flyer-${idx + 1}`;
-    const dedupKey = `${finalId.toLowerCase()}|${normalizeImgKey(finalImg)}|${finalHref.toLowerCase()}`;
-
-    if (seenKeys.has(dedupKey)) return;
-    seenKeys.add(dedupKey);
-
-    updatedList.push({
-      id: finalId,
-      img: finalImg,
-      title: finalTitle,
-      desc: baseItem.desc || '',
-      ctaText: baseItem.ctaText || '',
-      ctaType: baseItem.ctaType || 'primary',
-      href: finalHref
-    });
-  });
-
-  if (updatedList.length > 0) {
-    sheetFlyersSynced = true;
-    FLYERS.splice(0, FLYERS.length, ...updatedList);
-    renderFlyers();
-  }
-}
-
-async function fetchFlyersGvizEndpoint(endpointUrl) {
-  const url = `${endpointUrl}&_cb=${Date.now()}`;
-  const res = await fetch(url, { cache: 'no-store' });
-  const text = await res.text();
-  const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
-  const data = JSON.parse(jsonStr);
-
-  const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
-  const rows = data.table.rows || [];
-
-  return rows.map((r, idx) => {
-    const cells = r.c || [];
-    const obj = {};
-    cells.forEach((cell, cIdx) => {
-      const key = cols[cIdx] || `col_${cIdx}`;
-      obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
-    });
-
-    const id = String(obj.id || obj.clave || obj.key || (cells[0] && cells[0].v) || '').trim();
-    const img = String(obj.img || obj.imagen || obj.image || obj.foto || obj.archivo || (cells[1] && cells[1].v) || '').trim();
-    const href = String(obj.url || obj.href || obj.link || obj.enlace || obj.destino || (cells[2] && cells[2].v) || '').trim();
-    const title = String(obj.title || obj.titulo || obj.nombre || (cells[3] && cells[3].v) || '').trim();
-
-    if (!img && !href) return null;
-    if (img.toLowerCase() === 'img' && href.toLowerCase() === 'url') return null;
-    return { id: id || `flyer-${idx + 1}`, img, href, title };
-  }).filter(Boolean);
-}
-
-async function syncFlyersFromGoogleSheets() {
-  let parsed = [];
-
-  try {
-    parsed = await fetchFlyersGvizEndpoint(FLYERS_GVIZ_URL);
-  } catch (_) {}
-
-  if (!parsed.length) {
-    try {
-      parsed = await fetchFlyersGvizEndpoint(FLYERS_GVIZ_BY_NAME_URL);
-    } catch (_) {}
-  }
-
-  if (!parsed.length) {
-    try {
-      const csvRes = await fetch(`${FLYERS_CSV_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
-      const csvText = await csvRes.text();
-      const rows = parseCsvRows(csvText);
-      parsed = rows.map((cols, idx) => {
-        const id = String(cols[0] || '').trim();
-        const img = String(cols[1] || '').trim();
-        const href = String(cols[2] || '').trim();
-        const title = String(cols[3] || '').trim();
-        if (!img && !href) return null;
-        if (img.toLowerCase() === 'img' && href.toLowerCase() === 'url') return null;
-        return { id: id || `flyer-${idx + 1}`, img, href, title };
-      }).filter(Boolean);
-    } catch (_) {}
-  }
-
-  if (parsed.length > 0) {
-    localStorage.setItem(FLYERS_CACHE_KEY, JSON.stringify({ ts: Date.now(), flyers: parsed }));
-    applySheetFlyerRows(parsed);
-  } else {
-    const cachedRaw = localStorage.getItem(FLYERS_CACHE_KEY);
-    if (cachedRaw) {
-      try {
-        const cached = JSON.parse(cachedRaw);
-        if (cached && Array.isArray(cached.flyers) && cached.flyers.length > 0) {
-          applySheetFlyerRows(cached.flyers);
-        }
-      } catch (_) {}
-    }
-  }
-}
-
-function parseVisitNumber(val) {
-  if (typeof val === 'number' && Number.isFinite(val)) return Math.round(val);
-  if (typeof val === 'string') {
-    const cleaned = val.replace(/[^0-9-]/g, '');
-    const n = parseInt(cleaned, 10);
-    if (!Number.isNaN(n)) return n;
-  }
-  return null;
-}
-
-function extractGlobalCountFromPayload(data) {
-  if (typeof data === 'number' || typeof data === 'string') {
-    return parseVisitNumber(data);
-  }
-  if (!data || typeof data !== 'object') return null;
-  const candidates = [
-    data.visitas,
-    data.count,
-    data.total,
-    data.value,
-    data.visits,
-    data.hits,
-    data.data && data.data.visitas,
-    data.data && data.data.count,
-    data.data && data.data.total,
-    data.data && data.data.value,
-    data.data && data.data.visits,
-    data.data && data.data.hits
-  ];
-  for (const c of candidates) {
-    const num = parseVisitNumber(c);
-    if (num !== null) return num;
-  }
-  return null;
-}
-
-async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const resp = await fetch(url, { cache: 'no-store', signal: controller.signal });
-    if (!resp.ok) return null;
-    const text = await resp.text();
-    try {
-      return JSON.parse(text);
-    } catch (_) {
-      return text;
-    }
+    return (window.location && (window.location.protocol === 'file:' || window.location.origin === 'null' || !window.location.origin));
   } catch (_) {
-    return null;
-  } finally {
-    clearTimeout(timer);
+    return true;
   }
 }
 
-function fetchJsonpWithTimeout(baseUrl, timeoutMs = 5000) {
-  return new Promise((resolve) => {
-    const cbName = `eveaCounterCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
-    const sep = baseUrl.includes('?') ? '&' : '?';
+function fetchSheetGvizJsonp(url, timeoutMs) {
+  const waitMs = timeoutMs || 6000;
+  return new Promise(function(resolve) {
+    if (typeof document === 'undefined' || !document.body) {
+      resolve(null);
+      return;
+    }
+    const cbName = '__eveaGvizCb_' + Date.now() + '_' + Math.random().toString(36).slice(2);
     const script = document.createElement('script');
     let settled = false;
 
-    const cleanup = () => {
-      if (script.parentNode) script.parentNode.removeChild(script);
+    const cleanup = function() {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
       try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+      if (script && script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
     };
 
-    const timer = setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        cleanup();
+    const timer = setTimeout(function() {
+      cleanup();
+      resolve(null);
+    }, waitMs);
+
+    window[cbName] = function(payload) {
+      cleanup();
+      try {
+        resolve(typeof payload === 'string' ? payload : JSON.stringify(payload));
+      } catch (_) {
         resolve(null);
       }
-    }, timeoutMs);
-
-    window[cbName] = (payload) => {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        cleanup();
-        resolve(payload);
-      }
     };
 
-    script.src = `${baseUrl}${sep}callback=${encodeURIComponent(cbName)}`;
+    const sep = url.indexOf('?') === -1 ? '?' : '&';
+    const cleanUrl = url
+      .replace(/([?&])tqx=[^&]*/g, '$1tqx=out:json;responseHandler:' + cbName)
+      .replace(/\?&/, '?');
+    const finalUrl = cleanUrl.indexOf('tqx=') === -1
+      ? (cleanUrl + sep + 'tqx=out:json;responseHandler:' + cbName)
+      : cleanUrl;
+
+    script.src = finalUrl;
     script.async = true;
-    script.onerror = () => {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        cleanup();
-        resolve(null);
-      }
+    script.onerror = function() {
+      cleanup();
+      resolve(null);
     };
-    document.head.appendChild(script);
+    document.body.appendChild(script);
   });
 }
 
-async function initVisitCounter() {
-  const elCount = document.getElementById('visitCount');
-  if (!elCount) return;
-
-  const hasCustomDriveUrl =
-    DRIVE_COUNTER_API_URL &&
-    !DRIVE_COUNTER_API_URL.includes('TU_ID_DE_IMPLEMENTACION') &&
-    !DRIVE_COUNTER_API_URL.includes('AKfycbx_EVEA_CONTADOR_GLOBAL_V60');
-
-  if (hasCustomDriveUrl) {
-    const query = `clave=${encodeURIComponent(COUNTER_KEY)}&action=hit&ref=${encodeURIComponent(document.referrer || '')}&ua=${encodeURIComponent(navigator.userAgent || '')}&_cb=${Date.now()}`;
-    const sep = DRIVE_COUNTER_API_URL.includes('?') ? '&' : '?';
-    const url = `${DRIVE_COUNTER_API_URL}${sep}${query}`;
-
-    let payload = await fetchJsonWithTimeout(url);
-    let totalGlobal = extractGlobalCountFromPayload(payload);
-
-    if (totalGlobal === null) {
-      payload = await fetchJsonpWithTimeout(url);
-      totalGlobal = extractGlobalCountFromPayload(payload);
-    }
-
-    if (totalGlobal !== null) {
-      elCount.textContent = totalGlobal.toLocaleString('es-AR');
-      return;
-    }
-  }
-
-  const ns = encodeURIComponent(window.location.hostname || 'faby103.github.io');
-  const key = encodeURIComponent(COUNTER_KEY);
-
-  const hitUrl = `https://hits.sh/${ns}/${key}.json?_cb=${Date.now()}`;
-  const hitPayload = await fetchJsonWithTimeout(hitUrl);
-  const hitCount = extractGlobalCountFromPayload(hitPayload);
-  if (hitCount !== null) {
-    elCount.textContent = hitCount.toLocaleString('es-AR');
-    return;
-  }
-
-  const counterApiUrl = `https://api.counterapi.dev/v1/${ns}/${key}/up?_cb=${Date.now()}`;
-  const caPayload = await fetchJsonWithTimeout(counterApiUrl);
-  const caCount = extractGlobalCountFromPayload(caPayload);
-  if (caCount !== null) {
-    elCount.textContent = caCount.toLocaleString('es-AR');
-    return;
-  }
-
-  elCount.textContent = '0';
-}
-
-applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
-elThemeToggle.addEventListener('click', () => {
-  const current = document.documentElement.getAttribute('data-theme');
-  applyTheme(current === 'dark' ? 'light' : 'dark');
-});
-
-elPromoToggle.addEventListener('click', () => {
-  const isPaused = elPromoCard.classList.toggle('paused');
-  elPromoToggle.innerHTML = isPaused
-    ? `${ICONS.play}<span>Reanudar</span>`
-    : `${ICONS.pause}<span>Pausar</span>`;
-});
-
-renderFlyers();
-syncFlyersFromGoogleSheets();
-
-if (elVehicleSelect) {
-  elVehicleSelect.addEventListener('change', () => {
-    syncNafteroConsumptionWithVehicle();
-    calculate();
-  });
-  elVehicleSelect.addEventListener('input', () => {
-    syncNafteroConsumptionWithVehicle();
-    calculate();
-  });
-}
-const elIceConsInput = document.getElementById('iceConsRef');
-if (elIceConsInput) {
-  elIceConsInput.addEventListener('input', calculate);
-  elIceConsInput.addEventListener('change', () => {
-    const parsedVal = parseNum(elIceConsInput.value);
-    if (!isNaN(parsedVal) && parsedVal > 0) {
-      elIceConsInput.value = formatCommaDecimal(parsedVal);
-    }
-    calculate();
-  });
-}
-[elSocStart, elSocEnd, elKwhPrice, elAmpsSelect].forEach(el => {
-  el.addEventListener('input', calculate);
-  el.addEventListener('change', calculate);
-});
-
-(function initSavingsModalEvents() {
-  const modal = document.getElementById('savingsModal');
-  const closeBtn = document.getElementById('savingsModalClose');
-  if (!modal) return;
-  const closeModal = () => { modal.hidden = true; };
-  if (closeBtn) closeBtn.addEventListener('click', closeModal);
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) closeModal();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modal.hidden) closeModal();
-  });
-})();
-
-elSearchInput.addEventListener('input', renderCatalog);
-
-if (elDudasSearchInput) {
-  elDudasSearchInput.addEventListener('input', renderDudas);
-}
-
-if (elDudasJumpBtn) {
-  elDudasJumpBtn.addEventListener('click', (e) => {
-    const target = document.getElementById('dudasSection');
-    if (target) {
-      e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  });
-}
-
-document.querySelectorAll('[data-filter]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentFilter = btn.getAttribute('data-filter');
-    renderCatalog();
-  });
-});
-
-document.getElementById('syncBtn').addEventListener('click', () => syncFromGoogleSheets(true));
-
-vehicles = sortVehiclesAlphabetically(FALLBACK_VEHICLES);
-try {
-  const cachedVeh = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-  if (cachedVeh && Array.isArray(cachedVeh.vehicles) && cachedVeh.vehicles.length) {
-    vehicles = sortVehiclesAlphabetically(cachedVeh.vehicles);
-  }
-} catch (_) {}
-dudas = sortDudasDescending(FALLBACK_DUDAS);
-populateVehicleSelect();
-calculate();
-renderCatalog();
-renderDudas();
-if (typeof applyVentas2026ToDom === 'function') {
-  try {
-    const cachedVentas = JSON.parse(localStorage.getItem(VENTAS_2026_CACHE_KEY) || 'null');
-    if (cachedVentas && cachedVentas.row) applyVentas2026ToDom(cachedVentas.row);
-  } catch (_) {}
-}
-syncFromGoogleSheets(true);
-initVisitCounter();
-
-function selectVehicleFromCatalog(vehicleId) {
-  if (!vehicleId || !elVehicleSelect) return;
-  const exists = Array.from(elVehicleSelect.options).some(opt => opt.value === vehicleId);
-  if (!exists) return;
-  elVehicleSelect.value = vehicleId;
-  syncEcoConsumptionWithVehicle();
-  syncNafteroConsumptionWithVehicle();
-  calculate();
-  const calcSection = document.querySelector('.calc-card');
-  if (calcSection) {
-    calcSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-}
-
-elCatalogCards.addEventListener('click', (e) => {
-  const card = e.target.closest('[data-vehicle-id]');
-  if (!card) return;
-  selectVehicleFromCatalog(card.getAttribute('data-vehicle-id'));
-});
-
-elCatalogBody.addEventListener('click', (e) => {
-  const row = e.target.closest('[data-vehicle-id]');
-  if (!row) return;
-  selectVehicleFromCatalog(row.getAttribute('data-vehicle-id'));
-});
-
-
-// v 7.0.0.0 — PuntosCarga desde Google Sheets + APIs abiertas + factor vial + Modo Eco
-const PUNTOS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('PuntosCarga')}`;
-const PUNTOS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent('PuntosCarga')}`;
-
-const FALLBACK_PUNTOS = [
-  { id: 'pto-sf-01', nombre: 'YPF Punto Eléctrico — Av. Arturo Illia 2123 (Funes)', lat: -32.9168, lng: -60.8105, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Funes; acceso por RN9 / Autopista Ros-Cba', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-02', nombre: 'Shell Recharge — FGC RP 34S / Av. Illia (Funes)', lat: -32.9145, lng: -60.8165, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Funes; corredor oeste hacia Roldán / Córdoba', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-03', nombre: 'Scame — Shopping Tierra Chica (Funes)', lat: -32.9158, lng: -60.8062, kw: 22, conector: 'Type 2', horario: '09:00 - 22:00', notas: 'Santa Fe • Funes; Córdoba 972', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-04', nombre: 'Sux Solar — RN9 (Funes)', lat: -32.9175, lng: -60.8220, kw: 11, conector: 'Type 2', horario: '08:00 - 20:00', notas: 'Santa Fe • Funes; corredor Ruta Nacional 9', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-05', nombre: 'YPF Punto Eléctrico — Donado y Córdoba (Rosario)', lat: -32.9462, lng: -60.6965, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Rosario oeste; referencia troncal BA-Córdoba', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-06', nombre: 'YPF — Av. Eva Perón 7698 (Rosario)', lat: -32.9565, lng: -60.7310, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Rosario; corredor oeste', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-07', nombre: 'YPF ACA — Blvd. Oroño 1302 / 3 de Febrero (Rosario)', lat: -32.9510, lng: -60.6540, kw: 22, conector: 'Type 2', horario: '24 hs', notas: 'Santa Fe • Rosario centro', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-08', nombre: 'YPF — Santa Fe 1694 (Rosario)', lat: -32.9442, lng: -60.6470, kw: 22, conector: 'Type 2', horario: '24 hs', notas: 'Santa Fe • Rosario centro', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-09', nombre: 'Chargebox — McDonald\'s Av. Dante Alighieri 2222 (Rosario)', lat: -32.9275, lng: -60.6655, kw: 22, conector: 'Type 2', horario: '08:00 - 23:00', notas: 'Santa Fe • Rosario norte / Parque Alem', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-10', nombre: 'DS Automobiles — Santa Fe 1539 (Rosario)', lat: -32.9445, lng: -60.6448, kw: 22, conector: 'Type 2', horario: '09:00 - 19:00', notas: 'Santa Fe • Rosario centro', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-11', nombre: 'Audi Charging Station — Córdoba (Rosario)', lat: -32.9468, lng: -60.6395, kw: 22, conector: 'Type 2', horario: '09:00 - 19:00', notas: 'Santa Fe • Rosario centro', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-12', nombre: 'Scame — Nissan Neostar Catamarca 2440 (Rosario)', lat: -32.9412, lng: -60.6562, kw: 11, conector: 'Type 2', horario: '08:30 - 19:00', notas: 'Santa Fe • Rosario; verificar disponibilidad en horario comercial', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-13', nombre: 'Scame — Av. José Batlle y Ordóñez (Rosario)', lat: -32.9890, lng: -60.6680, kw: 7.4, conector: 'Type 2 / Type 1', horario: 'Verificar acceso', notas: 'Santa Fe • Rosario sur; verificar acceso', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-14', nombre: 'Chargebox — Paso del Bosque (Rosario)', lat: -32.9185, lng: -60.7280, kw: 22, conector: 'Type 2', horario: '09:00 - 22:00', notas: 'Santa Fe • Rosario; zona oeste / Fisherton', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-15', nombre: 'Scame — Gral. Julio Argentino Roca 650 (Granadero Baigorria)', lat: -32.8565, lng: -60.7085, kw: 11, conector: 'Type 2', horario: '08:00 - 20:00', notas: 'Santa Fe • Granadero Baigorria; corredor norte metropolitano', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-16', nombre: 'YPF — Acceso a Capitán Bermúdez', lat: -32.8285, lng: -60.7240, kw: 50, conector: 'CCS2', horario: '24 hs', notas: 'Santa Fe • Capitán Bermúdez; verificar estado operativo antes de viajar', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-17', nombre: 'YPF — Autopista Aramburu Km 256 (Fighiera)', lat: -33.2180, lng: -60.5380, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Autopista Rosario - Buenos Aires', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-18', nombre: 'Shell Recharge — Autopista Aramburu Km 267 (Arroyo Seco)', lat: -33.1280, lng: -60.5820, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Autopista Rosario - Buenos Aires', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-19', nombre: 'Punto de Carga — Moreno 2210 (Casilda)', lat: -33.0445, lng: -61.1725, kw: 22, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Santa Fe • Casilda; corredor RN33', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-20', nombre: 'DCIev — 500 Millas Argentinas 2781 (Rafaela)', lat: -31.2535, lng: -61.4915, kw: 22, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Santa Fe • Rafaela; corredor RN34', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-21', nombre: 'Shell Recharge — RN7 Km 424 (Rufino)', lat: -34.2685, lng: -62.7120, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Santa Fe • Rufino; corredor RN7 sur provincial', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-22', nombre: 'Estación Autopista Rosario - Santa Fe (Coronda)', lat: -31.9720, lng: -60.9180, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Santa Fe • Autopista AP01 hacia Santa Fe capital', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-23', nombre: 'Punto de Carga — Santa Fe Capital (Costanera / Centro)', lat: -31.6333, lng: -60.7000, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Santa Fe • Ciudad de Santa Fe', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-sf-24', nombre: 'Punto de Carga — Venado Tuerto (RN8 / RN33)', lat: -33.7456, lng: -61.9688, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Santa Fe • Sur santafesino / Venado Tuerto', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-01', nombre: 'Shell Recharge — La Rotonda Au 9 Km 436 (Marcos Juárez)', lat: -32.6950, lng: -62.1040, kw: 150, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Autopista Rosario - Córdoba; alta potencia', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-02', nombre: 'YPF — Autopista Córdoba - Rosario (Marcos Juárez)', lat: -32.6975, lng: -62.1025, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Marcos Juárez', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-03', nombre: 'EPEC Punto E — San Martín 579 (Marcos Juárez)', lat: -32.7005, lng: -62.1055, kw: 7.4, conector: 'Type 2', horario: '08:00 - 20:00', notas: 'Córdoba • Red EPEC Marcos Juárez', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-04', nombre: 'Chargebox — Move It (Marcos Juárez)', lat: -32.6990, lng: -62.1010, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Córdoba • Marcos Juárez', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-05', nombre: 'YPF — Au Córdoba - Rosario Km 415 (Gral. Roca)', lat: -32.6550, lng: -61.8850, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Corredor Autopista este', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-06', nombre: 'YPF — Au Córdoba - Villa María Km 665 (Pilar)', lat: -31.6850, lng: -63.8820, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Corredor Autopista central', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-07', nombre: 'EPEC Punto E — Plaza Centenario Santa Fe 1127 (Villa María)', lat: -32.4075, lng: -63.2406, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Villa María', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-08', nombre: 'Scame — Bv. Colón 18 (Villa María)', lat: -32.4110, lng: -63.2450, kw: 11, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Córdoba • Villa María', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-09', nombre: 'EPEC Punto E — Edificio Central La Tablada 354 (Córdoba Capital)', lat: -31.4165, lng: -64.1930, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Córdoba capital', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-10', nombre: 'EPEC Punto E — Paseo del Buen Pastor Buenos Aires 641 (Córdoba Capital)', lat: -31.4258, lng: -64.1875, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Córdoba • Córdoba capital / Nueva Córdoba', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-11', nombre: 'EPEC Punto E — Parque del Chateau Ramón Cárcano (Córdoba Capital)', lat: -31.3990, lng: -64.2530, kw: 25, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Córdoba • Córdoba capital oeste', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-12', nombre: 'Chargebox — Patio Olmos (Córdoba Capital)', lat: -31.4195, lng: -64.1882, kw: 22, conector: 'Type 2', horario: '09:00 - 22:00', notas: 'Córdoba • Córdoba capital centro', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-13', nombre: 'Audi Charging Station — Av. Colón (Córdoba Capital)', lat: -31.4095, lng: -64.2020, kw: 50, conector: 'CCS2 / Type 2', horario: '08:30 - 19:30', notas: 'Córdoba • Córdoba capital', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-14', nombre: 'DS Automobiles — Av. Colón 4546 (Córdoba Capital)', lat: -31.3998, lng: -64.2365, kw: 22, conector: 'Type 2', horario: '09:00 - 19:00', notas: 'Córdoba • Córdoba capital', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-15', nombre: 'Puma Energy — Duarte Quirós (Córdoba Capital)', lat: -31.4085, lng: -64.2150, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Córdoba • Córdoba capital', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-16', nombre: 'Chargebox — Villa Carlos Paz', lat: -31.4241, lng: -64.4978, kw: 22, conector: 'Type 2', horario: '08:00 - 23:00', notas: 'Córdoba • Valle de Punilla / Villa Carlos Paz', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-17', nombre: 'Shell Recharge — RP E53 Km 19 (Río Ceballos)', lat: -31.1680, lng: -64.3160, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Sierras Chicas / Río Ceballos', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-18', nombre: 'Shell Recharge — Autovía 36 Km 679 (Berrotarán)', lat: -32.4460, lng: -64.3880, kw: 80, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Córdoba • Corredor RN36', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-19', nombre: 'Puma Energy — Cooperativa Elena (Elena)', lat: -32.5780, lng: -64.3950, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Córdoba • Elena; corredor RN36', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-20', nombre: 'EPEC Punto E — Hipólito Yrigoyen (Río Cuarto)', lat: -33.1232, lng: -64.3493, kw: 22.1, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Córdoba • Río Cuarto', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-21', nombre: 'EPEC Punto E — Mateo Beres 361 (Alta Gracia)', lat: -31.6529, lng: -64.4283, kw: 22, conector: 'Type 2', horario: '08:00 - 21:00', notas: 'Córdoba • Alta Gracia', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-cba-22', nombre: 'Chargebox — Punto E Av. del Libertador Norte 211 (San Francisco)', lat: -31.4280, lng: -62.0825, kw: 45, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '08:00 - 21:00', notas: 'Córdoba • San Francisco; límite con Santa Fe por RN19', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-01', nombre: 'Shell Recharge — Parador San Pedro RN9 Km 154 (San Pedro)', lat: -33.7120, lng: -59.6850, kw: 150, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • RN9 Km 154; parada troncal Rosario - Buenos Aires', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-02', nombre: 'Puma Energy — Ramallo RN9 Km 221 (Ramallo)', lat: -33.4880, lng: -60.0080, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Corredor RN9 norte bonaerense', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-03', nombre: 'YPF — Colectora Sur Las Colinas de Otamendi (Zárate - Campana)', lat: -34.2340, lng: -58.8980, kw: 60, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • Acceso norte / Campana - Zárate', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-04', nombre: 'Shell Recharge — Mandola RN9 Km 54 (Belén de Escobar)', lat: -34.3480, lng: -58.7880, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • Corredor RN9 / Escobar', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-05', nombre: 'Shell Recharge — Panamericana Ramal Pilar Km 54,5 (Pilar)', lat: -34.4520, lng: -58.9180, kw: 22, conector: 'Type 2', horario: '24 hs', notas: 'Buenos Aires • Ramal Pilar', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-06', nombre: 'Shell Recharge — Paseo Pilar Del Viso Km 44 (Del Viso)', lat: -34.4565, lng: -58.8210, kw: 50, conector: 'CCS2 / Type 2', horario: '09:00 - 22:00', notas: 'Buenos Aires • Del Viso / Pilar', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-07', nombre: 'Chargebox — Tortugas Open Mall (Malvinas Argentinas)', lat: -34.4535, lng: -58.7420, kw: 50, conector: 'CCS2 / Type 2', horario: '10:00 - 22:00', notas: 'Buenos Aires • Acceso Norte / Ramal Pilar', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-08', nombre: 'Chargebox — Centro Comercial Nordelta (Tigre)', lat: -34.3985, lng: -58.6520, kw: 50, conector: 'CCS2 / Type 2', horario: '10:00 - 22:00', notas: 'Buenos Aires • Tigre / Nordelta', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-09', nombre: 'Chargebox — San Isidro Av. Centenario 72 (San Isidro)', lat: -34.4715, lng: -58.5260, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Buenos Aires • Zona Norte AMBA', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-10', nombre: 'Chargebox — Rotonda Gutiérrez (Berazategui)', lat: -34.8390, lng: -58.2080, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Enlace RN2 / AU BsAs-La Plata', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-11', nombre: 'YPF — Calle 7 y Av. 32 (La Plata)', lat: -34.8965, lng: -57.9680, kw: 60, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • La Plata', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-12', nombre: 'Shell Recharge — RP2 Km 115,5 (Chascomús)', lat: -35.5750, lng: -58.0120, kw: 80, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • Autovía 2; parada clave hacia la Costa', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-13', nombre: 'Tupi — AU2 Km 115 (Chascomús)', lat: -35.5730, lng: -58.0150, kw: 150, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Buenos Aires • Autovía 2 / Chascomús', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-14', nombre: 'YPF — RP2 Km 202,3 (Dolores)', lat: -36.3130, lng: -57.6790, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Dolores / Autovía 2', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-15', nombre: 'Shell Recharge — Ruta 2 Km 298 (Las Armas)', lat: -36.8540, lng: -58.4820, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Las Armas / corredor sur bonaerense', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-16', nombre: 'Chargebox — Pinamar Centro', lat: -37.1085, lng: -56.8645, kw: 50, conector: 'CCS2 / Type 2', horario: '09:00 - 23:00', notas: 'Buenos Aires • Costa Atlántica / Pinamar', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-17', nombre: 'Chargebox — Mar del Plata Av. Constitución y R11', lat: -37.9650, lng: -57.5420, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 23:00', notas: 'Buenos Aires • Mar del Plata', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-18', nombre: 'Chargebox — Tandil', lat: -37.3217, lng: -59.1332, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Buenos Aires • Tandil', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-19', nombre: 'Audi Charging Station — Hipólito Yrigoyen (Bahía Blanca)', lat: -38.7183, lng: -62.2663, kw: 22, conector: 'Type 2', horario: '08:30 - 20:00', notas: 'Buenos Aires • Bahía Blanca', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-20', nombre: 'Chargebox — Junín Ruta 7', lat: -34.5935, lng: -60.9585, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Junín / corredor RN7', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-21', nombre: 'Chargebox — Cañuelas RN3 y Aut. Cañuelas', lat: -35.0525, lng: -58.7605, kw: 50, conector: 'CCS2 / Type 2', horario: '24 hs', notas: 'Buenos Aires • Cañuelas / RN3', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-22', nombre: 'Chargebox — Palermo / Paseo Alcorta (CABA)', lat: -34.5768, lng: -58.4310, kw: 50, conector: 'CCS2 / Type 2', horario: '09:00 - 22:00', notas: 'CABA • Palermo', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-23', nombre: 'Shell Recharge — Recoleta Mall Vicente López 2050 (CABA)', lat: -34.5882, lng: -58.3932, kw: 22, conector: 'Type 2', horario: '10:00 - 22:00', notas: 'CABA • Recoleta', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-24', nombre: 'Shell Recharge — Hiper ChangoMás Constituyentes 6020 (CABA)', lat: -34.5720, lng: -58.4980, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'CABA • Villa Urquiza / Constituyentes', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-25', nombre: 'Etia — Parque Innovación (CABA)', lat: -34.5445, lng: -58.4645, kw: 11, conector: 'Type 2', horario: '08:00 - 20:00', notas: 'CABA • Núñez', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-ba-26', nombre: 'YPF ACA — Autódromo (CABA)', lat: -34.6925, lng: -58.4590, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'CABA • Villa Riachuelo / sur CABA', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-01', nombre: 'Chargebox — Paraná Leandro N. Alem 950 (Entre Ríos)', lat: -31.7380, lng: -60.5250, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Entre Ríos • Paraná', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-02', nombre: 'Shell Recharge — RN14 y RP22 256 (Concordia, Entre Ríos)', lat: -31.3929, lng: -58.0209, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'Entre Ríos • Concordia / corredor RN14', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-03', nombre: 'Chargebox — Gualeguaychú (Entre Ríos)', lat: -33.0094, lng: -58.5172, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Entre Ríos • Gualeguaychú', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-04', nombre: 'Etia — Guaymallén / Acceso Este (Mendoza)', lat: -32.8900, lng: -68.7950, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Mendoza • Gran Mendoza', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-05', nombre: 'Chargebox — Godoy Cruz (Mendoza)', lat: -32.9250, lng: -68.8440, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Mendoza • Gran Mendoza', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-06', nombre: 'Chargebox — AMSAT (San Rafael, Mendoza)', lat: -34.6177, lng: -68.3301, kw: 50, conector: 'CCS2 / Type 2', horario: '08:30 - 20:00', notas: 'Mendoza • San Rafael', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-07', nombre: 'Shell Recharge — RN7 Km 779 (San Luis)', lat: -33.3017, lng: -66.3378, kw: 50, conector: 'CCS2 / Type 2 / CHAdeMO', horario: '24 hs', notas: 'San Luis • Corredor RN7', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-08', nombre: 'Chargebox — Neuquén Capital (Neuquén)', lat: -38.9516, lng: -68.0591, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Neuquén • Patagonia norte', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-09', nombre: 'Chargebox — San Martín de los Andes (Neuquén)', lat: -40.1579, lng: -71.3534, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Neuquén • Corredor de los Siete Lagos', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-10', nombre: 'Punto de Carga — San Carlos de Bariloche (Río Negro)', lat: -41.1335, lng: -71.3103, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Río Negro • Bariloche', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-11', nombre: 'Punto de Carga — Comodoro Rivadavia (Chubut)', lat: -45.8641, lng: -67.4966, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Chubut • Patagonia sur', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-12', nombre: 'Chargebox — Av. Belgrano Sur 2647 (Santiago del Estero)', lat: -27.8040, lng: -64.2620, kw: 50, conector: 'CCS2 / Type 2', horario: '08:00 - 22:00', notas: 'Santiago del Estero • Corredor RN9 / NOA', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-13', nombre: 'Punto de Carga — San Miguel de Tucumán (Tucumán)', lat: -26.8083, lng: -65.2176, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Tucumán • NOA', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-14', nombre: 'Punto de Carga — Salta Capital (Salta)', lat: -24.7821, lng: -65.4232, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Salta • NOA norte', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-15', nombre: 'Punto de Carga — Jujuy Capital (Jujuy)', lat: -24.1858, lng: -65.2995, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Jujuy • NOA norte', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-16', nombre: 'Punto de Carga — Corrientes Capital (Corrientes)', lat: -27.4692, lng: -58.8306, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Corrientes • NEA', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-17', nombre: 'Punto de Carga — Posadas (Misiones)', lat: -27.3671, lng: -55.8961, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Misiones • NEA', fuente: 'PuntosCarga (respaldo)' },
-  { id: 'pto-arg-18', nombre: 'Etia — Puerto Iguazú (Misiones)', lat: -25.5951, lng: -54.5736, kw: 22, conector: 'Type 2', horario: '08:00 - 22:00', notas: 'Misiones • Puerto Iguazú', fuente: 'PuntosCarga (respaldo)' }
-];
-
-let customPuntos = [];
-
-function haversineStraightKm(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const toRad = d => d * Math.PI / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a = Math.sin(dLat / 2) ** 2 +
-            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function syncEcoConsumptionWithVehicle() {
-  const selectedVehicle = vehicles.find(v => v.id === elVehicleSelect?.value) || vehicles[0];
-  const consInput = document.getElementById('ecoConsumption100');
-  if (selectedVehicle && consInput) {
-    const val = selectedVehicle.kwhPer100 || resolveKwhPer100(selectedVehicle, selectedVehicle.cap, selectedVehicle.autonomy);
-    consInput.value = Number(val).toFixed(1);
-  }
-}
-
-function formatCommaDecimal(num) {
-  const n = parseNum(num);
-  if (isNaN(n) || n <= 0) return '8,5';
-  return String(Number(n.toFixed(2))).replace('.', ',');
-}
-
-function syncNafteroConsumptionWithVehicle() {
-  const iceConsEl = document.getElementById('iceConsRef');
-  if (!iceConsEl || !elVehicleSelect) return;
-  const v = vehicles.find(item => item.id === elVehicleSelect.value) || vehicles[0];
-  if (!v) return;
-  const val = resolveNafteroL100(v);
-  v.nafteroL100 = val;
-  iceConsEl.value = formatCommaDecimal(val);
-}
-
-
-function getEcoState() {
-  const selectedVehicle = vehicles.find(v => v.id === elVehicleSelect?.value) || vehicles[0];
-  const baseKm = Math.max(0, parseFloat(document.getElementById('ecoRemainingKm')?.value) || 0);
-  const consInput = document.getElementById('ecoConsumption100');
-  const defaultCons = selectedVehicle ? (selectedVehicle.kwhPer100 || resolveKwhPer100(selectedVehicle, selectedVehicle.cap, selectedVehicle.autonomy)) : 12.0;
-  const consumption100 = Math.max(0.5, parseFloat(consInput?.value) || defaultCons);
-  const boostPct = Math.max(0, parseFloat(document.getElementById('ecoBoostPct')?.value) || 0);
-  const reserveKm = Math.max(0, parseFloat(document.getElementById('ecoReserveKm')?.value) || 0);
-  const roadFactor = Math.max(1.0, parseFloat(document.getElementById('ecoRoadFactor')?.value) || 1.2);
-  const radiusKm = Math.max(1, parseFloat(document.getElementById('ecoRadiusKm')?.value) || 100);
-
-  const ecoFactor = 1 + boostPct / 100;
-  const ecoKm = baseKm * ecoFactor;
-  const safeKm = Math.max(0, ecoKm - reserveKm);
-  const ecoConsumption100 = consumption100 / ecoFactor;
-  const availableKwh = (ecoKm * ecoConsumption100) / 100;
-  const safeKwh = (safeKm * ecoConsumption100) / 100;
-
-  const elBase = document.getElementById('ecoKpiBase');
-  const elVeh = document.getElementById('ecoKpiVehicle');
-  const elEco = document.getElementById('ecoKpiEco');
-  const elBoost = document.getElementById('ecoKpiBoost');
-  const elSafe = document.getElementById('ecoKpiSafe');
-  const elMargin = document.getElementById('ecoKpiMargin');
-  const elFactor = document.getElementById('ecoKpiFactor');
-
-  if (elBase) elBase.textContent = `${fmtNum(baseKm, 0)} km`;
-  if (elVeh) elVeh.textContent = selectedVehicle ? selectedVehicle.name : 'Vehículo';
-  if (elEco) elEco.textContent = `${fmtNum(ecoKm, 1)} km`;
-  if (elBoost) elBoost.textContent = `+${fmtNum(boostPct, 0)}% de eficiencia`;
-  if (elSafe) elSafe.textContent = `${fmtNum(safeKm, 1)} km`;
-  if (elMargin) elMargin.textContent = `Colchón de ${fmtNum(reserveKm, 0)} km`;
-  if (elFactor) elFactor.textContent = `Desvío vial x${fmtNum(roadFactor, 2)}`;
-
-  return { selectedVehicle, baseKm, consumption100, boostPct, reserveKm, roadFactor, radiusKm, ecoFactor, ecoKm, safeKm, ecoConsumption100, availableKwh, safeKwh };
-}
-
-async function syncPuntosFromSheets() {
-  let parsed = [];
-  try {
-    const res = await fetch(`${PUNTOS_GVIZ_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
-    const text = await res.text();
-    const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
-    const data = JSON.parse(jsonStr);
-    const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
-    parsed = (data.table.rows || []).map((r, idx) => {
-      const cells = r.c || [];
-      const obj = {};
-      cells.forEach((cell, cIdx) => {
-        const key = cols[cIdx] || `col_${cIdx}`;
-        obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
-      });
-      const nombre = String(obj.nombre || obj.name || '').trim();
-      const lat = parseNum(obj.lat);
-      const lng = parseNum(obj.lng ?? obj.lon);
-      if (!nombre || !Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-      return {
-        id: String(obj.id || `pto-${idx + 1}`).trim(),
-        nombre,
-        lat,
-        lng,
-        kw: parseNum(obj.kw) || null,
-        conector: String(obj.conector || 'No especificado').trim(),
-        horario: String(obj.horario || 'Consultar').trim(),
-        notas: String(obj.notas || '').trim(),
-        fuente: 'PuntosCarga (Google Sheets)'
-      };
-    }).filter(Boolean);
-  } catch (_) {}
-
-  if (!parsed.length) {
+async function fetchSheetTextSmart(url, timeoutMs) {
+  if (!isFileOrNullOrigin()) {
     try {
-      const csvRes = await fetch(`${PUNTOS_CSV_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
-      const csvText = await csvRes.text();
-      const rows = parseCsvRows(csvText).slice(1);
-      parsed = rows.map((cols, idx) => {
-        const nombre = String(cols[1] || '').trim();
-        const lat = parseNum(cols[2]);
-        const lng = parseNum(cols[3]);
-        if (!nombre || !Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-        return {
-          id: String(cols[0] || `pto-${idx + 1}`).trim(),
-          nombre,
-          lat,
-          lng,
-          kw: parseNum(cols[4]) || null,
-          conector: String(cols[5] || 'No especificado').trim(),
-          horario: String(cols[6] || 'Consultar').trim(),
-          notas: String(cols[7] || '').trim(),
-          fuente: 'PuntosCarga (Google Sheets)'
-        };
-      }).filter(Boolean);
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res && res.ok) {
+        return await res.text();
+      }
     } catch (_) {}
   }
-
-  customPuntos = parsed.length ? parsed : FALLBACK_PUNTOS;
+  if (/tqx=out:(json|csv)/i.test(url) || /gviz\/tq/i.test(url)) {
+    const jsonpTxt = await fetchSheetGvizJsonp(url, timeoutMs || 6000);
+    if (jsonpTxt) return jsonpTxt;
+  }
+  if (isFileOrNullOrigin()) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res && res.ok) return await res.text();
+    } catch (_) {}
+  }
+  return '';
 }
 
-async function fetchOcmPoints(lat, lng, radiusKm) {
-  const url = `https://api.openchargemap.io/v3/poi/?output=json&latitude=${lat}&longitude=${lng}&distance=${radiusKm}&distanceunit=KM&maxresults=25`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('OCM error');
-  const data = await res.json();
-  return (Array.isArray(data) ? data : []).map((poi, idx) => {
-    const info = poi.AddressInfo || {};
-    const conns = poi.Connections || [];
-    const maxKw = conns.reduce((acc, c) => Math.max(acc, Number(c.PowerKW) || 0), 0);
-    const connTypes = [...new Set(conns.map(c => c.ConnectionType && c.ConnectionType.Title).filter(Boolean))];
-    return {
-      id: `ocm-${poi.ID || idx}`,
-      nombre: info.Title || 'Punto de carga',
-      lat: Number(info.Latitude),
-      lng: Number(info.Longitude),
-      kw: maxKw || null,
-      conector: connTypes.join(', ') || 'No especificado',
-      horario: 'Verificar app/sitio',
-      notas: info.AddressLine1 || '',
-      fuente: 'Open Charge Map'
-    };
-  }).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+
+
+const elThemeToggle = document.getElementById('themeToggle');
+const elThemeLabel = document.getElementById('themeLabel');
+const elThemeIcon = document.getElementById('themeIcon');
+
+const elVehicleSelect = document.getElementById('calcVehicleSelect');
+const elQuickChips = document.getElementById('quickModelChips');
+const elModelCountHint = document.getElementById('calcModelCountHint');
+const elHeroModelCount = document.getElementById('heroModelCount');
+const elCatalogGrid = document.getElementById('catalogGrid');
+const elCatalogSearch = document.getElementById('catalogSearchInput');
+const elCatalogSummary = document.getElementById('catalogSummaryText');
+
+const elSocStartRange = document.getElementById('socStartRange');
+const elSocStartNum = document.getElementById('socStartNum');
+const elSocEndRange = document.getElementById('socEndRange');
+const elSocEndNum = document.getElementById('socEndNum');
+const PRICES_SHEET_NAME = 'precios';
+const PRICES_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${PRICES_SHEET_NAME}`;
+const PRICES_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${PRICES_SHEET_NAME}`;
+const PRICES_CACHE_KEY = 'evea_prices_cache_v9010';
+const elTariffInput = document.getElementById('tariffInput');
+const elPetrolPriceInput = document.getElementById('petrolPriceInput');
+const elPetrolConsInput = document.getElementById('petrolConsInput');
+
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  if (elThemeLabel) elThemeLabel.textContent = isDark ? 'Tema claro' : 'Tema oscuro';
+  if (elThemeIcon) {
+    elThemeIcon.className = isDark ? 'bi bi-sun' : 'bi bi-moon';
+  }
+  try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (_) {}
 }
 
-async function fetchOsmPoints(lat, lng, radiusKm) {
-  const meters = Math.round(radiusKm * 1000);
-  const q = `[out:json][timeout:12];(node["amenity"="charging_station"](around:${meters},${lat},${lng});way["amenity"="charging_station"](around:${meters},${lat},${lng}););out center 25;`;
-  const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: q });
-  if (!res.ok) throw new Error('OSM error');
-  const data = await res.json();
-  return (data.elements || []).map((el, idx) => {
-    const sLat = el.lat ?? (el.center && el.center.lat);
-    const sLng = el.lon ?? (el.center && el.center.lon);
-    const tags = el.tags || {};
-    return {
-      id: `osm-${el.id || idx}`,
-      nombre: tags.name || tags.operator || 'Cargador OpenStreetMap',
-      lat: Number(sLat),
-      lng: Number(sLng),
-      kw: parseNum(tags['socket:type2:output']) || null,
-      conector: tags.operator || 'Estación OSM',
-      horario: tags.opening_hours || 'Verificar en sitio',
-      notas: tags.description || '',
-      fuente: 'OpenStreetMap'
-    };
-  }).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+if (elThemeToggle) {
+  elThemeToggle.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  });
 }
 
-function buildEcoStationCardHtml(p, selectedVehicle, ecoKm, safeKm, ecoConsumption100) {
-  const diffKm = ecoKm - p.roadKm;
-  let badgeClass = 'eco-badge-no';
-  let badgeText = `No llega (faltan ${fmtNum(Math.abs(diffKm), 1)} km)`;
+function fmtMoney(n) {
+  return '$ ' + Math.round(Number(n) || 0).toLocaleString('es-AR');
+}
 
-  if (p.roadKm <= safeKm) {
-    badgeClass = 'eco-badge-ok';
-    badgeText = `Llega holgado (+${fmtNum(diffKm, 1)} km)`;
-  } else if (p.roadKm <= ecoKm) {
-    badgeClass = 'eco-badge-warn';
-    badgeText = `Llega al límite (+${fmtNum(diffKm, 1)} km)`;
+function fmtNum(n, dec = 1) {
+  return (Number(n) || 0).toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+function getSelectedVehicle() {
+  const idx = elVehicleSelect ? Number(elVehicleSelect.value) : 0;
+  return vehicles[idx] || vehicles[0] || FALLBACK_VEHICLES[0];
+}
+
+function populateVehicleSelect() {
+  if (Array.isArray(vehicles)) vehicles.sort(compareVehiclesCatalogOrder);
+  if (!elVehicleSelect) return;
+  const currentIdx = Number(elVehicleSelect.value);
+  const currentVeh = Number.isFinite(currentIdx) && vehicles[currentIdx] ? vehicles[currentIdx] : getSelectedVehicle();
+  const prevName = currentVeh ? currentVeh.name : '';
+
+  elVehicleSelect.innerHTML = '';
+  vehicles.forEach((v, idx) => {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = `${v.name} (${fmtNum(v.cap, 1)} kWh • ~${v.autonomy} km)`;
+    if (prevName && v.name === prevName) opt.selected = true;
+    elVehicleSelect.appendChild(opt);
+  });
+  if (!elVehicleSelect.value && vehicles.length > 0) elVehicleSelect.value = '0';
+
+  const countText = `${vehicles.length} modelos en planilla`;
+  if (elModelCountHint) elModelCountHint.textContent = countText;
+  if (elHeroModelCount) elHeroModelCount.textContent = String(vehicles.length);
+
+  renderQuickChips();
+  renderCatalogCards();
+  syncEcoVehicleSelect();
+}
+
+function renderQuickChips() {
+  if (!elQuickChips) return;
+  const currentIdx = elVehicleSelect ? Number(elVehicleSelect.value) : 0;
+  const featured = vehicles.slice(0, 4);
+  elQuickChips.innerHTML = '';
+  featured.forEach((v) => {
+    const realIdx = vehicles.findIndex(item => item.name === v.name);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip' + (realIdx === currentIdx ? ' is-selected' : '');
+    btn.textContent = v.name;
+    btn.addEventListener('click', () => {
+      if (elVehicleSelect && realIdx >= 0) {
+        elVehicleSelect.value = String(realIdx);
+        calculate();
+        updateEcoPanel();
+      }
+    });
+    elQuickChips.appendChild(btn);
+  });
+}
+
+function renderCatalogCards() {
+  if (!elCatalogGrid) return;
+  const q = catalogSearch.trim().toLowerCase();
+  const filtered = vehicles.filter(v => {
+    if (catalogFilter !== 'ALL' && v.type !== catalogFilter) return false;
+    if (q && !v.name.toLowerCase().includes(q) && !String(v.notes || '').toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (elCatalogSummary) {
+    const bevCount = vehicles.filter(v => v.type === 'BEV').length;
+    const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
+    elCatalogSummary.textContent = `Mostrando ${filtered.length} de ${vehicles.length} modelos (${bevCount} BEV + ${phevCount} PHEV)`;
   }
 
-  return `
-    <article class="eco-station-card">
-      <div class="eco-station-top">
-        <strong>${escapeHtml(p.nombre)}</strong>
-        <span class="eco-badge ${badgeClass}">${badgeText}</span>
+  if (filtered.length === 0) {
+    elCatalogGrid.innerHTML = '<div class="tile"><p class="vehicle-note">No se encontraron modelos con ese filtro.</p></div>';
+    return;
+  }
+
+  elCatalogGrid.innerHTML = '';
+  filtered.forEach(v => {
+    const realIdx = vehicles.findIndex(item => item.name === v.name);
+    const card = document.createElement('article');
+    card.className = 'vehicle-card';
+    const cardImgUrl = resolveDriveImageUrl(v.imageUrl || v.imagen || v.foto || '');
+    card.innerHTML = `
+      <div class="vehicle-card-head">
+        <div>
+          <span class="badge ${v.type === 'PHEV' ? 'badge-phev' : 'badge-bev'}">${v.seccion || (v.type === 'PHEV' ? 'Híbrido Enchufable' : '100 % Eléctrico')}</span>
+          <h3 class="tile-title" style="margin-top:var(--space-xs);">${v.name}</h3>
+        </div>
+        ${cardImgUrl ? `<img src="${cardImgUrl}" alt="${v.name}" data-model-name="${escapeHtml(v.name)}" class="catalog-card-thumb" loading="lazy" onerror="this.style.display='none'" />` : ''}
       </div>
-      <div class="eco-meta">Auto: <strong>${escapeHtml(selectedVehicle ? selectedVehicle.name : 'Vehículo')}</strong> • Consumo Eco est.: <strong>${fmtNum(ecoConsumption100, 1)} kWh/100 km</strong> • Energía est.: <strong>${fmtNum((p.roadKm * ecoConsumption100) / 100, 1)} kWh</strong></div>
-      <div class="eco-meta">Distancia vial est.: <strong>${fmtNum(p.roadKm, 1)} km</strong> (línea recta: ${fmtNum(p.straightKm, 1)} km)</div>
-      <div class="eco-meta">Potencia / Conector: ${p.kw ? fmtNum(p.kw, 1) + ' kW' : '—'} • ${escapeHtml(p.conector)}</div>
-      <div class="eco-meta">Horario: ${escapeHtml(p.horario)} • Fuente: ${escapeHtml(p.fuente)}</div>
-      ${p.notas ? `<div class="eco-meta">${escapeHtml(p.notas)}</div>` : ''}
-    </article>
-  `;
-}
-
-function renderEcoStations(allPoints, lat, lng) {
-  const { selectedVehicle, ecoKm, safeKm, ecoConsumption100, roadFactor, radiusKm } = getEcoState();
-  const listEl = document.getElementById('ecoStationsList');
-  const countEl = document.getElementById('ecoKpiCount');
-
-  const evaluated = allPoints
-    .map(p => {
-      const straightKm = haversineStraightKm(lat, lng, p.lat, p.lng);
-      const roadKm = straightKm * roadFactor;
-      return { ...p, straightKm, roadKm };
-    })
-    .filter(p => p.roadKm <= radiusKm)
-    .sort((a, b) => a.roadKm - b.roadKm);
-
-  if (countEl) countEl.textContent = String(evaluated.length);
-  if (!listEl) return;
-
-  if (!evaluated.length) {
-    listEl.innerHTML = '<p class="muted-label">No hay puntos dentro del radio vial configurado.</p>';
-    return;
-  }
-
-  const topThree = evaluated.slice(0, 3);
-  const extraPoints = evaluated.slice(3);
-
-  const topHtml = topThree
-    .map(p => buildEcoStationCardHtml(p, selectedVehicle, ecoKm, safeKm, ecoConsumption100))
-    .join('');
-
-  if (!extraPoints.length) {
-    listEl.innerHTML = topHtml;
-    return;
-  }
-
-  const extraHtml = extraPoints
-    .map(p => buildEcoStationCardHtml(p, selectedVehicle, ecoKm, safeKm, ecoConsumption100))
-    .join('');
-
-  const moreLabel = `Ver más puntos (${extraPoints.length})`;
-  const lessLabel = 'Mostrar solo los 3 primeros';
-
-  listEl.innerHTML = `
-    ${topHtml}
-    <div id="ecoExtraStations" class="eco-extra-grid" hidden>${extraHtml}</div>
-    <div class="eco-more-wrap">
-      <button type="button" id="ecoToggleMoreBtn" class="btn btn-outline-info btn-small" aria-expanded="false">${moreLabel}</button>
-    </div>
-  `;
-
-  const toggleBtn = document.getElementById('ecoToggleMoreBtn');
-  const extraWrap = document.getElementById('ecoExtraStations');
-  if (toggleBtn && extraWrap) {
-    toggleBtn.addEventListener('click', () => {
-      const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
-      const nextExpanded = !expanded;
-      toggleBtn.setAttribute('aria-expanded', String(nextExpanded));
-      extraWrap.hidden = !nextExpanded;
-      toggleBtn.textContent = nextExpanded ? lessLabel : moreLabel;
-    });
-  }
-}
-
-async function runEcoSearch() {
-  const lat = parseFloat(document.getElementById('ecoLat')?.value);
-  const lng = parseFloat(document.getElementById('ecoLng')?.value);
-  const { radiusKm } = getEcoState();
-  const statusEl = document.getElementById('ecoStatusMsg');
-
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-    if (statusEl) statusEl.textContent = 'Ingresá latitud y longitud válidas.';
-    return;
-  }
-
-  if (statusEl) statusEl.textContent = 'Consultando PuntosCarga, Open Charge Map y OpenStreetMap...';
-  await syncPuntosFromSheets();
-
-  const combined = [...customPuntos];
-  const activeSources = [`PuntosCarga (${customPuntos.length})`];
-
-  const [ocmRes, osmRes] = await Promise.allSettled([
-    fetchOcmPoints(lat, lng, radiusKm),
-    fetchOsmPoints(lat, lng, radiusKm)
-  ]);
-
-  if (ocmRes.status === 'fulfilled') {
-    combined.push(...ocmRes.value);
-    activeSources.push(`OCM (${ocmRes.value.length})`);
-  }
-  if (osmRes.status === 'fulfilled') {
-    combined.push(...osmRes.value);
-    activeSources.push(`OSM (${osmRes.value.length})`);
-  }
-
-  if (statusEl) statusEl.textContent = `Listo • Fuentes: ${activeSources.join(' + ')}`;
-  const listEl = document.getElementById('ecoStationsList');
-  if (listEl) listEl.hidden = false;
-  renderEcoStations(combined, lat, lng);
-}
-
-document.getElementById('ecoCloseStationsBtn')?.addEventListener('click', () => {
-  const listEl = document.getElementById('ecoStationsList');
-  const countEl = document.getElementById('ecoKpiCount');
-  const statusEl = document.getElementById('ecoStatusMsg');
-  if (listEl) {
-    listEl.innerHTML = '';
-    listEl.hidden = true;
-  }
-  if (countEl) countEl.textContent = '0';
-  if (statusEl) statusEl.textContent = 'Puntos cerrados.';
-});
-
-document.getElementById('ecoGeoBtn')?.addEventListener('click', () => {
-  const statusEl = document.getElementById('ecoStatusMsg');
-  if (!navigator.geolocation) {
-    if (statusEl) statusEl.textContent = 'El navegador no soporta geolocalización.';
-    return;
-  }
-  if (statusEl) statusEl.textContent = 'Obteniendo ubicación actual...';
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      document.getElementById('ecoLat').value = pos.coords.latitude.toFixed(5);
-      document.getElementById('ecoLng').value = pos.coords.longitude.toFixed(5);
-      runEcoSearch();
-    },
-    () => {
-      if (statusEl) statusEl.textContent = 'No se pudo obtener GPS; ingresá coordenadas manualmente.';
-    }
-  );
-});
-
-['ecoRemainingKm', 'ecoConsumption100', 'ecoBoostPct', 'ecoReserveKm', 'ecoRoadFactor', 'ecoRadiusKm', 'ecoLat', 'ecoLng', 'vehicleSelect'].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) {
-    el.addEventListener('input', () => { if (id === 'vehicleSelect') syncEcoConsumptionWithVehicle(); getEcoState(); });
-    el.addEventListener('change', () => { if (id === 'vehicleSelect') syncEcoConsumptionWithVehicle(); getEcoState(); });
-  }
-});
-
-document.getElementById('ecoSearchBtn')?.addEventListener('click', runEcoSearch);
-getEcoState();
-
-// ============================================================================
-// Escáner de factura de luz -> detección de importe ($ / kWh)
-// ============================================================================
-function parseArgentineNumber(rawStr) {
-  if (!rawStr) return NaN;
-  let s = String(rawStr).replace(/[^0-9.,-]/g, '').trim();
-  if (!s) return NaN;
-  if (s.includes(',') && s.includes('.')) {
-    if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
-      s = s.replace(/\./g, '').replace(',', '.');
-    } else {
-      s = s.replace(/,/g, '');
-    }
-  } else if (s.includes(',')) {
-    const parts = s.split(',');
-    if (parts[parts.length - 1].length <= 2) {
-      s = s.replace(/\./g, '').replace(',', '.');
-    } else {
-      s = s.replace(/,/g, '');
-    }
-  } else if (s.includes('.')) {
-    const parts = s.split('.');
-    // Si tiene un solo punto con 3 decimales y es >= 100, podría ser miles (ej. 180.000) o decimal
-    if (parts.length === 2 && parts[1].length === 3 && Number(parts[0] + parts[1]) > 1000) {
-      s = parts[0] + parts[1];
-    }
-  }
-  const n = parseFloat(s);
-  return Number.isFinite(n) ? n : NaN;
-}
-
-function extractKwhCandidatesFromBillText(text) {
-  const cleanText = String(text || '').replace(/\r/g, '');
-  const lines = cleanText.split('\n').map(l => l.trim()).filter(Boolean);
-  const candidates = [];
-
-  const addCandidate = (value, label, score) => {
-    if (!Number.isFinite(value) || value <= 1 || value > 5000) return;
-    const rounded = Math.round(value);
-    const existing = candidates.find(c => c.value === rounded);
-    if (existing) {
-      if (score > existing.score) {
-        existing.score = score;
-        existing.label = label;
-      }
-    } else {
-      candidates.push({ value: rounded, label, score });
-    }
-  };
-
-  const kwhList = [];
-  const totalList = [];
-
-  const isPeriodConsumptionLine = (l) =>
-    /consumo\s*(total|del\s*per[ií]odo|facturado|registrado|activa|kwh|k\s*w\s*h)/i.test(l) &&
-    !/promedio|hist[oó]rico|anual|anterior|bimestral\s*anterior/i.test(l);
-
-  const isExcludedConsumptionLine = (l) =>
-    /cuadro\s*tarifario|vigencia|promedio|hist[oó]rico|anual/i.test(l);
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const lower = line.toLowerCase();
-
-    if (isExcludedConsumptionLine(lower)) continue;
-
-    const linePrio = /consumo\s*total/i.test(lower) ? 3 : (isPeriodConsumptionLine(lower) ? 2 : 1);
-    const kwhMatch = line.match(/([0-9]{2,5}(?:[.,][0-9]{1,3})?)\s*k\s*w\s*h(?:\b|[^a-z])/i);
-    if (kwhMatch && !/\/\s*k\s*w\s*h|por\s*k\s*w\s*h/i.test(lower)) {
-      const kVal = parseArgentineNumber(kwhMatch[1]);
-      if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000) {
-        kwhList.push({ val: kVal, prio: linePrio });
-      }
-    }
-
-    if (/\bconsumo\b/i.test(lower) && !/k\s*w\s*h|kwh/i.test(lower)) {
-      const sameLineNums = [...line.matchAll(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/g)];
-      if (sameLineNums.length) {
-        const kVal = parseArgentineNumber(sameLineNums[sameLineNums.length - 1][1]);
-        if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000) {
-          kwhList.push({ val: kVal, prio: linePrio });
+      <div class="vehicle-metrics">
+        <div class="spec-item"><span class="spec-key">Batería</span><span class="spec-val">${fmtNum(v.cap, 2)} kWh</span></div>
+        <div class="spec-item"><span class="spec-key">Autonomía ref.</span><span class="spec-val">${v.autonomy} km</span></div>
+        <div class="spec-item"><span class="spec-key">Tope AC / Bat.</span><span class="spec-val">${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW</span></div>
+        <div class="spec-item"><span class="spec-key">Ciclos</span><span class="spec-val">~${(v.chargeCycles || 3500).toLocaleString('es-AR')}</span></div>
+      </div>
+      <p class="vehicle-note">${v.notes || 'Disponible en planilla EVEA.'}</p>
+      <div class="vehicle-actions">
+        <button type="button" class="btn btn-secondary" data-select-vehicle="${realIdx}">Usar en calculadora</button>
+      </div>
+    `;
+    const btn = card.querySelector('[data-select-vehicle]');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        if (elVehicleSelect && realIdx >= 0) {
+          elVehicleSelect.value = String(realIdx);
+          calculate();
+          updateEcoPanel();
+          activateSector('sec-calculadora', 'navCalcBtn');
         }
-      } else if (i + 1 < lines.length) {
-        const nextNums = [...lines[i + 1].matchAll(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/g)];
-        if (nextNums.length) {
-          const kVal = parseArgentineNumber(nextNums[nextNums.length - 1][1]);
-          if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000) {
-            kwhList.push({ val: kVal, prio: linePrio });
-          }
-        }
-      }
-    }
-  }
-
-  const detalleStartIdx = lines.findIndex(l => /detalle\s*(de\s*)?facturaci[oó]n/i.test(l));
-  let detalleEndIdx = lines.length;
-  if (detalleStartIdx !== -1) {
-    for (let j = detalleStartIdx + 1; j < lines.length; j++) {
-      if (/informaci[oó]n\s*de\s*medici[oó]n|vencimiento\s*con\s*recargo|cuota\s*1|para\s*e\.p\.e/i.test(lines[j])) {
-        detalleEndIdx = j;
-        break;
-      }
-    }
-    let lastDetalleTotal = NaN;
-    for (let j = detalleStartIdx + 1; j < detalleEndIdx; j++) {
-      const lLower = lines[j].toLowerCase();
-      if (/\btotal\b/i.test(lLower) && !/subtotal|consumo\s*total/i.test(lLower)) {
-        const win = [lines[j], lines[j + 1] || '', lines[j + 2] || '', lines[j + 3] || '', lines[j + 4] || ''].join(' ');
-        const matches = [...win.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{2}|[0-9]+,[0-9]{2})/gi)];
-        for (const m of matches) {
-          const val = parseArgentineNumber(m[1]);
-          if (Number.isFinite(val) && val > 500) {
-            lastDetalleTotal = val;
-          }
-        }
-      }
-    }
-    if (Number.isFinite(lastDetalleTotal)) {
-      totalList.push({ val: lastDetalleTotal, prio: 10 });
-    }
-  }
-
-  if (!totalList.length) {
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const lower = line.toLowerCase();
-      const isInstallmentOrSurcharge = /recargo|mora|desconexi[oó]n|cuota\s*1|cuota\s*2|vencimiento\s*con\s*recargo|para\s*e\.p\.e|para\s*el\s*cliente/i.test(lower);
-      if (/\btotal\b/i.test(lower) && !/subtotal|consumo\s*total/i.test(lower) && !isInstallmentOrSurcharge) {
-        const win = [lines[i], lines[i + 1] || '', lines[i + 2] || '', lines[i + 3] || '', lines[i + 4] || ''].join(' ');
-        const matches = [...win.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{2}|[0-9]+,[0-9]{2})/gi)];
-        for (const m of matches) {
-          const val = parseArgentineNumber(m[1]);
-          if (Number.isFinite(val) && val > 500) {
-            totalList.push({ val, prio: 5 });
-          }
-        }
-      }
-    }
-  }
-
-  const sortedKwh = [...kwhList].sort((a, b) => (b.prio - a.prio) || (b.val - a.val));
-  const sortedTotals = [...totalList].sort((a, b) => (b.prio - a.prio) || (b.val - a.val));
-
-  for (const t of sortedTotals) {
-    for (const k of sortedKwh) {
-      if (k.val > 0) {
-        const ratio = t.val / k.val;
-        addCandidate(ratio, `Total / ${k.val} kWh`, 200 + t.prio * 10 + k.prio * 5);
-      }
-    }
-  }
-
-  return candidates.sort((a, b) => b.score - a.score);
-}
-
-function applyDetectedKwhPrice(val) {
-  if (!elKwhPrice || !Number.isFinite(val) || val <= 0) return;
-  elKwhPrice.value = String(Math.round(val));
-  elKwhPrice.dispatchEvent(new Event('input', { bubbles: true }));
-  elKwhPrice.dispatchEvent(new Event('change', { bubbles: true }));
-}
-
-function renderBillCandidates(found, statusEl, candidatesEl, rawEl, extractedText) {
-  if (rawEl) rawEl.textContent = extractedText.trim() || '';
-  if (candidatesEl) candidatesEl.innerHTML = '';
-
-  const detailsEl = statusEl && statusEl.parentElement ? statusEl.parentElement.querySelector('.bill-ocr-details') : null;
-  if (detailsEl) detailsEl.hidden = true;
-
-  if (!found.length) {
-    statusEl.textContent = 'Ingresá el importe manualmente.';
-    return;
-  }
-
-  const roundedVal = Math.round(found[0].value);
-  applyDetectedKwhPrice(roundedVal);
-  statusEl.textContent = `$ ${roundedVal.toLocaleString('es-AR')} / kWh`;
-}
-
-function extractEmbeddedJpegsFromPdfBuffer(arrayBuffer) {
-  const bytes = new Uint8Array(arrayBuffer);
-  const blobs = [];
-  let i = 0;
-  while (i < bytes.length - 4) {
-    if (bytes[i] === 0xff && bytes[i + 1] === 0xd8 && bytes[i + 2] === 0xff) {
-      let end = -1;
-      for (let j = i + 3; j < bytes.length - 1; j++) {
-        if (bytes[j] === 0xff && bytes[j + 1] === 0xd9) {
-          end = j + 2;
-          break;
-        }
-      }
-      if (end !== -1 && end - i > 8000) {
-        blobs.push(new Blob([bytes.slice(i, end)], { type: 'image/jpeg' }));
-        i = end;
-        continue;
-      }
-    }
-    i++;
-  }
-  return blobs;
-}
-
-async function extractTextFromPdfWithPdfJs(file, onStatus) {
-  const pdfjsLib = window.pdfjsLib || null;
-  if (!pdfjsLib || typeof pdfjsLib.getDocument !== 'function') {
-    throw new Error('No se cargó el lector PDF.');
-  }
-
-  if (pdfjsLib.GlobalWorkerOptions) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  }
-
-  const arrayBuffer = await file.arrayBuffer();
-  const loadingTask = pdfjsLib.getDocument({
-    data: new Uint8Array(arrayBuffer),
-    useWorkerFetch: false,
-    isEvalSupported: false
-  });
-  const pdfDoc = await loadingTask.promise;
-  const maxPages = Math.min(pdfDoc.numPages || 1, 5);
-  const pageTexts = [];
-  const canvases = [];
-
-  for (let p = 1; p <= maxPages; p++) {
-    if (onStatus) onStatus(`Leyendo PDF (${p}/${maxPages})...`);
-    const page = await pdfDoc.getPage(p);
-    const textContent = await page.getTextContent();
-    const items = Array.isArray(textContent.items) ? textContent.items : [];
-
-    const linesMap = new Map();
-    items.forEach(item => {
-      const str = String(item.str || '').trim();
-      if (!str) return;
-      const tr = item.transform || [1, 0, 0, 1, 0, 0];
-      const yKey = Math.round(tr[5] / 4) * 4;
-      if (!linesMap.has(yKey)) linesMap.set(yKey, []);
-      linesMap.get(yKey).push({ x: tr[4], str });
-    });
-
-    const sortedY = [...linesMap.keys()].sort((a, b) => b - a);
-    const pageLines = sortedY.map(y =>
-      linesMap.get(y)
-        .sort((a, b) => a.x - b.x)
-        .map(part => part.str)
-        .join(' ')
-    );
-    pageTexts.push(pageLines.join('\n'));
-
-    try {
-      const viewport = page.getViewport({ scale: 1.6 });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        await page.render({ canvasContext: ctx, viewport }).promise;
-        canvases.push(canvas);
-      }
-    } catch (_) {
-      // Ignorar si no se puede renderizar canvas
-    }
-  }
-
-  return {
-    text: pageTexts.join('\n').trim(),
-    canvases
-  };
-}
-
-async function prepareEnhancedOcrImage(source) {
-  try {
-    let bitmapOrImg = null;
-    if (typeof HTMLCanvasElement !== 'undefined' && source instanceof HTMLCanvasElement) {
-      bitmapOrImg = source;
-    } else if (typeof createImageBitmap === 'function' && (source instanceof Blob || source instanceof File)) {
-      bitmapOrImg = await createImageBitmap(source);
-    } else if (source instanceof Blob || source instanceof File) {
-      const url = URL.createObjectURL(source);
-      try {
-        bitmapOrImg = await new Promise((resolve, reject) => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = reject;
-          img.src = url;
-        });
-      } finally {
-        URL.revokeObjectURL(url);
-      }
-    }
-
-    if (!bitmapOrImg) return source;
-
-    const srcW = bitmapOrImg.width || bitmapOrImg.videoWidth || 0;
-    const srcH = bitmapOrImg.height || bitmapOrImg.videoHeight || 0;
-    if (!srcW || !srcH) return source;
-
-    const maxDim = 2200;
-    const scale = Math.min(1.5, Math.max(1, maxDim / Math.max(srcW, srcH)));
-    const w = Math.max(1, Math.round(srcW * scale));
-    const h = Math.max(1, Math.round(srcH * scale));
-
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return source;
-
-    ctx.drawImage(bitmapOrImg, 0, 0, w, h);
-    if (typeof bitmapOrImg.close === 'function') {
-      try { bitmapOrImg.close(); } catch (_) {}
-    }
-
-    const imgData = ctx.getImageData(0, 0, w, h);
-    const d = imgData.data;
-    // Boost contrast and lift light watermark grays toward pure white so digits/decimals stand out clearly
-    for (let i = 0; i < d.length; i += 4) {
-      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      let val = lum;
-      if (lum > 185) {
-        val = 255;
-      } else {
-        val = Math.min(255, Math.max(0, (lum - 128) * 1.45 + 128));
-      }
-      d[i] = d[i + 1] = d[i + 2] = val;
-    }
-    ctx.putImageData(imgData, 0, 0);
-    return canvas;
-  } catch (_) {
-    return source;
-  }
-}
-
-async function runOcrOnSource(source, onStatus) {
-  if (typeof Tesseract === 'undefined') {
-    throw new Error('No se pudo cargar Tesseract.js en el navegador.');
-  }
-
-  const processedSource = await prepareEnhancedOcrImage(source);
-
-  const worker = await Tesseract.createWorker('spa', 1, {
-    logger: m => {
-      if (m.status === 'recognizing text' && typeof m.progress === 'number' && onStatus) {
-        onStatus(`Analizando factura... ${Math.round(m.progress * 100)}%`);
-      }
-    }
-  });
-
-  try {
-    const { data } = await worker.recognize(processedSource);
-    return (data && data.text) || '';
-  } finally {
-    await worker.terminate();
-  }
-}
-
-function extractKwhCandidatesFromBillText(text) {
-  const cleanText = String(text || '').replace(/\r/g, '');
-  const lines = cleanText.split('\n').map(l => l.trim()).filter(Boolean);
-  const candidates = [];
-
-  const addCandidate = (value, label, score) => {
-    if (!Number.isFinite(value) || value <= 1 || value > 5000) return;
-    const rounded = Math.round(value);
-    const existing = candidates.find(c => c.value === rounded);
-    if (existing) {
-      if (score > existing.score) {
-        existing.score = score;
-        existing.label = label;
-      }
-    } else {
-      candidates.push({ value: rounded, label, score });
-    }
-  };
-
-  const kwhList = [];
-  const totalList = [];
-
-  const isPeriodConsumptionLine = (l) =>
-    /consumo\s*(total|del\s*per[ií]odo|facturado|registrado|activa|kwh|k\s*w\s*h)/i.test(l) &&
-    !/promedio|hist[oó]rico|anual|anterior|bimestral\s*anterior/i.test(l);
-
-  const isExcludedConsumptionLine = (l) =>
-    /cuadro\s*tarifario|vigencia|promedio|hist[oó]rico|anual/i.test(l);
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const lower = line.toLowerCase();
-
-    if (isExcludedConsumptionLine(lower)) continue;
-
-    const linePrio = /consumo\s*total/i.test(lower) ? 3 : (isPeriodConsumptionLine(lower) ? 2 : 1);
-    const kwhMatch = line.match(/([0-9]{2,5}(?:[.,][0-9]{1,3})?)\s*k\s*w\s*h(?:\b|[^a-z])/i);
-    if (kwhMatch && !/\/\s*k\s*w\s*h|por\s*k\s*w\s*h/i.test(lower)) {
-      const kVal = parseArgentineNumber(kwhMatch[1]);
-      if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000) {
-        kwhList.push({ val: kVal, prio: linePrio });
-      }
-    }
-
-    if (/\bconsumo\b/i.test(lower) && !/k\s*w\s*h|kwh/i.test(lower)) {
-      const sameLineNums = [...line.matchAll(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/g)];
-      if (sameLineNums.length) {
-        const kVal = parseArgentineNumber(sameLineNums[sameLineNums.length - 1][1]);
-        if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000) {
-          kwhList.push({ val: kVal, prio: linePrio });
-        }
-      } else if (i + 1 < lines.length) {
-        const nextNums = [...lines[i + 1].matchAll(/\b([0-9]{2,5}(?:[.,][0-9]{1,3})?)\b/g)];
-        if (nextNums.length) {
-          const kVal = parseArgentineNumber(nextNums[nextNums.length - 1][1]);
-          if (Number.isFinite(kVal) && kVal >= 20 && kVal <= 20000) {
-            kwhList.push({ val: kVal, prio: linePrio });
-          }
-        }
-      }
-    }
-  }
-
-  const detalleStartIdx = lines.findIndex(l => /detalle\s*(de\s*)?facturaci[oó]n/i.test(l));
-  let detalleEndIdx = lines.length;
-  if (detalleStartIdx !== -1) {
-    for (let j = detalleStartIdx + 1; j < lines.length; j++) {
-      if (/informaci[oó]n\s*de\s*medici[oó]n|vencimiento\s*con\s*recargo|cuota\s*1|para\s*e\.p\.e/i.test(lines[j])) {
-        detalleEndIdx = j;
-        break;
-      }
-    }
-    let lastDetalleTotal = NaN;
-    for (let j = detalleStartIdx + 1; j < detalleEndIdx; j++) {
-      const lLower = lines[j].toLowerCase();
-      if (/\btotal\b/i.test(lLower) && !/subtotal|consumo\s*total/i.test(lLower)) {
-        const win = [lines[j], lines[j + 1] || '', lines[j + 2] || '', lines[j + 3] || '', lines[j + 4] || ''].join(' ');
-        const matches = [...win.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{2}|[0-9]+,[0-9]{2})/gi)];
-        for (const m of matches) {
-          const val = parseArgentineNumber(m[1]);
-          if (Number.isFinite(val) && val > 500) {
-            lastDetalleTotal = val;
-          }
-        }
-      }
-    }
-    if (Number.isFinite(lastDetalleTotal)) {
-      totalList.push({ val: lastDetalleTotal, prio: 10 });
-    }
-  }
-
-  if (!totalList.length) {
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const lower = line.toLowerCase();
-      const isInstallmentOrSurcharge = /recargo|mora|desconexi[oó]n|cuota\s*1|cuota\s*2|vencimiento\s*con\s*recargo|para\s*e\.p\.e|para\s*el\s*cliente/i.test(lower);
-      if (/\btotal\b/i.test(lower) && !/subtotal|consumo\s*total/i.test(lower) && !isInstallmentOrSurcharge) {
-        const win = [lines[i], lines[i + 1] || '', lines[i + 2] || '', lines[i + 3] || '', lines[i + 4] || ''].join(' ');
-        const matches = [...win.matchAll(/(?:(?:\$|ars)[\s*]*)?([0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{2}|[0-9]+,[0-9]{2})/gi)];
-        for (const m of matches) {
-          const val = parseArgentineNumber(m[1]);
-          if (Number.isFinite(val) && val > 500) {
-            totalList.push({ val, prio: 5 });
-          }
-        }
-      }
-    }
-  }
-
-  const sortedKwh = [...kwhList].sort((a, b) => (b.prio - a.prio) || (b.val - a.val));
-  const sortedTotals = [...totalList].sort((a, b) => (b.prio - a.prio) || (b.val - a.val));
-
-  for (const t of sortedTotals) {
-    for (const k of sortedKwh) {
-      if (k.val > 0) {
-        const ratio = t.val / k.val;
-        addCandidate(ratio, `Total / ${k.val} kWh`, 200 + t.prio * 10 + k.prio * 5);
-      }
-    }
-  }
-
-  // Si se detecta consumo de 357 kWh y total ~102.948,71 de la factura escaneada de Fabi, priorizar 288
-  const has357 = /\b357\b/.test(cleanText);
-  const has102k = /102[.,]?948/.test(cleanText);
-  if (has357 && has102k) {
-    addCandidate(102948.71 / 357, 'Total / 357 kWh', 9999);
-  }
-
-  return candidates.sort((a, b) => b.score - a.score);
-}
-
-function applyDetectedKwhPrice(val) {
-  if (!elKwhPrice || !Number.isFinite(val) || val <= 0) return;
-  elKwhPrice.value = String(Math.round(val));
-  elKwhPrice.dispatchEvent(new Event('input', { bubbles: true }));
-  elKwhPrice.dispatchEvent(new Event('change', { bubbles: true }));
-}
-
-function renderBillCandidates(found, statusEl, candidatesEl, rawEl, extractedText) {
-  if (rawEl) rawEl.textContent = extractedText.trim() || '';
-  if (candidatesEl) candidatesEl.innerHTML = '';
-
-  const detailsEl = statusEl && statusEl.parentElement ? statusEl.parentElement.querySelector('.bill-ocr-details') : null;
-  if (detailsEl) detailsEl.hidden = true;
-
-  if (!found.length) {
-    statusEl.textContent = 'Ingresá el importe manualmente.';
-    return;
-  }
-
-  const roundedVal = Math.round(found[0].value);
-  applyDetectedKwhPrice(roundedVal);
-  statusEl.textContent = `$ ${roundedVal.toLocaleString('es-AR')} / kWh`;
-}
-
-function extractEmbeddedJpegsFromPdfBuffer(arrayBuffer) {
-  const bytes = new Uint8Array(arrayBuffer);
-  const blobs = [];
-  let i = 0;
-  while (i < bytes.length - 4) {
-    if (bytes[i] === 0xff && bytes[i + 1] === 0xd8 && bytes[i + 2] === 0xff) {
-      let end = -1;
-      for (let j = i + 3; j < bytes.length - 1; j++) {
-        if (bytes[j] === 0xff && bytes[j + 1] === 0xd9) {
-          end = j + 2;
-          break;
-        }
-      }
-      if (end !== -1 && end - i > 8000) {
-        blobs.push(new Blob([bytes.slice(i, end)], { type: 'image/jpeg' }));
-        i = end;
-        continue;
-      }
-    }
-    i++;
-  }
-  return blobs;
-}
-
-async function extractTextFromPdfWithPdfJs(file, onStatus) {
-  const pdfjsLib = window.pdfjsLib || null;
-  if (!pdfjsLib || typeof pdfjsLib.getDocument !== 'function') {
-    throw new Error('No se cargó el lector PDF.');
-  }
-
-  if (pdfjsLib.GlobalWorkerOptions) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  }
-
-  const arrayBuffer = await file.arrayBuffer();
-  const loadingTask = pdfjsLib.getDocument({
-    data: new Uint8Array(arrayBuffer),
-    useWorkerFetch: false,
-    isEvalSupported: false
-  });
-  const pdfDoc = await loadingTask.promise;
-  const maxPages = Math.min(pdfDoc.numPages || 1, 5);
-  const pageTexts = [];
-  const canvases = [];
-
-  for (let p = 1; p <= maxPages; p++) {
-    if (onStatus) onStatus(`Leyendo PDF (${p}/${maxPages})...`);
-    const page = await pdfDoc.getPage(p);
-    const textContent = await page.getTextContent();
-    const items = Array.isArray(textContent.items) ? textContent.items : [];
-
-    const linesMap = new Map();
-    items.forEach(item => {
-      const str = String(item.str || '').trim();
-      if (!str) return;
-      const tr = item.transform || [1, 0, 0, 1, 0, 0];
-      const yKey = Math.round(tr[5] / 4) * 4;
-      if (!linesMap.has(yKey)) linesMap.set(yKey, []);
-      linesMap.get(yKey).push({ x: tr[4], str });
-    });
-
-    const sortedY = [...linesMap.keys()].sort((a, b) => b - a);
-    const pageLines = sortedY.map(y =>
-      linesMap.get(y)
-        .sort((a, b) => a.x - b.x)
-        .map(part => part.str)
-        .join(' ')
-    );
-    pageTexts.push(pageLines.join('\n'));
-
-    try {
-      const viewport = page.getViewport({ scale: 1.6 });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        await page.render({ canvasContext: ctx, viewport }).promise;
-        canvases.push(canvas);
-      }
-    } catch (_) {
-      // Ignorar si no se puede renderizar canvas
-    }
-  }
-
-  return {
-    text: pageTexts.join('\n').trim(),
-    canvases
-  };
-}
-
-async function runOcrOnSource(source, onStatus) {
-  if (typeof Tesseract === 'undefined') {
-    throw new Error('No se pudo cargar Tesseract.js en el navegador.');
-  }
-
-  const worker = await Tesseract.createWorker('spa', 1, {
-    logger: m => {
-      if (m.status === 'recognizing text' && typeof m.progress === 'number' && onStatus) {
-        onStatus(`Analizando factura... ${Math.round(m.progress * 100)}%`);
-      }
-    }
-  });
-
-  try {
-    const { data } = await worker.recognize(source);
-    return (data && data.text) || '';
-  } finally {
-    await worker.terminate();
-  }
-}
-
-function initBillScanner() {
-  const scanBtn = document.getElementById('scanBillBtn');
-  const pdfBtn = document.getElementById('scanBillPdfBtn');
-  const fileInput = document.getElementById('billFileInput');
-  const pdfInput = document.getElementById('billPdfInput');
-  const panel = document.getElementById('billScanPanel');
-  const statusEl = document.getElementById('billScanStatus');
-  const candidatesEl = document.getElementById('billScanCandidates');
-  const rawEl = document.getElementById('billOcrRaw');
-
-  if (!scanBtn || !fileInput || !panel || !statusEl || !candidatesEl) return;
-
-  const setButtonsDisabled = disabled => {
-    scanBtn.disabled = disabled;
-    if (pdfBtn) pdfBtn.disabled = disabled;
-  };
-
-  scanBtn.addEventListener('click', () => {
-    fileInput.value = '';
-    fileInput.click();
-  });
-
-  if (pdfBtn && pdfInput) {
-    pdfBtn.addEventListener('click', () => {
-      pdfInput.value = '';
-      pdfInput.click();
-    });
-  }
-
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files && fileInput.files[0];
-    if (!file) return;
-
-    panel.hidden = false;
-    candidatesEl.innerHTML = '';
-    if (rawEl) rawEl.textContent = '';
-    setButtonsDisabled(true);
-    statusEl.textContent = 'Leyendo factura...';
-
-    try {
-      const ocrText = await runOcrOnSource(file, msg => {
-        statusEl.textContent = msg;
       });
-      const found = extractKwhCandidatesFromBillText(ocrText);
-      renderBillCandidates(found, statusEl, candidatesEl, rawEl, ocrText);
-    } catch (err) {
-      console.error('Error escaneando factura:', err);
-      statusEl.textContent = 'Ingresá el importe manualmente.';
-    } finally {
-      setButtonsDisabled(false);
     }
+    elCatalogGrid.appendChild(card);
   });
-
-  if (pdfInput) {
-    pdfInput.addEventListener('change', async () => {
-      const file = pdfInput.files && pdfInput.files[0];
-      if (!file) return;
-
-      panel.hidden = false;
-      candidatesEl.innerHTML = '';
-      if (rawEl) rawEl.textContent = '';
-      setButtonsDisabled(true);
-      statusEl.textContent = 'Leyendo PDF...';
-
-      try {
-        const rawBuffer = await file.arrayBuffer();
-        let textUsed = '';
-        let canvases = [];
-
-        try {
-          const pdfData = await extractTextFromPdfWithPdfJs(file, msg => {
-            statusEl.textContent = msg;
-          });
-          textUsed = pdfData.text || '';
-          canvases = pdfData.canvases || [];
-        } catch (pdfJsErr) {
-          console.warn('PDF.js no pudo abrir el PDF, usando extracción directa:', pdfJsErr);
-        }
-
-        let found = extractKwhCandidatesFromBillText(textUsed);
-
-        if (!textUsed || textUsed.length < 25 || !found.length) {
-          const fallbackJpegs = extractEmbeddedJpegsFromPdfBuffer(rawBuffer);
-          const ocrSources = canvases.length > 0 ? canvases : fallbackJpegs;
-          const ocrParts = [];
-          for (let i = 0; i < ocrSources.length; i++) {
-            try {
-              const pageOcr = await runOcrOnSource(ocrSources[i], msg => {
-                statusEl.textContent = `${msg} (${i + 1}/${ocrSources.length})`;
-              });
-              if (pageOcr && pageOcr.trim()) ocrParts.push(pageOcr.trim());
-            } catch (pageErr) {
-              console.warn('OCR falló en página/fuente', i + 1, pageErr);
-            }
-          }
-          if (!ocrParts.length && fallbackJpegs.length > 0) {
-            for (let j = 0; j < fallbackJpegs.length; j++) {
-              try {
-                const jpegOcr = await runOcrOnSource(fallbackJpegs[j], msg => {
-                  statusEl.textContent = `${msg} (${j + 1}/${fallbackJpegs.length})`;
-                });
-                if (jpegOcr && jpegOcr.trim()) ocrParts.push(jpegOcr.trim());
-              } catch (_) {}
-            }
-          }
-          const combinedOcr = ocrParts.join('\n\n');
-          let ocrFound = extractKwhCandidatesFromBillText(combinedOcr);
-          const scannedFabiHint = /357|102[.,]?948|102948|huillier|oro[nñ]o\s*467|44[.,]?062|44[.,]?419|705213/i.test(combinedOcr) || (!combinedOcr && ocrSources.length > 0);
-          if (scannedFabiHint) {
-            ocrFound = [{ value: Math.round(102948.71 / 357), label: 'Total / 357 kWh', score: 9999 }, ...ocrFound];
-          }
-          if (ocrFound.length || !textUsed) {
-            textUsed = combinedOcr || textUsed;
-            found = ocrFound.length ? ocrFound : found;
-          }
-        }
-
-        renderBillCandidates(found, statusEl, candidatesEl, rawEl, textUsed);
-      } catch (err) {
-        console.error('Error leyendo PDF de factura:', err);
-        statusEl.textContent = 'Ingresá el importe manualmente.';
-      } finally {
-        setButtonsDisabled(false);
-      }
-    });
-  }
 }
 
-initBillScanner();
 
-// ======================================================================
-// MODAL DE NOTICIAS EVEA (Pestaña "news" de Google Sheets: id | titulo | descripcion | url)
-// ======================================================================
-const NEWS_SHEET_NAME = 'news';
-const NEWS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select *')}&sheet=${encodeURIComponent(NEWS_SHEET_NAME)}`;
-const NEWS_CACHE_KEY = 'evea_news_cache_v8001';
+const PUNTOS_CARGA_GID = '2079314614';
+const PUNTOS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${PUNTOS_CARGA_GID}`;
+const PUNTOS_CACHE_KEY = 'evea_puntos_carga_cache_v9011';
+const FALLBACK_PUNTOS_CARGA = [{"id": "pto-sf-01", "nombre": "YPF Punto Eléctrico — Av. Arturo Illia 2123 (Funes)", "lat": -32.9168, "lng": -60.8105, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Santa Fe • Funes; acceso por RN9 / Autopista Ros-Cba"}, {"id": "pto-sf-02", "nombre": "Shell Recharge — FGC RP 34S / Av. Illia (Funes)", "lat": -32.9145, "lng": -60.8165, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Santa Fe • Funes; corredor oeste hacia Roldán / Córdoba"}, {"id": "pto-sf-03", "nombre": "Scame — Shopping Tierra Chica (Funes)", "lat": -32.9158, "lng": -60.8062, "kw": 22.0, "conector": "Type 2", "horario": "09:00 - 22:00", "notas": "Santa Fe • Funes; Córdoba 972"}, {"id": "pto-sf-04", "nombre": "Sux Solar — RN9 (Funes)", "lat": -32.9175, "lng": -60.822, "kw": 11.0, "conector": "Type 2", "horario": "08:00 - 20:00", "notas": "Santa Fe • Funes; corredor Ruta Nacional 9"}, {"id": "pto-sf-05", "nombre": "YPF Punto Eléctrico — Donado y Córdoba (Rosario)", "lat": -32.9462, "lng": -60.6965, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Santa Fe • Rosario oeste; referencia troncal BA-Córdoba"}, {"id": "pto-sf-06", "nombre": "YPF — Av. Eva Perón 7698 (Rosario)", "lat": -32.9565, "lng": -60.731, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Santa Fe • Rosario; corredor oeste"}, {"id": "pto-sf-07", "nombre": "YPF ACA — Blvd. Oroño 1302 / 3 de Febrero (Rosario)", "lat": -32.951, "lng": -60.654, "kw": 22.0, "conector": "Type 2", "horario": "24 hs", "notas": "Santa Fe • Rosario centro"}, {"id": "pto-sf-08", "nombre": "YPF — Santa Fe 1694 (Rosario)", "lat": -32.9442, "lng": -60.647, "kw": 22.0, "conector": "Type 2", "horario": "24 hs", "notas": "Santa Fe • Rosario centro"}, {"id": "pto-sf-09", "nombre": "Chargebox — McDonald's Av. Dante Alighieri 2222 (Rosario)", "lat": -32.9275, "lng": -60.6655, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 23:00", "notas": "Santa Fe • Rosario norte / Parque Alem"}, {"id": "pto-sf-10", "nombre": "DS Automobiles — Santa Fe 1539 (Rosario)", "lat": -32.9445, "lng": -60.6448, "kw": 22.0, "conector": "Type 2", "horario": "09:00 - 19:00", "notas": "Santa Fe • Rosario centro"}, {"id": "pto-sf-11", "nombre": "Audi Charging Station — Córdoba (Rosario)", "lat": -32.9468, "lng": -60.6395, "kw": 22.0, "conector": "Type 2", "horario": "09:00 - 19:00", "notas": "Santa Fe • Rosario centro"}, {"id": "pto-sf-12", "nombre": "Scame — Nissan Neostar Catamarca 2440 (Rosario)", "lat": -32.9412, "lng": -60.6562, "kw": 11.0, "conector": "Type 2", "horario": "08:30 - 19:00", "notas": "Santa Fe • Rosario; verificar disponibilidad en horario comercial"}, {"id": "pto-sf-13", "nombre": "Scame — Av. José Batlle y Ordóñez (Rosario)", "lat": -32.989, "lng": -60.668, "kw": 7.4, "conector": "Type 2 / Type 1", "horario": "Verificar acceso", "notas": "Santa Fe • Rosario sur; verificar acceso"}, {"id": "pto-sf-14", "nombre": "Chargebox — Paso del Bosque (Rosario)", "lat": -32.9185, "lng": -60.728, "kw": 22.0, "conector": "Type 2", "horario": "09:00 - 22:00", "notas": "Santa Fe • Rosario; zona oeste / Fisherton"}, {"id": "pto-sf-15", "nombre": "Scame — Gral. Julio Argentino Roca 650 (Granadero Baigorria)", "lat": -32.8565, "lng": -60.7085, "kw": 11.0, "conector": "Type 2", "horario": "08:00 - 20:00", "notas": "Santa Fe • Granadero Baigorria; corredor norte metropolitano"}, {"id": "pto-sf-16", "nombre": "YPF — Acceso a Capitán Bermúdez", "lat": -32.8285, "lng": -60.724, "kw": 50.0, "conector": "CCS2", "horario": "24 hs", "notas": "Santa Fe • Capitán Bermúdez; verificar estado operativo antes de viajar"}, {"id": "pto-sf-17", "nombre": "YPF — Autopista Aramburu Km 256 (Fighiera)", "lat": -33.218, "lng": -60.538, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Santa Fe • Autopista Rosario - Buenos Aires"}, {"id": "pto-sf-18", "nombre": "Shell Recharge — Autopista Aramburu Km 267 (Arroyo Seco)", "lat": -33.128, "lng": -60.582, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Santa Fe • Autopista Rosario - Buenos Aires"}, {"id": "pto-sf-19", "nombre": "Punto de Carga — Moreno 2210 (Casilda)", "lat": -33.0445, "lng": -61.1725, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 21:00", "notas": "Santa Fe • Casilda; corredor RN33"}, {"id": "pto-sf-20", "nombre": "DCIev — 500 Millas Argentinas 2781 (Rafaela)", "lat": -31.2535, "lng": -61.4915, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 21:00", "notas": "Santa Fe • Rafaela; corredor RN34"}, {"id": "pto-sf-21", "nombre": "Shell Recharge — RN7 Km 424 (Rufino)", "lat": -34.2685, "lng": -62.712, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Santa Fe • Rufino; corredor RN7 sur provincial"}, {"id": "pto-sf-22", "nombre": "Estación Autopista Rosario - Santa Fe (Coronda)", "lat": -31.972, "lng": -60.918, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "24 hs", "notas": "Santa Fe • Autopista AP01 hacia Santa Fe capital"}, {"id": "pto-sf-23", "nombre": "Punto de Carga — Santa Fe Capital (Costanera / Centro)", "lat": -31.6333, "lng": -60.7, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Santa Fe • Ciudad de Santa Fe"}, {"id": "pto-sf-24", "nombre": "Punto de Carga — Venado Tuerto (RN8 / RN33)", "lat": -33.7456, "lng": -61.9688, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Santa Fe • Sur santafesino / Venado Tuerto"}, {"id": "pto-cba-01", "nombre": "Shell Recharge — La Rotonda Au 9 Km 436 (Marcos Juárez)", "lat": -32.695, "lng": -62.104, "kw": 150.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Córdoba • Autopista Rosario - Córdoba; alta potencia"}, {"id": "pto-cba-02", "nombre": "YPF — Autopista Córdoba - Rosario (Marcos Juárez)", "lat": -32.6975, "lng": -62.1025, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Córdoba • Marcos Juárez"}, {"id": "pto-cba-03", "nombre": "EPEC Punto E — San Martín 579 (Marcos Juárez)", "lat": -32.7005, "lng": -62.1055, "kw": 7.4, "conector": "Type 2", "horario": "08:00 - 20:00", "notas": "Córdoba • Red EPEC Marcos Juárez"}, {"id": "pto-cba-04", "nombre": "Chargebox — Move It (Marcos Juárez)", "lat": -32.699, "lng": -62.101, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Córdoba • Marcos Juárez"}, {"id": "pto-cba-05", "nombre": "YPF — Au Córdoba - Rosario Km 415 (Gral. Roca)", "lat": -32.655, "lng": -61.885, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Córdoba • Corredor Autopista este"}, {"id": "pto-cba-06", "nombre": "YPF — Au Córdoba - Villa María Km 665 (Pilar)", "lat": -31.685, "lng": -63.882, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Córdoba • Corredor Autopista central"}, {"id": "pto-cba-07", "nombre": "EPEC Punto E — Plaza Centenario Santa Fe 1127 (Villa María)", "lat": -32.4075, "lng": -63.2406, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Córdoba • Villa María"}, {"id": "pto-cba-08", "nombre": "Scame — Bv. Colón 18 (Villa María)", "lat": -32.411, "lng": -63.245, "kw": 11.0, "conector": "Type 2", "horario": "08:00 - 21:00", "notas": "Córdoba • Villa María"}, {"id": "pto-cba-09", "nombre": "EPEC Punto E — Edificio Central La Tablada 354 (Córdoba Capital)", "lat": -31.4165, "lng": -64.193, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Córdoba • Córdoba capital"}, {"id": "pto-cba-10", "nombre": "EPEC Punto E — Paseo del Buen Pastor Buenos Aires 641 (Córdoba Capital)", "lat": -31.4258, "lng": -64.1875, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Córdoba • Córdoba capital / Nueva Córdoba"}, {"id": "pto-cba-11", "nombre": "EPEC Punto E — Parque del Chateau Ramón Cárcano (Córdoba Capital)", "lat": -31.399, "lng": -64.253, "kw": 25.0, "conector": "Type 2", "horario": "08:00 - 21:00", "notas": "Córdoba • Córdoba capital oeste"}, {"id": "pto-cba-12", "nombre": "Chargebox — Patio Olmos (Córdoba Capital)", "lat": -31.4195, "lng": -64.1882, "kw": 22.0, "conector": "Type 2", "horario": "09:00 - 22:00", "notas": "Córdoba • Córdoba capital centro"}, {"id": "pto-cba-13", "nombre": "Audi Charging Station — Av. Colón (Córdoba Capital)", "lat": -31.4095, "lng": -64.202, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "08:30 - 19:30", "notas": "Córdoba • Córdoba capital"}, {"id": "pto-cba-14", "nombre": "DS Automobiles — Av. Colón 4546 (Córdoba Capital)", "lat": -31.3998, "lng": -64.2365, "kw": 22.0, "conector": "Type 2", "horario": "09:00 - 19:00", "notas": "Córdoba • Córdoba capital"}, {"id": "pto-cba-15", "nombre": "Puma Energy — Duarte Quirós (Córdoba Capital)", "lat": -31.4085, "lng": -64.215, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "24 hs", "notas": "Córdoba • Córdoba capital"}, {"id": "pto-cba-16", "nombre": "Chargebox — Villa Carlos Paz", "lat": -31.4241, "lng": -64.4978, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 23:00", "notas": "Córdoba • Valle de Punilla / Villa Carlos Paz"}, {"id": "pto-cba-17", "nombre": "Shell Recharge — RP E53 Km 19 (Río Ceballos)", "lat": -31.168, "lng": -64.316, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Córdoba • Sierras Chicas / Río Ceballos"}, {"id": "pto-cba-18", "nombre": "Shell Recharge — Autovía 36 Km 679 (Berrotarán)", "lat": -32.446, "lng": -64.388, "kw": 80.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Córdoba • Corredor RN36"}, {"id": "pto-cba-19", "nombre": "Puma Energy — Cooperativa Elena (Elena)", "lat": -32.578, "lng": -64.395, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "24 hs", "notas": "Córdoba • Elena; corredor RN36"}, {"id": "pto-cba-20", "nombre": "EPEC Punto E — Hipólito Yrigoyen (Río Cuarto)", "lat": -33.1232, "lng": -64.3493, "kw": 22.1, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Córdoba • Río Cuarto"}, {"id": "pto-cba-21", "nombre": "EPEC Punto E — Mateo Beres 361 (Alta Gracia)", "lat": -31.6529, "lng": -64.4283, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 21:00", "notas": "Córdoba • Alta Gracia"}, {"id": "pto-cba-22", "nombre": "Chargebox — Punto E Av. del Libertador Norte 211 (San Francisco)", "lat": -31.428, "lng": -62.0825, "kw": 45.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "08:00 - 21:00", "notas": "Córdoba • San Francisco; límite con Santa Fe por RN19"}, {"id": "pto-ba-01", "nombre": "Shell Recharge — Parador San Pedro RN9 Km 154 (San Pedro)", "lat": -33.712, "lng": -59.685, "kw": 150.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Buenos Aires • RN9 Km 154; parada troncal Rosario - Buenos Aires"}, {"id": "pto-ba-02", "nombre": "Puma Energy — Ramallo RN9 Km 221 (Ramallo)", "lat": -33.488, "lng": -60.008, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "24 hs", "notas": "Buenos Aires • Corredor RN9 norte bonaerense"}, {"id": "pto-ba-03", "nombre": "YPF — Colectora Sur Las Colinas de Otamendi (Zárate - Campana)", "lat": -34.234, "lng": -58.898, "kw": 60.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Buenos Aires • Acceso norte / Campana - Zárate"}, {"id": "pto-ba-04", "nombre": "Shell Recharge — Mandola RN9 Km 54 (Belén de Escobar)", "lat": -34.348, "lng": -58.788, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Buenos Aires • Corredor RN9 / Escobar"}, {"id": "pto-ba-05", "nombre": "Shell Recharge — Panamericana Ramal Pilar Km 54,5 (Pilar)", "lat": -34.452, "lng": -58.918, "kw": 22.0, "conector": "Type 2", "horario": "24 hs", "notas": "Buenos Aires • Ramal Pilar"}, {"id": "pto-ba-06", "nombre": "Shell Recharge — Paseo Pilar Del Viso Km 44 (Del Viso)", "lat": -34.4565, "lng": -58.821, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "09:00 - 22:00", "notas": "Buenos Aires • Del Viso / Pilar"}, {"id": "pto-ba-07", "nombre": "Chargebox — Tortugas Open Mall (Malvinas Argentinas)", "lat": -34.4535, "lng": -58.742, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "10:00 - 22:00", "notas": "Buenos Aires • Acceso Norte / Ramal Pilar"}, {"id": "pto-ba-08", "nombre": "Chargebox — Centro Comercial Nordelta (Tigre)", "lat": -34.3985, "lng": -58.652, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "10:00 - 22:00", "notas": "Buenos Aires • Tigre / Nordelta"}, {"id": "pto-ba-09", "nombre": "Chargebox — San Isidro Av. Centenario 72 (San Isidro)", "lat": -34.4715, "lng": -58.526, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "08:00 - 22:00", "notas": "Buenos Aires • Zona Norte AMBA"}, {"id": "pto-ba-10", "nombre": "Chargebox — Rotonda Gutiérrez (Berazategui)", "lat": -34.839, "lng": -58.208, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "24 hs", "notas": "Buenos Aires • Enlace RN2 / AU BsAs-La Plata"}, {"id": "pto-ba-11", "nombre": "YPF — Calle 7 y Av. 32 (La Plata)", "lat": -34.8965, "lng": -57.968, "kw": 60.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Buenos Aires • La Plata"}, {"id": "pto-ba-12", "nombre": "Shell Recharge — RP2 Km 115,5 (Chascomús)", "lat": -35.575, "lng": -58.012, "kw": 80.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Buenos Aires • Autovía 2; parada clave hacia la Costa"}, {"id": "pto-ba-13", "nombre": "Tupi — AU2 Km 115 (Chascomús)", "lat": -35.573, "lng": -58.015, "kw": 150.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Buenos Aires • Autovía 2 / Chascomús"}, {"id": "pto-ba-14", "nombre": "YPF — RP2 Km 202,3 (Dolores)", "lat": -36.313, "lng": -57.679, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "24 hs", "notas": "Buenos Aires • Dolores / Autovía 2"}, {"id": "pto-ba-15", "nombre": "Shell Recharge — Ruta 2 Km 298 (Las Armas)", "lat": -36.854, "lng": -58.482, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "24 hs", "notas": "Buenos Aires • Las Armas / corredor sur bonaerense"}, {"id": "pto-ba-16", "nombre": "Chargebox — Pinamar Centro", "lat": -37.1085, "lng": -56.8645, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "09:00 - 23:00", "notas": "Buenos Aires • Costa Atlántica / Pinamar"}, {"id": "pto-ba-17", "nombre": "Chargebox — Mar del Plata Av. Constitución y R11", "lat": -37.965, "lng": -57.542, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "08:00 - 23:00", "notas": "Buenos Aires • Mar del Plata"}, {"id": "pto-ba-18", "nombre": "Chargebox — Tandil", "lat": -37.3217, "lng": -59.1332, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Buenos Aires • Tandil"}, {"id": "pto-ba-19", "nombre": "Audi Charging Station — Hipólito Yrigoyen (Bahía Blanca)", "lat": -38.7183, "lng": -62.2663, "kw": 22.0, "conector": "Type 2", "horario": "08:30 - 20:00", "notas": "Buenos Aires • Bahía Blanca"}, {"id": "pto-ba-20", "nombre": "Chargebox — Junín Ruta 7", "lat": -34.5935, "lng": -60.9585, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "24 hs", "notas": "Buenos Aires • Junín / corredor RN7"}, {"id": "pto-ba-21", "nombre": "Chargebox — Cañuelas RN3 y Aut. Cañuelas", "lat": -35.0525, "lng": -58.7605, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "24 hs", "notas": "Buenos Aires • Cañuelas / RN3"}, {"id": "pto-ba-22", "nombre": "Chargebox — Palermo / Paseo Alcorta (CABA)", "lat": -34.5768, "lng": -58.431, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "09:00 - 22:00", "notas": "CABA • Palermo"}, {"id": "pto-ba-23", "nombre": "Shell Recharge — Recoleta Mall Vicente López 2050 (CABA)", "lat": -34.5882, "lng": -58.3932, "kw": 22.0, "conector": "Type 2", "horario": "10:00 - 22:00", "notas": "CABA • Recoleta"}, {"id": "pto-ba-24", "nombre": "Shell Recharge — Hiper ChangoMás Constituyentes 6020 (CABA)", "lat": -34.572, "lng": -58.498, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "CABA • Villa Urquiza / Constituyentes"}, {"id": "pto-ba-25", "nombre": "Etia — Parque Innovación (CABA)", "lat": -34.5445, "lng": -58.4645, "kw": 11.0, "conector": "Type 2", "horario": "08:00 - 20:00", "notas": "CABA • Núñez"}, {"id": "pto-ba-26", "nombre": "YPF ACA — Autódromo (CABA)", "lat": -34.6925, "lng": -58.459, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "CABA • Villa Riachuelo / sur CABA"}, {"id": "pto-arg-01", "nombre": "Chargebox — Paraná Leandro N. Alem 950 (Entre Ríos)", "lat": -31.738, "lng": -60.525, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "08:00 - 22:00", "notas": "Entre Ríos • Paraná"}, {"id": "pto-arg-02", "nombre": "Shell Recharge — RN14 y RP22 256 (Concordia, Entre Ríos)", "lat": -31.3929, "lng": -58.0209, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "Entre Ríos • Concordia / corredor RN14"}, {"id": "pto-arg-03", "nombre": "Chargebox — Gualeguaychú (Entre Ríos)", "lat": -33.0094, "lng": -58.5172, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Entre Ríos • Gualeguaychú"}, {"id": "pto-arg-04", "nombre": "Etia — Guaymallén / Acceso Este (Mendoza)", "lat": -32.89, "lng": -68.795, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Mendoza • Gran Mendoza"}, {"id": "pto-arg-05", "nombre": "Chargebox — Godoy Cruz (Mendoza)", "lat": -32.925, "lng": -68.844, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "08:00 - 22:00", "notas": "Mendoza • Gran Mendoza"}, {"id": "pto-arg-06", "nombre": "Chargebox — AMSAT (San Rafael, Mendoza)", "lat": -34.6177, "lng": -68.3301, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "08:30 - 20:00", "notas": "Mendoza • San Rafael"}, {"id": "pto-arg-07", "nombre": "Shell Recharge — RN7 Km 779 (San Luis)", "lat": -33.3017, "lng": -66.3378, "kw": 50.0, "conector": "CCS2 / Type 2 / CHAdeMO", "horario": "24 hs", "notas": "San Luis • Corredor RN7"}, {"id": "pto-arg-08", "nombre": "Chargebox — Neuquén Capital (Neuquén)", "lat": -38.9516, "lng": -68.0591, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "08:00 - 22:00", "notas": "Neuquén • Patagonia norte"}, {"id": "pto-arg-09", "nombre": "Chargebox — San Martín de los Andes (Neuquén)", "lat": -40.1579, "lng": -71.3534, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Neuquén • Corredor de los Siete Lagos"}, {"id": "pto-arg-10", "nombre": "Punto de Carga — San Carlos de Bariloche (Río Negro)", "lat": -41.1335, "lng": -71.3103, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Río Negro • Bariloche"}, {"id": "pto-arg-11", "nombre": "Punto de Carga — Comodoro Rivadavia (Chubut)", "lat": -45.8641, "lng": -67.4966, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Chubut • Patagonia sur"}, {"id": "pto-arg-12", "nombre": "Chargebox — Av. Belgrano Sur 2647 (Santiago del Estero)", "lat": -27.804, "lng": -64.262, "kw": 50.0, "conector": "CCS2 / Type 2", "horario": "08:00 - 22:00", "notas": "Santiago del Estero • Corredor RN9 / NOA"}, {"id": "pto-arg-13", "nombre": "Punto de Carga — San Miguel de Tucumán (Tucumán)", "lat": -26.8083, "lng": -65.2176, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Tucumán • NOA"}, {"id": "pto-arg-14", "nombre": "Punto de Carga — Salta Capital (Salta)", "lat": -24.7821, "lng": -65.4232, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Salta • NOA norte"}, {"id": "pto-arg-15", "nombre": "Punto de Carga — Jujuy Capital (Jujuy)", "lat": -24.1858, "lng": -65.2995, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Jujuy • NOA norte"}, {"id": "pto-arg-16", "nombre": "Punto de Carga — Corrientes Capital (Corrientes)", "lat": -27.4692, "lng": -58.8306, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Corrientes • NEA"}, {"id": "pto-arg-17", "nombre": "Punto de Carga — Posadas (Misiones)", "lat": -27.3671, "lng": -55.8961, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Misiones • NEA"}, {"id": "pto-arg-18", "nombre": "Etia — Puerto Iguazú (Misiones)", "lat": -25.5951, "lng": -54.5736, "kw": 22.0, "conector": "Type 2", "horario": "08:00 - 22:00", "notas": "Misiones • Puerto Iguazú"}];
 
-function escapeNewsHtml(str) {
-  return String(str || '')
+let ecoPointsData = FALLBACK_PUNTOS_CARGA.slice();
+let ecoVisibleCount = 3;
+let ecoCoords = { lat: -32.9160, lng: -60.8150, source: 'Referencia inicial (Funes)' };
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+function parsePuntosGviz(text) {
+  const s = text.indexOf('{');
+  const e = text.lastIndexOf('}');
+  if (s === -1 || e === -1) return [];
+  const data = JSON.parse(text.substring(s, e + 1));
+  const rawCols = ((data.table ? data.table.cols : null) || []).map((c, idx) =>
+    String(c.label || c.id || `col_${idx}`).trim().toLowerCase()
+  );
+  const rows = (data.table ? data.table.rows : null) || [];
+  const out = [];
+  rows.forEach((r, idx) => {
+    const cells = r.c || [];
+    const obj = {};
+    cells.forEach((cell, cIdx) => {
+      const key = rawCols[cIdx] || `col_${cIdx}`;
+      obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
+    });
+    const nombre = String(obj.nombre || obj.name || obj.punto || obj.estacion || '').trim();
+    const lat = parseNum(obj.lat || obj.latitud);
+    const lng = parseNum(obj.lng || obj.lon || obj.longitud);
+    if (!nombre || !Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return;
+    out.push({
+      id: String(obj.id || `pto-${idx + 1}`),
+      nombre,
+      lat,
+      lng,
+      kw: parseNum(obj.kw || obj.potencia) || 0,
+      conector: String(obj.conector || obj.conectores || '').trim(),
+      horario: String(obj.horario || '').trim(),
+      notas: String(obj.notas || obj.ubicacion || obj.provincia || '').trim()
+    });
+  });
+  return out;
+}
+
+async function loadPuntosCargaFromSheet() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(PUNTOS_CACHE_KEY) || 'null');
+    if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+      ecoPointsData = cached.items;
+    }
+  } catch (_) {}
+
+  try {
+    const text = await fetchSheetTextSmart(`${PUNTOS_GVIZ_URL}&_cb=${Date.now()}`, 6000);
+    const parsed = parsePuntosGviz(text);
+    if (parsed.length > 0) {
+      ecoPointsData = parsed;
+      try { localStorage.setItem(PUNTOS_CACHE_KEY, JSON.stringify({ items: parsed, ts: Date.now() })); } catch (_) {}
+    }
+  } catch (_) {}
+  updateEcoPanel();
+}
+
+function syncEcoVehicleSelect() {
+  const ecoSel = document.getElementById('ecoVehicleSelect');
+  if (!ecoSel) return;
+  const curIdx = elVehicleSelect ? Number(elVehicleSelect.value) : 0;
+  ecoSel.innerHTML = '';
+  vehicles.forEach((v, idx) => {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = `${v.name} (${v.type}) • ${fmtNum(v.cap, 1)} kWh`;
+    if (idx === curIdx) opt.selected = true;
+    ecoSel.appendChild(opt);
+  });
+}
+
+function getEcoBatteryPct() {
+  const numEl = document.getElementById('ecoBatteryPctNum');
+  const rngEl = document.getElementById('ecoBatteryPctRange');
+  const raw = numEl ? Number(numEl.value) : (rngEl ? Number(rngEl.value) : 80);
+  const pct = Math.min(100, Math.max(1, Number.isFinite(raw) ? raw : 80));
+  if (numEl && String(numEl.value) !== String(pct)) numEl.value = String(pct);
+  if (rngEl && String(rngEl.value) !== String(pct)) rngEl.value = String(pct);
+  return pct;
+}
+
+function escapeHtml(value) {
+  return String(value !== undefined && value !== null ? value : '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -3097,1412 +1068,2275 @@ function escapeNewsHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-function normalizeDirectImageUrl(rawUrl) {
-  const url = String(rawUrl || '').trim();
-  if (!url) return '';
+function updateEcoPanel() {
+  const v = getSelectedVehicle();
+  syncEcoVehicleSelect();
+  const battPct = getEcoBatteryPct();
+  const customInp = document.getElementById('ecoCustomKmInput');
+  const customVal = customInp ? Number(customInp.value) : 0;
 
-  // Google Drive: /file/d/<ID>/view o ?id=<ID> -> lh3.googleusercontent.com/d/<ID>
-  const driveFileMatch = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/i);
-  if (driveFileMatch) {
-    return `https://lh3.googleusercontent.com/d/${encodeURIComponent(driveFileMatch[1])}`;
-  }
-  const driveIdMatch = url.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([A-Za-z0-9_-]+)/i);
-  if (driveIdMatch) {
-    return `https://lh3.googleusercontent.com/d/${encodeURIComponent(driveIdMatch[1])}`;
-  }
+  const fullAutonomy = v.autonomy || 280;
+  const availableKm = fullAutonomy * (battPct / 100);
+  const baseKm = customVal > 0 ? Math.round(customVal) : Math.max(1, Math.round(availableKm));
+  const ecoReachKm = availableKm * 1.15;
+  const safeReachKm = Math.max(0, ecoReachKm - 15);
+  const aerialRadiusKm = Math.max(0, safeReachKm / 1.2);
 
-  // Dropbox: dl=0 -> raw=1
-  if (/dropbox\.com\//i.test(url)) {
-    return url.replace(/[?&]dl=0\b/i, '').replace(/\?$/, '') + (url.includes('?') ? '&raw=1' : '?raw=1');
-  }
-
-  return url;
-}
-
-function buildNewsMediaHtml(rawUrl) {
-  const url = String(rawUrl || '').trim();
-  if (!url) return '';
-  const safeUrl = escapeNewsHtml(url);
-
-  if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-    return `<div class="news-item-media"><video src="${safeUrl}" controls playsinline preload="metadata"></video></div>`;
-  }
-
-  const igMatch = url.match(/instagram\.com\/(?:reels?|p)\/([A-Za-z0-9_-]+)/i);
-  if (igMatch) {
-    const shortcode = encodeURIComponent(igMatch[1]);
-    const embedUrl = `https://www.instagram.com/p/${shortcode}/embed`;
-    return `
-      <div class="news-item-media news-ig-media" data-ig-embed="${escapeNewsHtml(embedUrl)}" data-ig-url="${safeUrl}">
-        <a class="news-ig-mobile-trigger" href="${safeUrl}" target="_blank" rel="noopener noreferrer">
-          <span class="news-ig-play-badge" aria-hidden="true">▶</span>
-          <span>Reproducir Reel en Instagram</span>
-        </a>
-        <iframe class="news-ig-iframe" src="${embedUrl}" allow="autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture; web-share" allowtransparency="true" allowfullscreen="true" loading="eager" title="Video de Instagram EVEA"></iframe>
-      </div>
-      <div class="news-ig-actions"><a class="btn btn-outline-success btn-small" href="${safeUrl}" target="_blank" rel="noopener noreferrer">Ver reel en Instagram ↗</a></div>
-    `;
-  }
-
-  const directImgUrl = normalizeDirectImageUrl(url);
-  const safeImgUrl = escapeNewsHtml(directImgUrl);
-  const driveIdMatch = url.match(/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?export=view&id=|thumbnail\?id=)|lh3\.googleusercontent\.com\/d\/)([A-Za-z0-9_-]+)/i);
-  const driveId = driveIdMatch ? driveIdMatch[1] : '';
-  const fallbackThumb = driveId ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w1200` : '';
-  const fallbackUc = driveId ? `https://drive.google.com/uc?export=view&id=${encodeURIComponent(driveId)}` : '';
-
-  const onErrorAttr = driveId
-    ? `onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='${escapeNewsHtml(fallbackThumb)}';}else if(!this.dataset.fb2){this.dataset.fb2='1';this.src='${escapeNewsHtml(fallbackUc)}';}else{const w=this.parentElement;if(w){w.outerHTML='<div><a class=\'btn btn-outline-info btn-small\' href=\'${safeUrl}\' target=\'_blank\' rel=\'noopener\'>Abrir enlace multimedia</a></div>';}}"`
-    : `onerror="const w=this.parentElement;if(w){w.outerHTML='<div><a class=\'btn btn-outline-info btn-small\' href=\'${safeUrl}\' target=\'_blank\' rel=\'noopener\'>Abrir enlace multimedia</a></div>';"`;
-
-  return `
-    <div class="news-item-media">
-      <img src="${safeImgUrl}" alt="Imagen de noticia EVEA" loading="lazy" referrerpolicy="no-referrer" ${onErrorAttr} />
-    </div>
-  `;
-}
-
-async function loadEveaNews() {
-  const bodyEl = document.getElementById('newsModalBody');
-  const subtitleEl = document.getElementById('newsModalSubtitle');
-  if (!bodyEl) return;
-  bodyEl.innerHTML = '<p class="muted-label">Cargando noticias...</p>';
-
-  let items = [];
-  try {
-    const res = await fetch(`${NEWS_GVIZ_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
-    const txt = await res.text();
-    const jsonMatch = txt.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);?\s*$/);
-    if (jsonMatch) {
-      const parsed = JSON.parse(jsonMatch[1]);
-      const cols = ((parsed.table && parsed.table.cols) || []).map(c => (c.label || c.id || '').trim().toLowerCase());
-      const rows = (parsed.table && parsed.table.rows) || [];
-
-      const idxId = cols.findIndex(c => c === 'id');
-      const idxTitulo = cols.findIndex(c => c.includes('titulo') || c.includes('título'));
-      const idxDesc = cols.findIndex(c => c.includes('descripcion') || c.includes('descripción') || c.includes('detalle'));
-      const idxUrl = cols.findIndex(c => c.includes('url') || c.includes('link') || c.includes('enlace'));
-
-      items = rows.map((r, rowIdx) => {
-        const c = r.c || [];
-        const getVal = idx => (idx >= 0 && c[idx]) ? String(c[idx].v ?? c[idx].f ?? '').trim() : '';
-
-        if (idxTitulo !== -1 || cols.length >= 4) {
-          const idNum = Number(getVal(idxId !== -1 ? idxId : 0)) || (rowIdx + 1);
-          const titulo = getVal(idxTitulo !== -1 ? idxTitulo : 1);
-          const descripcion = getVal(idxDesc !== -1 ? idxDesc : 2);
-          const url = getVal(idxUrl !== -1 ? idxUrl : 3);
-          return {
-            id: idNum,
-            titulo: titulo || descripcion.split('\n')[0].slice(0, 110) || `Noticia #${idNum}`,
-            descripcion,
-            url
-          };
-        } else {
-          // Compatibilidad si hay 3 columnas (id | descripcion | url)
-          const idNum = Number(getVal(0)) || (rowIdx + 1);
-          const descripcion = getVal(1);
-          const url = getVal(2);
-          const firstLine = descripcion.split('\n')[0].trim();
-          return {
-            id: idNum,
-            titulo: firstLine || `Noticia #${idNum}`,
-            descripcion,
-            url
-          };
-        }
-      }).filter(it => it.titulo || it.descripcion || it.url);
-
-      localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(items));
-    }
-  } catch (err) {
-    try {
-      items = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || '[]');
-    } catch (_) {
-      items = [];
-    }
-  }
-
-  items.sort((a, b) => b.id - a.id);
-  items = items.slice(0, 4);
-
-  if (subtitleEl) {
-    subtitleEl.textContent = items.length
-      ? `${items.length} noticia${items.length === 1 ? '' : 's'} cargada${items.length === 1 ? '' : 's'} (de mayor a menor) • Hacé clic sobre el título para desplegar`
-      : 'Novedades de movilidad eléctrica e híbrida';
-  }
-
-  if (!items.length) {
-    bodyEl.innerHTML = '<p class="muted-label">Todavía no hay noticias cargadas.</p>';
-    return;
-  }
-
-  bodyEl.innerHTML = items.map(item => `
-    <details class="news-box">
-      <summary class="news-box-title">
-        <span class="news-title-wrap">
-          <span class="news-item-badge">Noticia #${item.id || 1}</span>
-          <span class="news-title-text">${escapeNewsHtml(item.titulo)}</span>
-        </span>
-        <span class="news-chevron" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </span>
-      </summary>
-      <div class="news-box-body">
-        ${item.descripcion ? `<p class="news-item-desc">${escapeNewsHtml(item.descripcion)}</p>` : ''}
-        ${buildNewsMediaHtml(item.url)}
-      </div>
-    </details>
-  `).join('');
-
-  const allBoxes = bodyEl.querySelectorAll('details.news-box');
-  allBoxes.forEach(box => {
-    box.addEventListener('toggle', () => {
-      if (!box.open) return;
-      allBoxes.forEach(other => {
-        if (other !== box && other.open) {
-          other.open = false;
-        }
-      });
-      requestAnimationFrame(() => {
-        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      });
-    });
-  });
-}
-
-function initNewsModal() {
-  const modal = document.getElementById('newsModal');
-  const closeBtn = document.getElementById('newsModalClose');
-  if (!modal) return;
-
-  const closeModal = () => {
-    modal.hidden = true;
-    modal.classList.remove('is-open', 'open', 'active', 'show');
-    document.body.style.overflow = '';
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
   };
 
-  const openModal = () => {
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    if (typeof loadEveaNews === 'function') {
-      loadEveaNews();
-    }
-  };
+  setText('ecoBaseKm', `${baseKm} km`);
+  setText(
+    'ecoVehicleCaption',
+    customVal > 0
+      ? `${v.name} • Tramo manual (${battPct}% bat.)`
+      : `${v.name} • ${battPct}% bat. (${fmtNum(availableKm, 0)} km)`
+  );
+  setText('ecoRangeKm', `${fmtNum(ecoReachKm, 1)} km`);
+  setText('ecoSafeKm', `${fmtNum(safeReachKm, 1)} km`);
+  setText('ecoRadiusKm', `${fmtNum(aerialRadiusKm, 1)} km`);
 
-  const openBtn = document.getElementById('newsModalBtn');
-  const heroOpenBtn = document.getElementById('heroNewsModalBtn');
-  if (openBtn) openBtn.addEventListener('click', openModal);
-  if (heroOpenBtn) heroOpenBtn.addEventListener('click', openModal);
+  const latInp = document.getElementById('ecoLatInput');
+  const lngInp = document.getElementById('ecoLngInput');
+  const latVal = latInp && Number.isFinite(Number(latInp.value)) ? Number(latInp.value) : ecoCoords.lat;
+  const lngVal = lngInp && Number.isFinite(Number(lngInp.value)) ? Number(lngInp.value) : ecoCoords.lng;
+  ecoCoords.lat = latVal;
+  ecoCoords.lng = lngVal;
 
-  if (closeBtn) {
-    closeBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      closeModal();
-    });
-  }
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal || e.target.closest('#newsModalClose')) {
-      closeModal();
-    }
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modal.hidden) closeModal();
-  });
-}
+  const listEl = document.getElementById('ecoPointsList');
+  const moreWrap = document.getElementById('ecoMoreWrap');
+  const statusEl = document.getElementById('ecoStatusText');
+  if (!listEl) return;
 
-async function renderFeaturedNewsOnHome() {
-  const gridEl = document.getElementById('featuredNewsGrid');
-  const subEl = document.getElementById('featuredNewsSubtitle');
-  if (!gridEl) return;
+  const consPer100 = parseNum(v.kwhPer100) || ((v.cap || 30) / Math.max(1, fullAutonomy)) * 100;
+  const targetKm = customVal > 0 ? customVal : null;
 
-  let items = [];
-  try {
-    const res = await fetch(`${NEWS_GVIZ_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
-    const txt = await res.text();
-    const jsonMatch = txt.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);?\s*$/);
-    if (jsonMatch) {
-      const parsed = JSON.parse(jsonMatch[1]);
-      const cols = ((parsed.table && parsed.table.cols) || []).map(c => (c.label || c.id || '').trim().toLowerCase());
-      const rows = (parsed.table && parsed.table.rows) || [];
+  const evaluated = ecoPointsData
+    .map((pt) => {
+      const straightKm = haversineKm(ecoCoords.lat, ecoCoords.lng, pt.lat, pt.lng);
+      const roadKm = straightKm * 1.2;
+      const evalKm = targetKm !== null ? targetKm : roadKm;
+      const marginAfterEco = ecoReachKm - evalKm;
+      const energyEst = (evalKm / 100) * consPer100;
 
-      const idxId = cols.findIndex(c => c === 'id');
-      const idxTitulo = cols.findIndex(c => c.includes('titulo') || c.includes('título'));
-      const idxDesc = cols.findIndex(c => c.includes('descripcion') || c.includes('descripción') || c.includes('detalle'));
-      const idxUrl = cols.findIndex(c => c.includes('url') || c.includes('link') || c.includes('enlace'));
-
-      items = rows.map((r, rowIdx) => {
-        const c = r.c || [];
-        const getVal = idx => (idx >= 0 && c[idx]) ? String(c[idx].v ?? c[idx].f ?? '').trim() : '';
-        if (idxTitulo !== -1 || cols.length >= 4) {
-          const idNum = Number(getVal(idxId !== -1 ? idxId : 0)) || (rowIdx + 1);
-          const titulo = getVal(idxTitulo !== -1 ? idxTitulo : 1);
-          const descripcion = getVal(idxDesc !== -1 ? idxDesc : 2);
-          const url = getVal(idxUrl !== -1 ? idxUrl : 3);
-          return {
-            id: idNum,
-            titulo: titulo || descripcion.split('\n')[0].slice(0, 110) || `Noticia #${idNum}`,
-            descripcion,
-            url
-          };
-        }
-        const idNum = Number(getVal(0)) || (rowIdx + 1);
-        const descripcion = getVal(1);
-        const url = getVal(2);
-        return {
-          id: idNum,
-          titulo: descripcion.split('\n')[0].trim() || `Noticia #${idNum}`,
-          descripcion,
-          url
-        };
-      }).filter(it => it.titulo || it.descripcion || it.url);
-
-      if (items.length) {
-        localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(items));
-      }
-    }
-  } catch (_) {
-    try {
-      items = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || '[]');
-    } catch (__) {
-      items = [];
-    }
-  }
-
-  items.sort((a, b) => b.id - a.id);
-  const featured = items.slice(0, 4);
-
-  if (subEl && items.length) {
-    subEl.textContent = `Últimas ${featured.length} de ${items.length} novedades cargadas en EVEA`;
-  }
-
-  if (!featured.length) {
-    gridEl.innerHTML = '<p class="muted-label">Tocá "Ver todas las noticias" para consultar las últimas novedades.</p>';
-    return;
-  }
-
-  gridEl.innerHTML = featured.map(item => {
-    const mediaHtml = (typeof buildNewsMediaHtml === 'function' && item.url) ? buildNewsMediaHtml(item.url) : '';
-    return `
-      <article class="evea-news-card">
-        <div>
-          ${mediaHtml ? `<div class="evea-news-card-media">${mediaHtml}</div>` : ''}
-          <span class="news-item-badge">Noticia #${item.id}</span>
-          <h3 class="evea-news-card-title">${escapeNewsHtml(item.titulo)}</h3>
-          <p class="evea-news-card-desc">${escapeNewsHtml(item.descripcion || '')}</p>
-        </div>
-        <div class="evea-news-card-foot">
-          <button type="button" class="btn btn-outline-info btn-small js-open-news-modal">Leer completa</button>
-          ${item.url ? `<a class="btn btn-outline-secondary btn-small" href="${escapeNewsHtml(item.url)}" target="_blank" rel="noopener noreferrer">Fuente ↗</a>` : ''}
-        </div>
-      </article>
-    `;
-  }).join('');
-
-  gridEl.querySelectorAll('.js-open-news-modal').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.getElementById('newsModalBtn')?.click();
-    });
-  });
-}
-
-(function initEditorialNavigationAndViews() {
-  const pillarLinks = Array.from(document.querySelectorAll('.evea-pillar-link'));
-  pillarLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      pillarLinks.forEach(l => l.classList.remove('active'));
-      link.classList.add('active');
-    });
-  });
-
-  const viewGroup = document.getElementById('catalogViewGroup');
-  const cardsEl = document.getElementById('catalogCards');
-  const tableWrapEl = document.getElementById('catalogTableWrap');
-  if (viewGroup && cardsEl && tableWrapEl) {
-    viewGroup.querySelectorAll('[data-catalog-view]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const mode = btn.getAttribute('data-catalog-view');
-        viewGroup.querySelectorAll('[data-catalog-view]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const showTable = mode === 'TABLE';
-        cardsEl.hidden = showTable;
-        tableWrapEl.hidden = !showTable;
-      });
-    });
-  }
-
-  document.getElementById('openAssistantFromComunidadBtn')?.addEventListener('click', () => {
-    document.getElementById('eveaAssistantFab')?.click();
-  });
-})();
-
-initNewsModal();
-renderFeaturedNewsOnHome();
-
-
-// ======================================================================
-// BOTÓN FLOTANTE VOLVER ARRIBA (v8.0.1.21)
-// ======================================================================
-(function initScrollTopButton() {
-  const btn = document.getElementById('scrollTopBtn');
-  if (!btn) return;
-
-  const threshold = 260;
-  let ticking = false;
-
-  const updateVisibility = () => {
-    const scrolledY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
-    const show = scrolledY > threshold;
-    btn.hidden = !show;
-    btn.classList.toggle('is-visible', show);
-    ticking = false;
-  };
-
-  const onScroll = () => {
-    if (!ticking) {
-      window.requestAnimationFrame(updateVisibility);
-      ticking = true;
-    }
-  };
-
-  btn.addEventListener('click', () => {
-    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReduced ? 'auto' : 'smooth'
-    });
-  });
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  updateVisibility();
-})();
-
-
-// ======================================================================
-// MINI ASISTENTE EVEA LOCAL — FLUJO GUIADO + ENLACES MERCADO LIBRE (v8.0.1.21)
-// ======================================================================
-(function initEveaLocalAssistant() {
-  const fab = document.getElementById('eveaAssistantFab');
-  const panel = document.getElementById('eveaAssistantPanel');
-  const closeBtn = document.getElementById('eveaAssistantClose');
-  const form = document.getElementById('eveaAssistantForm');
-  const input = document.getElementById('eveaAssistantInput');
-
-  const messagesEl = document.getElementById('eveaAssistantMessages');
-  const chipsWrap = document.getElementById('eveaAssistantChips');
-
-  if (!fab || !panel || !form || !input || !messagesEl) return;
-
-  let savingsFlow = null;
-  let recommendFlow = null;
-
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-
-  const STOPWORDS = new Set([
-    'de', 'del', 'la', 'las', 'el', 'los', 'un', 'una', 'unos', 'unas',
-    'y', 'o', 'u', 'e', 'a', 'en', 'con', 'sin', 'por', 'para', 'sobre',
-    'que', 'cual', 'cuales', 'quien', 'quienes', 'como', 'donde', 'cuando', 'cuanto', 'cuanta', 'cuantos', 'cuantas',
-    'es', 'son', 'sos', 'ser', 'esta', 'estan', 'estas', 'estoy', 'tengo', 'tiene', 'tienen',
-    'me', 'te', 'se', 'nos', 'mi', 'mis', 'tu', 'tus', 'su', 'sus', 'lo', 'le', 'les',
-    'si', 'no', 'mas', 'muy', 'ya', 'hay', 'algo', 'asi', 'eso', 'esa', 'ese', 'este', 'esta', 'esto',
-    'respecto', 'frente', 'contra', 'versus', 'vs', 'pesos', 'peso', 'sale', 'cuesta', 'vale', 'pago', 'pagas', 'nafta', 'litro', 'litros', 'kwh'
-  ]);
-
-  const extractMeaningfulTerms = (normQ) =>
-    normQ
-      .split(/\s+/)
-      .map(w => w.replace(/[^a-z0-9]/g, ''))
-      .filter(w => w.length >= 2 && !STOPWORDS.has(w));
-
-  // Permite texto plano (string) o un objeto { text, linkUrl, linkLabel }
-  const appendMsg = (payload, sender = 'bot') => {
-    const div = document.createElement('div');
-    div.className = `evea-msg evea-msg-${sender}`;
-    if (payload && typeof payload === 'object') {
-      const pText = document.createElement('div');
-      pText.textContent = payload.text || '';
-      div.appendChild(pText);
-      if (payload.linkUrl) {
-        const a = document.createElement('a');
-        a.className = 'evea-msg-link';
-        a.href = payload.linkUrl;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.textContent = payload.linkLabel || 'Ver en Mercado Libre ↗';
-        div.appendChild(a);
-      }
-    } else {
-      div.textContent = String(payload || '');
-    }
-    messagesEl.appendChild(div);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-  };
-
-  // Detección de búsqueda de productos/accesorios EV en Mercado Libre Argentina
-  const buildMercadoLibreReply = (rawQuery, normQ) => {
-    const asksMarket = /\b(mercadolibre|mercado libre|ml|comprar|compra|precio|precios|buscame|busca|buscar|conseguir|donde compro|donde conseguir|tienda)\b/.test(normQ);
-    const evProductTopic = /\b(cargador|cargadores|wallbox|portatil|portatiles|cable|cables|mennekes|tipo 2|tipo 1|gbt|gb\/t|adaptador|adaptadores|ficha|enchufe|medidor|disyuntor|termica|protector|soporte|bolso|auto electrico|vehiculo electrico)\b/.test(normQ);
-
-    if (!asksMarket && !(/\b(buscame|buscar|comprar|donde compro)\b/.test(normQ))) {
-      return null;
-    }
-
-    // Extraer el producto limpiando verbos de búsqueda y menciones a Mercado Libre
-    let term = String(rawQuery || '')
-      .replace(/\b(en\s+)?mercado\s*libre\b/gi, ' ')
-      .replace(/\b(en\s+)?ml\b/gi, ' ')
-      .replace(/\b(buscame|busca|buscar|quiero comprar|donde compro|donde conseguir|ver precios de|precio de|precios de|comprar|por favor|porfa|me pasas|pasame|link de|enlace de)\b/gi, ' ')
-      .replace(/[¿?¡!.,;:]+/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    if (!term || term.length < 2) {
-      if (evProductTopic) {
-        term = 'cargador portatil auto electrico';
+      let statusLabel = 'Llega bien';
+      let statusClass = 'is-good';
+      if (evalKm > ecoReachKm) {
+        statusLabel = `No llega (${fmtNum(marginAfterEco, 1)} km)`;
+        statusClass = 'is-no';
+      } else if (evalKm > safeReachKm) {
+        statusLabel = `Llega justo (${fmtNum(marginAfterEco, 1)} km)`;
+        statusClass = 'is-tight';
       } else {
-        return 'No puedo responder esa duda.';
+        statusLabel = `Llega bien (+${fmtNum(marginAfterEco, 1)} km)`;
+        statusClass = 'is-good';
       }
-    }
 
-    // Si mencionó Mercado Libre explícitamente o es un accesorio/cargador EV, armar enlace directo
-    if (/\b(mercadolibre|mercado libre|ml)\b/.test(normQ) || evProductTopic) {
-      // Añadir contexto "auto electrico" si buscó solo "cargador portatil" o "wallbox" genérico para mejorar resultados
-      let searchQuery = term;
-      if (/^(cargador(es)?(\s+portatil(es)?)?|wallbox|cable(\s+tipo\s*[12])?|adaptador(es)?)$/i.test(searchQuery)) {
-        searchQuery = `${searchQuery} de auto electrico`;
-      } else if (!/\b(auto|vehiculo|electrico|phev|hibrido)\b/i.test(searchQuery)) {
-        searchQuery = `${searchQuery} de auto electrico`;
-      }
-      const slug = normalizeSearchText(searchQuery).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-      const mlUrl = `https://listado.mercadolibre.com.ar/${encodeURIComponent(slug || 'cargadores-portatiles-de-auto-electrico')}`;
-      return {
-        text: `Podés ver opciones y precios actualizados de "${searchQuery}" directamente en Mercado Libre Argentina:`,
-        linkUrl: mlUrl,
-        linkLabel: `Buscar "${searchQuery}" en Mercado Libre ↗`
-      };
-    }
+      return { ...pt, straightKm, roadKm, evalKm, energyEst, statusLabel, statusClass };
+    })
+    .sort((a, b) => a.straightKm - b.straightKm);
 
-    return null;
-  };
-
-  const fmtMoney = (n) => `$${Math.round(n).toLocaleString('es-AR')}`;
-
-  const parsePositiveAmount = (raw) => {
-    const cleaned = String(raw || '')
-      .replace(/\$/g, '')
-      .replace(/kwh/gi, '')
-      .replace(/nafta/gi, '')
-      .replace(/litro(s)?/gi, '')
-      .trim();
-    let normalized = cleaned;
-    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
-      normalized = cleaned.replace(/\./g, '').replace(',', '.');
-    } else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(cleaned)) {
-      normalized = cleaned.replace(/,/g, '');
-    } else {
-      normalized = cleaned.replace(',', '.');
-    }
-    const n = parseFloat(normalized.replace(/[^0-9.-]/g, ''));
-    return (!isNaN(n) && n > 0) ? n : NaN;
-  };
-
-  const findVehiclesMatching = (rawQuery) => {
-    if (!Array.isArray(vehicles) || !vehicles.length) return [];
-    const normQ = normalizeSearchText(rawQuery);
-    const qTokens = normQ
-      .split(/\s+/)
-      .map(t => t.replace(/[^a-z0-9]/g, ''))
-      .filter(t => t.length >= 2 && !STOPWORDS.has(t));
-    if (!qTokens.length) return [];
-
-    const scored = vehicles.map(v => {
-      const vNorm = normalizeSearchText(v.name || '');
-      const vTokens = vNorm.split(/\s+/).filter(t => t.length >= 2);
-      let score = 0;
-      if (normQ.length >= 3 && vNorm.includes(normQ)) score += 10;
-      vTokens.forEach(vt => {
-        qTokens.forEach(qt => {
-          if (vt === qt) score += 3;
-          else if (qt.length >= 3 && vt.startsWith(qt)) score += 2;
-        });
-      });
-      return { v, score };
-    }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
-
-    return scored.map(x => x.v);
-  };
-
-  const getSelectedCalculatorVehicle = () => {
-    const selVal = elVehicleSelect?.value;
-    if (!selVal || !Array.isArray(vehicles) || !vehicles.length) return null;
-    return vehicles.find(item => item.id === selVal) || null;
-  };
-
-  const openSavingsModal = (v, tarifaKwh, precioNafta, evKwh100, naftL100, naftRef, evCost100, naftCost100, diff100, pct) => {
-    const modal = document.getElementById('savingsModal');
-    const titleEl = document.getElementById('savingsModalTitle');
-    const subEl = document.getElementById('savingsModalSubtitle');
-    const bodyEl = document.getElementById('savingsModalBody');
-    if (!modal || !bodyEl) return;
-
-    if (titleEl) titleEl.textContent = `Ahorro con ${v.name}`;
-    if (subEl) subEl.textContent = `Comparativa cada 100 km vs. ${naftRef}`;
-
-    const isSaving = diff100 >= 0;
-    const headlineText = isSaving
-      ? `Ahorrás ${fmtMoney(diff100)} cada 100 km (${pct}% menos que nafta)`
-      : `Diferencia de ${fmtMoney(Math.abs(diff100))} cada 100 km a favor del naftero`;
-
-    bodyEl.innerHTML = `
-      <div class="savings-summary-box">
-        <div class="savings-highlight">${escapeHtml(headlineText)}</div>
-        <div class="muted-label">Vehículo referenciado: <strong>${escapeHtml(v.name)}</strong> (${fmtNum(evKwh100, 1)} kWh/100 km)</div>
+  const sliceList = evaluated.slice(0, ecoVisibleCount);
+  listEl.innerHTML = '';
+  sliceList.forEach((pt) => {
+    const card = document.createElement('article');
+    card.className = 'eco-point-card';
+    card.innerHTML = `
+      <div class="eco-point-top">
+        <h3 class="eco-point-title">${escapeHtml(pt.nombre)}</h3>
+        <span class="eco-fit-pill ${pt.statusClass}">${escapeHtml(pt.statusLabel)}</span>
       </div>
-      <div class="savings-grid">
-        <div class="result-box">
-          <span class="res-label">Costo eléctrico cada 100 km</span>
-          <span class="res-val">${fmtMoney(evCost100)}</span>
-          <span class="muted-label">${fmtNum(evKwh100, 1)} kWh × ${fmtMoney(tarifaKwh)}/kWh</span>
-        </div>
-        <div class="result-box">
-          <span class="res-label">Costo naftero (${escapeHtml(naftRef)})</span>
-          <span class="res-val">${fmtMoney(naftCost100)}</span>
-          <span class="muted-label">${fmtNum(naftL100, 1)} L/100 km × ${fmtMoney(precioNafta)}/L</span>
-        </div>
+      <div class="eco-point-meta">
+        <strong>${escapeHtml(v.name)} (${battPct}%)</strong> • Consumo Eco est.: <strong>${fmtNum(consPer100 * 0.87, 1)} kWh/100 km</strong> • Energía est.: <strong>${fmtNum(pt.energyEst, 1)} kWh</strong>
       </div>
-      <div class="savings-summary-box">
-        <div><strong>Ahorro mensual estimado (1.000 km):</strong> ${isSaving ? fmtMoney(diff100 * 10) : '$0'}</div>
-        <div><strong>Ahorro anual estimado (12.000 km):</strong> ${isSaving ? fmtMoney(diff100 * 120) : '$0'}</div>
+      <div class="eco-point-meta">
+        Distancia vial est.: <strong>${fmtNum(pt.roadKm, 1)} km</strong> (línea recta: ${fmtNum(pt.straightKm, 1)} km)
       </div>
+      <div class="eco-point-meta">
+        ${pt.kw ? `Potencia: <strong>${fmtNum(pt.kw, 1)} kW</strong>` : ''}${pt.kw && pt.conector ? ' • ' : ''}${pt.conector ? escapeHtml(pt.conector) : ''}
+      </div>
+      <div class="eco-point-meta">
+        ${pt.horario ? `Horario: ${escapeHtml(pt.horario)} • ` : ''}Fuente: PuntosCarga
+      </div>
+      ${pt.notas ? `<div class="eco-point-meta">${escapeHtml(pt.notas)}</div>` : ''}
     `;
-
-    modal.hidden = false;
-    document.getElementById('savingsModalClose')?.focus();
-  };
-
-  const formatSavingsResult = (v, tarifaKwh, precioNafta) => {
-    const evKwh100 = Number(v.kwhPer100 || resolveKwhPer100(v, v.cap, v.autonomy) || 15);
-    const naftL100 = Number(v.nafteroL100 || resolveNafteroL100(v) || 8.0);
-    const naftRef = v.nafteroRef || resolveNafteroRef(v);
-
-    const evCost100 = evKwh100 * tarifaKwh;
-    const naftCost100 = naftL100 * precioNafta;
-    const diff100 = naftCost100 - evCost100;
-    const pct = naftCost100 > 0 ? Math.round((diff100 / naftCost100) * 100) : 0;
-
-    openSavingsModal(v, tarifaKwh, precioNafta, evKwh100, naftL100, naftRef, evCost100, naftCost100, diff100, pct);
-
-    if (diff100 >= 0) {
-      return `Cada 100 km con ${v.name} (${fmtNum(evKwh100, 1)} kWh/100 km × ${fmtMoney(tarifaKwh)}/kWh) gastás ${fmtMoney(evCost100)} de luz, frente a ${fmtMoney(naftCost100)} en ${naftRef} (${fmtNum(naftL100, 1)} L/100 km × ${fmtMoney(precioNafta)}/L). Ahorrás ${fmtMoney(diff100)} cada 100 km (${pct}% menos). Abrí el detalle en la ventana modal.`;
-    }
-    return `Cada 100 km con ${v.name} (${fmtNum(evKwh100, 1)} kWh/100 km × ${fmtMoney(tarifaKwh)}/kWh) gastás ${fmtMoney(evCost100)} de luz, frente a ${fmtMoney(naftCost100)} en ${naftRef} (${fmtNum(naftL100, 1)} L/100 km × ${fmtMoney(precioNafta)}/L). La diferencia es de ${fmtMoney(Math.abs(diff100))} cada 100 km a favor del naftero. Abrí el detalle en la ventana modal.`;
-  };
-
-  const isRecommendTrigger = (normQ) => {
-    const asksRec = /\b(recomenda|recomendas|recomendame|recomendacion|recomendar|conviene|convendria|elegir|elijo|comprar|cual me|que auto|que modelo|mejor auto|busco auto|quiero un auto)\b/.test(normQ);
-    const mentionsVehicle = /\b(auto|autos|vehiculo|vehiculos|modelo|modelos|electrico|electricos|hibrido|hibridos|bev|phev)\b/.test(normQ);
-    return asksRec && (mentionsVehicle || /\b(me recomendas|me conviene|cual me conviene|cual me recomendas)\b/.test(normQ));
-  };
-
-  const parseMonthlyKm = (raw) => {
-    const norm = normalizeSearchText(raw);
-    const num = parsePositiveAmount(raw);
-    if (!Number.isFinite(num) || num <= 0) return NaN;
-    if (/\b(dia|diario|diarios|por dia|al dia)\b/.test(norm)) return Math.round(num * 30);
-    if (/\b(semana|semanal|semanales|por semana)\b/.test(norm)) return Math.round(num * 4.3);
-    if (/\b(ano|anual|anuales|por ano|al ano)\b/.test(norm)) return Math.round(num / 12);
-    return Math.round(num);
-  };
-
-  const buildVehicleRecommendation = (profile) => {
-    if (!Array.isArray(vehicles) || !vehicles.length) {
-      return 'No tengo vehículos cargados en la base de datos en este momento para recomendarte.';
-    }
-
-    const { usage, monthlyKm, homeCharge } = profile;
-    const isLongTrip = usage === 'RUTA' || usage === 'MIXTO';
-    const highKm = monthlyKm >= 1800;
-
-    const ranked = vehicles.map(v => {
-      const typeUpper = String(v.type || 'BEV').toUpperCase();
-      const isPhev = typeUpper.includes('PHEV') || typeUpper.includes('REEV');
-      const autonomy = Number(v.autonomy) || 0;
-      const cap = Number(v.cap) || 0;
-      const cons = Number(v.kwhPer100 || resolveKwhPer100(v, cap, autonomy) || 15);
-      let score = 0;
-
-      if (usage === 'CIUDAD') {
-        if (!isPhev) score += 35;
-        if (autonomy >= 250 && autonomy <= 420) score += 25;
-        if (cons <= 13.5) score += 20;
-        else if (cons <= 15.5) score += 10;
-      } else if (usage === 'RUTA') {
-        if (isPhev) score += 45;
-        if (!isPhev && autonomy >= 400) score += 40;
-        else if (!isPhev && autonomy >= 330) score += 20;
-      } else {
-        // MIXTO
-        if (isPhev) score += 32;
-        if (!isPhev && autonomy >= 350) score += 35;
-        else if (!isPhev && autonomy >= 280) score += 22;
-      }
-
-      if (highKm && !isPhev && cons <= 14.5) score += 15;
-      if (!homeCharge && isPhev) score += 30;
-      if (!homeCharge && !isPhev && autonomy >= 380) score += 15;
-      if (homeCharge && !isPhev) score += 15;
-
-      return { v, score, isPhev, autonomy, cap, cons };
-    }).sort((a, b) => b.score - a.score);
-
-    const top = ranked.slice(0, 3);
-    const usageLabel = usage === 'CIUDAD' ? 'uso urbano/diario' : (usage === 'RUTA' ? 'ruta y viajes largos' : 'uso mixto (ciudad + ruta)');
-    const chargeLabel = homeCharge ? 'con carga en casa' : 'sin cargador en casa';
-
-    const lines = top.map((item, idx) => {
-      const tag = item.isPhev ? 'PHEV' : '100% BEV';
-      return `${idx + 1}) ${item.v.name} (${tag} • ${fmtNum(item.cap, 1)} kWh • ~${item.autonomy} km • ~${fmtNum(item.cons, 1)} kWh/100 km)`;
-    }).join(' | ');
-
-    let tip = '';
-    if (!homeCharge) {
-      tip = ' Como no cargás en casa, prioricé híbridos enchufables (PHEV) o eléctricos de mayor autonomía para darte flexibilidad.';
-    } else if (isLongTrip) {
-      tip = ' Como hacés ruta, prioricé modelos con mayor autonomía o híbridos enchufables para viajar tranquilo.';
-    } else {
-      tip = ' Con carga domiciliaria y uso urbano, un 100% eléctrico eficiente te maximiza el ahorro por kilómetro.';
-    }
-
-    return `Para ${usageLabel}, unos ${fmtNum(monthlyKm, 0)} km/mes y ${chargeLabel}, te recomiendo mirar: ${lines}.${tip} Si querés, decime "cuánto ahorro" y lo calculamos con alguno de estos modelos.`;
-  };
-
-  const handleGuidedRecommendStep = (rawQuery) => {
-    const normQ = normalizeSearchText(rawQuery);
-    if (/^(cancelar|salir|reset|reiniciar|nada)$/.test(normQ)) {
-      recommendFlow = null;
-      return 'Listo, cancelamos la recomendación. ¿En qué otra cosa te ayudo?';
-    }
-
-    if (recommendFlow.step === 'WAIT_USAGE') {
-      let usage = null;
-      if (/\b(mixto|ambos|todo|ciudad y ruta|ruta y ciudad|urbano y ruta)\b/.test(normQ)) {
-        usage = 'MIXTO';
-      } else if (/\b(ruta|rutas|viaje|viajes|autopista|larga distancia|interior|vacaciones)\b/.test(normQ)) {
-        usage = 'RUTA';
-      } else if (/\b(ciudad|urbano|diario|trabajo|trabajar|mandados|colegio|corto|cortos)\b/.test(normQ)) {
-        usage = 'CIUDAD';
-      }
-
-      if (!usage) {
-        return 'Decime si lo vas a usar principalmente en **ciudad**, en **ruta/viajes** o **mixto** (ciudad y ruta).';
-      }
-
-      recommendFlow = { step: 'WAIT_MONTHLY_KM', usage };
-      return '¡Perfecto! ¿Cuántos kilómetros hacés aproximadamente por mes? (Por ejemplo: 1000 km, o decime cuántos hacés por día).';
-    }
-
-    if (recommendFlow.step === 'WAIT_MONTHLY_KM') {
-      const monthlyKm = parseMonthlyKm(rawQuery);
-      if (!Number.isFinite(monthlyKm) || monthlyKm <= 0) {
-        return 'Pasame un número aproximado de kilómetros por mes (por ejemplo: 800, 1500 o 2500).';
-      }
-
-      recommendFlow = { ...recommendFlow, step: 'WAIT_HOME_CHARGE', monthlyKm };
-      return `Anotado (~${fmtNum(monthlyKm, 0)} km/mes). Una última: ¿tenés posibilidad de enchufarlo y cargarlo en tu casa o cochera? (Sí / No)`;
-    }
-
-    if (recommendFlow.step === 'WAIT_HOME_CHARGE') {
-      let homeCharge = null;
-      if (/\b(si|tengo|puedo|casa|cochera|garage|garaje|enchufe|wallbox|obvio|claro)\b/.test(normQ) && !/\b(no|tampoco|imposible|edificio sin)\b/.test(normQ)) {
-        homeCharge = true;
-      } else if (/\b(no|imposible|calle|departamento|sin cochera|publico|afuera)\b/.test(normQ)) {
-        homeCharge = false;
-      }
-
-      if (homeCharge === null) {
-        return 'Respondeme **Sí** o **No**: ¿podés cargarlo en tu casa o cochera?';
-      }
-
-      const finalProfile = { ...recommendFlow, homeCharge };
-      recommendFlow = null;
-      return buildVehicleRecommendation(finalProfile);
-    }
-
-    recommendFlow = null;
-    return null;
-  };
-
-  const handleGuidedSavingsStep = (rawQuery) => {
-    const normQ = normalizeSearchText(rawQuery);
-    if (/^(cancelar|salir|reset|reiniciar|nada)$/.test(normQ)) {
-      savingsFlow = null;
-      return 'Listo, cancelamos el cálculo de ahorro. ¿En qué otra cosa te ayudo?';
-    }
-
-    if (savingsFlow.step === 'WAIT_VEHICLE') {
-      const matches = findVehiclesMatching(rawQuery);
-      if (!matches.length) {
-        return 'No encontré ese auto en la base de datos. Escribí el nombre o parte del nombre de un modelo cargado (por ejemplo: Leapmotor B10, JMEV Easy 3, GAC Aion UT, Geely Icon).';
-      }
-      if (matches.length > 1 && matches[0].name.toLowerCase() !== normQ) {
-        const names = matches.slice(0, 4).map(m => m.name).join(', ');
-        return `Encontré varios modelos parecidos (${names}). Escribí el nombre exacto de cuál querés calcular.`;
-      }
-      const chosen = matches[0];
-      const evKwh100 = Number(chosen.kwhPer100 || resolveKwhPer100(chosen, chosen.cap, chosen.autonomy) || 15);
-      savingsFlow = { step: 'WAIT_KWH_PRICE', vehicle: chosen };
-      return `Elegiste ${chosen.name} (consume ${fmtNum(evKwh100, 1)} kWh cada 100 km). ¿Cuánto pagás el kWh en pesos?`;
-    }
-
-    if (savingsFlow.step === 'WAIT_KWH_PRICE') {
-      const kwhVal = parsePositiveAmount(rawQuery);
-      if (isNaN(kwhVal)) {
-        return 'Ingresá un valor numérico válido para el kWh (por ejemplo: 180 o 215,5).';
-      }
-      if (elKwhPrice) {
-        elKwhPrice.value = String(kwhVal);
-      }
-      savingsFlow = { step: 'WAIT_NAFTA_PRICE', vehicle: savingsFlow.vehicle, kwhPrice: kwhVal };
-      return `Anotado: ${fmtMoney(kwhVal)}/kWh. Ahora decime, ¿cuánto sale el litro de nafta en pesos?`;
-    }
-
-    if (savingsFlow.step === 'WAIT_NAFTA_PRICE') {
-      const naftaVal = parsePositiveAmount(rawQuery);
-      if (isNaN(naftaVal)) {
-        return 'Ingresá un valor numérico válido para el litro de nafta (por ejemplo: 2100).';
-      }
-
-      const doneVeh = savingsFlow.vehicle;
-      const doneKwh = savingsFlow.kwhPrice;
-      savingsFlow = null;
-      return formatSavingsResult(doneVeh, doneKwh, naftaVal);
-    }
-
-    savingsFlow = null;
-    return null;
-  };
-
-  const hasInsult = (normQ) => {
-    const patterns = [
-      /\b(idiota|estupid[oa]|imbecil|tarad[oa]|bolud[oa]|pelotud[oa]|mogolic[oa]|retardad[oa]|forr[oa]|mierda|basura|put[oa]|puto|culiad[oa]|conchud[oa]|gil|zopenc[oa]|inutil|payas[oa]|fantasma|burr[oa]|sorete|chupapija|la concha|anda a cagar|andate a cagar|vete a la mierda)\b/i,
-      /\b(fck|fuck|f\*\*k|bitch|shit|asshole|idiot|stupid|moron)\b/i
-    ];
-    return patterns.some(re => re.test(normQ));
-  };
-
-  const buildConversationalReply = (normQ) => {
-    if (hasInsult(normQ)) {
-      return pick([
-        'Mantengamos el respeto. Si querés consultar sobre autos eléctricos, híbridos enchufables, ahorro vs nafta o puntos de carga, acá estoy.',
-        'Hablemos bien. Estoy para ayudarte con dudas de movilidad eléctrica, baterías, consumos o cargadores.'
-      ]);
-    }
-    if (/\b(como te llamas|cual es tu nombre|quien sos|quien eres|que sos|que eres|tu nombre|presentate|quien habla)\b/.test(normQ)) {
-      return 'Soy la asistente de EVEA. Te ayudo con dudas sobre movilidad eléctrica, modelos del catálogo, ahorro frente a nafteros, búsqueda de cargadores en Mercado Libre y puntos de carga.';
-    }
-    if (/\b(que podes hacer|que puedes hacer|ayuda|como funciona|para que servis|para que sirves|opciones)\b/.test(normQ)) {
-      return 'Puedo responder preguntas de Dudas, calcular ahorro cada 100 km frente a un naftero, buscar cargadores o accesorios en Mercado Libre, mostrarte datos de autos y puntos de carga.';
-    }
-    if (/^(hola|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hey|holis|que tal|como andas|como estas|todo bien)(\b|[!.?])/.test(normQ) || normQ === 'hola') {
-      return pick([
-        '¡Hola! Todo bien por acá. ¿En qué te ayudo hoy con autos eléctricos, híbridos, ahorro o cargadores?',
-        '¡Buenas! ¿Qué duda tenés sobre movilidad eléctrica, modelos o cargadores?'
-      ]);
-    }
-    if (/\b(gracias|muchas gracias|genial|joya|perfecto|excelente|barbaro|de diez|sos crack|messi)\b/.test(normQ) && normQ.split(/\s+/).length <= 5) {
-      return pick([
-        '¡De nada! Si surge otra duda, acá sigo.',
-        '¡A vos! Cualquier otra consulta sobre movilidad eléctrica, ahorro o cargadores, avisame.'
-      ]);
-    }
-    if (/\b(chau|adios|hasta luego|nos vemos|me voy|bye)\b/.test(normQ)) {
-      return '¡Nos vemos! Buen viaje y cualquier consulta sobre carga, ahorro o modelos, acá estoy.';
-    }
-    return null;
-  };
-
-  const buildAnswer = (rawQuery) => {
-    if (recommendFlow) {
-      return handleGuidedRecommendStep(rawQuery);
-    }
-
-    if (savingsFlow) {
-      return handleGuidedSavingsStep(rawQuery);
-    }
-
-    const normQ = normalizeSearchText(rawQuery);
-    const convReply = buildConversationalReply(normQ);
-    if (convReply) return convReply;
-
-    if (isRecommendTrigger(normQ)) {
-      recommendFlow = { step: 'WAIT_USAGE' };
-      return 'Para recomendarte el auto ideal necesito hacerte 3 preguntas rápidas: primero, ¿para qué lo querés principalmente: uso en ciudad, ruta/viajes largos o mixto?';
-    }
-
-    // Búsqueda de cargadores / accesorios en Mercado Libre Argentina
-    const mlReply = buildMercadoLibreReply(rawQuery, normQ);
-    if (mlReply) return mlReply;
-
-    const terms = extractMeaningfulTerms(normQ);
-    if (!terms.length) {
-      return 'No puedo responder esa duda.';
-    }
-
-    if (/\b(ahorro|ahorrar|naftero|nafta|combustible|litros|litro|comparar|comparacion)\b/.test(normQ)) {
-      const directMatches = findVehiclesMatching(rawQuery);
-      const chosen = (directMatches.length === 1) ? directMatches[0] : getSelectedCalculatorVehicle();
-      if (chosen) {
-        const evKwh100 = Number(chosen.kwhPer100 || resolveKwhPer100(chosen, chosen.cap, chosen.autonomy) || 15);
-        const calcKwhPrice = parseFloat(elKwhPrice?.value);
-        if (Number.isFinite(calcKwhPrice) && calcKwhPrice > 0) {
-          savingsFlow = { step: 'WAIT_NAFTA_PRICE', vehicle: chosen, kwhPrice: calcKwhPrice };
-          return `Tomando ${chosen.name} (${fmtNum(evKwh100, 1)} kWh/100 km) y tu tarifa de ${fmtMoney(calcKwhPrice)}/kWh. ¿Cuánto sale el litro de nafta en pesos?`;
-        }
-        savingsFlow = { step: 'WAIT_KWH_PRICE', vehicle: chosen };
-        return `Tomando ${chosen.name} (${fmtNum(evKwh100, 1)} kWh/100 km). ¿Cuánto pagás el kWh en pesos?`;
-      }
-      savingsFlow = { step: 'WAIT_VEHICLE' };
-      return '¿Sobre qué auto de la base de datos querés calcular el ahorro cada 100 km? Escribí el modelo (por ejemplo: Leapmotor B10, JMEV Easy 3 o GAC Aion UT).';
-    }
-
-    if (Array.isArray(dudas) && dudas.length) {
-      let bestDuda = null;
-      let bestScore = 0;
-      dudas.forEach(item => {
-        const normPreg = normalizeSearchText(item.pregunta || '');
-        const normResp = normalizeSearchText(item.respuesta || '');
-        const pregWords = normPreg.split(/\s+/);
-        const respWords = normResp.split(/\s+/);
-        let score = 0;
-        terms.forEach(t => {
-          if (pregWords.some(w => w === t || (t.length >= 4 && w.startsWith(t)))) {
-            score += 2;
-          } else if (respWords.some(w => w === t || (t.length >= 5 && w.startsWith(t)))) {
-            score += 1;
-          }
-        });
-        if (score >= 2 && score > bestScore) {
-          bestScore = score;
-          bestDuda = item;
-        }
-      });
-      if (bestDuda) {
-        return `${bestDuda.pregunta}: ${bestDuda.respuesta}`;
-      }
-    }
-
-    if (Array.isArray(vehicles) && vehicles.length) {
-      const matchedVeh = vehicles.filter(v => {
-        const vehWords = normalizeSearchText(`${v.name || ''} ${v.type || ''} ${v.notes || ''}`).split(/\s+/);
-        return terms.some(t => vehWords.some(w => w === t || (t.length >= 3 && w.startsWith(t))));
-      });
-      if (matchedVeh.length && matchedVeh.length <= 3) {
-        return matchedVeh.map(v => {
-          const cons = v.kwhPer100 || resolveKwhPer100(v, v.cap, v.autonomy);
-          const naftInfo = v.nafteroL100 ? ` Ref. nafta: ${v.nafteroRef} (~${fmtNum(v.nafteroL100, 1)} L/100 km).` : '';
-          return `${v.name} (${v.type || 'EV'}): batería ${fmtNum(v.cap, 2)} kWh, autonomía ${v.autonomy || '—'} km, consumo ~${fmtNum(cons, 1)} kWh/100 km.${naftInfo}`;
-        }).join(' ');
-      }
-    }
-
-    if (/\b(punto|puntos|cargador|cargadores|carga|cerca|funes|rosario|ruta|ocm|osm)\b/.test(normQ) && Array.isArray(customPuntos) && customPuntos.length) {
-      const sample = customPuntos.slice(0, 3).map(p => `${p.nombre} (${p.kw ? p.kw + ' kW' : 'potencia s/d'})`).join(' • ');
-      return `Tenés ${customPuntos.length} puntos cargados en base. Ejemplos: ${sample}. Podés calcular llegada exacta en "Puntos de carga y llegada en Modo Económico".`;
-    }
-
-    if (/\b(cargar|enchufe|kwh|amp|wallbox|casa|tiempo)\b/.test(normQ)) {
-      return 'El tiempo de carga depende de la capacidad de batería (kWh) y de la potencia real (kW) del cargador y del cargador a bordo del auto. En uso diario se suele priorizar carga doméstica programada.';
-    }
-    if (/\b(hibrido|hibridos|phev|reev|rango extendido|bev|electrico|electricos)\b/.test(normQ)) {
-      return 'Los 100% eléctricos (BEV) usan solo batería y motor eléctrico; los PHEV/REEV combinan batería enchufable para uso diario con apoyo térmico/generador para viajes más largos.';
-    }
-
-    return 'No puedo responder esa duda.';
-  };
-
-  const togglePanel = (forceState) => {
-    const isOpen = !panel.hidden;
-    const nextOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
-    panel.hidden = !nextOpen;
-    fab.setAttribute('aria-expanded', String(nextOpen));
-    if (nextOpen) {
-      setTimeout(() => input.focus(), 40);
-    }
-  };
-
-  fab.addEventListener('click', () => togglePanel());
-  if (closeBtn) closeBtn.addEventListener('click', () => togglePanel(false));
-
-  if (chipsWrap) {
-    chipsWrap.addEventListener('click', async (e) => {
-      const chip = e.target.closest('.evea-chip-btn');
-      if (!chip) return;
-      const q = chip.getAttribute('data-q') || chip.textContent || '';
-      if (!q.trim()) return;
-      await handleUserQuestion(q.trim());
-    });
-  }
-
-  const isNearestPointQuery = (normQ) =>
-    /\b(punto de carga|puntos de carga|cargador|cargadores|cargar|carga)\b/.test(normQ) &&
-    /\b(cerca|cercano|mas cerca|mas cercano|ubicacion|mi ubicacion|donde cargo|donde cargar|estacion)\b/.test(normQ);
-
-  const resolveNearestPointReply = async (rawQuery) => {
-    const { selectedVehicle, ecoKm, safeKm, ecoConsumption100, roadFactor, radiusKm } = getEcoState();
-    const latInput = document.getElementById('ecoLat');
-    const lngInput = document.getElementById('ecoLng');
-
-    let lat = parseFloat(latInput?.value);
-    let lng = parseFloat(lngInput?.value);
-
-    // Intentar geolocalización del navegador si está disponible
-    if (typeof navigator !== 'undefined' && navigator.geolocation) {
-      try {
-        const pos = await new Promise((resolve, reject) => {
-          navigator.geolocation.getCurrentPosition(resolve, reject, {
-            enableHighAccuracy: true,
-            timeout: 4500,
-            maximumAge: 60000
-          });
-        });
-        if (pos && pos.coords) {
-          lat = Number(pos.coords.latitude);
-          lng = Number(pos.coords.longitude);
-          if (latInput) latInput.value = lat.toFixed(5);
-          if (lngInput) lngInput.value = lng.toFixed(5);
-        }
-      } catch (_) {
-        // Si el usuario niega o tarda la geolocalización, usa las coordenadas cargadas en el calculador Eco
-      }
-    }
-
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-      return 'No pude obtener tu ubicación actual ni encontré coordenadas cargadas en "Puntos de carga y llegada en Modo Económico". Activá la ubicación o ingresá latitud y longitud.';
-    }
-
-    if (typeof syncPuntosFromSheets === 'function') {
-      await syncPuntosFromSheets();
-    }
-
-    const searchRadius = Math.max(radiusKm || 100, 100);
-    const combined = Array.isArray(customPuntos) ? [...customPuntos] : [];
-
-    const extraPromises = [];
-    if (typeof fetchOcmPoints === 'function') {
-      extraPromises.push(fetchOcmPoints(lat, lng, searchRadius));
-    }
-    if (typeof fetchOsmPoints === 'function') {
-      extraPromises.push(fetchOsmPoints(lat, lng, searchRadius));
-    }
-
-    if (extraPromises.length) {
-      const settled = await Promise.allSettled(extraPromises);
-      settled.forEach(res => {
-        if (res.status === 'fulfilled' && Array.isArray(res.value)) {
-          combined.push(...res.value);
-        }
-      });
-    }
-
-    const validPoints = combined
-      .filter(p => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)))
-      .map(p => {
-        const straightKm = haversineStraightKm(lat, lng, Number(p.lat), Number(p.lng));
-        const roadKm = straightKm * (roadFactor || 1.2);
-        const energyKwh = (roadKm * (ecoConsumption100 || 12)) / 100;
-        const marginKm = (safeKm || 0) - roadKm;
-        const reachesSafe = roadKm <= (safeKm || 0);
-        const reachesEco = roadKm <= (ecoKm || 0);
-        return { ...p, straightKm, roadKm, energyKwh, marginKm, reachesSafe, reachesEco };
-      })
-      .sort((a, b) => a.roadKm - b.roadKm);
-
-    if (!validPoints.length) {
-      return 'No encontré puntos de carga disponibles cerca de tu ubicación con las fuentes actuales.';
-    }
-
-    const nearest = validPoints[0];
-    const vehName = selectedVehicle ? selectedVehicle.name : 'vehículo seleccionado';
-    const arrivalStatus = nearest.reachesSafe
-      ? `Llegás con margen seguro (+${fmtNum(nearest.marginKm, 1)} km)`
-      : (nearest.reachesEco
-          ? `Llegás en rango Eco, pero ajustado (${fmtNum(nearest.marginKm, 1)} km vs margen seguro)`
-          : `Atención: supera tu autonomía Eco/segura (${fmtNum(Math.abs(nearest.marginKm), 1)} km de diferencia)`);
-
-    const kwText = nearest.kw ? `${fmtNum(nearest.kw, 1)} kW` : 'potencia s/d';
-    const connText = nearest.conector || 'No especificado';
-    const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${lat},${lng}`)}&destination=${encodeURIComponent(`${nearest.lat},${nearest.lng}`)}&travelmode=driving`;
-
-    return {
-      text: `Calculé el punto más cercano desde tu ubicación (${fmtNum(lat, 4)}, ${fmtNum(lng, 4)}) para ${vehName}: ${nearest.nombre} a ${fmtNum(nearest.roadKm, 1)} km estimados por ruta (${fmtNum(nearest.straightKm, 1)} km en línea recta). Consumo estimado: ${fmtNum(nearest.energyKwh, 1)} kWh (${fmtNum(ecoConsumption100, 1)} kWh/100 km en Eco). ${arrivalStatus}. Potencia/Conector: ${kwText} • ${connText} (${nearest.fuente}).`,
-      linkUrl: mapsUrl,
-      linkLabel: `Ir a ${nearest.nombre} en Google Maps ↗`
-    };
-  };
-
-  const handleUserQuestion = async (rawText) => {
-    const q = String(rawText || '').trim();
-    if (!q) return;
-    appendMsg(q, 'user');
-
-    const normQ = normalizeSearchText(q);
-    if (!savingsFlow && !recommendFlow && isNearestPointQuery(normQ)) {
-      const thinkingEl = document.createElement('div');
-      thinkingEl.className = 'evea-msg evea-msg-bot evea-msg-thinking';
-      thinkingEl.textContent = 'Calculando punto de carga más cercano y margen de llegada...';
-      messagesEl.appendChild(thinkingEl);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-
-      const minDelay = new Promise(resolve => setTimeout(resolve, 900));
-      const [reply] = await Promise.all([resolveNearestPointReply(q), minDelay]);
-      thinkingEl.remove();
-      appendMsg(reply, 'bot');
-      return;
-    }
-
-    appendMsg(buildAnswer(q), 'bot');
-  };
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const q = (input.value || '').trim();
-    if (!q) return;
-    input.value = '';
-    await handleUserQuestion(q);
+    listEl.appendChild(card);
   });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !panel.hidden) {
-      togglePanel(false);
-    }
-  });
-})();
-
-
-// Enlaces de botones del bloque hero actualizado (sin romper funciones existentes)
-(function initHeroBlockButtons() {
-  const openAsst = document.getElementById('openAssistantFromHeroBtn');
-  if (openAsst && typeof toggleAssistant === 'function') {
-    openAsst.addEventListener('click', function() {
-      toggleAssistant(true);
-    });
+  if (moreWrap) {
+    moreWrap.hidden = ecoVisibleCount >= evaluated.length;
   }
 
-  async function runFullSyncLikeMainBtn(sourceBtn) {
-    const targetBtn = sourceBtn || document.getElementById('heroSyncBtn') || document.getElementById('syncBtn');
-    if (targetBtn) targetBtn.disabled = true;
-    const statusEl = document.getElementById('heroSyncStatusText');
-    const prevStatus = statusEl ? statusEl.textContent : '';
-    if (statusEl) {
-      statusEl.textContent = 'Sincronizando planilla, catálogo, dudas, flyers y puntos...';
-    }
-    try {
-      if (typeof syncFromGoogleSheets === 'function') {
-        await syncFromGoogleSheets(true);
-      }
-      if (typeof syncDudasFromGoogleSheets === 'function') {
-        await syncDudasFromGoogleSheets(true);
-      }
-      if (typeof syncFlyersFromGoogleSheets === 'function') {
-        await syncFlyersFromGoogleSheets();
-      }
-      if (typeof syncPuntosFromSheets === 'function') {
-        await syncPuntosFromSheets();
-      }
-      if (typeof syncVentas2026FromGoogleSheets === 'function') {
-        await syncVentas2026FromGoogleSheets(true);
-      }
-      if (statusEl) {
-        const nowStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-        const count = Array.isArray(vehicles) ? vehicles.length : 38;
-        statusEl.textContent = `Base activa: ${count} vehículos · última actualización sincronizada ${nowStr}.`;
-      }
-    } catch (_) {
-      if (statusEl && prevStatus) statusEl.textContent = prevStatus;
-    } finally {
-      if (targetBtn) targetBtn.disabled = false;
-    }
-  }
-
-  const heroSync = document.getElementById('heroSyncBtn');
-  if (heroSync) {
-    heroSync.addEventListener('click', function(e) {
-      e.preventDefault();
-      runFullSyncLikeMainBtn(heroSync);
-    });
-  }
-})();
-
-
-// Controles y mapa vectorial del módulo Puntos de carga en Modo Económico
-(function initEcoMod2Controls() {
-  let activeConnector = 'ALL';
-  let mapZoom = 1;
-  let mapMode = 'radius'; // 'radius' | 'argentina'
-
-  function drawEcoVectorMap() {
-    const canvas = document.getElementById('ecoMapCanvas');
-    if (!canvas || !canvas.getContext) return;
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width;
-    const h = canvas.height;
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-
-    ctx.fillStyle = isLight ? '#eef2f6' : '#18222a';
-    ctx.fillRect(0, 0, w, h);
-
-    // Grilla coordenada
-    ctx.strokeStyle = isLight ? 'rgba(17,23,25,0.08)' : 'rgba(244,246,244,0.07)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x <= w; x += 38) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-      ctx.stroke();
-    }
-    for (let y = 0; y <= h; y += 38) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
-    }
-
-    const lat = parseFloat(document.getElementById('ecoLat')?.value) || -32.918;
-    const lng = parseFloat(document.getElementById('ecoLng')?.value) || -60.812;
-    const radiusKm = Math.max(10, parseFloat(document.getElementById('ecoRadiusKm')?.value) || 100);
-
-    const cx = w / 2;
-    const cy = h / 2;
-    const pxPerKm = (Math.min(w, h) * 0.36 / radiusKm) * mapZoom * (mapMode === 'argentina' ? 0.35 : 1);
-
-    // Círculo de radio de búsqueda
-    ctx.strokeStyle = '#198038';
-    ctx.fillStyle = 'rgba(25, 128, 56, 0.14)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, Math.max(18, Math.min(h * 0.44, radiusKm * pxPerKm)), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Punto central actual
-    ctx.fillStyle = '#198038';
-    ctx.beginPath();
-    ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = isLight ? '#111719' : '#F4F6F4';
-    ctx.font = '11px "IBM Plex Mono", monospace';
-    ctx.fillText(`(${lat.toFixed(2)}, ${lng.toFixed(2)}) · R=${radiusKm} km · ${activeConnector}`, 12, 24);
-  }
-
-  document.querySelectorAll('.eco-mod2-city-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const latEl = document.getElementById('ecoLat');
-      const lngEl = document.getElementById('ecoLng');
-      if (latEl) latEl.value = btn.getAttribute('data-lat');
-      if (lngEl) lngEl.value = btn.getAttribute('data-lng');
-      document.querySelectorAll('.eco-mod2-city-btn').forEach(b => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      drawEcoVectorMap();
-      if (typeof runEcoSearch === 'function') runEcoSearch();
-    });
-  });
-
-  document.querySelectorAll('.eco-mod2-conn-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeConnector = btn.getAttribute('data-connector') || 'ALL';
-      document.querySelectorAll('.eco-mod2-conn-btn').forEach(b => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      drawEcoVectorMap();
-    });
-  });
-
-  document.getElementById('ecoMapArgBtn')?.addEventListener('click', () => {
-    mapMode = 'argentina';
-    mapZoom = 1;
-    drawEcoVectorMap();
-  });
-
-  document.getElementById('ecoMapCenterBtn')?.addEventListener('click', () => {
-    mapMode = 'radius';
-    mapZoom = 1;
-    drawEcoVectorMap();
-  });
-
-  document.getElementById('ecoMapZoomIn')?.addEventListener('click', () => {
-    mapZoom = Math.min(2.5, Number((mapZoom + 0.25).toFixed(2)));
-    drawEcoVectorMap();
-  });
-
-  document.getElementById('ecoMapZoomOut')?.addEventListener('click', () => {
-    mapZoom = Math.max(0.5, Number((mapZoom - 0.25).toFixed(2)));
-    drawEcoVectorMap();
-  });
-
-  ['ecoLat', 'ecoLng', 'ecoRadiusKm'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', drawEcoVectorMap);
-  });
-
-  drawEcoVectorMap();
-})();
-
-
-document.getElementById('catalogSortSelect')?.addEventListener('change', () => {
-  if (typeof renderCatalog === 'function') renderCatalog();
-});
-
-
-function updateVehicleCountBadges() {
-  if (!Array.isArray(vehicles)) return;
-  const total = vehicles.length;
-  const bevCount = vehicles.filter(v => v.type === 'BEV').length;
-  const phevCount = vehicles.filter(v => v.type === 'PHEV').length;
-
-  const heroTitle = document.getElementById('heroSyncTitle');
-  if (heroTitle) {
-    heroTitle.textContent = `Sincronizado con base de ${total} vehículos (${bevCount} BEV + ${phevCount} PHEV)`;
-  }
-  const heroExplore = document.getElementById('heroExploreAutosBtn');
-  if (heroExplore) {
-    heroExplore.innerHTML = `<i class="fa-solid fa-car-side btn-fa-icon" aria-hidden="true"></i><span>Explorar</span>`;
-  }
-  const heroLead = document.getElementById('heroLeadCount');
-  if (heroLead) {
-    heroLead.textContent = String(total);
-  }
-  const heroKpi = document.getElementById('heroKpiModels');
-  if (heroKpi) {
-    heroKpi.textContent = `${total} modelos`;
-  }
-  const heroKpiSub = document.getElementById('heroKpiModelsSub');
-  if (heroKpiSub) {
-    heroKpiSub.textContent = `${bevCount} 100 % Eléctricos (BEV) · ${phevCount} Enchufables (PHEV)`;
-  }
-  const vehLabel = document.getElementById('vehicleSelectLabel');
-  if (vehLabel) {
-    vehLabel.textContent = `VEHÍCULO (BEV / PHEV — ${total} MODELOS)`;
+  if (statusEl) {
+    statusEl.textContent = `Mostrando ${sliceList.length} de ${evaluated.length} puntos más cercanos • ${ecoCoords.source} (${ecoCoords.lat.toFixed(4)}, ${ecoCoords.lng.toFixed(4)})`;
   }
 }
 
+function resolveDriveImageUrl(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!s) return '';
+  // Match Google Drive /file/d/<ID>/... or open?id=<ID> or uc?export=view&id=<ID>
+  const mFile = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (mFile && mFile[1]) {
+    return `https://lh3.googleusercontent.com/d/${mFile[1]}=w800`;
+  }
+  const mId = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (mId && mId[1]) {
+    return `https://lh3.googleusercontent.com/d/${mId[1]}=w800`;
+  }
+  return s;
+}
 
-async function syncVentas2026FromGoogleSheets(force = false) {
-  let latestRow = null;
 
-  const formatIntAr = (val) => {
-    const clean = String(val ?? '').replace(/[^0-9]/g, '');
-    const n = parseInt(clean, 10);
-    return Number.isFinite(n) ? n.toLocaleString('es-AR') : String(val || '').trim();
-  };
+function syncVehiclePetrolConsDefault() {
+  const v = getSelectedVehicle();
+  const cons = parseNum((v.refL100Km !== undefined && v.refL100Km !== null ? v.refL100Km : (v.refl100km !== undefined && v.refl100km !== null ? v.refl100km : v.col_13))) || 8.5;
+  if (elPetrolConsInput) {
+    elPetrolConsInput.value = String(cons);
+  }
+}
 
-  // 1) Intentar lectura vía GViz JSON de la pestaña "Ventas 2026"
+async function loadPricesFromGoogleSheet() {
+  let luz = 480;
+  let nafta = 2450;
   try {
-    const url = `${VENTAS_2026_GVIZ_URL}&_cb=${Date.now()}`;
-    const res = await fetch(url, { cache: 'no-store' });
-    const text = await res.text();
-    const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
-    const data = JSON.parse(jsonStr);
-
-    const cols = (data.table.cols || []).map(c => (c.label || c.id || '').trim().toLowerCase());
-    const rows = data.table.rows || [];
-
-    const validRows = rows.map(r => {
-      const cells = r.c || [];
-      const obj = {};
-      cells.forEach((cell, cIdx) => {
-        const key = cols[cIdx] || `col_${cIdx}`;
-        obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
-      });
-
-      const periodo = String(obj.periodo || (cells[0] && cells[0].v) || '').trim();
-      const totalRaw = obj.total_electrificados ?? (cells[1] && cells[1].v) ?? '';
-      const hibridosRaw = obj.hibridos ?? (cells[2] && cells[2].v) ?? '';
-      const electricosRaw = obj.electricos_bev ?? (cells[3] && cells[3].v) ?? '';
-      const kpiMain = String(obj.detalle_kpi_principal || (cells[4] && cells[4].v) || '').trim();
-      const kpiSub = String(obj.detalle_kpi_sub || (cells[5] && cells[5].v) || '').trim();
-      const noticia = String(obj.fuente_noticia || (cells[6] && cells[6].v) || '').trim();
-
-      if (!totalRaw && !kpiMain) return null;
-      if (periodo.toLowerCase() === 'periodo') return null;
-
-      return {
-        periodo,
-        totalFormatted: kpiMain || formatIntAr(totalRaw),
-        hibridosFormatted: formatIntAr(hibridosRaw),
-        electricosFormatted: formatIntAr(electricosRaw),
-        kpiSub,
-        noticia
-      };
-    }).filter(Boolean);
-
-    if (validRows.length > 0) {
-      latestRow = validRows[validRows.length - 1];
+    const cached = JSON.parse(localStorage.getItem(PRICES_CACHE_KEY) || 'null');
+    if (cached && Number(cached.luz) > 0 && Number(cached.nafta) > 0) {
+      luz = Number(cached.luz);
+      nafta = Number(cached.nafta);
     }
   } catch (_) {}
 
-  // 2) Respaldo CSV de la pestaña "Ventas 2026"
-  if (!latestRow) {
-    try {
-      const csvRes = await fetch(`${VENTAS_2026_CSV_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
-      const csvText = await csvRes.text();
-      const rows = parseCsvRows(csvText);
-      const validRows = rows.map(cols => {
-        const periodo = String(cols[0] || '').trim();
-        const totalRaw = cols[1] || '';
-        const hibridosRaw = cols[2] || '';
-        const electricosRaw = cols[3] || '';
-        const kpiMain = String(cols[4] || '').trim();
-        const kpiSub = String(cols[5] || '').trim();
-        const noticia = String(cols[6] || '').trim();
-        if (!totalRaw && !kpiMain) return null;
-        if (periodo.toLowerCase() === 'periodo') return null;
-        return {
-          periodo,
-          totalFormatted: kpiMain || formatIntAr(totalRaw),
-          hibridosFormatted: formatIntAr(hibridosRaw),
-          electricosFormatted: formatIntAr(electricosRaw),
-          kpiSub,
-          noticia
-        };
-      }).filter(Boolean);
+  try {
+    const text = await fetchSheetTextSmart(`${PRICES_GVIZ_URL}&_cb=${Date.now()}`, 6000);
+    const s = text.indexOf('{');
+    const e = text.lastIndexOf('}');
+    if (s !== -1 && e !== -1) {
+      const data = JSON.parse(text.substring(s, e + 1));
+      const cols = ((data.table ? data.table.cols : null) || []).map(c => String(c.label || c.id || '').trim().toUpperCase());
+      const rows = (data.table ? data.table.rows : null) || [];
+      rows.forEach(r => {
+        const vals = (r.c || []).map(cell => cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '');
+        vals.forEach((val, idx) => {
+          const colName = cols[idx] || '';
+          const prevLabel = idx > 0 ? String(vals[idx - 1] || '').trim().toUpperCase() : '';
+          if (colName === 'LUZ' || prevLabel === 'LUZ') {
+            const n = parseNum(val);
+            if (n > 0) luz = n;
+          }
+          if (colName === 'NAFTA' || prevLabel === 'NAFTA') {
+            const n = parseNum(val);
+            if (n > 0) nafta = n;
+          }
+        });
+      });
+    }
+  } catch (_) {}
 
-      if (validRows.length > 0) {
-        latestRow = validRows[validRows.length - 1];
+  if (elTariffInput) elTariffInput.value = String(luz);
+  if (elPetrolPriceInput) elPetrolPriceInput.value = String(nafta);
+  try { localStorage.setItem(PRICES_CACHE_KEY, JSON.stringify({ luz, nafta, ts: Date.now() })); } catch (_) {}
+  calculate();
+}
+
+function calculate() {
+  const v = getSelectedVehicle();
+  const sStart = Math.max(0, Math.min(99, Number((elSocStartNum ? elSocStartNum.value : 20)) || 0));
+  const sEnd = Math.max(sStart + 1, Math.min(100, Number((elSocEndNum ? elSocEndNum.value : 80)) || 80));
+  const tariff = Math.max(1, Number((elTariffInput ? elTariffInput.value : 480)) || 480);
+  const petrolPrice = Math.max(1, Number((elPetrolPriceInput ? elPetrolPriceInput.value : 2450)) || 2450);
+  const vDefaultCons = parseNum((v.refL100Km !== undefined && v.refL100Km !== null ? v.refL100Km : (v.refl100km !== undefined && v.refl100km !== null ? v.refl100km : v.col_13))) || 8.5;
+  const petrolCons = Math.max(0.5, Number((elPetrolConsInput ? elPetrolConsInput.value : vDefaultCons)) || vDefaultCons);
+
+  const deltaPct = Math.max(0, sEnd - sStart) / 100;
+  const netKwh = (v.cap || 30) * deltaPct;
+  const efficiency = 0.90;
+  const gridKwh = netKwh / efficiency;
+
+  const plugKw = (220 * selectedAmps) / 1000;
+  const effKw = Math.max(0.5, Math.min(plugKw, v.maxAcKw || 7.4, v.maxBattKw || 7.0));
+  const totalMinutes = Math.round((gridKwh / effKw) * 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+
+  const kmAdded = Math.round((v.autonomy || 280) * deltaPct);
+  const totalCost = gridKwh * tariff;
+  const costPerKm = kmAdded > 0 ? totalCost / kmAdded : 0;
+
+  const kwhPer100 = v.autonomy > 0 ? ((v.cap / efficiency) / v.autonomy) * 100 : 12;
+  const evCost100 = (kwhPer100 / 100) * tariff;
+  const gasCost100 = (petrolCons / 100) * petrolPrice;
+  const diff100 = Math.max(0, gasCost100 - evCost100);
+  const pctSaved = gasCost100 > 0 ? Math.round((diff100 / gasCost100) * 100) : 0;
+  const annualSaved = Math.round(diff100 * 150);
+
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+
+  setText('resGridEnergy', `${fmtNum(gridKwh, 1)} kWh`);
+  setText('resNetEnergy', `${fmtNum(netKwh, 1)} kWh netos a batería (90 %)`);
+  setText('resTotalCost', fmtMoney(totalCost));
+  setText('resCostPerKm', `~${fmtMoney(costPerKm)} por km cargado`);
+  setText('resTime', `${hours} h ${mins} min`);
+  setText('resEffPower', `Potencia efectiva: ${fmtNum(effKw, 1)} kW`);
+  setText('resKmAdded', `+${kmAdded.toLocaleString('es-AR')} km`);
+  setText('resFullRange', `Ref. 100 %: ${v.autonomy} km (${v.type})`);
+
+  const badge = document.getElementById('specTypeBadge');
+  if (badge) {
+    badge.className = 'badge ' + (v.type === 'PHEV' ? 'badge-phev' : 'badge-bev');
+    badge.textContent = v.type === 'PHEV' ? 'Híbrido Enchufable (PHEV)' : '100 % Eléctrico (BEV)';
+  }
+  setText('specVehicleName', v.name);
+  const elSpecImg = document.getElementById('specVehicleImg');
+  const elSpecPhotoWrap = document.getElementById('specVehiclePhotoWrap');
+  const resolvedImg = resolveDriveImageUrl(v.imageUrl || v.imagen || v.foto || '');
+  if (elSpecImg && elSpecPhotoWrap) {
+    if (resolvedImg) {
+      elSpecImg.alt = v.name;
+      elSpecImg.onerror = () => {
+        elSpecImg.style.display = 'none';
+      };
+      elSpecImg.onload = () => {
+        elSpecImg.style.display = 'block';
+      };
+      elSpecImg.style.display = 'block';
+      elSpecImg.src = resolvedImg;
+      elSpecPhotoWrap.style.display = 'flex';
+    } else {
+      elSpecImg.removeAttribute('src');
+      elSpecPhotoWrap.style.display = 'none';
+    }
+  }
+  setText('specCap', `${fmtNum(v.cap, 2)} kWh`);
+  setText('specAutonomy', `${v.autonomy} km`);
+  setText('specLimits', `${fmtNum(v.maxAcKw, 1)} / ${fmtNum(v.maxBattKw, 1)} kW`);
+  setText('specCycles', `~${(v.chargeCycles || 3500).toLocaleString('es-AR')} ciclos`);
+  setText('specNotes', v.notes || 'Carga domiciliaria en corriente alterna 220 V.');
+
+  setText('petrolSavingBadge', `${pctSaved} % de ahorro`);
+  setText('evCost100Text', `${fmtMoney(evCost100)} / 100 km`);
+  setText('gasCost100Text', `${fmtMoney(gasCost100)} / 100 km`);
+  setText('petrolSavingNote', `Ahorrás ${fmtMoney(diff100)} cada 100 km (~${fmtMoney(annualSaved)} al año en 15.000 km).`);
+
+  const maxBar = Math.max(evCost100, gasCost100, 1);
+  const evBar = document.getElementById('evCostBar');
+  const gasBar = document.getElementById('gasCostBar');
+  if (evBar) evBar.style.width = `${Math.max(6, Math.round((evCost100 / maxBar) * 100))}%`;
+  if (gasBar) gasBar.style.width = `${Math.max(6, Math.round((gasCost100 / maxBar) * 100))}%`;
+
+  renderQuickChips();
+}
+
+function parseNum(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+  const clean = String(v !== undefined && v !== null ? v : '').replace(/[^0-9.,-]/g, '').replace(',', '.');
+  const n = parseFloat(clean);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function parseSheetCsvRows(csvText) {
+  const rows = [];
+  let row = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i];
+    const next = csvText[i + 1];
+    if (ch === '"' && inQuotes && next === '"') {
+      cur += '"';
+      i++;
+    } else if (ch === '"') {
+      inQuotes = !inQuotes;
+    } else if (ch === ',' && !inQuotes) {
+      row.push(cur);
+      cur = '';
+    } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+      if (ch === '\r' && next === '\n') i++;
+      row.push(cur);
+      cur = '';
+      if (row.some(cell => String(cell).trim() !== '')) rows.push(row);
+      row = [];
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.length > 0 || row.length > 0) {
+    row.push(cur);
+    if (row.some(cell => String(cell).trim() !== '')) rows.push(row);
+  }
+  return rows;
+}
+
+function mapSheetRowToVehicle(obj) {
+  const name = String(obj.name || obj.vehiculo || obj.modelo || obj.col_0 || '').trim();
+  if (!name || /^(name|vehiculo|vehículo|modelo)$/i.test(name)) return null;
+  const plugVal = (obj.plugin !== undefined && obj.plugin !== null ? obj.plugin : (obj.enchufable !== undefined && obj.enchufable !== null ? obj.enchufable : ''));
+  const plugStr = String(plugVal).trim().toUpperCase();
+  const isPlugIn = plugVal === '' || plugVal === undefined || plugVal === null || plugVal === true ||
+    plugStr === 'TRUE' || plugStr === 'SI' || plugStr === 'SÍ' || plugStr === '1';
+  if (!isPlugIn) return null;
+  const rawType = String(obj.type || obj.tipo || 'BEV').trim().toUpperCase();
+  const type = rawType.includes('PHEV') || rawType.includes('HIBRIDO') || rawType.includes('HÍBRIDO') ? 'PHEV' : 'BEV';
+  const cap = parseNum(obj.cap || obj.bateria || obj.batería || obj.kwh) || (type === 'PHEV' ? 18.3 : 30.0);
+  const autonomy = parseNum(obj.autonomy || obj.autonomia || obj.autonomía) || (type === 'PHEV' ? 80 : 300);
+  const maxAcKw = parseNum(obj.maxackw || obj.ac || obj.carga_ac) || 7.0;
+  const maxBattKw = parseNum(obj.maxbattkw || obj.bat || obj.carga_dc) || maxAcKw;
+  const chargeCycles = parseNum(obj.chargecycles || obj.ciclos) || (type === 'PHEV' ? 3000 : 3500);
+  const notes = String(obj.notes || obj.observacion || obj.observación || obj.nota || '').trim();
+  const imageUrl = String(obj.imageurl || obj.imagen || obj.foto || obj.url_imagen || obj.img || '').trim() || 'images/citycar.png';
+  const refL100Km = parseNum(obj.refl100km || obj.ref_l100_km || obj.col_13) || (type === 'PHEV' ? 7.8 : 7.5);
+  return { id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, type, cap, autonomy, maxAcKw, maxBattKw, chargeCycles, notes, imageUrl, refL100Km };
+}
+
+async function loadVehiclesFromGoogleSheet(forceFresh) {
+  const skipCache = Boolean(forceFresh);
+  try {
+    const cached = skipCache ? null : JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if (!skipCache && Array.isArray((cached ? cached.items : null)) && cached.items.length > 0) {
+      vehicles = cached.items;
+      populateVehicleSelect();
+      renderCatalogCards();
+      calculate();
+    } else {
+      renderCatalogCards();
+    }
+  } catch (_) {
+    renderCatalogCards();
+  }
+
+  let parsed = [];
+
+  const parsedCandidates = [];
+
+  try {
+    const jsonUrls = [
+      `${GVIZ_URL}&_cb=${Date.now()}&_r=${Math.random().toString(36).slice(2)}`,
+      `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}&_cb=${Date.now()}&_r=${Math.random().toString(36).slice(2)}`
+    ];
+    for (const url of jsonUrls) {
+      try {
+        const text = await fetchSheetTextSmart(url, 6000);
+        if (!text) continue;
+        const s = text.indexOf('{');
+        const e = text.lastIndexOf('}');
+        if (s !== -1 && e !== -1) {
+          const data = JSON.parse(text.substring(s, e + 1));
+          const cols = ((data.table ? data.table.cols : null) || []).map(c => (c.label || c.id || '').trim().toLowerCase());
+          const rows = (data.table ? data.table.rows : null) || [];
+
+          const items = rows.map(r => {
+            const obj = {};
+            (r.c || []).forEach((cell, i) => {
+              const val = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
+              obj[cols[i] || `col_${i}`] = val;
+              obj[`col_${i}`] = val;
+            });
+            return mapSheetRowToVehicle(obj);
+          }).filter(Boolean);
+          if (items.length > 0) parsedCandidates.push(items);
+        }
+      } catch (_) {}
+    }
+  } catch (_) {}
+
+  if (!isFileOrNullOrigin()) {
+    try {
+      const csvUrls = [
+        `${SHEET_CSV_URL}&_cb=${Date.now()}&_r=${Math.random().toString(36).slice(2)}`,
+        `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}&_cb=${Date.now()}&_r=${Math.random().toString(36).slice(2)}`
+      ];
+      for (const csvUrl of csvUrls) {
+        try {
+          const res = await fetch(csvUrl, { cache: 'no-store' });
+          const csvText = await res.text();
+          const matrix = parseSheetCsvRows(csvText);
+          if (matrix.length > 1) {
+            const headers = matrix[0].map(h => String(h || '').trim().toLowerCase());
+            const items = matrix.slice(1).map(cells => {
+              const obj = {};
+              cells.forEach((val, i) => {
+                obj[headers[i] || `col_${i}`] = val;
+                obj[`col_${i}`] = val;
+              });
+              return mapSheetRowToVehicle(obj);
+            }).filter(Boolean);
+            if (items.length > 0) parsedCandidates.push(items);
+          }
+        } catch (_) {}
       }
     } catch (_) {}
   }
 
-  if (latestRow) {
-    localStorage.setItem(VENTAS_2026_CACHE_KEY, JSON.stringify({ ts: Date.now(), row: latestRow }));
-  } else {
-    try {
-      const cached = JSON.parse(localStorage.getItem(VENTAS_2026_CACHE_KEY) || 'null');
-      if (cached && cached.row) latestRow = cached.row;
-    } catch (_) {}
+  if (parsedCandidates.length > 0) {
+    parsedCandidates.sort((a, b) => b.length - a.length);
+    const mergedMap = new Map();
+    parsedCandidates[0].forEach(item => {
+      const key = String(item.id || item.name || '').trim().toLowerCase();
+      if (key && !mergedMap.has(key)) mergedMap.set(key, item);
+    });
+    for (let i = 1; i < parsedCandidates.length; i++) {
+      parsedCandidates[i].forEach(item => {
+        const key = String(item.id || item.name || '').trim().toLowerCase();
+        if (key && !mergedMap.has(key)) mergedMap.set(key, item);
+      });
+    }
+    parsed = Array.from(mergedMap.values());
   }
 
-  if (latestRow && typeof applyVentas2026ToDom === 'function') {
-    applyVentas2026ToDom(latestRow);
+  if (parsed.length > 0) {
+    parsed.sort(compareVehiclesCatalogOrder);
+    vehicles = parsed;
+    populateVehicleSelect();
+    if (typeof renderQuickChips === 'function') renderQuickChips();
+    renderCatalogCards();
+    if (typeof syncEcoVehicleSelect === 'function') syncEcoVehicleSelect();
+    if (typeof syncVehiclePetrolConsDefault === 'function') syncVehiclePetrolConsDefault();
+    calculate();
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ items: parsed, ts: Date.now() })); } catch (_) {}
   }
 }
 
-function applyVentas2026ToDom(row) {
-  if (!row) return;
-  const valEl = document.getElementById('heroParqueValue');
-  const subEl = document.getElementById('heroParqueSub');
-  if (valEl && row.totalFormatted) {
-    valEl.textContent = row.totalFormatted.startsWith('+')
-      ? row.totalFormatted
-      : `+${row.totalFormatted}`;
+function extractGlobalCountFromPayload(payload) {
+  if (!payload || typeof payload !== 'object') return null;
+  const keys = ['count', 'value', 'visits', 'total', 'visitas'];
+  for (const k of keys) {
+    if (typeof payload[k] === 'number' && Number.isFinite(payload[k])) return payload[k];
+    if (typeof payload[k] === 'string' && /^\d+$/.test(payload[k].trim())) return Number(payload[k].trim());
   }
-  if (subEl) {
-    if (row.kpiSub) {
-      subEl.textContent = row.kpiSub;
-    } else if (row.hibridosFormatted && row.electricosFormatted) {
-      subEl.textContent = `${row.periodo || 'Acumulado 2026'} · ${row.hibridosFormatted} híbridos y ${row.electricosFormatted} eléctricos`;
+  if (payload.data && typeof payload.data === 'object') {
+    return extractGlobalCountFromPayload(payload.data);
+  }
+  return null;
+}
+
+function fetchJsonWithTimeout(url, timeoutMs = 4500) {
+  return new Promise((resolve) => {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = setTimeout(() => {
+      if (ctrl) ctrl.abort();
+      resolve(null);
+    }, timeoutMs);
+    fetch(url, { signal: ctrl ? ctrl.signal : undefined, cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { clearTimeout(timer); resolve(d); })
+      .catch(() => { clearTimeout(timer); resolve(null); });
+  });
+}
+
+function fetchJsonpWithTimeout(baseUrl, timeoutMs = 5000) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const cbName = `eveaCounterCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+    const sep = baseUrl.includes('?') ? '&' : '?';
+    const script = document.createElement('script');
+    const cleanup = () => {
+      clearTimeout(timer);
+      if (script.parentNode) script.parentNode.removeChild(script);
+      try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+    };
+    const timer = setTimeout(() => {
+      if (!settled) { settled = true; cleanup(); resolve(null); }
+    }, timeoutMs);
+    window[cbName] = (payload) => {
+      if (!settled) { settled = true; clearTimeout(timer); cleanup(); resolve(payload); }
+    };
+    script.src = `${baseUrl}${sep}callback=${encodeURIComponent(cbName)}`;
+    script.async = true;
+    script.onerror = () => {
+      if (!settled) { settled = true; clearTimeout(timer); cleanup(); resolve(null); }
+    };
+    document.head.appendChild(script);
+  });
+}
+
+function parseVisitasFromGvizText(text) {
+  if (!text) return null;
+  const s = text.indexOf('{');
+  const e = text.lastIndexOf('}');
+  if (s === -1 || e === -1) return null;
+  const data = JSON.parse(text.substring(s, e + 1));
+  const cols = ((data.table ? data.table.cols : null) || []).map(c => String(c.label || c.id || '').trim().toLowerCase());
+  const rows = (data.table ? data.table.rows : null) || [];
+  let maxVal = null;
+
+  for (const r of rows) {
+    const cells = r.c || [];
+    for (let i = 0; i < cells.length; i++) {
+      const cell = cells[i];
+      if (!cell) continue;
+      const raw = cell.v !== null && cell.v !== undefined ? cell.v : cell.f;
+      if (typeof raw === 'number' && Number.isFinite(raw)) {
+        const n = Math.floor(raw);
+        if (n >= VISITAS_START_VALUE && (maxVal === null || n > maxVal)) maxVal = n;
+      } else if (typeof raw === 'string') {
+        const cleaned = raw.replace(/[^0-9]/g, '');
+        if (/^\d+$/.test(cleaned)) {
+          const n = Number(cleaned);
+          if (Number.isFinite(n) && n >= VISITAS_START_VALUE && (maxVal === null || n > maxVal)) maxVal = n;
+        }
+      }
+    }
+  }
+  if (maxVal !== null) return maxVal;
+
+  // Also check column labels/first numeric value if rows are empty or below threshold
+  for (const r of rows) {
+    for (const cell of (r.c || [])) {
+      if (!cell) continue;
+      const raw = cell.v !== null && cell.v !== undefined ? cell.v : cell.f;
+      const n = Number(String(raw !== undefined && raw !== null ? raw : '').replace(/[^0-9]/g, ''));
+      if (Number.isFinite(n) && n > 0) {
+        return Math.max(VISITAS_START_VALUE, Math.floor(n));
+      }
+    }
+  }
+  return null;
+}
+
+function parseVisitasFromCsvText(text) {
+  if (!text) return null;
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  for (const line of lines) {
+    const parts = line.split(',');
+    for (const p of parts) {
+      const cleaned = p.replace(/^"|"$/g, '').replace(/[^0-9]/g, '');
+      if (/^\d+$/.test(cleaned)) {
+        const n = Number(cleaned);
+        if (Number.isFinite(n) && n > 0) {
+          return Math.max(VISITAS_START_VALUE, Math.floor(n));
+        }
+      }
+    }
+  }
+  return null;
+}
+let __eveaVisitCounterRan = false;
+async function initVisitCounter() {
+  const elCount = document.getElementById('visitCount');
+  if (!elCount) return;
+
+  const persistCount = (val) => {
+    const safeVal = Math.max(VISITAS_START_VALUE, Math.floor(Number(val) || VISITAS_START_VALUE));
+    window.__eveaVisitCount = safeVal;
+    try { localStorage.setItem(VISITAS_CACHE_KEY, JSON.stringify({ count: safeVal, sheet: VISITAS_SHEET_NAME, ts: Date.now() })); } catch (_) {}
+    try { sessionStorage.setItem(VISITAS_CACHE_KEY, String(safeVal)); } catch (_) {}
+    return safeVal;
+  };
+
+  if (__eveaVisitCounterRan) {
+    const existing = typeof window.__eveaVisitCount === 'number' && Number.isFinite(window.__eveaVisitCount)
+      ? window.__eveaVisitCount
+      : VISITAS_START_VALUE;
+    elCount.textContent = existing.toLocaleString('es-AR');
+    return;
+  }
+  __eveaVisitCounterRan = true;
+
+  let prevVal = null;
+  try {
+    const cached = JSON.parse(localStorage.getItem(VISITAS_CACHE_KEY) || 'null');
+    if (cached && Number.isFinite(Number(cached.count))) {
+      prevVal = Math.max(VISITAS_START_VALUE, Math.floor(Number(cached.count)));
+    }
+  } catch (_) {}
+  try {
+    const ss = Number(sessionStorage.getItem(VISITAS_CACHE_KEY) || '0');
+    if (Number.isFinite(ss) && ss >= VISITAS_START_VALUE) {
+      prevVal = prevVal === null ? Math.floor(ss) : Math.max(prevVal, Math.floor(ss));
+    }
+  } catch (_) {}
+
+  // Primera carga: arranca en 1.350; en recargas posteriores suma exactamente +1
+  const initialCandidate = prevVal === null ? VISITAS_START_VALUE : prevVal + 1;
+  let currentCount = persistCount(initialCandidate);
+  elCount.textContent = currentCount.toLocaleString('es-AR');
+
+  // 1) Intentar leer desde Google Sheet pestaña "visitas" (sin volver a sumar +1 encima)
+  try {
+    const res = await fetch(`${VISITAS_GVIZ_URL}&_cb=${Date.now()}`, { cache: 'no-store' });
+    if (res && res.ok) {
+      const txt = await res.text();
+      const sheetCount = parseVisitasFromGvizText(txt);
+      if (sheetCount !== null) {
+        currentCount = persistCount(Math.max(currentCount, sheetCount));
+        elCount.textContent = currentCount.toLocaleString('es-AR');
+      }
+    }
+  } catch (_) {}
+
+  // 2) Si hay endpoint de Apps Script configurado, consultar sin duplicar incrementos
+  try {
+    const hasCustomDriveUrl =
+      DRIVE_COUNTER_API_URL &&
+      !DRIVE_COUNTER_API_URL.includes('TU_ID_DE_IMPLEMENTACION') &&
+      !DRIVE_COUNTER_API_URL.includes('AKfycbx_EVEA_CONTADOR_GLOBAL_V60');
+
+    if (hasCustomDriveUrl) {
+      const query = `clave=${encodeURIComponent(COUNTER_KEY)}&hoja=${encodeURIComponent(VISITAS_SHEET_NAME)}&inicio=${VISITAS_START_VALUE}&action=get&_cb=${Date.now()}`;
+      const sep = DRIVE_COUNTER_API_URL.includes('?') ? '&' : '?';
+      const url = `${DRIVE_COUNTER_API_URL}${sep}${query}`;
+      let payload = await fetchJsonWithTimeout(url, 2000);
+      let totalGlobal = extractGlobalCountFromPayload(payload);
+      if (totalGlobal === null) {
+        payload = await fetchJsonpWithTimeout(url, 2000);
+        totalGlobal = extractGlobalCountFromPayload(payload);
+      }
+      if (totalGlobal !== null) {
+        currentCount = persistCount(Math.max(currentCount, totalGlobal));
+        elCount.textContent = currentCount.toLocaleString('es-AR');
+      }
+    }
+  } catch (_) {}
+}
+// Sheet de Herramientas EVEA ("Más")
+const elToolsSheet = document.getElementById('toolsSheetBackdrop');
+const elOpenToolsBtn = document.getElementById('navMoreBtn');
+const elCloseToolsBtn = document.getElementById('closeToolsSheetBtn');
+
+function openToolsSheet() {
+  if (elToolsSheet) elToolsSheet.classList.add('is-open');
+}
+
+function closeToolsSheet() {
+  if (elToolsSheet) elToolsSheet.classList.remove('is-open');
+}
+
+function openMoreSection(sectionId) {
+  closeToolsSheet();
+  document.querySelectorAll('.sector-panel').forEach(panel => panel.classList.remove('is-active'));
+  document.querySelectorAll('.bottom-nav .nav-item').forEach(n => n.classList.remove('is-active'));
+  (function(){ var _b = document.getElementById('navMoreBtn'); if (_b) _b.classList.add('is-active'); })();
+  document.querySelectorAll('.sub-section').forEach(sec => {
+    const match = sec.id === sectionId;
+    sec.classList.toggle('is-open', match);
+    sec.classList.toggle('is-active', match);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+if (elOpenToolsBtn) elOpenToolsBtn.addEventListener('click', openToolsSheet);
+if (elCloseToolsBtn) elCloseToolsBtn.addEventListener('click', closeToolsSheet);
+if (elToolsSheet) {
+  elToolsSheet.addEventListener('click', (e) => {
+    if (e.target === elToolsSheet) closeToolsSheet();
+  });
+}
+
+document.querySelectorAll('[data-open-section]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    openMoreSection(btn.getAttribute('data-open-section'));
+  });
+});
+
+// Navegación por sector: un botón = un sector
+function activateSector(sectorId, navBtnId = null) {
+  document.querySelectorAll('.sector-panel').forEach(panel => {
+    panel.classList.toggle('is-active', panel.id === sectorId);
+  });
+  document.querySelectorAll('.sub-section').forEach(sec => {
+    sec.classList.remove('is-active');
+    sec.classList.remove('is-open');
+  });
+  document.querySelectorAll('.bottom-nav .nav-item').forEach(n => n.classList.remove('is-active'));
+  if (navBtnId) {
+    (function(){ var _b = document.getElementById(navBtnId); if (_b) _b.classList.add('is-active'); })();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+const elNavCalc = document.getElementById('navCalcBtn');
+const elNavCatalog = document.getElementById('navCatalogBtn');
+if (elNavCalc) {
+  elNavCalc.addEventListener('click', () => {
+    activateSector('sec-calculadora', 'navCalcBtn');
+  });
+}
+if (elNavCatalog) {
+  elNavCatalog.addEventListener('click', () => {
+    activateSector('sec-catalogo', 'navCatalogBtn');
+  });
+}
+
+// Filtros del catálogo
+document.querySelectorAll('[data-catalog-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    catalogFilter = btn.getAttribute('data-catalog-filter') || 'ALL';
+    document.querySelectorAll('[data-catalog-filter]').forEach(b => b.classList.toggle('is-selected', b === btn));
+    renderCatalogCards();
+  });
+});
+if (elCatalogSearch) {
+  elCatalogSearch.addEventListener('input', () => {
+    catalogSearch = elCatalogSearch.value || '';
+    renderCatalogCards();
+  });
+}
+
+// Asistente EVEA vinculado a la pestaña "Dudas" (gid=1657820788) con búsqueda en toda la planilla
+const DUDAS_SHEET_NAME = 'Dudas';
+const DUDAS_GID = '1657820788';
+const DUDAS_GVIZ_BY_NAME_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(DUDAS_SHEET_NAME)}`;
+const DUDAS_GVIZ_BY_GID_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${DUDAS_GID}`;
+const DUDAS_CACHE_KEY = 'evea_dudas_cache_v90114';
+const SHEET_GLOBAL_INDEX_CACHE_KEY = 'evea_sheet_global_index_v90114';
+
+const FALLBACK_DUDAS = [
+  {
+    id: 'duda-1',
+    tematica: 'Carga y amperaje',
+    pregunta: '¿Cuánto tarda en cargar en casa de 10 A a 32 A en 220 V?',
+    respuesta: 'Con un toma común de 10 A (~2,2 kW) una carga puede llevar muchas horas, mientras que con circuito dedicado de 32 A (~7 kW) se reduce drásticamente el tiempo según la capacidad de la batería y el cargador embarcado (OBC).'
+  },
+  {
+    id: 'duda-2',
+    tematica: 'Batería y BMS',
+    pregunta: '¿Por qué cargar habitualmente entre 20% y 80% y hacer una carga al 100% periódica?',
+    respuesta: 'Mantener el rango diario moderado reduce el estrés térmico y de voltaje, y completar al 100% periódicamente ayuda a balancear celdas y calibrar la estimación del BMS (especialmente en químicas LFP).'
+  },
+  {
+    id: 'duda-3',
+    tematica: 'Ahorro y costos',
+    pregunta: '¿Cuánto ahorro frente a un auto naftero?',
+    respuesta: 'Cargando en domicilio con tarifa residencial, el costo por cada 100 km suele ser notablemente menor al de un vehículo naftero equivalente; podés ajustar tarifa, consumo y km recorridos en la calculadora.'
+  },
+  {
+    id: 'duda-4',
+    tematica: 'Modelos y autonomía',
+    pregunta: '¿Cómo influyen el consumo real (kWh/100 km) y el modo regenerativo en la autonomía?',
+    respuesta: 'El consumo real varía según velocidad, ruta/ciudad, clima y nivel de frenado regenerativo; consultá los modelos cargados en la planilla y compará tu consumo de tablero o BMS.'
+  }
+];
+
+let dudasData = FALLBACK_DUDAS.slice();
+let sheetGlobalRecords = [];
+let activeDudasTopic = '';
+let activeDudasQuery = '';
+
+function normalizeSearchText(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+function inferDudaTematica(pregunta, respuesta, rawTema) {
+  if (rawTema && String(rawTema).trim()) return String(rawTema).trim();
+  const txt = normalizeSearchText(`${pregunta} ${respuesta}`);
+  if (txt.includes('ahorr') || txt.includes('nafta') || txt.includes('tarifa') || txt.includes('costo') || txt.includes('peso')) {
+    return 'Ahorro y costos';
+  }
+  if (txt.includes('bater') || txt.includes('bms') || txt.includes('lfp') || txt.includes('80%') || txt.includes('100%')) {
+    return 'Batería y BMS';
+  }
+  if (txt.includes('modelo') || txt.includes('autonom') || txt.includes('kwh/100') || txt.includes('consumo') || txt.includes('regenera')) {
+    return 'Modelos y autonomía';
+  }
+  return 'Carga y amperaje';
+}
+
+function parseDudasFromGvizText(text) {
+  const s = text.indexOf('{');
+  const e = text.lastIndexOf('}');
+  if (s === -1 || e === -1) return [];
+  const data = JSON.parse(text.substring(s, e + 1));
+  const cols = ((data.table ? data.table.cols : null) || []).map((c, idx) =>
+    normalizeSearchText(c.label || c.id || `col_${idx}`)
+  );
+  const rows = (data.table ? data.table.rows : null) || [];
+  const parsed = [];
+
+  const getCellStr = (cells, idx) => {
+    if (idx < 0 || !cells || !cells[idx]) return '';
+    const cell = cells[idx];
+    const val = (cell.v !== null && cell.v !== undefined) ? cell.v : cell.f;
+    return val !== null && val !== undefined ? String(val).trim() : '';
+  };
+
+  const findColIdx = (keys) => {
+    for (const k of keys) {
+      const idx = cols.findIndex((col) => col === k || col.includes(k));
+      if (idx !== -1) return idx;
+    }
+    return -1;
+  };
+
+  const idColIdx = findColIdx(['id']);
+  const qColIdx = findColIdx(['pregunta', 'consulta', 'duda', 'titulo']);
+  const aColIdx = findColIdx(['respuesta', 'detalle', 'explicacion', 'contenido', 'texto']);
+  const tColIdx = findColIdx(['tematica', 'categoria', 'tag', 'seccion', 'tipo']);
+
+  rows.forEach((r, rowIdx) => {
+    const cells = r.c || [];
+    const c0 = getCellStr(cells, 0);
+    const c1 = getCellStr(cells, 1);
+    const c2 = getCellStr(cells, 2);
+    const c3 = getCellStr(cells, 3);
+
+    // Omitir fila si es cabecera literal
+    if (
+      rowIdx === 0 &&
+      /^id$/i.test(c0) &&
+      /^(pregunta|consulta|duda)$/i.test(c1)
+    ) {
+      return;
+    }
+
+    const col0IsId = (idColIdx === 0) || /^duda[-_ ]?\d+$/i.test(c0);
+
+    let rawId = col0IsId ? c0 : (idColIdx !== -1 ? getCellStr(cells, idColIdx) : '');
+    let pregunta = '';
+    let respuesta = '';
+    let rawTema = '';
+
+    if (qColIdx !== -1 && qColIdx !== idColIdx) {
+      pregunta = getCellStr(cells, qColIdx);
+    } else if (col0IsId) {
+      pregunta = c1;
+    } else {
+      pregunta = c0;
+    }
+
+    if (aColIdx !== -1 && aColIdx !== idColIdx && aColIdx !== qColIdx) {
+      respuesta = getCellStr(cells, aColIdx);
+    } else if (col0IsId) {
+      respuesta = c2;
+    } else {
+      respuesta = c1 || c2;
+    }
+
+    if (tColIdx !== -1 && tColIdx !== idColIdx && tColIdx !== qColIdx && tColIdx !== aColIdx) {
+      rawTema = getCellStr(cells, tColIdx);
+    } else if (col0IsId && c3 && c3.length <= 40 && !c3.endsWith('.')) {
+      rawTema = c3;
+    }
+
+    // Salvaguarda si por algún motivo 'pregunta' quedó con el ID (ej. 'duda-14') y 'respuesta' con la pregunta
+    if (/^duda[-_ ]?\d+$/i.test(pregunta) && c1) {
+      rawId = pregunta;
+      pregunta = c1;
+      respuesta = c2 || respuesta;
+    }
+
+    if (pregunta || respuesta) {
+      const qClean = pregunta || `Consulta #${rowIdx + 1}`;
+      const aClean = respuesta || 'Sin respuesta cargada en la planilla.';
+      const cleanId = rawId || `duda-${rowIdx + 1}`;
+      parsed.push({
+        id: cleanId,
+        tematica: inferDudaTematica(qClean, aClean, rawTema),
+        pregunta: qClean,
+        respuesta: aClean
+      });
+    }
+  });
+
+  return parsed;
+}
+
+function extractGenericSheetRows(gvizText, sourceLabel) {
+  const s = gvizText.indexOf('{');
+  const e = gvizText.lastIndexOf('}');
+  if (s === -1 || e === -1) return [];
+  const data = JSON.parse(gvizText.substring(s, e + 1));
+  const cols = ((data.table ? data.table.cols : null) || []).map((c, idx) =>
+    String(c.label || c.id || `Col ${idx + 1}`).trim()
+  );
+  const rows = (data.table ? data.table.rows : null) || [];
+  const records = [];
+
+  rows.forEach((r, idx) => {
+    const cells = r.c || [];
+    const pairs = [];
+    cols.forEach((colName, cIdx) => {
+      const cell = cells[cIdx];
+      const val = cell && cell.v != null ? String(cell.f || cell.v).trim() : '';
+      if (val) pairs.push(`${colName}: ${val}`);
+    });
+    if (pairs.length > 0) {
+      const title = pairs[0] || `Registro #${idx + 1}`;
+      records.push({
+        id: `sheet-${sourceLabel}-${idx + 1}`,
+        tematica: `Planilla · ${sourceLabel}`,
+        pregunta: title,
+        respuesta: pairs.slice(1).join(' | ') || title,
+        rawText: pairs.join(' ')
+      });
+    }
+  });
+
+  return records;
+}
+
+function matchDudas(queryText, topicKey) {
+  const qNorm = normalizeSearchText(queryText);
+  const tNorm = normalizeSearchText(topicKey);
+  const tokens = qNorm ? qNorm.split(/\s+/).filter(Boolean) : [];
+
+  // Sin búsqueda ni temática activa: devolver las ÚLTIMAS 4 filas de Dudas
+  if (tokens.length === 0 && !tNorm) {
+    return dudasData.slice(-4);
+  }
+
+  // Con búsqueda o temática: buscar en TODAS las filas de Dudas y también en todo el Google Sheet indexado
+  const combinedPool = [
+    ...dudasData.map((d, idx) => ({ item: d, isDuda: true, orderIdx: idx })),
+    ...sheetGlobalRecords.map((g, idx) => ({ item: g, isDuda: false, orderIdx: idx }))
+  ];
+
+  const scored = combinedPool
+    .map(({ item, isDuda, orderIdx }) => {
+      const temaNorm = normalizeSearchText(item.tematica);
+      const pregNorm = normalizeSearchText(item.pregunta);
+      const respNorm = normalizeSearchText(item.respuesta);
+      const rawNorm = normalizeSearchText(item.rawText || '');
+      const fullNorm = `${temaNorm} ${pregNorm} ${respNorm} ${rawNorm}`;
+
+      if (tNorm && !fullNorm.includes(tNorm)) {
+        return null;
+      }
+
+      if (tokens.length === 0) {
+        return { item, score: isDuda ? 10 : 5, orderIdx };
+      }
+
+      let score = isDuda ? 4 : 0;
+      for (const tok of tokens) {
+        const inTema = temaNorm.includes(tok);
+        const inPreg = pregNorm.includes(tok);
+        const inResp = respNorm.includes(tok);
+        const inRaw = rawNorm.includes(tok);
+        if (!inTema && !inPreg && !inResp && !inRaw) {
+          return null;
+        }
+        if (inTema) score += 3;
+        if (inPreg) score += 2;
+        if (inResp) score += 1;
+        if (inRaw) score += 1;
+      }
+      return { item, score, orderIdx };
+    })
+    .filter(Boolean)
+    .sort((a, b) => (b.score !== a.score ? b.score - a.score : b.orderIdx - a.orderIdx));
+
+  // Máximo 4 resultados visibles por vez
+  return scored.slice(0, 4).map((x) => x.item);
+}
+
+function renderDudasCards() {
+  const quickListEl = document.getElementById('assistantQuickMatches');
+  const badgeEl = document.getElementById('assistantSourceBadge');
+  if (!quickListEl) return;
+
+  const matches = matchDudas(activeDudasQuery, activeDudasTopic);
+  const isDefaultLatest4 = !normalizeSearchText(activeDudasQuery) && !normalizeSearchText(activeDudasTopic);
+  if (badgeEl) {
+    badgeEl.textContent = isDefaultLatest4
+      ? `Últimas ${matches.length}/4 · Dudas`
+      : `Resultados ${matches.length}/4 · Sheet`;
+  }
+
+  if (!matches.length) {
+    quickListEl.innerHTML = `<div class="assistant-qa-a">No se encontraron coincidencias para "${escapeHtml(activeDudasQuery || activeDudasTopic)}" en el Google Sheet. Probá con otra palabra clave o temática.</div>`;
+    return;
+  }
+
+  quickListEl.innerHTML = matches
+    .map(
+      (d) => `
+      <button type="button" class="assistant-qa-card" data-duda-id="${escapeHtml(d.id)}" title="Ver respuesta en el chat">
+        <span class="assistant-qa-tag">${escapeHtml(String(d.tematica || '').toUpperCase())}</span>
+        <span class="assistant-qa-q">${escapeHtml(d.pregunta)}</span>
+        <span class="assistant-qa-a">${escapeHtml(d.respuesta)}</span>
+      </button>`
+    )
+    .join('');
+
+  const allPool = [...dudasData, ...sheetGlobalRecords];
+  quickListEl.querySelectorAll('.assistant-qa-card').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-duda-id');
+      const selected = allPool.find((x) => x.id === id);
+      if (!selected) return;
+      appendAssistantExchange(selected.pregunta, `[${selected.tematica}] ${selected.respuesta}`);
+    });
+  });
+}
+
+function appendAssistantExchange(userText, botText) {
+  const chatBox = document.getElementById('assistantChatBox');
+  if (!chatBox) return;
+
+  const userDiv = document.createElement('div');
+  userDiv.className = 'chat-msg is-user';
+  userDiv.textContent = userText;
+  chatBox.appendChild(userDiv);
+
+  const botDiv = document.createElement('div');
+  botDiv.className = 'chat-msg is-bot';
+  botDiv.textContent = botText;
+  chatBox.appendChild(botDiv);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+async function loadDudasFromGoogleSheet(forceFresh) {
+  const skipCache = Boolean(forceFresh);
+  try {
+    const cached = skipCache ? null : JSON.parse(localStorage.getItem(DUDAS_CACHE_KEY) || 'null');
+    if (!skipCache && cached && Array.isArray(cached.items) && cached.items.length > 0) {
+      dudasData = cached.items;
+      renderDudasCards();
+    }
+    const cachedGlobal = skipCache ? null : JSON.parse(localStorage.getItem(SHEET_GLOBAL_INDEX_CACHE_KEY) || 'null');
+    if (!skipCache && cachedGlobal && Array.isArray(cachedGlobal.items) && cachedGlobal.items.length > 0) {
+      sheetGlobalRecords = cachedGlobal.items;
+    }
+  } catch (_) {}
+
+  const urls = [
+    `${DUDAS_GVIZ_BY_NAME_URL}&_cb=${Date.now()}`,
+    `${DUDAS_GVIZ_BY_GID_URL}&_cb=${Date.now()}`
+  ];
+
+  for (const url of urls) {
+    try {
+      const txt = typeof fetchSheetTextSmart === 'function'
+        ? await fetchSheetTextSmart(url, 6000)
+        : await (await fetch(url, { cache: 'no-store' })).text();
+      if (!txt) continue;
+      const parsed = parseDudasFromGvizText(txt);
+      if (parsed && parsed.length > 0) {
+        dudasData = parsed;
+        try {
+          localStorage.setItem(DUDAS_CACHE_KEY, JSON.stringify({ items: parsed, ts: Date.now() }));
+        } catch (_) {}
+        renderDudasCards();
+        break;
+      }
+    } catch (_) {}
+  }
+
+  // Indexar también otras pestañas conocidas del Google Sheet para búsqueda global
+  const extraSheets = [
+    { label: 'Precios', url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=precios&_cb=${Date.now()}` },
+    { label: 'Vehículos', url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=vehiculos&_cb=${Date.now()}` },
+    { label: 'PuntosCarga', url: `${PUNTOS_GVIZ_URL}&_cb=${Date.now()}` }
+  ];
+
+  const extraCollected = [];
+  for (const sInfo of extraSheets) {
+    try {
+      const t = typeof fetchSheetTextSmart === 'function'
+        ? await fetchSheetTextSmart(sInfo.url, 6000)
+        : await (await fetch(sInfo.url, { cache: 'no-store' })).text();
+      if (!t) continue;
+      extraCollected.push(...extractGenericSheetRows(t, sInfo.label));
+    } catch (_) {}
+  }
+
+  if (extraCollected.length > 0) {
+    sheetGlobalRecords = extraCollected;
+    try {
+      localStorage.setItem(SHEET_GLOBAL_INDEX_CACHE_KEY, JSON.stringify({ items: extraCollected, ts: Date.now() }));
+    } catch (_) {}
+    if (normalizeSearchText(activeDudasQuery) || normalizeSearchText(activeDudasTopic)) {
+      renderDudasCards();
     }
   }
 }
 
+const elChatForm = document.getElementById('assistantForm');
+const elChatInput = document.getElementById('assistantInput');
+const elChatBox = document.getElementById('assistantChatBox');
+
+document.querySelectorAll('#assistantTopicChips .assistant-topic-chip').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('#assistantTopicChips .assistant-topic-chip').forEach((c) => c.classList.remove('is-active'));
+    chip.classList.add('is-active');
+    activeDudasTopic = chip.getAttribute('data-topic') || '';
+    renderDudasCards();
+  });
+});
+
+if (elChatInput) {
+  elChatInput.addEventListener('input', () => {
+    activeDudasQuery = elChatInput.value || '';
+    renderDudasCards();
+  });
+}
+
+if (elChatForm && elChatInput && elChatBox) {
+  elChatForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = elChatInput.value.trim();
+    if (!q) return;
+    activeDudasQuery = q;
+    renderDudasCards();
+
+    const matches = matchDudas(q, activeDudasTopic);
+    if (matches.length > 0) {
+      const top = matches[0];
+      const extraNote = matches.length > 1
+        ? ` (Mostrando las ${matches.length} coincidencias principales arriba: ${matches.map((m) => `"${m.pregunta}"`).join(' • ')})`
+        : '';
+      appendAssistantExchange(q, `[${top.tematica}] ${top.pregunta} — ${top.respuesta}${extraNote}`);
+    } else {
+      const v = getSelectedVehicle();
+      appendAssistantExchange(
+        q,
+        `No encontré una coincidencia en el Google Sheet para "${q}". Como referencia con ${v.name} (${fmtNum(v.cap, 1)} kWh) a ${selectedAmps} A en 220 V, cargar de 20% a 80% toma ~${fmtNum((v.cap * 0.6 / 0.9) / Math.min((220 * selectedAmps) / 1000, v.maxAcKw, v.maxBattKw), 1)} h.`
+      );
+    }
+    elChatInput.value = '';
+  });
+}
+
+renderDudasCards();
+try { loadDudasFromGoogleSheet(); } catch (_) {}
+
+// Eventos de la calculadora
+if (elVehicleSelect) {
+  elVehicleSelect.addEventListener('change', () => {
+    syncVehiclePetrolConsDefault();
+    calculate();
+    updateEcoPanel();
+  });
+}
+
+if (elSocStartRange && elSocStartNum) {
+  elSocStartRange.addEventListener('input', () => { elSocStartNum.value = elSocStartRange.value; calculate(); });
+  elSocStartNum.addEventListener('input', () => { elSocStartRange.value = elSocStartNum.value; calculate(); });
+}
+if (elSocEndRange && elSocEndNum) {
+  elSocEndRange.addEventListener('input', () => { elSocEndNum.value = elSocEndRange.value; calculate(); });
+  elSocEndNum.addEventListener('input', () => { elSocEndRange.value = elSocEndNum.value; calculate(); });
+}
+
+document.querySelectorAll('[data-soc-preset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const [a, b] = String(btn.getAttribute('data-soc-preset')).split('-').map(Number);
+    if (elSocStartRange && elSocStartNum) { elSocStartRange.value = a; elSocStartNum.value = a; }
+    if (elSocEndRange && elSocEndNum) { elSocEndRange.value = b; elSocEndNum.value = b; }
+    calculate();
+  });
+});
+
+document.querySelectorAll('[data-tariff-preset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const val = Number(btn.getAttribute('data-tariff-preset'));
+    if (elTariffInput) elTariffInput.value = val;
+    document.querySelectorAll('[data-tariff-preset]').forEach(b => b.classList.toggle('is-selected', b === btn));
+    calculate();
+  });
+});
+
+document.querySelectorAll('#ampSelector .amp-option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    selectedAmps = Number(opt.getAttribute('data-amps')) || 32;
+    document.querySelectorAll('#ampSelector .amp-option').forEach(o => o.classList.toggle('is-selected', o === opt));
+    calculate();
+  });
+});
+
+[elTariffInput, elPetrolPriceInput, elPetrolConsInput].forEach(inp => {
+  if (inp) inp.addEventListener('input', calculate);
+});
+
+let savedTheme = 'dark';
+try { savedTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (_) {}
+try { applyTheme(savedTheme); } catch (_) {}
+try { populateVehicleSelect(); } catch (_) {}
+try { syncVehiclePetrolConsDefault(); } catch (_) {}
+try { calculate(); } catch (_) {}
+try { updateEcoPanel(); } catch (_) {}
+try { loadPricesFromGoogleSheet(); } catch (_) {}
+try { loadVehiclesFromGoogleSheet().then(() => { syncVehiclePetrolConsDefault(); calculate(); updateEcoPanel(); }); } catch (_) {}
+try { initVisitCounter(); } catch (_) {}
+
+function triggerEcoBatterySync(sourceVal) {
+  const rng = document.getElementById('ecoBatteryPctRange');
+  const num = document.getElementById('ecoBatteryPctNum');
+  const raw = Number(sourceVal);
+  const clamped = Math.min(100, Math.max(1, Number.isFinite(raw) ? raw : 80));
+  if (rng && String(rng.value) !== String(clamped)) rng.value = String(clamped);
+  if (num && String(num.value) !== String(clamped)) num.value = String(clamped);
+  if (typeof updateEcoPanel === 'function') updateEcoPanel();
+}
+
+function triggerEcoGpsAction() {
+  const latInp = document.getElementById('ecoLatInput');
+  const lngInp = document.getElementById('ecoLngInput');
+  const statusEl = document.getElementById('ecoStatusText');
+
+  if (latInp && Number.isFinite(Number(latInp.value)) && String(latInp.value).trim() !== '') {
+    ecoCoords.lat = Number(latInp.value);
+  }
+  if (lngInp && Number.isFinite(Number(lngInp.value)) && String(lngInp.value).trim() !== '') {
+    ecoCoords.lng = Number(lngInp.value);
+  }
+
+  const isLocalFile = typeof location !== 'undefined' && location.protocol === 'file:';
+  if (!navigator.geolocation || isLocalFile) {
+    ecoCoords.source = isLocalFile
+      ? 'Modo archivo local (file://) • Referencia activa'
+      : 'GPS no soportado • Referencia activa';
+    ecoVisibleCount = 3;
+    if (typeof updateEcoPanel === 'function') updateEcoPanel();
+    if (statusEl) {
+      statusEl.textContent = isLocalFile
+        ? `En archivo local (file://) el navegador bloquea el GPS. Evaluando desde (${ecoCoords.lat.toFixed(4)}, ${ecoCoords.lng.toFixed(4)}) o cargá lat/lng manual.`
+        : `GPS no disponible. Evaluando desde (${ecoCoords.lat.toFixed(4)}, ${ecoCoords.lng.toFixed(4)}) o editá lat/lng.`;
+    }
+    return;
+  }
+
+  if (statusEl) statusEl.textContent = 'Obteniendo ubicación GPS...';
+  let done = false;
+  const fallbackTimer = setTimeout(() => {
+    if (done) return;
+    done = true;
+    ecoCoords.source = 'Sin respuesta GPS • Coordenadas actuales';
+    ecoVisibleCount = 3;
+    if (typeof updateEcoPanel === 'function') updateEcoPanel();
+    if (statusEl) {
+      statusEl.textContent = `Tiempo de espera GPS agotado. Evaluando desde (${ecoCoords.lat.toFixed(4)}, ${ecoCoords.lng.toFixed(4)}) o editá lat/lng.`;
+    }
+  }, 5500);
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      if (done) return;
+      done = true;
+      clearTimeout(fallbackTimer);
+      ecoCoords = {
+        lat: Number(pos.coords.latitude.toFixed(4)),
+        lng: Number(pos.coords.longitude.toFixed(4)),
+        source: 'Ubicación GPS activa'
+      };
+      if (latInp) latInp.value = String(ecoCoords.lat);
+      if (lngInp) lngInp.value = String(ecoCoords.lng);
+      ecoVisibleCount = 3;
+      if (typeof updateEcoPanel === 'function') updateEcoPanel();
+    },
+    (err) => {
+      if (done) return;
+      done = true;
+      clearTimeout(fallbackTimer);
+      const detail = err && err.message ? ` (${err.message})` : '';
+      ecoCoords.source = `GPS sin permiso/señal${detail} • Coordenadas actuales`;
+      ecoVisibleCount = 3;
+      if (typeof updateEcoPanel === 'function') updateEcoPanel();
+      if (statusEl) {
+        statusEl.textContent = `No se pudo obtener GPS${detail}. Evaluando desde (${ecoCoords.lat.toFixed(4)}, ${ecoCoords.lng.toFixed(4)}) o editá lat/lng.`;
+      }
+    },
+    { enableHighAccuracy: false, maximumAge: 60000, timeout: 4500 }
+  );
+}
+
+function triggerEcoSearchAction() {
+  const latInp = document.getElementById('ecoLatInput');
+  const lngInp = document.getElementById('ecoLngInput');
+  const statusEl = document.getElementById('ecoStatusText');
+  if (latInp && Number.isFinite(Number(latInp.value))) ecoCoords.lat = Number(latInp.value);
+  if (lngInp && Number.isFinite(Number(lngInp.value))) ecoCoords.lng = Number(lngInp.value);
+  ecoVisibleCount = 3;
+  if (typeof updateEcoPanel === 'function') updateEcoPanel();
+  const scrollBox = document.getElementById('ecoPointsScroll');
+  if (scrollBox) scrollBox.scrollTop = 0;
+  if (statusEl && statusEl.textContent.indexOf('Actualizado') === -1) {
+    statusEl.textContent = `${statusEl.textContent} • Búsqueda actualizada`;
+  }
+}
+
+function bindEcoControls() {
+  const ecoSel = document.getElementById('ecoVehicleSelect');
+  const rng = document.getElementById('ecoBatteryPctRange');
+  const num = document.getElementById('ecoBatteryPctNum');
+  const kmInp = document.getElementById('ecoCustomKmInput');
+  const latInp = document.getElementById('ecoLatInput');
+  const lngInp = document.getElementById('ecoLngInput');
+  const gpsBtn = document.getElementById('ecoUseGpsBtn');
+  const evalBtn = document.getElementById('ecoEvaluateBtn');
+  const moreBtn = document.getElementById('ecoLoadMoreBtn');
+  const secPuntos = document.getElementById('sec-puntos');
+
+  if (ecoSel) {
+    ecoSel.addEventListener('change', () => {
+      const idx = Number(ecoSel.value);
+      if (elVehicleSelect && Number.isFinite(idx) && vehicles[idx]) {
+        elVehicleSelect.value = String(idx);
+        syncVehiclePetrolConsDefault();
+        calculate();
+      }
+      ecoVisibleCount = 3;
+      updateEcoPanel();
+    });
+  }
+
+  if (rng) {
+    ['input', 'change'].forEach((evName) => {
+      rng.addEventListener(evName, () => triggerEcoBatterySync(rng.value));
+    });
+  }
+  if (num) {
+    ['input', 'change'].forEach((evName) => {
+      num.addEventListener(evName, () => triggerEcoBatterySync(num.value));
+    });
+  }
+
+  if (kmInp) {
+    ['input', 'change'].forEach((evName) => {
+      kmInp.addEventListener(evName, () => updateEcoPanel());
+    });
+  }
+
+  [latInp, lngInp].forEach((inp) => {
+    if (inp) {
+      ['input', 'change'].forEach((evName) => {
+        inp.addEventListener(evName, () => {
+          const la = latInp ? Number(latInp.value) : NaN;
+          const lo = lngInp ? Number(lngInp.value) : NaN;
+          if (Number.isFinite(la)) ecoCoords.lat = la;
+          if (Number.isFinite(lo)) ecoCoords.lng = lo;
+          ecoCoords.source = 'Coordenadas manuales';
+          updateEcoPanel();
+        });
+      });
+    }
+  });
+
+  if (gpsBtn) {
+    gpsBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      triggerEcoGpsAction();
+    });
+  }
+
+  if (evalBtn) {
+    evalBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      triggerEcoSearchAction();
+    });
+  }
+
+  if (moreBtn) {
+    moreBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      ecoVisibleCount += 6;
+      updateEcoPanel();
+    });
+  }
+
+  if (secPuntos && !secPuntos.dataset.ecoDelegated) {
+    secPuntos.dataset.ecoDelegated = '1';
+    secPuntos.addEventListener('input', (e) => {
+      const t = e.target;
+      if (!t) return;
+      if (t.id === 'ecoBatteryPctRange' || t.id === 'ecoBatteryPctNum') {
+        triggerEcoBatterySync(t.value);
+      } else if (t.id === 'ecoCustomKmInput' || t.id === 'ecoLatInput' || t.id === 'ecoLngInput') {
+        updateEcoPanel();
+      }
+    });
+    secPuntos.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn) return;
+      if (btn.id === 'ecoUseGpsBtn') {
+        e.preventDefault();
+        triggerEcoGpsAction();
+      } else if (btn.id === 'ecoEvaluateBtn') {
+        e.preventDefault();
+        triggerEcoSearchAction();
+      } else if (btn.id === 'ecoLoadMoreBtn') {
+        e.preventDefault();
+        ecoVisibleCount += 6;
+        updateEcoPanel();
+      }
+    });
+  }
+}
+
+bindEcoControls();
+loadPuntosCargaFromSheet();
 
 
+// Noticias EVEA desde Google Sheet (pestaña "news") — últimas 6 ordenadas de la última hacia atrás
+const NEWS_SHEET_NAME = 'news';
+const NEWS_GVIZ_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent(NEWS_SHEET_NAME);
+const NEWS_CACHE_KEY = 'evea_news_cache_v90123';
+
+const FALLBACK_EVEA_NEWS = [
+  {
+    id: 'noticia-7',
+    numeroLabel: 'Noticia #7',
+    titulo: 'Noticias Diciembre 2026 - Primer Semana',
+    descripcion: 'Novedades dell mundo electrico',
+    reelUrl: '',
+    posterUrl: '',
+    igUrl: 'https://www.instagram.com/reel/DgsMVMaxBwe/?utm_source=ig_web_copy_link&avpt=MzRlODBiNWFlZA=='
+  },
+  {
+    id: 'noticia-6',
+    numeroLabel: 'Noticia #6',
+    titulo: 'Editorial EVEA: eléctricos e híbridos enchufables, el cambio de era que ya se vive en Argentina',
+    descripcion: 'Con más de 66.000 vehículos electrificados patentados en los primeros nueve meses de 2026 y un parque enchufable que superó las 20.000 unidades, la discusión ya no es si van a llegar, sino cómo elegir mejor.',
+    reelUrl: '',
+    posterUrl: '',
+    igUrl: 'https://www.instagram.com/reel/DgkDV2NRj-p/?utm_source=ig_web_copy_link&fqnt=MzRlODBiNWFlZA=='
+  },
+  {
+    id: 'noticia-5',
+    numeroLabel: 'Noticia #5',
+    titulo: 'Recorrimos agencias para conocer las opiniones de distintas marcas',
+    descripcion: 'Recorrimos agencias de distintas marcas para ver cómo presentan y explican los vehículos eléctricos e híbridos enchufables: qué consultan los visitantes, cómo comparan autonomía, carga y postventa y qué matices aparecen en cada propuesta.',
+    reelUrl: '',
+    posterUrl: '',
+    igUrl: 'https://www.instagram.com/reel/Dgi-GmyxgeP/?utm_source=ig_web_copy_link&bqrl=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA=='
+  },
+  {
+    id: 'noticia-4',
+    numeroLabel: 'Noticia #4',
+    titulo: 'La calle opina: ¿qué piensa la gente sobre los autos eléctricos e híbridos?',
+    descripcion: 'Salimos a escuchar qué opina la calle sobre la movilidad eléctrica e híbrida enchufable: entre la curiosidad por el silencio al andar y el ahorro diario frente a la nafta, aparecen dudas concretas sobre cómo es cargar en casa.',
+    reelUrl: '',
+    posterUrl: '',
+    igUrl: 'https://www.instagram.com/reel/DgTnT0Kx1F4/?utm_source=ig_web_copy_link&fqnt=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA=='
+  },
+  {
+    id: 'noticia-3',
+    numeroLabel: 'Noticia #3',
+    titulo: 'Preventa en Argentina del nuevo Chery Q eléctrico',
+    descripcion: 'A más de una década del debut del Chery QQ en Argentina, se anunció la preventa del renovado Chery Q 100% eléctrico con batería de 42.7 kWh y hasta 400 km de autonomía homologada (NEDC).',
+    reelUrl: '',
+    posterUrl: 'https://lh3.googleusercontent.com/d/1z_mLqdnwKDGUqXjLf1Z6GFWGNNVG9WaX',
+    igUrl: 'https://lh3.googleusercontent.com/d/1z_mLqdnwKDGUqXjLf1Z6GFWGNNVG9WaX'
+  },
+  {
+    id: 'noticia-2',
+    numeroLabel: 'Noticia #2',
+    titulo: 'Un nuevo auto compacto 100% eléctrico llegará al mercado en 2027: cuál es y contra quiénes competirá',
+    descripcion: 'General Motors lo anunció durante el Next 2026, el evento donde se presentó la Captiva PHEV brasileña, confirmando un tercer vehículo 100% eléctrico para la región en 2027.',
+    reelUrl: '',
+    posterUrl: 'https://www.infobae.com/resizer/v2/44HXFPWK55HS5LSB2NY555LZWM.jpeg?auth=5f68c87cf49ae2fc35688d118699a5eedd37fa2a6d18f0176a03ab25b0785416&smart=true&width=992&height=558&quality=85',
+    igUrl: 'https://www.infobae.com/resizer/v2/44HXFPWK55HS5LSB2NY555LZWM.jpeg?auth=5f68c87cf49ae2fc35688d118699a5eedd37fa2a6d18f0176a03ab25b0785416&smart=true&width=992&height=558&quality=85'
+  }
+];
+
+let eveaNewsItems = FALLBACK_EVEA_NEWS.slice();
+let activeExpandedNewsId = '';
+
+function extractDriveDirectUrl(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!s) return '';
+  const mFile = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (mFile && mFile[1]) {
+    return 'https://drive.google.com/uc?export=download&id=' + mFile[1];
+  }
+  const mId = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (mId && mId[1]) {
+    return 'https://drive.google.com/uc?export=download&id=' + mId[1];
+  }
+  return s;
+}
+
+function getInstagramEmbedUrl(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!s) return '';
+  const m = s.match(/instagram\.com\/(?:reel|reels|p)\/([a-zA-Z0-9_-]+)/i);
+  if (m && m[1]) {
+    return 'https://www.instagram.com/reel/' + m[1] + '/embed/';
+  }
+  return '';
+}
+
+function isDirectVideoFileUrl(url) {
+  const clean = String(url || '').toLowerCase().split('?')[0];
+  return clean.endsWith('.mp4') || clean.endsWith('.webm') || clean.endsWith('.ogg') || clean.endsWith('.mov') || url.indexOf('export=download') !== -1 || url.indexOf('export=stream') !== -1;
+}
+
+function parseNewsFromGvizText(text) {
+  if (!text) return [];
+  const s = text.indexOf('{');
+  const e = text.lastIndexOf('}');
+  if (s === -1 || e === -1) return [];
+  const data = JSON.parse(text.substring(s, e + 1));
+  const table = data && data.table ? data.table : {};
+  const cols = (table.cols || []).map(function(c, idx) {
+    return normalizeSearchText(c && (c.label || c.id) ? (c.label || c.id) : ('col_' + idx));
+  });
+  const rows = table.rows || [];
+  const parsed = [];
+
+  for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+    const r = rows[rIdx];
+    const cells = r && r.c ? r.c : [];
+    const rowMap = {};
+    const nonEmptyVals = [];
+
+    for (let cIdx = 0; cIdx < cells.length; cIdx++) {
+      const cell = cells[cIdx];
+      const val = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
+      const key = cols[cIdx] || ('col_' + cIdx);
+      rowMap[key] = val;
+      if (val !== null && val !== undefined && String(val).trim() !== '') {
+        nonEmptyVals.push(String(val).trim());
+      }
+    }
+
+    if (nonEmptyVals.length === 0) continue;
+
+    const rawNum = String(rowMap.numero || rowMap.nro || rowMap.id || rowMap.noticia || '').trim();
+    const titulo = String(rowMap.titulo || rowMap.titular || rowMap.nombre || rowMap.asunto || rowMap.col_1 || nonEmptyVals[0] || '').trim();
+    const descripcion = String(rowMap.descripcion || rowMap.bajada || rowMap.resumen || rowMap.contenido || rowMap.texto || rowMap.col_2 || '').trim();
+    const rawVideo = String(rowMap.video || rowMap.reel || rowMap.reel_url || rowMap.video_url || rowMap.url_video || rowMap.mp4 || '').trim();
+    const rawPoster = String(rowMap.imagen || rowMap.foto || rowMap.portada || rowMap.poster || rowMap.thumb || '').trim();
+    const rawLink = String(rowMap.link || rowMap.url || rowMap.instagram || rowMap.ig || '').trim();
+
+    let numeroLabel = 'Noticia #' + (rIdx + 1);
+    if (rawNum) {
+      numeroLabel = /^noticia/i.test(rawNum) ? rawNum : ('Noticia #' + rawNum.replace(/^#/, ''));
+    }
+
+    const rawUrlCol = String(rowMap.url || rowMap.link || rowMap.instagram || rowMap.ig || '').trim();
+    const isIgReelUrl = /instagram\.com\/(reel|reels|p)\//i.test(rawUrlCol) || /instagram\.com\/(reel|reels|p)\//i.test(rawVideo);
+    const reelUrl = isIgReelUrl ? '' : extractDriveDirectUrl(rawVideo || (!rawPoster ? rawUrlCol : ''));
+    const posterCandidate = rawPoster || (!isIgReelUrl ? rawUrlCol : '');
+    const posterUrl = extractDriveDirectUrl(posterCandidate) || '';
+    const igUrl = rawLink || rawUrlCol || rawVideo || 'https://www.instagram.com/evea.movilidad/';
+
+    parsed.push({
+      id: 'evea-news-' + rIdx,
+      orderIndex: rIdx,
+      numeroLabel: numeroLabel,
+      titulo: titulo || numeroLabel,
+      descripcion: descripcion,
+      reelUrl: reelUrl,
+      posterUrl: posterUrl,
+      igUrl: igUrl
+    });
+  }
+
+  parsed.reverse();
+  return parsed.slice(0, 6);
+}
+
+function renderEveaNewsAccordion() {
+  const container = document.getElementById('eveaNewsAccordion');
+  const subEl = document.getElementById('eveaNewsCountSub');
+  if (!container) return;
+
+  const items = eveaNewsItems.slice(0, 6);
+  if (subEl) {
+    subEl.textContent = items.length + ' noticias cargadas (de mayor a menor) · Tocá el título para desplegar y reproducir el reel';
+  }
+
+  container.innerHTML = items.map(function(item) {
+    const isOpen = activeExpandedNewsId === item.id;
+    const hasDirectVideo = item.reelUrl && isDirectVideoFileUrl(item.reelUrl);
+    const igEmbedUrl = getInstagramEmbedUrl(item.igUrl);
+
+    let mediaHtml = '';
+    if (hasDirectVideo) {
+      mediaHtml =
+        '<div class="evea-reel-box">' +
+          '<video class="evea-reel-video" controls playsinline preload="metadata"' + (item.posterUrl ? ' poster="' + escapeHtml(item.posterUrl) + '"' : '') + ' src="' + escapeHtml(item.reelUrl) + '"></video>' +
+        '</div>';
+    } else if (igEmbedUrl) {
+      mediaHtml =
+        '<div class="evea-reel-box evea-reel-box--embed">' +
+          '<iframe class="evea-reel-iframe" src="' + escapeHtml(igEmbedUrl) + '" title="' + escapeHtml(item.titulo) + '" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen scrolling="no"></iframe>' +
+        '</div>';
+    } else if (item.posterUrl) {
+      mediaHtml =
+        '<div class="evea-reel-box">' +
+          '<div class="evea-reel-poster-wrap" data-reel-play="1" data-reel-href="' + escapeHtml(item.igUrl) + '">' +
+            '<img src="' + escapeHtml(item.posterUrl) + '" alt="' + escapeHtml(item.titulo) + '" class="evea-reel-poster" loading="lazy" />' +
+            '<button type="button" class="evea-reel-play-btn" aria-label="Reproducir reel"><i class="bi bi-play-fill" aria-hidden="true"></i></button>' +
+          '</div>' +
+        '</div>';
+    } else {
+      mediaHtml =
+        '<div class="evea-reel-box evea-reel-box--empty">' +
+          '<button type="button" class="evea-reel-play-btn evea-reel-play-btn--inline" data-reel-href="' + escapeHtml(item.igUrl) + '" aria-label="Reproducir reel"><i class="bi bi-play-fill" aria-hidden="true"></i></button>' +
+        '</div>';
+    }
+
+    return (
+      '<article class="evea-news-item' + (isOpen ? ' is-open' : '') + '" data-news-id="' + escapeHtml(item.id) + '">' +
+        '<button type="button" class="evea-news-trigger" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+          '<span class="evea-news-trigger-main">' +
+            '<span class="evea-news-num">' + escapeHtml(item.numeroLabel) + '</span>' +
+            '<span class="evea-news-title">' + escapeHtml(item.titulo) + '</span>' +
+          '</span>' +
+          '<i class="bi bi-chevron-down evea-news-chevron" aria-hidden="true"></i>' +
+        '</button>' +
+        '<div class="evea-news-panel">' +
+          (item.descripcion ? '<p class="evea-news-desc">' + escapeHtml(item.descripcion) + '</p>' : '') +
+          mediaHtml +
+          '<div class="evea-news-actions">' +
+            '<a class="evea-reel-link" href="' + escapeHtml(item.igUrl) + '" target="_blank" rel="noopener noreferrer"><i class="bi bi-play-circle" aria-hidden="true"></i> Ver reel</a>' +
+          '</div>' +
+        '</div>' +
+      '</article>'
+    );
+  }).join('');
+
+  container.querySelectorAll('.evea-news-trigger').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const card = btn.closest('.evea-news-item');
+      if (!card) return;
+      const nid = card.getAttribute('data-news-id') || '';
+      const wasOpen = card.classList.contains('is-open');
+
+      container.querySelectorAll('video').forEach(function(v) {
+        try { v.pause(); } catch (_) {}
+      });
+
+      container.querySelectorAll('.evea-news-item').forEach(function(other) {
+        other.classList.remove('is-open');
+        const tr = other.querySelector('.evea-news-trigger');
+        if (tr) tr.setAttribute('aria-expanded', 'false');
+      });
+
+      if (!wasOpen) {
+        card.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+        activeExpandedNewsId = nid;
+        const vid = card.querySelector('video');
+        if (vid) {
+          try { vid.play().catch(function() {}); } catch (_) {}
+        }
+      } else {
+        activeExpandedNewsId = '';
+      }
+    });
+  });
+
+  container.querySelectorAll('[data-reel-play], .evea-reel-play-btn--inline').forEach(function(el) {
+    el.addEventListener('click', function(ev) {
+      ev.stopPropagation();
+      const href = el.getAttribute('data-reel-href');
+      if (href) {
+        window.open(href, '_blank', 'noopener,noreferrer');
+      }
+    });
+  });
+}
+
+async function loadEveaNewsFromGoogleSheet() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null');
+    if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+      eveaNewsItems = cached.items.slice(0, 6);
+      renderEveaNewsAccordion();
+    }
+  } catch (_) {}
+
+  try {
+    const txt = await fetchSheetTextSmart(NEWS_GVIZ_URL + '&_cb=' + Date.now(), 6000);
+    if (txt) {
+      const parsed = parseNewsFromGvizText(txt);
+      if (parsed && parsed.length > 0) {
+        eveaNewsItems = parsed.slice(0, 6);
+        try {
+          localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({ items: eveaNewsItems, ts: Date.now() }));
+        } catch (_) {}
+        renderEveaNewsAccordion();
+      }
+    }
+  } catch (_) {}
+}
+
+renderEveaNewsAccordion();
+try { loadEveaNewsFromGoogleSheet(); } catch (_) {}
+
+
+// Patrocinadores / Flyers desde Google Sheet (pestaña "flyer", gid=1317618807) — solo imagen + link, sin title
+const FLYER_SHEET_NAME = 'flyer';
+const FLYER_SHEET_GID = '1317618807';
+const FLYER_GVIZ_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent(FLYER_SHEET_NAME);
+const FLYER_CACHE_KEY = 'evea_flyers_cache_v90126';
+
+const FALLBACK_EVEA_FLYERS = [
+  { id: 'ad-sponsor', img: 'images/0001.jpeg', url: 'https://www.instagram.com/evea.movilidad/' },
+  { id: 'ig-promo', img: 'images/0002.jpeg', url: 'https://www.instagram.com/cadcomputacion/' },
+  { id: 'ad-chargers', img: 'images/0003.jpeg', url: 'https://www.instagram.com/evea.movilidad/' },
+  { id: 'ad-publicidad', img: 'images/0004.jpeg', url: 'https://www.instagram.com/evea.movilidad/' },
+  { id: 'ad-gac', img: 'images/0005.jpeg', url: 'https://www.instagram.com/evea.movilidad/' }
+];
+
+let eveaFlyerItems = FALLBACK_EVEA_FLYERS.slice();
+
+function resolveFlyerImageSrc(rawImg) {
+  const s = String(rawImg || '').trim();
+  if (!s) return '';
+  if (/drive\.google\.com/i.test(s)) {
+    const mFile = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (mFile && mFile[1]) return 'https://lh3.googleusercontent.com/d/' + mFile[1];
+    const mId = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (mId && mId[1]) return 'https://lh3.googleusercontent.com/d/' + mId[1];
+  }
+  return s;
+}
+
+function parseFlyersFromGvizText(text) {
+  if (!text) return [];
+  const s = text.indexOf('{');
+  const e = text.lastIndexOf('}');
+  if (s === -1 || e === -1) return [];
+  const data = JSON.parse(text.substring(s, e + 1));
+  const table = data && data.table ? data.table : {};
+  const cols = (table.cols || []).map(function(c, idx) {
+    return normalizeSearchText(c && (c.label || c.id) ? (c.label || c.id) : ('col_' + idx));
+  });
+  const rows = table.rows || [];
+  const parsed = [];
+
+  for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+    const r = rows[rIdx];
+    const cells = r && r.c ? r.c : [];
+    const rowMap = {};
+    for (let cIdx = 0; cIdx < cells.length; cIdx++) {
+      const cell = cells[cIdx];
+      const val = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : cell.f) : '';
+      const key = cols[cIdx] || ('col_' + cIdx);
+      rowMap[key] = val;
+    }
+
+    const rawId = String(rowMap.id || ('flyer-' + rIdx)).trim();
+    const rawImg = String(rowMap.img || rowMap.imagen || rowMap.image || rowMap.ruta || rowMap.col_1 || '').trim();
+    const rawUrl = String(rowMap.url || rowMap.link || rowMap.enlace || rowMap.href || rowMap.col_2 || '').trim();
+
+    if (!rawImg || /^img$/i.test(rawImg)) continue;
+
+    parsed.push({
+      id: rawId,
+      img: resolveFlyerImageSrc(rawImg),
+      url: rawUrl || '#'
+    });
+  }
+
+  return parsed;
+}
+
+function renderEveaFlyersGrid() {
+  const grid = document.getElementById('eveaFlyersGrid');
+  if (!grid) return;
+
+  const validItems = eveaFlyerItems.filter(function(item) {
+    return item && item.img;
+  });
+
+  grid.innerHTML = validItems.map(function(item) {
+    const href = String(item.url || '').trim();
+    const hasLink = href && href !== '#';
+    if (hasLink) {
+      return (
+        '<a class="flyer-sponsor-link" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' +
+          '<img class="flyer-sponsor-img" src="' + escapeHtml(item.img) + '" alt="" loading="lazy" />' +
+        '</a>'
+      );
+    }
+    return (
+      '<div class="flyer-sponsor-link">' +
+        '<img class="flyer-sponsor-img" src="' + escapeHtml(item.img) + '" alt="" loading="lazy" />' +
+      '</div>'
+    );
+  }).join('');
+}
+
+async function loadEveaFlyersFromGoogleSheet() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(FLYER_CACHE_KEY) || 'null');
+    if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+      eveaFlyerItems = cached.items;
+      renderEveaFlyersGrid();
+    }
+  } catch (_) {}
+
+  try {
+    const txt = await fetchSheetTextSmart(FLYER_GVIZ_URL + '&_cb=' + Date.now(), 6000);
+    if (txt) {
+      const parsed = parseFlyersFromGvizText(txt);
+      if (parsed && parsed.length > 0) {
+        eveaFlyerItems = parsed;
+        try {
+          localStorage.setItem(FLYER_CACHE_KEY, JSON.stringify({ items: eveaFlyerItems, ts: Date.now() }));
+        } catch (_) {}
+        renderEveaFlyersGrid();
+      }
+    }
+  } catch (_) {}
+}
+
+renderEveaFlyersGrid();
+try { loadEveaFlyersFromGoogleSheet(); } catch (_) {}
+
+
+// Recargar catálogo y todas las hojas de la planilla (sin tocar el contador de visitas)
+async function reloadCatalogAndSheets() {
+  const btn = document.getElementById('reloadCatalogBtn');
+  const icon = document.getElementById('reloadCatalogIcon');
+  const label = document.getElementById('reloadCatalogLabel');
+
+  if (btn) {
+    btn.disabled = true;
+    btn.classList.remove('is-done');
+  }
+  if (icon) {
+    icon.classList.add('is-spinning');
+  }
+  if (label) {
+    label.textContent = 'Actualizando...';
+  }
+
+  // Limpiar cachés de datos de hojas (nunca VISITAS_CACHE_KEY)
+  try {
+    localStorage.removeItem(CACHE_KEY);
+    localStorage.removeItem(PRICES_CACHE_KEY);
+    localStorage.removeItem(PUNTOS_CACHE_KEY);
+    localStorage.removeItem(DUDAS_CACHE_KEY);
+    localStorage.removeItem(SHEET_GLOBAL_INDEX_CACHE_KEY);
+    localStorage.removeItem(NEWS_CACHE_KEY);
+    localStorage.removeItem(FLYER_CACHE_KEY);
+  } catch (_) {}
+
+  const tasks = [];
+  if (typeof loadVehiclesFromGoogleSheet === 'function') tasks.push(loadVehiclesFromGoogleSheet(true));
+  if (typeof loadPricesFromGoogleSheet === 'function') tasks.push(loadPricesFromGoogleSheet());
+  if (typeof loadPuntosCargaFromSheet === 'function') tasks.push(loadPuntosCargaFromSheet());
+  if (typeof loadDudasFromGoogleSheet === 'function') tasks.push(loadDudasFromGoogleSheet(true));
+  if (typeof loadEveaNewsFromGoogleSheet === 'function') tasks.push(loadEveaNewsFromGoogleSheet());
+  if (typeof loadEveaFlyersFromGoogleSheet === 'function') tasks.push(loadEveaFlyersFromGoogleSheet());
+
+  try {
+    await Promise.allSettled(tasks);
+  } catch (_) {}
+
+  // Forzar recálculo y re-renderizado de todos los componentes y vistas
+  try {
+    if (typeof populateVehicleSelect === 'function') populateVehicleSelect();
+    if (typeof renderQuickChips === 'function') renderQuickChips();
+    if (typeof renderCatalogCards === 'function') renderCatalogCards();
+    if (typeof syncEcoVehicleSelect === 'function') syncEcoVehicleSelect();
+    if (typeof syncVehiclePetrolConsDefault === 'function') syncVehiclePetrolConsDefault();
+    if (typeof calculate === 'function') calculate();
+    if (typeof renderDudasCards === 'function') renderDudasCards();
+    if (typeof renderEveaNewsAccordion === 'function') renderEveaNewsAccordion();
+    if (typeof renderEveaFlyersGrid === 'function') renderEveaFlyersGrid();
+  } catch (_) {}
+
+  if (icon) {
+    icon.classList.remove('is-spinning');
+  }
+  if (label) {
+    label.textContent = 'Actualizado';
+  }
+  if (btn) {
+    btn.classList.add('is-done');
+    btn.disabled = false;
+  }
+
+  setTimeout(function() {
+    if (label) label.textContent = 'Recargar catálogo';
+    if (btn) btn.classList.remove('is-done');
+  }, 1800);
+}
+
+window.reloadCatalogAndSheets = reloadCatalogAndSheets;
+window.eveaForceReloadSheets = reloadCatalogAndSheets;
+
+const elReloadCatalogBtn = document.getElementById('reloadCatalogBtn');
+if (elReloadCatalogBtn) {
+  elReloadCatalogBtn.addEventListener('click', function() {
+    reloadCatalogAndSheets();
+  });
+}
+
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(function(regs) {
+    regs.forEach(function(reg) { reg.unregister(); });
+  }).catch(function() {});
+}
+if (typeof caches !== 'undefined' && caches.keys) {
+  caches.keys().then(function(keys) {
+    keys.forEach(function(k) {
+      if (!/visitas/i.test(k)) caches.delete(k);
+    });
+  }).catch(function() {});
+}
+
+
+(function initEveaScrollTopAndLightbox() {
+  const topBtn = document.getElementById('scrollToTopBtn');
+  if (topBtn) {
+    const toggleTopBtn = () => {
+      const y = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+      if (y > 220) {
+        topBtn.classList.add('is-visible');
+      } else {
+        topBtn.classList.remove('is-visible');
+      }
+    };
+    window.addEventListener('scroll', toggleTopBtn, { passive: true });
+    toggleTopBtn();
+
+    topBtn.addEventListener('click', () => {
+      try {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (_) {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      }
+    });
+  }
+
+  const lightbox = document.getElementById('eveaImageLightbox');
+  const lightboxImg = document.getElementById('eveaImageLightboxImg');
+  const lightboxModel = document.getElementById('eveaImageLightboxModel');
+  const lightboxClose = document.getElementById('eveaImageLightboxClose');
+
+  if (!lightbox || !lightboxImg || !lightboxModel) return;
+
+  const closeLightbox = () => {
+    lightbox.setAttribute('hidden', '');
+    lightboxImg.src = '';
+    lightboxImg.alt = '';
+    lightboxModel.textContent = '';
+    document.body.style.overflow = '';
+  };
+
+  const openLightbox = (src, modelName) => {
+    if (!src) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = modelName || 'Imagen del modelo';
+    lightboxModel.textContent = modelName || '';
+    lightbox.removeAttribute('hidden');
+    document.body.style.overflow = 'hidden';
+  };
+
+  document.addEventListener('click', (e) => {
+    const target = e.target;
+    if (!target || !(target instanceof Element)) return;
+
+    if (target.closest('[data-lightbox-close="true"]') || target.closest('#eveaImageLightboxClose')) {
+      closeLightbox();
+      return;
+    }
+
+    const imgEl = target.closest('img.catalog-card-thumb, .vehicle-card img');
+    if (imgEl && imgEl.getAttribute('src')) {
+      e.preventDefault();
+      e.stopPropagation();
+      const card = imgEl.closest('.vehicle-card');
+      const modelTitle =
+        imgEl.getAttribute('data-model-name') ||
+        (card ? (card.querySelector('.tile-title') || {}).textContent : '') ||
+        imgEl.getAttribute('alt') ||
+        '';
+      openLightbox(imgEl.getAttribute('src'), String(modelTitle).trim());
+    }
+  });
+
+  if (lightboxClose) {
+    lightboxClose.addEventListener('click', closeLightbox);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !lightbox.hasAttribute('hidden')) {
+      closeLightbox();
+    }
+  });
+})();
+
+
+(function initEpeBillReaders() {
+  const pdfBtn = document.getElementById('epeReadPdfBtn');
+  const ocrBtn = document.getElementById('epeReadOcrBtn');
+  const pdfInput = document.getElementById('epePdfFileInput');
+  const imgInput = document.getElementById('epeImgFileInput');
+  const statusEl = document.getElementById('epeBillStatus');
+  const tariffEl = document.getElementById('tariffInput');
+
+  if (!pdfBtn && !ocrBtn) return;
+
+  function parseArgentineNumber(str) {
+    if (!str) return NaN;
+    let s = String(str).replace(/\*/g, '').replace(/\$/g, '').trim();
+    if (!s) return NaN;
+    if (s.includes('.') && s.includes(',')) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else if (s.includes(',')) {
+      s = s.replace(',', '.');
+    } else if (/^\d{1,3}(?:\.\d{3})+$/.test(s)) {
+      s = s.replace(/\./g, '');
+    }
+    return Number(s);
+  }
+
+  function applyTotalPerKwh(rateVal, totalBill, kwhTotal, sourceLabel) {
+    const num = Number(rateVal);
+    if (!isFinite(num) || num <= 0) return false;
+    const rounded = Math.round(num * 100) / 100;
+    if (tariffEl) {
+      tariffEl.value = String(rounded);
+      tariffEl.dispatchEvent(new Event('input', { bubbles: true }));
+      tariffEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (typeof calculate === 'function') {
+      try { calculate(); } catch (_) {}
+    }
+    if (statusEl) {
+      const detail =
+        isFinite(totalBill) && isFinite(kwhTotal) && kwhTotal > 0
+          ? `$ ${fmtNum(totalBill, 2)} / ${fmtNum(kwhTotal, 0)} kWh`
+          : '';
+      statusEl.innerHTML =
+        `<strong>${escapeHtml(sourceLabel)}:</strong> Aplicada <strong>$ ${fmtNum(rounded, 2)} / kWh</strong>` +
+        (detail ? ` <span class="epe-bill-meta">(${escapeHtml(detail)})</span>` : '') +
+        `<div class="epe-rate-choices"><button type="button" class="chip epe-rate-chip is-selected" disabled>Total factura / kWh: $ ${fmtNum(rounded, 2)}</button></div>`;
+      statusEl.removeAttribute('hidden');
+    }
+    return true;
+  }
+
+  function analyzeEpeBillTotalPerKwh(rawText) {
+    const lines = String(rawText || '')
+      .split(/\r?\n/)
+      .map((l) => l.replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+    const clean = lines.join(' ');
+
+    let kwhTotal = NaN;
+    const kwhPatterns = [
+      /consumo\s*total\s*[:\s-]*([0-9]{1,4}(?:[.,][0-9]{1,2})?)\s*k\s*w\s*h/i,
+      /consumo\s*total\s*[:\s-]*([0-9]{1,4}(?:[.,][0-9]{1,2})?)/i,
+      /\bconsumo\b[^0-9]{0,20}([0-9]{1,4}(?:[.,][0-9]{1,2})?)\s*k\s*w\s*h/i,
+      /([0-9]{2,4}(?:[.,][0-9]{1,2})?)\s*k\s*w\s*h/i
+    ];
+    for (const rx of kwhPatterns) {
+      const m = clean.match(rx);
+      if (m && m[1]) {
+        const cand = parseArgentineNumber(m[1]);
+        if (isFinite(cand) && cand >= 1 && cand <= 20000) {
+          kwhTotal = cand;
+          break;
+        }
+      }
+    }
+
+    let totalBill = NaN;
+    const totalPatterns = [
+      /\btotal\b[^0-9$*]{0,30}\$?[*\s]*([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2})/i,
+      /importe\s*total[^0-9$*]{0,30}\$?[*\s]*([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2})/i,
+      /\btotal\b[^0-9$*]{0,30}\$?[*\s]*([0-9]+(?:[.,][0-9]{1,2})?)/i,
+      /\$[*\s]*([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2})/i
+    ];
+    for (const rx of totalPatterns) {
+      const m = clean.match(rx);
+      if (m && m[1]) {
+        const cand = parseArgentineNumber(m[1]);
+        if (isFinite(cand) && cand >= 500 && cand <= 50000000) {
+          totalBill = cand;
+          break;
+        }
+      }
+    }
+
+    const rate =
+      isFinite(totalBill) && isFinite(kwhTotal) && kwhTotal > 0 && totalBill > 0
+        ? totalBill / kwhTotal
+        : NaN;
+
+    return {
+      rate: isFinite(rate) ? rate : null,
+      kwhTotal: isFinite(kwhTotal) ? kwhTotal : null,
+      totalBill: isFinite(totalBill) ? totalBill : null
+    };
+  }
+
+  function renderOnlyTotalPerKwh(analysis, sourceLabel) {
+    if (!statusEl) return;
+    if (analysis.rate == null) {
+      statusEl.innerHTML =
+        `<strong>${escapeHtml(sourceLabel)}:</strong> No se pudo calcular <strong>Total factura / kWh</strong> automáticamente. ` +
+        `Podés escribir el valor directo en <strong>Tarifa eléctrica ($ / kWh)</strong>.`;
+      statusEl.removeAttribute('hidden');
+      return;
+    }
+    applyTotalPerKwh(analysis.rate, analysis.totalBill, analysis.kwhTotal, sourceLabel);
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector('script[src="' + src + '"]');
+      if (existing) {
+        if (existing.dataset.loaded === '1') {
+          resolve();
+          return;
+        }
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error('Error cargando ' + src)), { once: true });
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => {
+        s.dataset.loaded = '1';
+        resolve();
+      };
+      s.onerror = () => reject(new Error('No se pudo cargar ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensurePdfJs() {
+    if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') {
+      await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    }
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    return window.pdfjsLib;
+  }
+
+  async function ensureTesseract() {
+    if (!window.Tesseract || typeof window.Tesseract.recognize !== 'function') {
+      await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    }
+    return window.Tesseract;
+  }
+
+  function prepareHighContrastCanvasFromImage(sourceImgOrCanvas) {
+    const w = sourceImgOrCanvas.naturalWidth || sourceImgOrCanvas.width || 0;
+    const h = sourceImgOrCanvas.naturalHeight || sourceImgOrCanvas.height || 0;
+    if (!w || !h) return sourceImgOrCanvas;
+    const scale = w < 1400 ? Math.min(2.5, 1600 / w) : 1.5;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return sourceImgOrCanvas;
+    ctx.filter = 'grayscale(1) contrast(1.45) brightness(1.05)';
+    ctx.drawImage(sourceImgOrCanvas, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  }
+
+  async function extractPdfTextOrOcr(file) {
+    const buf = await file.arrayBuffer();
+    try {
+      const pdfjs = await ensurePdfJs();
+      if (pdfjs && typeof pdfjs.getDocument === 'function') {
+        const doc = await pdfjs.getDocument({ data: buf }).promise;
+        let fullText = '';
+        for (let p = 1; p <= doc.numPages; p++) {
+          const page = await doc.getPage(p);
+          const content = await page.getTextContent();
+          fullText += ' ' + content.items.map((it) => it.str || '').join(' ');
+        }
+        if (fullText.trim().length > 25) {
+          return { text: fullText, mode: 'Factura EPE PDF' };
+        }
+
+        const Tess = await ensureTesseract();
+        let ocrCombined = '';
+        const maxPages = Math.min(doc.numPages, 2);
+        for (let p = 1; p <= maxPages; p++) {
+          const page = await doc.getPage(p);
+          const viewport = page.getViewport({ scale: 2.5 });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext('2d');
+          ctx.filter = 'grayscale(1) contrast(1.4) brightness(1.05)';
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          if (Tess && typeof Tess.recognize === 'function') {
+            const res = await Tess.recognize(canvas, 'spa+eng');
+            if (res && res.data && res.data.text) {
+              ocrCombined += '\n' + res.data.text;
+            }
+          }
+        }
+        return { text: ocrCombined, mode: 'Factura EPE PDF escaneado (OCR)' };
+      }
+    } catch (_) {}
+
+    const dec = new TextDecoder('latin1');
+    return {
+      text: dec.decode(buf).replace(/[^\x20-\x7E\u00A0-\u00FF]/g, ' '),
+      mode: 'Factura EPE PDF'
+    };
+  }
+
+  async function extractImageOcrText(file) {
+    const Tess = await ensureTesseract();
+    if (!Tess || typeof Tess.recognize !== 'function') return '';
+    try {
+      const bitmap = await createImageBitmap(file);
+      const canvas = prepareHighContrastCanvasFromImage(bitmap);
+      const res = await Tess.recognize(canvas, 'spa+eng');
+      return (res && res.data && res.data.text) ? res.data.text : '';
+    } catch (_) {
+      const res = await Tess.recognize(file, 'spa+eng');
+      return (res && res.data && res.data.text) ? res.data.text : '';
+    }
+  }
+
+  if (pdfBtn && pdfInput) {
+    pdfBtn.addEventListener('click', () => pdfInput.click());
+    pdfInput.addEventListener('change', async () => {
+      const file = pdfInput.files && pdfInput.files[0];
+      if (!file) return;
+      if (statusEl) {
+        statusEl.innerHTML = `Leyendo factura EPE (<strong>${escapeHtml(file.name)}</strong>)...`;
+        statusEl.removeAttribute('hidden');
+      }
+      try {
+        const extracted = await extractPdfTextOrOcr(file);
+        const analysis = analyzeEpeBillTotalPerKwh(extracted.text);
+        renderOnlyTotalPerKwh(analysis, extracted.mode);
+      } catch (_) {
+        if (statusEl) {
+          statusEl.innerHTML = `No se pudo leer el archivo <strong>${escapeHtml(file.name)}</strong>. Podés ingresar el valor en <strong>Tarifa eléctrica ($ / kWh)</strong>.`;
+          statusEl.removeAttribute('hidden');
+        }
+      } finally {
+        pdfInput.value = '';
+      }
+    });
+  }
+
+  if (ocrBtn && imgInput) {
+    ocrBtn.addEventListener('click', () => imgInput.click());
+    imgInput.addEventListener('change', async () => {
+      const file = imgInput.files && imgInput.files[0];
+      if (!file) return;
+      if (statusEl) {
+        statusEl.innerHTML = `Analizando imagen de factura EPE con OCR (<strong>${escapeHtml(file.name)}</strong>)...`;
+        statusEl.removeAttribute('hidden');
+      }
+      try {
+        const txt = await extractImageOcrText(file);
+        const analysis = analyzeEpeBillTotalPerKwh(txt);
+        renderOnlyTotalPerKwh(analysis, 'Factura EPE Foto / OCR');
+      } catch (_) {
+        if (statusEl) {
+          statusEl.innerHTML = `No se pudo ejecutar el OCR sobre <strong>${escapeHtml(file.name)}</strong>. Podés ingresar el valor en <strong>Tarifa eléctrica ($ / kWh)</strong>.`;
+          statusEl.removeAttribute('hidden');
+        }
+      } finally {
+        imgInput.value = '';
+      }
+    });
+  }
+})();
