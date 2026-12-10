@@ -1554,7 +1554,12 @@ function fetchJsonpWithTimeout(baseUrl, timeoutMs = 5000) {
   });
 }
 
-const VISITAS_GID = '561255157';
+const COUNTER_DB_SHEET_ID = '1MynpDT3Jd8ej2VMwCWcF1qfV0P2XgJZaZkXCVTmP-RI';
+const COUNTER_DB_VISITAS_SHEET = 'Visitas';
+const COUNTER_DB_VISITAS_GID = '977510425';
+const VISITAS_GID = COUNTER_DB_VISITAS_GID;
+const GLOBAL_COUNTER_UP_URL = 'https://api.counterapi.dev/v1/evea-movilidad-visitas/total/up';
+const GLOBAL_COUNTER_GET_URL = 'https://api.counterapi.dev/v1/evea-movilidad-visitas/total';
 
 function parseVisitasNumber(val) {
   if (typeof val === 'number' && Number.isFinite(val)) {
@@ -1666,24 +1671,19 @@ async function fetchVisitasFromSheetCandidates() {
   const ts = Date.now();
   const candidates = [
     {
-      url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(VISITAS_SHEET_NAME)}&gid=${VISITAS_GID}&_cb=${ts}`,
+      url: `https://docs.google.com/spreadsheets/d/${COUNTER_DB_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(COUNTER_DB_VISITAS_SHEET)}&gid=${COUNTER_DB_VISITAS_GID}&_cb=${ts}`,
       parser: parseVisitasFromGvizText,
-      label: 'gviz-sheet-gid'
+      label: 'counter-db-gviz-sheet-gid'
     },
     {
-      url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${VISITAS_GID}&_cb=${ts}`,
+      url: `https://docs.google.com/spreadsheets/d/${COUNTER_DB_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(COUNTER_DB_VISITAS_SHEET)}&gid=${COUNTER_DB_VISITAS_GID}&_cb=${ts}`,
+      parser: parseVisitasFromCsvText,
+      label: 'counter-db-csv-sheet-gid'
+    },
+    {
+      url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(VISITAS_SHEET_NAME)}&_cb=${ts}`,
       parser: parseVisitasFromGvizText,
-      label: 'gviz-gid-only'
-    },
-    {
-      url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(VISITAS_SHEET_NAME)}&gid=${VISITAS_GID}&_cb=${ts}`,
-      parser: parseVisitasFromCsvText,
-      label: 'csv-sheet-gid'
-    },
-    {
-      url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${VISITAS_GID}&_cb=${ts}`,
-      parser: parseVisitasFromCsvText,
-      label: 'csv-gid-only'
+      label: 'main-sheet-gviz'
     }
   ];
 
@@ -1707,11 +1707,23 @@ async function fetchVisitasFromSheetCandidates() {
   return null;
 }
 
+async function fetchOptionalTxtSeed() {
+  try {
+    if (typeof isFileOrNullOrigin === 'function' && isFileOrNullOrigin()) return null;
+    const res = await fetch(`./visitas.txt?_cb=${Date.now()}`, { cache: 'no-store' });
+    if (!res || !res.ok) return null;
+    const txt = await res.text();
+    return parseVisitasNumber(txt);
+  } catch (_) {
+    return null;
+  }
+}
+
 async function syncCounterToGoogleSheet(baseOrNextVal) {
   try {
     if (!DRIVE_COUNTER_API_URL || DRIVE_COUNTER_API_URL.includes('TU_ID_DE_IMPLEMENTACION')) return null;
     const ts = Date.now();
-    const params = `id=${encodeURIComponent(COUNTER_KEY)}&clave=${encodeURIComponent(COUNTER_KEY)}&hoja=${encodeURIComponent(VISITAS_SHEET_NAME)}&gid=${encodeURIComponent(VISITAS_GID)}&action=increment&inc=1&count=${encodeURIComponent(String(baseOrNextVal))}&_cb=${ts}`;
+    const params = `id=${encodeURIComponent(COUNTER_KEY)}&clave=${encodeURIComponent(COUNTER_KEY)}&sheetId=${encodeURIComponent(COUNTER_DB_SHEET_ID)}&hoja=${encodeURIComponent(COUNTER_DB_VISITAS_SHEET)}&gid=${encodeURIComponent(COUNTER_DB_VISITAS_GID)}&action=increment&inc=1&count=${encodeURIComponent(String(baseOrNextVal))}&_cb=${ts}`;
     const sep = DRIVE_COUNTER_API_URL.includes('?') ? '&' : '?';
     const fullUrl = `${DRIVE_COUNTER_API_URL}${sep}${params}`;
 
@@ -1725,7 +1737,6 @@ async function syncCounterToGoogleSheet(baseOrNextVal) {
       remoteVal = typeof extractGlobalCountFromPayload === 'function' ? extractGlobalCountFromPayload(jsonpPayload) : null;
     }
 
-    // Disparar POST de respaldo para scripts que lean postData
     try {
       fetch(DRIVE_COUNTER_API_URL, {
         method: 'POST',
@@ -1737,8 +1748,9 @@ async function syncCounterToGoogleSheet(baseOrNextVal) {
           action: 'increment',
           id: COUNTER_KEY,
           clave: COUNTER_KEY,
-          hoja: VISITAS_SHEET_NAME,
-          gid: VISITAS_GID,
+          sheetId: COUNTER_DB_SHEET_ID,
+          hoja: COUNTER_DB_VISITAS_SHEET,
+          gid: COUNTER_DB_VISITAS_GID,
           inc: 1,
           count: baseOrNextVal,
           ts
@@ -1756,15 +1768,34 @@ async function syncCounterToGoogleSheet(baseOrNextVal) {
   }
 }
 
+async function incrementSharedGlobalCounter(minBaseline) {
+  try {
+    const res = await fetch(`${GLOBAL_COUNTER_UP_URL}?_cb=${Date.now()}`, { cache: 'no-store' });
+    if (!res || !res.ok) return null;
+    const data = await res.json();
+    const rawCount = typeof extractGlobalCountFromPayload === 'function'
+      ? extractGlobalCountFromPayload(data)
+      : (data && (data.count ?? data.value ?? data.visits ?? data.total));
+    const n = parseVisitasNumber(rawCount);
+    if (n === null) return null;
+    if (minBaseline && n < minBaseline) {
+      return minBaseline + n;
+    }
+    return n;
+  } catch (_) {
+    return null;
+  }
+}
+
 let __eveaVisitCounterRan = false;
 async function initVisitCounter() {
   const elCount = document.getElementById('visitCount');
   if (!elCount) return;
 
   const persistCount = (val) => {
-    const safeVal = Math.max(1, Math.floor(Number(val) || VISITAS_START_VALUE));
+    const safeVal = Math.max(1, Math.floor(Number(val) || 1353));
     window.__eveaVisitCount = safeVal;
-    try { localStorage.setItem(VISITAS_CACHE_KEY, JSON.stringify({ count: safeVal, sheet: VISITAS_SHEET_NAME, ts: Date.now() })); } catch (_) {}
+    try { localStorage.setItem(VISITAS_CACHE_KEY, JSON.stringify({ count: safeVal, sheet: COUNTER_DB_VISITAS_SHEET, ts: Date.now() })); } catch (_) {}
     try { sessionStorage.setItem(VISITAS_CACHE_KEY, String(safeVal)); } catch (_) {}
     return safeVal;
   };
@@ -1772,7 +1803,7 @@ async function initVisitCounter() {
   if (__eveaVisitCounterRan) {
     const existing = typeof window.__eveaVisitCount === 'number' && Number.isFinite(window.__eveaVisitCount)
       ? window.__eveaVisitCount
-      : VISITAS_START_VALUE;
+      : 1353;
     elCount.textContent = existing.toLocaleString('es-AR');
     return;
   }
@@ -1786,32 +1817,46 @@ async function initVisitCounter() {
     }
   } catch (_) {}
 
-  let currentCount = prevLocal !== null ? prevLocal + 1 : VISITAS_START_VALUE;
+  let currentCount = prevLocal !== null ? prevLocal + 1 : 1353;
   elCount.textContent = currentCount.toLocaleString('es-AR');
 
-  const sheetResult = await fetchVisitasFromSheetCandidates();
+  const [sheetResult, txtSeed] = await Promise.all([
+    fetchVisitasFromSheetCandidates(),
+    fetchOptionalTxtSeed()
+  ]);
   const sheetCount = sheetResult && sheetResult.count !== null ? sheetResult.count : null;
+  const baseline = Math.max(1353, sheetCount || 0, txtSeed || 0);
 
   if (sheetCount !== null) {
-    // Si la planilla está en su valor base inicial o por debajo de lo registrado en este dispositivo, mantener avance; si la planilla ya superó el valor local, tomar el de la planilla + 1
-    currentCount = sheetCount > currentCount ? sheetCount + 1 : Math.max(currentCount, sheetCount + 1);
+    currentCount = Math.max(currentCount, sheetCount + 1);
+  } else if (txtSeed !== null) {
+    currentCount = Math.max(currentCount, txtSeed + 1);
   }
 
   currentCount = persistCount(currentCount);
   elCount.textContent = currentCount.toLocaleString('es-AR');
 
-  const remoteCount = await syncCounterToGoogleSheet(currentCount);
-  if (remoteCount !== null && remoteCount >= currentCount) {
-    currentCount = persistCount(remoteCount);
+  let sharedCount = await syncCounterToGoogleSheet(currentCount);
+
+  if (sharedCount === null || sharedCount < currentCount) {
+    const apiGlobal = await incrementSharedGlobalCounter(baseline);
+    if (apiGlobal !== null && apiGlobal >= currentCount) {
+      sharedCount = apiGlobal;
+    }
+  }
+
+  if (sharedCount !== null && sharedCount >= currentCount) {
+    currentCount = persistCount(sharedCount);
     elCount.textContent = currentCount.toLocaleString('es-AR');
   }
 
   window.__eveaVisitDebug = {
-    sheetId: SHEET_ID,
-    sheetName: VISITAS_SHEET_NAME,
-    gid: VISITAS_GID,
+    sheetId: COUNTER_DB_SHEET_ID,
+    sheetName: COUNTER_DB_VISITAS_SHEET,
+    gid: COUNTER_DB_VISITAS_GID,
     sheetResult: sheetResult || null,
-    remoteCount: remoteCount || null,
+    txtSeed: txtSeed || null,
+    sharedCount: sharedCount || null,
     finalCount: currentCount,
     origin: typeof window !== 'undefined' && window.location ? window.location.origin : ''
   };
