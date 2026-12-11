@@ -4797,3 +4797,95 @@ if (typeof caches !== 'undefined' && caches.keys) {
     });
   });
 })();
+
+
+(function initEveaCarBrushEffect() {
+  const stage = document.getElementById('eveaCinemaStage');
+  const nakedImg = document.getElementById('eveaCarNakedImg');
+  if (!stage || !nakedImg) return;
+
+  let targetX = 0;
+  let targetY = 0;
+  let currentX = 0;
+  let currentY = 0;
+  let rafId = null;
+  let isActive = false;
+
+  function updateCoordsFromClient(clientX, clientY) {
+    const rect = nakedImg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    targetX = clientX - rect.left;
+    targetY = clientY - rect.top;
+    if (!isActive) {
+      currentX = targetX;
+      currentY = targetY;
+      nakedImg.style.setProperty('--brush-x', `${currentX.toFixed(1)}px`);
+      nakedImg.style.setProperty('--brush-y', `${currentY.toFixed(1)}px`);
+    }
+  }
+
+  function tickBrush() {
+    if (!isActive) {
+      rafId = null;
+      return;
+    }
+    currentX += (targetX - currentX) * 0.28;
+    currentY += (targetY - currentY) * 0.28;
+    nakedImg.style.setProperty('--brush-x', `${currentX.toFixed(1)}px`);
+    nakedImg.style.setProperty('--brush-y', `${currentY.toFixed(1)}px`);
+    rafId = requestAnimationFrame(tickBrush);
+  }
+
+  function activateBrush(clientX, clientY) {
+    if (!stage.classList.contains('is-lights-on')) return;
+    updateCoordsFromClient(clientX, clientY);
+    if (!isActive) {
+      isActive = true;
+      stage.classList.add('is-brush-active');
+      if (!rafId) rafId = requestAnimationFrame(tickBrush);
+    }
+  }
+
+  function deactivateBrush() {
+    isActive = false;
+    stage.classList.remove('is-brush-active');
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  stage.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+      activateBrush(e.clientX, e.clientY);
+    }
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+      activateBrush(e.clientX, e.clientY);
+    }
+  });
+
+  stage.addEventListener('pointerleave', () => {
+    deactivateBrush();
+  });
+
+  stage.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches.length > 0) {
+      activateBrush(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  stage.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length > 0) {
+      activateBrush(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  ['touchend', 'touchcancel'].forEach((evName) => {
+    stage.addEventListener(evName, () => {
+      deactivateBrush();
+    }, { passive: true });
+  });
+})();

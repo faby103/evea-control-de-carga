@@ -712,7 +712,7 @@ textarea:focus-visible {
   }
 }
 
-/* EVEA v10.0.9.5 - Cargador EV en CSS, línea animada y colores de referencia */
+/* EVEA v10.0.9.9 - Cargador EV en CSS, línea animada y colores de referencia */
 :root {
   --evea-pill-blue: #0d3554;
   --evea-pill-amber: #583b04;
@@ -845,7 +845,7 @@ textarea:focus-visible {
   }
 }
 
-/* EVEA v10.0.9.5 - PuntosCarga con scroll fantasma y estados sin verde */
+/* EVEA v10.0.9.9 - PuntosCarga con scroll fantasma y estados sin verde */
 .eco-coords-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2361,7 +2361,7 @@ html[data-theme="dark"] .saving-info-btn:focus-visible,
 }
 
 
-/* v10.0.9.5 — Auto centrado exacto en PC y móvil + composición móvil compacta y limpia */
+/* v10.0.9.9 — Auto centrado exacto en PC y móvil + composición móvil compacta y limpia */
 .bottom-nav-inner {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
 }
@@ -2555,7 +2555,7 @@ html[data-theme="dark"] .saving-info-btn:focus-visible,
 }
 
 
-/* v10.0.9.5 — Botón outline parejo en PC y móvil + modales responsive sin tocar Inicio */
+/* v10.0.9.9 — Botón outline parejo en PC y móvil + modales responsive sin tocar Inicio */
 .calc-vehicle-picker-row {
   display: flex;
   flex-direction: row;
@@ -2770,7 +2770,7 @@ html[data-theme="dark"] .saving-info-btn:focus-visible,
 }
 
 
-/* v10.0.9.5 — Iluminación LED suave en los bordes del logo EVEA al terminar de cargar */
+/* v10.0.9.9 — Iluminación LED suave en los bordes del logo EVEA al terminar de cargar */
 @keyframes eveaLogoEdgeLed {
   0%, 100% {
     box-shadow:
@@ -2806,7 +2806,7 @@ html[data-theme="dark"] .saving-info-btn:focus-visible,
 }
 
 
-/* v10.0.9.5 — Ahorro en bolder verde más grande y marquees superior/inferior con pausa táctil/hover */
+/* v10.0.9.9 — Ahorro en bolder verde más grande y marquees superior/inferior con pausa táctil/hover */
 .saving-col-highlight {
   color: #22c55e !important;
   font-weight: 800 !important;
@@ -2900,7 +2900,7 @@ html[data-theme="dark"] .saving-info-btn:focus-visible,
 }
 
 
-/* v10.0.9.5 patch over 10.0.9.3 — Ahorro en bolder verde más grande y doble marquee bajo imagen de entrada */
+/* v10.0.9.9 patch over 10.0.9.3 — Ahorro en bolder verde más grande y doble marquee bajo imagen de entrada */
 .saving-col-highlight,
 .saving-mobile-saving,
 .saving-mobile-card-row.is-highlight strong,
@@ -3010,14 +3010,15 @@ html[data-theme="dark"] .saving-info-btn:focus-visible,
 }
 
 
-/* v10.0.9.5 — Guiño LED naranja nítido sobre citycar_on.jpg al terminar de iluminarse el logo */
+/* v10.0.9.9 — Guiño LED naranja conservado al pasar el brush sin cortes rectangulares */
 .evea-cinema-layout {
-  z-index: 4;
+  z-index: 6;
 }
 
 .evea-car-guinio {
-  z-index: 3;
+  z-index: 5;
   opacity: 0;
+  mix-blend-mode: lighten;
   transition: none !important;
   pointer-events: none;
   will-change: opacity;
@@ -3040,5 +3041,53 @@ html[data-theme="dark"] .saving-info-btn:focus-visible,
   .evea-cinema-stage.is-lights-on.is-guinio-active .evea-car-guinio {
     animation: none;
     opacity: 1;
+  }
+}
+
+.evea-cinema-stage.is-lights-on {
+  cursor: crosshair;
+}
+
+.evea-car-naked {
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+  -webkit-mask-image: radial-gradient(
+    circle var(--brush-r, 125px) at var(--brush-x, 50%) var(--brush-y, 50%),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) 52%,
+    rgba(0, 0, 0, 0.45) 78%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--brush-r, 125px) at var(--brush-x, 50%) var(--brush-y, 50%),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) 52%,
+    rgba(0, 0, 0, 0.45) 78%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.evea-cinema-stage.is-lights-on.is-brush-active .evea-car-naked {
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .evea-car-naked {
+    -webkit-mask-image: radial-gradient(
+      circle var(--brush-r, 82px) at var(--brush-x, 50%) var(--brush-y, 50%),
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.96) 52%,
+      rgba(0, 0, 0, 0.45) 78%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    mask-image: radial-gradient(
+      circle var(--brush-r, 82px) at var(--brush-x, 50%) var(--brush-y, 50%),
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.96) 52%,
+      rgba(0, 0, 0, 0.45) 78%,
+      rgba(0, 0, 0, 0) 100%
+    );
   }
 }
