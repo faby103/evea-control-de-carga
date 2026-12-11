@@ -846,6 +846,199 @@ function fmtNum(n, dec = 1) {
   return (Number(n) || 0).toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 }
 
+
+const MARCAS_SHEET_NAME = 'marcas';
+const MARCAS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(MARCAS_SHEET_NAME)}`;
+const MARCAS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(MARCAS_SHEET_NAME)}`;
+let brandImageMap = {};
+let pickerSelectedBrand = '';
+
+const KNOWN_BRAND_PREFIXES = [
+  'GAC Aion', 'Leapmotor', 'Chevrolet', 'Volkswagen', 'Mercedes-Benz',
+  'Arcfox', 'Changan', 'Dongfeng', 'Forthing', 'Jetour', 'Maxus',
+  'Renault', 'Peugeot', 'Citroen', 'Citroën', 'Toyota', 'Hyundai',
+  'Nissan', 'Volvo', 'Porsche', 'Ferrari', 'Maserati', 'Lamborghini',
+  'Geely', 'Chery', 'BAIC', 'DFSK', 'Smart', 'Tesla', 'JMEV', 'Audi',
+  'JAC', 'GAC', 'BYD', 'BMW', 'Ford', 'Fiat', 'Jeep', 'RAM', 'MG', 'ORA', 'DS'
+];
+
+function inferBrandFromName(name) {
+  const clean = String(name || '').trim();
+  if (!clean) return 'Otros';
+  const lower = clean.toLowerCase();
+  for (const prefix of KNOWN_BRAND_PREFIXES) {
+    const pLower = prefix.toLowerCase();
+    if (lower === pLower || lower.startsWith(pLower + ' ') || lower.startsWith(pLower + '-')) {
+      return prefix;
+    }
+  }
+  return clean.split(/\s+/)[0];
+}
+
+function resolvePickerImgUrl(rawUrl, fallbackUrl) {
+  const u = String(rawUrl || '').trim();
+  if (!u) return fallbackUrl ? resolveDriveImageUrl(fallbackUrl) : '';
+  return resolveDriveImageUrl(u);
+}
+
+async function loadBrandsUrlsFromGoogleSheet() {
+  try {
+    const urls = [
+      `${MARCAS_GVIZ_URL}&_cb=${Date.now()}`,
+      `${MARCAS_CSV_URL}&_cb=${Date.now()}`
+    ];
+    for (const url of urls) {
+      try {
+        const text = await fetchSheetTextSmart(url, 5000);
+        if (!text) continue;
+        if (text.trim().startsWith('{') || text.includes('google.visualization.Query.setResponse')) {
+          const s = text.indexOf('{');
+          const e = text.lastIndexOf('}');
+          if (s !== -1 && e !== -1) {
+            const data = JSON.parse(text.substring(s, e + 1));
+            const rows = (data.table && data.table.rows) || [];
+            rows.forEach((r) => {
+              const c0 = r.c && r.c[0] ? String(r.c[0].v ?? r.c[0].f ?? '').trim() : '';
+              const c1 = r.c && r.c[1] ? String(r.c[1].v ?? r.c[1].f ?? '').trim() : '';
+              if (c0 && !/^marca$/i.test(c0)) {
+                brandImageMap[c0.toLowerCase()] = c1;
+              }
+            });
+            if (Object.keys(brandImageMap).length > 0) return;
+          }
+        } else {
+          const matrix = parseSheetCsvRows(text);
+          if (matrix.length > 1) {
+            matrix.slice(1).forEach((cells) => {
+              const mName = String(cells[0] || '').trim();
+              const mUrl = String(cells[1] || '').trim();
+              if (mName && !/^marca$/i.test(mName)) {
+                brandImageMap[mName.toLowerCase()] = mUrl;
+              }
+            });
+            if (Object.keys(brandImageMap).length > 0) return;
+          }
+        }
+      } catch (_) {}
+    }
+  } catch (_) {}
+}
+
+function syncCalcVehicleReadonlyInput() {
+  const dispInp = document.getElementById('calcVehicleDisplayInput');
+  if (!dispInp) return;
+  const v = getSelectedVehicle();
+  if (v) {
+    dispInp.value = `${v.name} (${fmtNum(v.cap, 1)} kWh • ~${v.autonomy} km)`;
+  }
+}
+
+function closeBrandPickerModal() {
+  const brandModal = document.getElementById('brandPickerModal');
+  if (brandModal) brandModal.classList.remove('is-open');
+}
+
+function closeModelPickerModal() {
+  const modelModal = document.getElementById('modelPickerModal');
+  if (modelModal) modelModal.classList.remove('is-open');
+}
+
+function openBrandPickerModal() {
+  const modal = document.getElementById('brandPickerModal');
+  const listEl = document.getElementById('brandPickerList');
+  if (!modal || !listEl) return;
+
+  const grouped = new Map();
+  vehicles.forEach((v) => {
+    const brand = String(v.brand || inferBrandFromName(v.name)).trim() || 'Otros';
+    if (!grouped.has(brand)) {
+      grouped.set(brand, { brand, count: 0, sampleImg: v.imageUrl || 'images/asistente.jfif' });
+    }
+    grouped.get(brand).count += 1;
+  });
+
+  const brandsArr = Array.from(grouped.values()).sort((a, b) => a.brand.localeCompare(b.brand, 'es', { sensitivity: 'base' }));
+  const currentVeh = getSelectedVehicle();
+  const currentBrand = currentVeh ? String(currentVeh.brand || inferBrandFromName(currentVeh.name)) : '';
+
+  listEl.innerHTML = '';
+  brandsArr.forEach((item) => {
+    const sheetBrandUrl = brandImageMap[item.brand.toLowerCase()] || '';
+    const imgSrc = resolvePickerImgUrl(sheetBrandUrl, item.sampleImg);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'evea-picker-item' + (item.brand === currentBrand ? ' is-selected' : '');
+    btn.setAttribute('role', 'listitem');
+    btn.innerHTML = `
+      <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.brand)}" class="evea-picker-thumb" onerror="this.onerror=null;this.src='images/asistente.jfif';">
+      <span class="evea-picker-info">
+        <span class="evea-picker-name">${escapeHtml(item.brand)}</span>
+        <span class="evea-picker-meta">${item.count} ${item.count === 1 ? 'modelo disponible' : 'modelos disponibles'}</span>
+      </span>
+      <span class="evea-picker-badge"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+    `;
+    btn.addEventListener('click', () => {
+      closeBrandPickerModal();
+      openModelPickerModal(item.brand);
+    });
+    listEl.appendChild(btn);
+  });
+
+  modal.classList.add('is-open');
+}
+
+function openModelPickerModal(brandName) {
+  const modal = document.getElementById('modelPickerModal');
+  const listEl = document.getElementById('modelPickerList');
+  const titleEl = document.getElementById('modelPickerModalTitle');
+  const subEl = document.getElementById('modelPickerSubtitle');
+  if (!modal || !listEl) return;
+
+  pickerSelectedBrand = brandName;
+  if (titleEl) titleEl.textContent = brandName;
+  const matching = [];
+  vehicles.forEach((v, idx) => {
+    const vBrand = String(v.brand || inferBrandFromName(v.name)).trim() || 'Otros';
+    if (vBrand === brandName) {
+      matching.push({ vehicle: v, idx });
+    }
+  });
+  if (subEl) {
+    subEl.textContent = `Paso 2 de 2 · ${matching.length} ${matching.length === 1 ? 'modelo' : 'modelos'} en ${brandName}`;
+  }
+
+  const currentIdx = elVehicleSelect ? Number(elVehicleSelect.value) : 0;
+  listEl.innerHTML = '';
+
+  matching.forEach(({ vehicle: v, idx }) => {
+    const imgSrc = resolvePickerImgUrl(v.imageUrl, 'images/asistente.jfif');
+    const isSelected = idx === currentIdx;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'evea-picker-item' + (isSelected ? ' is-selected' : '');
+    btn.setAttribute('role', 'listitem');
+    btn.innerHTML = `
+      <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(v.name)}" class="evea-picker-thumb" onerror="this.onerror=null;this.src='images/asistente.jfif';">
+      <span class="evea-picker-info">
+        <span class="evea-picker-name">${escapeHtml(v.name)}</span>
+        <span class="evea-picker-meta">${v.type} · ${fmtNum(v.cap, 1)} kWh · ~${v.autonomy} km</span>
+      </span>
+      <span class="evea-picker-badge">${isSelected ? '<i class="bi bi-check-circle-fill" aria-hidden="true"></i>' : '<i class="bi bi-chevron-right" aria-hidden="true"></i>'}</span>
+    `;
+    btn.addEventListener('click', () => {
+      if (elVehicleSelect) {
+        elVehicleSelect.value = String(idx);
+        elVehicleSelect.dispatchEvent(new Event('change'));
+      }
+      syncCalcVehicleReadonlyInput();
+      closeModelPickerModal();
+    });
+    listEl.appendChild(btn);
+  });
+
+  modal.classList.add('is-open');
+}
+
 function getSelectedVehicle() {
   const idx = elVehicleSelect ? Number(elVehicleSelect.value) : 0;
   return vehicles[idx] || vehicles[0] || FALLBACK_VEHICLES[0];
@@ -867,6 +1060,7 @@ function populateVehicleSelect() {
     elVehicleSelect.appendChild(opt);
   });
   if (!elVehicleSelect.value && vehicles.length > 0) elVehicleSelect.value = '0';
+  syncCalcVehicleReadonlyInput();
 
   const countText = `${vehicles.length} modelos en planilla`;
   if (elModelCountHint) elModelCountHint.textContent = countText;
@@ -1430,7 +1624,8 @@ function mapSheetRowToVehicle(obj) {
   const notes = String(obj.notes || obj.observacion || obj.observación || obj.nota || '').trim();
   const imageUrl = String(obj.imageurl || obj.imagen || obj.foto || obj.url_imagen || obj.img || '').trim() || 'images/citycar.png';
   const refL100Km = parseNum(obj.refl100km || obj.ref_l100_km || obj.col_13) || (type === 'PHEV' ? 7.8 : 7.5);
-  return { id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, type, cap, autonomy, maxAcKw, maxBattKw, chargeCycles, notes, imageUrl, refL100Km };
+  const brand = String(obj.marca || obj.brand || obj.col_15 || '').trim() || inferBrandFromName(name);
+  return { id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), brand, name, type, cap, autonomy, maxAcKw, maxBattKw, chargeCycles, notes, imageUrl, refL100Km };
 }
 
 async function loadVehiclesFromGoogleSheet(forceFresh) {
@@ -2515,11 +2710,96 @@ try { loadDudasFromGoogleSheet(); } catch (_) {}
 // Eventos de la calculadora
 if (elVehicleSelect) {
   elVehicleSelect.addEventListener('change', () => {
+    syncCalcVehicleReadonlyInput();
     syncVehiclePetrolConsDefault();
     calculate();
     updateEcoPanel();
   });
 }
+
+(function initVehicleBrandModelPicker() {
+  const plusBtn = document.getElementById('openVehiclePickerBtn');
+  const dispInp = document.getElementById('calcVehicleDisplayInput');
+  const brandModal = document.getElementById('brandPickerModal');
+  const modelModal = document.getElementById('modelPickerModal');
+  const closeBrandBtn = document.getElementById('closeBrandPickerModalBtn');
+  const closeModelBtn = document.getElementById('closeModelPickerModalBtn');
+  const backToBrandBtn = document.getElementById('backToBrandPickerBtn');
+
+  if (plusBtn) {
+    plusBtn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      loadBrandsUrlsFromGoogleSheet().finally(() => openBrandPickerModal());
+    });
+  }
+  if (dispInp) {
+    dispInp.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      loadBrandsUrlsFromGoogleSheet().finally(() => openBrandPickerModal());
+    });
+  }
+  if (closeBrandBtn) {
+    closeBrandBtn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      closeBrandPickerModal();
+    });
+  }
+  if (closeModelBtn) {
+    closeModelBtn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      closeModelPickerModal();
+    });
+  }
+  if (backToBrandBtn) {
+    backToBrandBtn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      closeModelPickerModal();
+      openBrandPickerModal();
+    });
+  }
+  if (brandModal) {
+    brandModal.addEventListener('click', (ev) => {
+      if (ev.target === brandModal) closeBrandPickerModal();
+    });
+  }
+  if (modelModal) {
+    modelModal.addEventListener('click', (ev) => {
+      if (ev.target === modelModal) closeModelPickerModal();
+    });
+  }
+
+  document.addEventListener('click', (ev) => {
+    const target = ev.target && ev.target.closest ? ev.target : null;
+    if (!target) return;
+    if (target.closest('#closeBrandPickerModalBtn')) {
+      ev.preventDefault();
+      closeBrandPickerModal();
+    } else if (target.closest('#closeModelPickerModalBtn')) {
+      ev.preventDefault();
+      closeModelPickerModal();
+    } else if (target.closest('#backToBrandPickerBtn')) {
+      ev.preventDefault();
+      closeModelPickerModal();
+      openBrandPickerModal();
+    }
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+      const mMod = document.getElementById('modelPickerModal');
+      const bMod = document.getElementById('brandPickerModal');
+      if (mMod && mMod.classList.contains('is-open')) closeModelPickerModal();
+      else if (bMod && bMod.classList.contains('is-open')) closeBrandPickerModal();
+    }
+  });
+  syncCalcVehicleReadonlyInput();
+  loadBrandsUrlsFromGoogleSheet();
+})();
 
 if (elSocStartRange && elSocStartNum) {
   elSocStartRange.addEventListener('input', () => { elSocStartNum.value = elSocStartRange.value; calculate(); });
