@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 10.0.6.0)</title>
+  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 10.0.9.5)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="css/styles.css?v=10.0.6.0">
+  <link rel="stylesheet" href="css/styles.css?v=10.0.9.5">
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; frame-src 'self' https:; connect-src 'self' https: data: blob:; font-src 'self' https: data:;" />
 </head>
 <body>
   <div class="app-shell">
-    <header class="top-app-bar">
+        <header class="top-app-bar">
       <div class="top-bar-inner">
         <div class="brand-group">
           <div class="evea-logo-wrap">
@@ -39,7 +39,7 @@
             <span class="brand-title">EVEA Movilidad</span>
             <span class="brand-meta">
               <span>Control de Carga y Puntos en Ruta</span>
-              <span class="mono">v 10.0.6.0</span>
+              <span class="mono">v 10.0.9.5</span>
             </span>
           </div>
         </div>
@@ -67,6 +67,7 @@
         <div class="evea-car-center-layer" id="eveaCarLightsLayer">
           <img src="images/citycar_off.jpg" alt="Vehículo eléctrico EVEA con luces apagadas" class="evea-car-center-img evea-car-off" id="eveaCarOffImg">
           <img src="images/citycar_on.jpg" alt="Vehículo eléctrico EVEA con luces encendidas" class="evea-car-center-img evea-car-on" id="eveaCarOnImg">
+          <img src="images/citycar_guinio.jpg" alt="Vehículo eléctrico EVEA con guiño LED naranja" class="evea-car-center-img evea-car-guinio" id="eveaCarGuinioImg">
         </div>
 
         <div class="evea-cinema-layout" id="eveaCinemaLayout">
@@ -78,6 +79,46 @@
 
           <div class="evea-logo-right-col" id="eveaLogoRightCol">
             <img src="images/logooficialevea.jpg" alt="Logo oficial EVEA" class="evea-logo-right-img">
+          </div>
+        </div>
+      </div>
+
+      <div class="evea-intro-marquees" aria-label="Avisos y empresas que confían en EVEA Movilidad">
+        <div class="evea-marquee-bar evea-marquee-bar--top" id="eveaTopMarquee">
+          <div class="evea-marquee-track evea-marquee-track--rtl">
+            <div class="evea-marquee-group">
+              <span class="evea-marquee-item">PUBLICITA EN NUESTRA WEB - EVEA MOVILIDAD</span>
+              <span class="evea-marquee-sep" aria-hidden="true">•</span>
+              <span class="evea-marquee-item">PUBLICITA EN NUESTRA WEB - EVEA MOVILIDAD</span>
+              <span class="evea-marquee-sep" aria-hidden="true">•</span>
+              <span class="evea-marquee-item">PUBLICITA EN NUESTRA WEB - EVEA MOVILIDAD</span>
+              <span class="evea-marquee-sep" aria-hidden="true">•</span>
+            </div>
+            <div class="evea-marquee-group" aria-hidden="true">
+              <span class="evea-marquee-item">PUBLICITA EN NUESTRA WEB - EVEA MOVILIDAD</span>
+              <span class="evea-marquee-sep" aria-hidden="true">•</span>
+              <span class="evea-marquee-item">PUBLICITA EN NUESTRA WEB - EVEA MOVILIDAD</span>
+              <span class="evea-marquee-sep" aria-hidden="true">•</span>
+              <span class="evea-marquee-item">PUBLICITA EN NUESTRA WEB - EVEA MOVILIDAD</span>
+              <span class="evea-marquee-sep" aria-hidden="true">•</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="evea-marquee-bar evea-marquee-bar--bottom" id="eveaBottomMarquee">
+          <div class="evea-marquee-track evea-marquee-track--ltr">
+            <div class="evea-marquee-group">
+              <span class="evea-marquee-item">ESTAS EMPRESAS CONFIAN EN NOSOTROS - CAD COMPUTACION - GAC ROSARIO</span>
+              <span class="evea-marquee-sep" aria-hidden="true">•</span>
+              <span class="evea-marquee-item">ESTAS EMPRESAS CONFIAN EN NOSOTROS - CAD COMPUTACION - GAC ROSARIO</span>
+              <span class="evea-marquee-sep" aria-hidden="true">•</span>
+            </div>
+            <div class="evea-marquee-group" aria-hidden="true">
+              <span class="evea-marquee-item">ESTAS EMPRESAS CONFIAN EN NOSOTROS - CAD COMPUTACION - GAC ROSARIO</span>
+              <span class="evea-marquee-sep" aria-hidden="true">•</span>
+              <span class="evea-marquee-item">ESTAS EMPRESAS CONFIAN EN NOSOTROS - CAD COMPUTACION - GAC ROSARIO</span>
+              <span class="evea-marquee-sep" aria-hidden="true">•</span>
+            </div>
           </div>
         </div>
       </div>
@@ -133,7 +174,7 @@
                 </label>
                 <div class="calc-vehicle-picker-row">
                   <input type="text" id="calcVehicleDisplayInput" class="input-control calc-vehicle-readonly" readonly aria-label="Vehículo seleccionado" title="Tocá el botón + para elegir marca y modelo">
-                  <button type="button" id="openVehiclePickerBtn" class="btn btn-outline-primary calc-vehicle-plus-btn" aria-label="Seleccionar marca y vehículo" title="Elegir marca y modelo">+</button>
+                  <button type="button" id="openVehiclePickerBtn" class="btn btn-outline-primary calc-vehicle-plus-btn" aria-label="Seleccionar marca y vehículo" title="Elegir marca y modelo"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
                 </div>
                 <select id="calcVehicleSelect" class="select-control" style="display:none;" aria-hidden="true"></select>
                 <div class="chip-row" id="quickModelChips"></div>
@@ -338,11 +379,15 @@
         <div class="tile form-stack" style="margin-top:var(--space-sm);">
           <div class="form-row-2">
             <div class="field-group">
-              <label class="field-label" for="ecoVehicleSelect">
+              <label class="field-label" for="ecoVehicleDisplayInput">
                 <span>Vehículo seleccionado</span>
-                <span class="field-hint">Podés cambiar de modelo acá mismo</span>
+                <span class="field-hint">Tocá + para elegir marca y modelo</span>
               </label>
-              <select id="ecoVehicleSelect" class="select-control"></select>
+              <div class="calc-vehicle-picker-row">
+                <input type="text" id="ecoVehicleDisplayInput" class="input-control calc-vehicle-readonly" readonly aria-label="Vehículo seleccionado en Puntos de Carga" title="Tocá el botón + para elegir marca y modelo">
+                <button type="button" id="openEcoVehiclePickerBtn" class="btn btn-outline-primary calc-vehicle-plus-btn" aria-label="Seleccionar marca y vehículo en Puntos de Carga" title="Elegir marca y modelo"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+              </div>
+              <select id="ecoVehicleSelect" class="select-control" style="display:none;" aria-hidden="true"></select>
             </div>
             <div class="field-group">
               <label class="field-label" for="ecoBatteryPctNum">
@@ -821,7 +866,7 @@
     </div>
   </div>
 
-  <script src="js/app.js?v=10.0.6.0"></script>
+  <script src="js/app.js?v=10.0.9.5"></script>
 
   <!-- Modal 1: Seleccionar Marca -->
   <div class="saving-modal-backdrop" id="brandPickerModal" role="dialog" aria-modal="true" aria-labelledby="brandPickerModalTitle">

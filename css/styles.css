@@ -712,7 +712,7 @@ textarea:focus-visible {
   }
 }
 
-/* EVEA v10.0.6.0 - Cargador EV en CSS, línea animada y colores de referencia */
+/* EVEA v10.0.9.5 - Cargador EV en CSS, línea animada y colores de referencia */
 :root {
   --evea-pill-blue: #0d3554;
   --evea-pill-amber: #583b04;
@@ -845,7 +845,7 @@ textarea:focus-visible {
   }
 }
 
-/* EVEA v10.0.6.0 - PuntosCarga con scroll fantasma y estados sin verde */
+/* EVEA v10.0.9.5 - PuntosCarga con scroll fantasma y estados sin verde */
 .eco-coords-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2361,7 +2361,7 @@ html[data-theme="dark"] .saving-info-btn:focus-visible,
 }
 
 
-/* v10.0.6.0 — Auto centrado exacto en PC y móvil + composición móvil compacta y limpia */
+/* v10.0.9.5 — Auto centrado exacto en PC y móvil + composición móvil compacta y limpia */
 .bottom-nav-inner {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
 }
@@ -2551,5 +2551,494 @@ html[data-theme="dark"] .saving-info-btn:focus-visible,
   .evea-logo-right-img {
     width: 72px;
     height: 72px;
+  }
+}
+
+
+/* v10.0.9.5 — Botón outline parejo en PC y móvil + modales responsive sin tocar Inicio */
+.calc-vehicle-picker-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.calc-vehicle-picker-row .calc-vehicle-readonly {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+
+.btn-outline-primary,
+.calc-vehicle-plus-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border-radius: var(--rounded, 12px);
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  color: var(--primary);
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-micro, 0.15s) ease, border-color var(--dur-micro, 0.15s) ease, color var(--dur-micro, 0.15s) ease;
+}
+
+.btn-outline-primary:hover,
+.calc-vehicle-plus-btn:hover {
+  background: var(--surface-container);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.saving-mobile-cards {
+  display: none;
+}
+
+.saving-mobile-card {
+  border: 1px solid var(--outline-variant);
+  border-radius: 12px;
+  background: var(--surface-container);
+  padding: 0.75rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.saving-mobile-card-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--on-surface);
+}
+
+.saving-mobile-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--on-surface-variant);
+}
+
+.saving-mobile-card-row strong {
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.saving-mobile-card-row.is-highlight strong {
+  color: var(--positive, #22c55e);
+}
+
+.evea-picker-modal-card {
+  width: min(94vw, 580px);
+  max-width: 100%;
+  max-height: 86dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: clamp(0.9rem, 3vw, 1.35rem);
+}
+
+.evea-picker-head-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.evea-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.evea-picker-item {
+  width: 100%;
+  max-width: 100%;
+  height: auto !important;
+  min-height: 62px !important;
+  line-height: 1.25 !important;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.8rem !important;
+  border-radius: 12px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  text-align: left;
+  cursor: pointer;
+  overflow: visible !important;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.evea-picker-item:hover,
+.evea-picker-item.is-selected {
+  border-color: var(--primary);
+  background: var(--surface-container-high);
+}
+
+.evea-picker-thumb {
+  width: 64px !important;
+  height: 44px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  object-fit: contain !important;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 3px;
+  flex-shrink: 0;
+}
+
+.evea-picker-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  overflow: visible !important;
+}
+
+.evea-picker-name {
+  font-weight: 700;
+  font-size: 0.96rem;
+  line-height: 1.25 !important;
+  color: var(--on-surface);
+  overflow: visible !important;
+}
+
+.evea-picker-meta {
+  font-size: 0.78rem;
+  line-height: 1.25 !important;
+  color: var(--on-surface-variant);
+  overflow: visible !important;
+}
+
+.evea-picker-badge {
+  flex-shrink: 0;
+  color: var(--on-surface-variant);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+@media (max-width: 640px) {
+  .saving-modal-backdrop {
+    padding: 0.5rem;
+  }
+  .saving-modal-card {
+    width: 100%;
+    max-height: 85dvh;
+    padding: 0.85rem;
+  }
+  .saving-modal-table-wrap {
+    display: none;
+  }
+  .saving-mobile-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .evea-picker-item {
+    padding: 0.55rem 0.65rem !important;
+    gap: 0.6rem;
+    min-height: 58px !important;
+  }
+  .evea-picker-thumb {
+    width: 54px !important;
+    height: 38px !important;
+    min-width: 54px !important;
+    max-width: 54px !important;
+  }
+  .evea-picker-name {
+    font-size: 0.9rem;
+  }
+  .evea-picker-meta {
+    font-size: 0.75rem;
+  }
+}
+
+
+/* v10.0.9.5 — Iluminación LED suave en los bordes del logo EVEA al terminar de cargar */
+@keyframes eveaLogoEdgeLed {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px rgba(34, 197, 94, 0.52),
+      0 0 14px 2px rgba(34, 197, 94, 0.34),
+      0 0 26px 4px rgba(56, 189, 248, 0.16),
+      0 12px 30px rgba(0, 0, 0, 0.78);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2.5px rgba(87, 214, 110, 0.85),
+      0 0 22px 5px rgba(34, 197, 94, 0.56),
+      0 0 36px 7px rgba(56, 189, 248, 0.26),
+      0 12px 32px rgba(0, 0, 0, 0.82);
+  }
+}
+
+.evea-logo-right-img {
+  transition: box-shadow 0.85s ease;
+}
+
+.evea-logo-right-col.is-led-ready .evea-logo-right-img {
+  animation: eveaLogoEdgeLed 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evea-logo-right-col.is-led-ready .evea-logo-right-img {
+    animation: none;
+    box-shadow:
+      0 0 0 2px rgba(34, 197, 94, 0.65),
+      0 0 18px 3px rgba(34, 197, 94, 0.4);
+  }
+}
+
+
+/* v10.0.9.5 — Ahorro en bolder verde más grande y marquees superior/inferior con pausa táctil/hover */
+.saving-col-highlight {
+  color: #22c55e !important;
+  font-weight: 800 !important;
+  font-size: 1.06rem !important;
+}
+
+.saving-mobile-card-row.is-highlight strong,
+.saving-mobile-card-row.is-highlight span:last-child {
+  color: #22c55e !important;
+  font-weight: 800 !important;
+  font-size: 1.06rem !important;
+}
+
+@media (max-width: 640px) {
+  .saving-col-highlight {
+    font-size: 1.04rem !important;
+  }
+  .saving-mobile-card-row.is-highlight strong,
+  .saving-mobile-card-row.is-highlight span:last-child {
+    font-size: 1.04rem !important;
+  }
+}
+
+@keyframes eveaMarqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.evea-marquee-bar {
+  width: 100%;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  padding: 0.42rem 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.evea-marquee-bar--bottom {
+  border-bottom: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  margin-top: 0.75rem;
+}
+
+.evea-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: eveaMarqueeScroll 26s linear infinite;
+  will-change: transform;
+}
+
+.evea-marquee-bar:hover .evea-marquee-track,
+.evea-marquee-bar:focus-within .evea-marquee-track,
+.evea-marquee-bar.is-paused .evea-marquee-track {
+  animation-play-state: paused;
+}
+
+.evea-marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.evea-marquee-item {
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 0 0.65rem;
+}
+
+.evea-marquee-sep {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.8rem;
+  padding: 0 0.25rem;
+}
+
+@media (max-width: 640px) {
+  .evea-marquee-item {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+
+/* v10.0.9.5 patch over 10.0.9.3 — Ahorro en bolder verde más grande y doble marquee bajo imagen de entrada */
+.saving-col-highlight,
+.saving-mobile-saving,
+.saving-mobile-card-row.is-highlight strong,
+.saving-mobile-card-row.is-highlight span:last-child {
+  color: #22c55e !important;
+  font-weight: 800 !important;
+  font-size: 1.08rem !important;
+}
+
+@media (max-width: 640px) {
+  .saving-col-highlight,
+  .saving-mobile-saving,
+  .saving-mobile-card-row.is-highlight strong,
+  .saving-mobile-card-row.is-highlight span:last-child {
+    font-size: 1.05rem !important;
+  }
+}
+
+.evea-intro-marquees {
+  margin-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+@keyframes eveaMarqueeRtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes eveaMarqueeLtr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.evea-marquee-bar {
+  width: 100%;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  color: #ffffff;
+  padding: 0.44rem 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.evea-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.evea-marquee-track--rtl {
+  animation: eveaMarqueeRtl 26s linear infinite;
+}
+
+.evea-marquee-track--ltr {
+  animation: eveaMarqueeLtr 28s linear infinite;
+}
+
+.evea-marquee-bar:hover .evea-marquee-track,
+.evea-marquee-bar:focus-within .evea-marquee-track,
+.evea-marquee-bar.is-paused .evea-marquee-track {
+  animation-play-state: paused;
+}
+
+.evea-marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.evea-marquee-item {
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 0 0.65rem;
+}
+
+.evea-marquee-sep {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.8rem;
+  padding: 0 0.25rem;
+}
+
+@media (max-width: 640px) {
+  .evea-marquee-item {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+
+/* v10.0.9.5 — Guiño LED naranja nítido sobre citycar_on.jpg al terminar de iluminarse el logo */
+.evea-cinema-layout {
+  z-index: 4;
+}
+
+.evea-car-guinio {
+  z-index: 3;
+  opacity: 0;
+  transition: none !important;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+@keyframes eveaGuinioStep {
+  0%, 49.9% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.evea-cinema-stage.is-lights-on.is-guinio-active .evea-car-guinio {
+  animation: eveaGuinioStep 1.1s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evea-cinema-stage.is-lights-on.is-guinio-active .evea-car-guinio {
+    animation: none;
+    opacity: 1;
   }
 }

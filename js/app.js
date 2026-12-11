@@ -926,11 +926,11 @@ async function loadBrandsUrlsFromGoogleSheet() {
 
 function syncCalcVehicleReadonlyInput() {
   const dispInp = document.getElementById('calcVehicleDisplayInput');
-  if (!dispInp) return;
   const v = getSelectedVehicle();
-  if (v) {
+  if (dispInp && v) {
     dispInp.value = `${v.name} (${fmtNum(v.cap, 1)} kWh • ~${v.autonomy} km)`;
   }
+  syncEcoVehicleReadonlyInput();
 }
 
 function closeBrandPickerModal() {
@@ -1232,18 +1232,29 @@ async function loadPuntosCargaFromSheet() {
   updateEcoPanel();
 }
 
+function syncEcoVehicleReadonlyInput() {
+  const ecoInp = document.getElementById('ecoVehicleDisplayInput');
+  if (!ecoInp) return;
+  const v = getSelectedVehicle();
+  if (v) {
+    ecoInp.value = `${v.name} (${v.type}) • ${fmtNum(v.cap, 1)} kWh`;
+  }
+}
+
 function syncEcoVehicleSelect() {
   const ecoSel = document.getElementById('ecoVehicleSelect');
-  if (!ecoSel) return;
   const curIdx = elVehicleSelect ? Number(elVehicleSelect.value) : 0;
-  ecoSel.innerHTML = '';
-  vehicles.forEach((v, idx) => {
-    const opt = document.createElement('option');
-    opt.value = String(idx);
-    opt.textContent = `${v.name} (${v.type}) • ${fmtNum(v.cap, 1)} kWh`;
-    if (idx === curIdx) opt.selected = true;
-    ecoSel.appendChild(opt);
-  });
+  if (ecoSel) {
+    ecoSel.innerHTML = '';
+    vehicles.forEach((v, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = `${v.name} (${v.type}) • ${fmtNum(v.cap, 1)} kWh`;
+      if (idx === curIdx) opt.selected = true;
+      ecoSel.appendChild(opt);
+    });
+  }
+  syncEcoVehicleReadonlyInput();
 }
 
 function getEcoBatteryPct() {
@@ -2726,19 +2737,26 @@ if (elVehicleSelect) {
   const closeModelBtn = document.getElementById('closeModelPickerModalBtn');
   const backToBrandBtn = document.getElementById('backToBrandPickerBtn');
 
+  const ecoPlusBtn = document.getElementById('openEcoVehiclePickerBtn');
+  const ecoDispInp = document.getElementById('ecoVehicleDisplayInput');
+
+  const triggerPicker = (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    loadBrandsUrlsFromGoogleSheet().finally(() => openBrandPickerModal());
+  };
+
   if (plusBtn) {
-    plusBtn.addEventListener('click', (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      loadBrandsUrlsFromGoogleSheet().finally(() => openBrandPickerModal());
-    });
+    plusBtn.addEventListener('click', triggerPicker);
   }
   if (dispInp) {
-    dispInp.addEventListener('click', (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      loadBrandsUrlsFromGoogleSheet().finally(() => openBrandPickerModal());
-    });
+    dispInp.addEventListener('click', triggerPicker);
+  }
+  if (ecoPlusBtn) {
+    ecoPlusBtn.addEventListener('click', triggerPicker);
+  }
+  if (ecoDispInp) {
+    ecoDispInp.addEventListener('click', triggerPicker);
   }
   if (closeBrandBtn) {
     closeBrandBtn.addEventListener('click', (ev) => {
@@ -4706,10 +4724,12 @@ if (typeof caches !== 'undefined' && caches.keys) {
 
     // Arranca con la imagen de luces apagadas (citycar_off.jpg)
     stage.classList.remove('is-lights-on');
+    stage.classList.remove('is-guinio-active');
     w1.classList.remove('is-visible');
     w2.classList.remove('is-visible');
     w3.classList.remove('is-visible');
     logoCol.classList.remove('is-visible');
+    logoCol.classList.remove('is-led-ready');
 
     timers.push(setTimeout(() => {
       w1.classList.add('is-visible');
@@ -4728,6 +4748,19 @@ if (typeof caches !== 'undefined' && caches.keys) {
     timers.push(setTimeout(() => {
       logoCol.classList.add('is-visible');
     }, 1800));
+
+    timers.push(setTimeout(() => {
+      if (logoCol.classList.contains('is-visible')) {
+        logoCol.classList.add('is-led-ready');
+      }
+    }, 2420));
+
+    // Una vez que el logo termina de iluminarse, simula el guiño con images/citycar_guinio.jpg
+    timers.push(setTimeout(() => {
+      if (stage.classList.contains('is-lights-on') && logoCol.classList.contains('is-led-ready')) {
+        stage.classList.add('is-guinio-active');
+      }
+    }, 3250));
   }
 
   window.addEventListener('load', () => {
@@ -4740,4 +4773,27 @@ if (typeof caches !== 'undefined' && caches.keys) {
       runSequence();
     });
   }
+})();
+
+
+(function initEveaMarquees() {
+  const bars = document.querySelectorAll('.evea-marquee-bar');
+  bars.forEach((bar) => {
+    bar.addEventListener('pointerdown', () => {
+      bar.classList.add('is-paused');
+    }, { passive: true });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((evName) => {
+      bar.addEventListener(evName, () => {
+        bar.classList.remove('is-paused');
+      }, { passive: true });
+    });
+    bar.addEventListener('touchstart', () => {
+      bar.classList.add('is-paused');
+    }, { passive: true });
+    ['touchend', 'touchcancel'].forEach((evName) => {
+      bar.addEventListener(evName, () => {
+        bar.classList.remove('is-paused');
+      }, { passive: true });
+    });
+  });
 })();
