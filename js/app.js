@@ -4538,8 +4538,33 @@ if (typeof caches !== 'undefined' && caches.keys) {
           <td><strong>${escapeHtml(t.label)}</strong></td>
           <td class="tabular">${fmtMoney(evAmt)}</td>
           <td class="tabular">${fmtMoney(gasAmt)}</td>
-          <td class="tabular" style="color:var(--positive);font-weight:700;">${fmtMoney(netSave)}</td>
+          <td class="tabular saving-col-highlight">${fmtMoney(netSave)}</td>
         </tr>
+      `;
+    }).join('');
+
+    const cardsHtml = tramos.map((t) => {
+      const evAmt = baseEvPerKm * t.km;
+      const gasAmt = baseGasPerKm * t.km;
+      const netSave = baseDiffPerKm * t.km;
+      return `
+        <article class="saving-mobile-card">
+          <div class="saving-mobile-card-head">
+            <span class="saving-mobile-km">${escapeHtml(t.label)}</span>
+          </div>
+          <div class="saving-mobile-row">
+            <span class="saving-mobile-label">Costo EV</span>
+            <span class="saving-mobile-val tabular">${fmtMoney(evAmt)}</span>
+          </div>
+          <div class="saving-mobile-row">
+            <span class="saving-mobile-label">Costo Nafta</span>
+            <span class="saving-mobile-val tabular">${fmtMoney(gasAmt)}</span>
+          </div>
+          <div class="saving-mobile-row saving-mobile-row-saving">
+            <span class="saving-mobile-label">Ahorro</span>
+            <span class="saving-mobile-saving tabular">${fmtMoney(netSave)}</span>
+          </div>
+        </article>
       `;
     }).join('');
 
@@ -4560,6 +4585,7 @@ if (typeof caches !== 'undefined' && caches.keys) {
           <tbody>${rows}</tbody>
         </table>
       </div>
+      <div class="saving-mobile-cards">${cardsHtml}</div>
     `;
   }
 
@@ -4656,4 +4682,62 @@ if (typeof caches !== 'undefined' && caches.keys) {
       closeModal();
     }
   });
+})();
+
+
+(function initEveaCinemaSequence() {
+  const stage = document.getElementById('eveaCinemaStage');
+  const w1 = document.getElementById('eveaWord1');
+  const w2 = document.getElementById('eveaWord2');
+  const w3 = document.getElementById('eveaWord3');
+  const logoCol = document.getElementById('eveaLogoRightCol');
+  const navIntroBtn = document.getElementById('navIntroBtn');
+
+  let timers = [];
+
+  function clearTimers() {
+    timers.forEach((id) => clearTimeout(id));
+    timers = [];
+  }
+
+  function runSequence() {
+    if (!stage || !w1 || !w2 || !w3 || !logoCol) return;
+    clearTimers();
+
+    // Arranca con la imagen de luces apagadas (citycar_off.jpg)
+    stage.classList.remove('is-lights-on');
+    w1.classList.remove('is-visible');
+    w2.classList.remove('is-visible');
+    w3.classList.remove('is-visible');
+    logoCol.classList.remove('is-visible');
+
+    timers.push(setTimeout(() => {
+      w1.classList.add('is-visible');
+    }, 350));
+
+    timers.push(setTimeout(() => {
+      w2.classList.add('is-visible');
+    }, 850));
+
+    // Al caer la última palabra ("DIFERENTE") hace el cambio a luces prendidas (citycar_on.jpg)
+    timers.push(setTimeout(() => {
+      w3.classList.add('is-visible');
+      stage.classList.add('is-lights-on');
+    }, 1350));
+
+    timers.push(setTimeout(() => {
+      logoCol.classList.add('is-visible');
+    }, 1800));
+  }
+
+  window.addEventListener('load', () => {
+    runSequence();
+  });
+
+  if (navIntroBtn) {
+    navIntroBtn.addEventListener('click', () => {
+      activateSector('sec-inicio', 'navIntroBtn');
+      runSequence();
+    });
+  }
 })();
