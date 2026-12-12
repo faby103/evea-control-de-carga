@@ -16,6 +16,10 @@ const COUNTER_KEY = 'evea-control-carga';
 const FALLBACK_VEHICLES = [
   {
     "id": "byd-dolphin-mini",
+    "marca": "BYD",
+    "cicloBase": "NEDC",
+    "autonomyWltp": "NO POSEE DATOS oficiales",
+    "garantiaBateria": "8 años / 150.000 km (SOH >= 70%)",
     "name": "BYD Dolphin Mini",
     "type": "BEV",
     "cap": 30.08,
@@ -33,6 +37,10 @@ const FALLBACK_VEHICLES = [
   },
   {
     "id": "byd-yuan-pro",
+    "marca": "BYD",
+    "cicloBase": "NEDC",
+    "autonomyWltp": "312",
+    "garantiaBateria": "8 años / 150.000 km (SOH >= 70%)",
     "name": "BYD Yuan Pro",
     "type": "BEV",
     "cap": 45.12,
@@ -50,6 +58,10 @@ const FALLBACK_VEHICLES = [
   },
   {
     "id": "chevrolet-spark-euv",
+    "marca": "Chevrolet",
+    "cicloBase": "NEDC",
+    "autonomyWltp": "298",
+    "garantiaBateria": "8 años / 160.000 km",
     "name": "Chevrolet Spark EUV",
     "type": "BEV",
     "cap": 42.0,
@@ -67,6 +79,10 @@ const FALLBACK_VEHICLES = [
   },
   {
     "id": "jmev-easy3",
+    "marca": "JMEV",
+    "cicloBase": "CLTC",
+    "autonomyWltp": "NO POSEE DATOS oficiales",
+    "garantiaBateria": "8 años / 120.000 km",
     "name": "JMEV Easy 3",
     "type": "BEV",
     "cap": 30.24,
@@ -84,6 +100,10 @@ const FALLBACK_VEHICLES = [
   },
   {
     "id": "arcfox-t1",
+    "marca": "Arcfox",
+    "cicloBase": "CLTC / NEDC",
+    "autonomyWltp": "NO POSEE DATOS oficiales",
+    "garantiaBateria": "8 años / 150.000 km",
     "name": "Arcfox T1",
     "type": "BEV",
     "cap": 33.4,
@@ -101,6 +121,10 @@ const FALLBACK_VEHICLES = [
   },
   {
     "id": "arcfox-s5",
+    "marca": "Arcfox",
+    "cicloBase": "CLTC",
+    "autonomyWltp": "NO POSEE DATOS oficiales",
+    "garantiaBateria": "8 años / 150.000 km",
     "name": "Arcfox S5",
     "type": "BEV",
     "cap": 65.0,
@@ -118,6 +142,10 @@ const FALLBACK_VEHICLES = [
   },
   {
     "id": "arcfox-t5",
+    "marca": "Arcfox",
+    "cicloBase": "CLTC",
+    "autonomyWltp": "NO POSEE DATOS oficiales",
+    "garantiaBateria": "8 años / 150.000 km",
     "name": "Arcfox T5",
     "type": "BEV",
     "cap": 65.0,
@@ -135,6 +163,10 @@ const FALLBACK_VEHICLES = [
   },
   {
     "id": "gac-aion-ut",
+    "marca": "GAC",
+    "cicloBase": "NEDC",
+    "autonomyWltp": "NO POSEE DATOS oficiales",
+    "garantiaBateria": "8 años / 200.000 km",
     "name": "GAC Aion UT Premium",
     "type": "BEV",
     "cap": 60.0,
@@ -1139,6 +1171,7 @@ function renderCatalogCards() {
       <p class="vehicle-note">${v.notes || 'Disponible en planilla EVEA.'}</p>
       <div class="vehicle-actions">
         <button type="button" class="btn btn-secondary" data-select-vehicle="${realIdx}">Usar en calculadora</button>
+        <button type="button" class="btn btn-secondary" data-info-total="${realIdx}">Info total</button>
       </div>
     `;
     const btn = card.querySelector('[data-select-vehicle]');
@@ -1149,6 +1182,14 @@ function renderCatalogCards() {
           calculate();
           updateEcoPanel();
           activateSector('sec-calculadora', 'navCalcBtn');
+        }
+      });
+    }
+    const infoBtn = card.querySelector('[data-info-total]');
+    if (infoBtn) {
+      infoBtn.addEventListener('click', () => {
+        if (typeof window.openInfoTotalModal === 'function') {
+          window.openInfoTotalModal(realIdx);
         }
       });
     }
@@ -1618,25 +1659,56 @@ function parseSheetCsvRows(csvText) {
 }
 
 function mapSheetRowToVehicle(obj) {
-  const name = String(obj.name || obj.vehiculo || obj.modelo || obj.col_0 || '').trim();
+  const name = String(obj.name || obj.vehiculo || obj.modelo || obj.col_1 || obj.col_0 || '').trim();
   if (!name || /^(name|vehiculo|vehículo|modelo)$/i.test(name)) return null;
-  const plugVal = (obj.plugin !== undefined && obj.plugin !== null ? obj.plugin : (obj.enchufable !== undefined && obj.enchufable !== null ? obj.enchufable : ''));
+  const plugVal = (obj.plugin !== undefined && obj.plugin !== null ? obj.plugin : (obj.enchufable !== undefined && obj.enchufable !== null ? obj.enchufable : (obj.col_6 !== undefined ? obj.col_6 : '')));
   const plugStr = String(plugVal).trim().toUpperCase();
   const isPlugIn = plugVal === '' || plugVal === undefined || plugVal === null || plugVal === true ||
     plugStr === 'TRUE' || plugStr === 'SI' || plugStr === 'SÍ' || plugStr === '1';
   if (!isPlugIn) return null;
-  const rawType = String(obj.type || obj.tipo || 'BEV').trim().toUpperCase();
+  const rawType = String(obj.type || obj.tipo || obj.col_2 || 'BEV').trim().toUpperCase();
   const type = rawType.includes('PHEV') || rawType.includes('HIBRIDO') || rawType.includes('HÍBRIDO') ? 'PHEV' : 'BEV';
-  const cap = parseNum(obj.cap || obj.bateria || obj.batería || obj.kwh) || (type === 'PHEV' ? 18.3 : 30.0);
-  const autonomy = parseNum(obj.autonomy || obj.autonomia || obj.autonomía) || (type === 'PHEV' ? 80 : 300);
-  const maxAcKw = parseNum(obj.maxackw || obj.ac || obj.carga_ac) || 7.0;
-  const maxBattKw = parseNum(obj.maxbattkw || obj.bat || obj.carga_dc) || maxAcKw;
-  const chargeCycles = parseNum(obj.chargecycles || obj.ciclos) || (type === 'PHEV' ? 3000 : 3500);
-  const notes = String(obj.notes || obj.observacion || obj.observación || obj.nota || '').trim();
-  const imageUrl = String(obj.imageurl || obj.imagen || obj.foto || obj.url_imagen || obj.img || '').trim() || 'images/citycar.png';
+  const cap = parseNum(obj.cap || obj.bateria || obj.batería || obj.kwh || obj.col_3) || (type === 'PHEV' ? 18.3 : 30.0);
+  const autonomy = parseNum(obj.autonomy || obj.autonomia || obj.autonomía || obj.col_7) || (type === 'PHEV' ? 80 : 300);
+  const maxAcKw = parseNum(obj.maxackw || obj.ac || obj.carga_ac || obj.col_4) || 7.0;
+  const maxBattKw = parseNum(obj.maxbattkw || obj.bat || obj.carga_dc || obj.col_5) || maxAcKw;
+  const chargeCycles = parseNum(obj.chargecycles || obj.ciclos || obj.col_10) || (type === 'PHEV' ? 3000 : 3500);
+  const kwhPer100Raw = parseNum(obj.kwhper100 || obj.kwh_100 || obj.consumo_kwh || obj.col_11);
+  const kwhPer100 = kwhPer100Raw || Number(((cap / Math.max(1, autonomy)) * 100).toFixed(2));
+  const refNafta = String(obj.refnafta || obj.ref_nafta || obj.referencia_nafta || obj.col_12 || (type === 'PHEV' ? 'SUV / sedán naftero similar' : 'Vehículo naftero similar')).trim();
+  const notes = String(obj.notes || obj.observacion || obj.observación || obj.nota || obj.col_8 || '').trim();
+  const imageUrl = String(obj.imageurl || obj.imagen || obj.foto || obj.url_imagen || obj.img || obj.col_9 || '').trim() || 'images/citycar.png';
   const refL100Km = parseNum(obj.refl100km || obj.ref_l100_km || obj.col_13) || (type === 'PHEV' ? 7.8 : 7.5);
+  const seccion = String(obj.seccion || obj.sección || obj.col_14 || (type === 'PHEV' ? 'Híbridos Enchufables (PHEV)' : 'Vehículos Eléctricos (BEV)')).trim();
   const brand = String(obj.marca || obj.brand || obj.col_15 || '').trim() || inferBrandFromName(name);
-  return { id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), brand, name, type, cap, autonomy, maxAcKw, maxBattKw, chargeCycles, notes, imageUrl, refL100Km };
+  const cicloBase = String(obj.ciclobase || obj.ciclo_base || obj.ciclo || obj.col_16 || (type === 'PHEV' ? 'WLTP / NEDC' : 'NEDC / CLTC')).trim();
+  const autonomyWltp = String(obj.autonomywltp || obj.autonomia_wltp || obj.wltp || obj.col_17 || 'NO POSEE DATOS oficiales').trim();
+  const garantiaBateria = String(obj.garantiabateria || obj.garantia_bateria || obj.garantía_batería || obj.garantia || obj.col_18 || 'Consultar garantía oficial').trim();
+  const sheetId = String(obj.id || obj.col_0 || name.toLowerCase().replace(/[^a-z0-9]+/g, '-')).trim();
+  const plugInLabel = (plugStr === 'FALSE' || plugStr === 'NO' || plugStr === '0' || plugVal === false) ? 'No (FALSE)' : 'Sí (TRUE)';
+  return {
+    id: sheetId,
+    brand,
+    marca: brand,
+    name,
+    type,
+    cap,
+    autonomy,
+    maxAcKw,
+    maxBattKw,
+    plugIn: isPlugIn,
+    plugInLabel,
+    chargeCycles,
+    kwhPer100,
+    refNafta,
+    refL100Km,
+    seccion,
+    cicloBase,
+    autonomyWltp,
+    garantiaBateria,
+    notes,
+    imageUrl
+  };
 }
 
 async function loadVehiclesFromGoogleSheet(forceFresh) {
@@ -4887,5 +4959,212 @@ if (typeof caches !== 'undefined' && caches.keys) {
     stage.addEventListener(evName, () => {
       deactivateBrush();
     }, { passive: true });
+  });
+})();
+
+
+(function initInfoTotalModal() {
+  function getModal() {
+    return document.getElementById('infoTotalModal');
+  }
+
+  function renderInfoTotalContent(vehicleIdx) {
+    const modalEl = getModal();
+    if (!modalEl) return;
+    const list = Array.isArray(vehicles) && vehicles.length > 0 ? vehicles : FALLBACK_VEHICLES;
+    const idx = Number(vehicleIdx);
+    const v = (Number.isFinite(idx) && idx >= 0 && list[idx]) ? list[idx] : (typeof getSelectedVehicle === 'function' ? getSelectedVehicle() : list[0]);
+    if (!v) return;
+
+    const cardEl = modalEl.querySelector('.saving-modal-card') || modalEl.querySelector('.info-total-modal-card');
+    if (cardEl) cardEl.classList.add('info-total-modal-card');
+
+    const headEl = modalEl.querySelector('.saving-modal-head');
+    if (headEl) headEl.style.display = 'none';
+
+    const bodyEl = document.getElementById('infoTotalModalBody');
+    if (!bodyEl) return;
+
+    const seccionText = escapeHtml(v.seccion || (v.type === 'PHEV' ? 'Híbridos Enchufables (PHEV)' : 'Vehículos Eléctricos (BEV)'));
+    const nameText = escapeHtml(v.name || 'Modelo EV');
+    const brandText = escapeHtml(v.marca || v.brand || inferBrandFromName(v.name || ''));
+    const typeText = escapeHtml(v.type || 'BEV');
+    const idText = escapeHtml(v.id || '');
+    const cicloBaseText = escapeHtml(v.cicloBase || (v.type === 'PHEV' ? 'WLTP / NEDC' : 'NEDC / CLTC'));
+
+    const capNum = parseNum(v.cap) || 0;
+    const autonomyNum = parseNum(v.autonomy) || 0;
+    const maxAcNum = parseNum(v.maxAcKw) || 0;
+    const maxBattNum = parseNum(v.maxBattKw) || maxAcNum;
+    const cyclesNum = parseNum(v.chargeCycles) || 3500;
+    const consEvNum = parseNum(v.kwhPer100) || (autonomyNum > 0 ? (capNum / autonomyNum) * 100 : 0);
+
+    const wltpRawStr = String(v.autonomyWltp || '').trim();
+    const wltpParsedNum = parseNum(wltpRawStr);
+    const hasWltpNum = Boolean(wltpRawStr) && !/no posee|sin dato|n\/a|-/i.test(wltpRawStr) && Number.isFinite(wltpParsedNum) && wltpParsedNum > 0;
+
+    const wltpSubLabel = hasWltpNum ? `WLTP: ${fmtNum(wltpParsedNum, 0)} km` : `WLTP: ${escapeHtml(wltpRawStr || 'NO POSEE DATOS oficiales')}`;
+
+    let diffBadgeHtml = '<span class="info-total-diff-badge is-neutral">WLTP sin dato oficial</span>';
+    let wltpBarWidthPct = 0;
+    let wltpRightLabel = escapeHtml(wltpRawStr || 'NO POSEE DATOS oficiales');
+
+    if (hasWltpNum && autonomyNum > 0) {
+      const diffKm = Math.round(wltpParsedNum - autonomyNum);
+      const diffPct = ((diffKm / autonomyNum) * 100).toFixed(1);
+      const sign = diffKm > 0 ? '+' : '';
+      diffBadgeHtml = `<span class="info-total-diff-badge">${sign}${diffKm} km (${sign}${diffPct}%) vs ${cicloBaseText}</span>`;
+      wltpBarWidthPct = Math.max(4, Math.min(100, (wltpParsedNum / autonomyNum) * 100));
+      wltpRightLabel = `${fmtNum(wltpParsedNum, 0)} km`;
+    }
+
+    const garantiaText = escapeHtml(v.garantiaBateria || 'Consultar garantía oficial');
+    const refNaftaText = escapeHtml(v.refNafta || 'Vehículo naftero similar');
+    const refL100Num = parseNum(v.refL100Km) || 7.5;
+    const plugInText = escapeHtml(v.plugInLabel || (v.plugIn === false ? 'No (FALSE)' : 'Sí (TRUE)'));
+    const notesText = escapeHtml(v.notes || 'Disponible en planilla EVEA.');
+
+    const rawImg = String(v.imageUrl || '').trim();
+    const safeImgHref = sanitizeSafeUrl(rawImg, false) || sanitizeSafeUrl(rawImg, true);
+
+    bodyEl.innerHTML = `
+      <div class="info-total-top">
+        <div>
+          <span class="info-total-pill">${seccionText}</span>
+          <h3 class="info-total-title" id="infoTotalModalTitle">${nameText}</h3>
+          <div class="info-total-sub">${brandText} · Tipo ${typeText} · ID: ${idText}</div>
+        </div>
+        <button type="button" class="tools-close-btn" id="closeInfoTotalModalBtn" aria-label="Cerrar">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <hr class="info-total-divider" />
+
+      <div class="info-total-kpis">
+        <div class="info-total-kpi-box">
+          <span class="info-total-kpi-label">Batería (cap)</span>
+          <span class="info-total-kpi-val">${fmtNum(capNum, 2)} kWh</span>
+          <span class="info-total-kpi-sub">Ciclos: ${Math.round(cyclesNum).toLocaleString('es-AR')}</span>
+        </div>
+        <div class="info-total-kpi-box">
+          <span class="info-total-kpi-label">Autonomía (${cicloBaseText})</span>
+          <span class="info-total-kpi-val">${fmtNum(autonomyNum, 0)} km</span>
+          <span class="info-total-kpi-sub">${wltpSubLabel}</span>
+        </div>
+        <div class="info-total-kpi-box">
+          <span class="info-total-kpi-label">Consumo EV</span>
+          <span class="info-total-kpi-val">${fmtNum(consEvNum, 2)}</span>
+          <span class="info-total-kpi-sub">kWh / 100 km</span>
+        </div>
+        <div class="info-total-kpi-box">
+          <span class="info-total-kpi-label">Carga AC / Batería</span>
+          <span class="info-total-kpi-val">${fmtNum(maxAcNum, 1)} kW</span>
+          <span class="info-total-kpi-sub">Tope batt: ${fmtNum(maxBattNum, 1)} kW</span>
+        </div>
+      </div>
+
+      <div class="info-total-cycle-box">
+        <div class="info-total-cycle-head">
+          <span class="info-total-cycle-title">Diferencia de Ciclos de Autonomía</span>
+          ${diffBadgeHtml}
+        </div>
+        <div class="info-total-bar-row">
+          <div class="info-total-bar-meta">
+            <span class="info-total-bar-label">Ciclo Base (${cicloBaseText})</span>
+            <span class="info-total-bar-val">${fmtNum(autonomyNum, 0)} km</span>
+          </div>
+          <div class="info-total-bar-track">
+            <div class="info-total-bar-fill-base" style="width: 100%;"></div>
+          </div>
+        </div>
+        <div class="info-total-bar-row">
+          <div class="info-total-bar-meta">
+            <span class="info-total-bar-label">Ciclo WLTP Oficial</span>
+            <span class="info-total-bar-val">${wltpRightLabel}</span>
+          </div>
+          <div class="info-total-bar-track">
+            <div class="info-total-bar-fill-wltp" style="width: ${wltpBarWidthPct.toFixed(1)}%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-total-specs-grid">
+        <div class="info-total-spec-cell">
+          <span class="info-total-spec-key">GARANTÍA DE BATERÍA</span>
+          <span class="info-total-spec-val">${garantiaText}</span>
+        </div>
+        <div class="info-total-spec-cell">
+          <span class="info-total-spec-key">REFERENCIA NAFTERA (REFNAFTA)</span>
+          <span class="info-total-spec-val">${refNaftaText}</span>
+        </div>
+        <div class="info-total-spec-cell">
+          <span class="info-total-spec-key">CONSUMO NAFTA REF. (REFL100KM)</span>
+          <span class="info-total-spec-val">${fmtNum(refL100Num, 1)} L / 100 km</span>
+        </div>
+        <div class="info-total-spec-cell">
+          <span class="info-total-spec-key">PLUG-IN</span>
+          <span class="info-total-spec-val">${plugInText}</span>
+        </div>
+        <div class="info-total-spec-cell">
+          <span class="info-total-spec-key">CICLOS DE CARGA</span>
+          <span class="info-total-spec-val">${Math.round(cyclesNum).toLocaleString('es-AR')} ciclos</span>
+        </div>
+        <div class="info-total-spec-cell">
+          <span class="info-total-spec-key">IMAGEN (IMAGEURL)</span>
+          ${safeImgHref ? `<a href="${escapeHtml(safeImgHref)}" target="_blank" rel="noopener noreferrer" class="info-total-spec-link">Abrir enlace en Drive</a>` : '<span class="info-total-spec-val">Sin enlace</span>'}
+        </div>
+      </div>
+
+      <div class="info-total-notes-box">
+        <strong>Notas de planilla:</strong> ${notesText}
+      </div>
+    `;
+  }
+
+  function openModal(vehicleIdx) {
+    const modalEl = getModal();
+    if (!modalEl) return;
+    renderInfoTotalContent(vehicleIdx);
+    modalEl.classList.add('is-open');
+    modalEl.style.display = 'flex';
+    modalEl.style.zIndex = '9999';
+  }
+
+  function closeModal() {
+    const modalEl = getModal();
+    if (!modalEl) return;
+    modalEl.classList.remove('is-open');
+    modalEl.style.display = 'none';
+  }
+
+  window.openInfoTotalModal = openModal;
+  window.closeInfoTotalModal = closeModal;
+
+  document.addEventListener('click', (ev) => {
+    const infoTrigger = ev.target && ev.target.closest ? ev.target.closest('[data-info-total]') : null;
+    if (infoTrigger) {
+      ev.preventDefault();
+      const idxAttr = infoTrigger.getAttribute('data-info-total');
+      openModal(idxAttr);
+      return;
+    }
+    const closeBtn = ev.target && ev.target.closest ? ev.target.closest('#closeInfoTotalModalBtn') : null;
+    if (closeBtn) {
+      ev.preventDefault();
+      closeModal();
+      return;
+    }
+    const modalEl = getModal();
+    if (modalEl && ev.target === modalEl) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    const modalEl = getModal();
+    if (ev.key === 'Escape' && modalEl && modalEl.classList.contains('is-open')) {
+      closeModal();
+    }
   });
 })();
