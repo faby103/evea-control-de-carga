@@ -3894,51 +3894,53 @@ input[type="number"] {
 
 
 /* ==========================================================================
-   EVEA v12.0.0.6 — Spotlight cónico (2s) solo en botones inferiores (.nav-item)
-   + Transición moderna en "Más" (sin spotlight dentro del menú "Más")
+   EVEA v12.0.0.9 — Lente Neón Oscura refinada (ajustada al texto y limpia)
+   + Transición moderna en "Más" (sin tocar js/app.js)
    ========================================================================== */
 
 :root {
-  --evea-spot-core: color-mix(in srgb, var(--primary) 78%, #ffffff 22%);
-  --evea-spot-beam: color-mix(in srgb, var(--primary) 34%, transparent);
-  --evea-spot-glow: color-mix(in srgb, var(--primary) 22%, transparent);
+  --evea-lens-bg: radial-gradient(
+    ellipse 85% 75% at 50% 25%,
+    rgba(255, 255, 255, 0.28) 0%,
+    color-mix(in srgb, var(--primary) 14%, rgba(255, 255, 255, 0.12)) 65%,
+    color-mix(in srgb, var(--primary) 8%, transparent) 100%
+  );
+  --evea-lens-stroke: color-mix(in srgb, var(--primary) 72%, #ffffff 28%);
+  --evea-lens-outer-glow: 0 0 14px color-mix(in srgb, var(--primary) 38%, transparent);
 }
 
 html[data-theme="dark"],
 [data-theme="dark"] {
-  --evea-spot-core: color-mix(in srgb, var(--primary) 72%, #ffffff 28%);
-  --evea-spot-beam: color-mix(in srgb, var(--primary) 38%, transparent);
-  --evea-spot-glow: color-mix(in srgb, var(--primary) 26%, transparent);
+  --evea-lens-bg: radial-gradient(
+    ellipse 85% 75% at 50% 22%,
+    rgba(255, 255, 255, 0.18) 0%,
+    color-mix(in srgb, var(--primary) 18%, rgba(12, 22, 34, 0.52)) 65%,
+    color-mix(in srgb, var(--primary) 10%, rgba(8, 14, 22, 0.65)) 100%
+  );
+  --evea-lens-stroke: color-mix(in srgb, var(--primary) 80%, #ffffff 20%);
+  --evea-lens-outer-glow: 0 0 16px color-mix(in srgb, var(--primary) 45%, transparent);
 }
 
-@keyframes eveaNavConeFade2s {
+@keyframes eveaLensPillFade2s {
   0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  12% {
     opacity: 1;
+    transform: translate(-50%, -50%) scale(1.01);
   }
   80% {
     opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
   }
   100% {
     opacity: 0;
+    transform: translate(-50%, -50%) scale(0.97);
   }
 }
 
-@keyframes eveaNavLineFade2s {
-  0% {
-    opacity: 1;
-    width: 54%;
-  }
-  80% {
-    opacity: 1;
-    width: 54%;
-  }
-  100% {
-    opacity: 0;
-    width: 44%;
-  }
-}
-
-/* Asegurar que dentro del menú "Más" no haya efecto spotlight */
+/* Nunca mostrar efectos en el menú "Más" */
 #toolsSheetBackdrop button::before,
 #toolsSheetBackdrop button::after,
 #toolsSheetBackdrop .tools-menu-item::before,
@@ -3951,70 +3953,58 @@ html[data-theme="dark"],
   animation: none !important;
 }
 
-/* Spotlight cónico únicamente en los botones inferiores de navegación */
 .bottom-nav .nav-item {
+  --lens-w: 56px;
   position: relative;
+  overflow: visible;
 }
 
+.bottom-nav .nav-item > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Lente cristalina limpia, proporcionada al ancho de la palabra y con borde neón sutil */
 .bottom-nav .nav-item::before {
   content: "";
   position: absolute;
-  top: 0;
+  top: 50%;
   left: 50%;
-  width: 74%;
-  max-width: 92px;
-  height: 100%;
-  transform: translateX(-50%);
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  clip-path: polygon(26% 0%, 74% 0%, 100% 100%, 0% 100%);
-  background: linear-gradient(
-    180deg,
-    var(--evea-spot-beam) 0%,
-    var(--evea-spot-glow) 50%,
-    transparent 100%
-  );
-  transition: opacity 450ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.bottom-nav .nav-item::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 44%;
-  max-width: 54px;
-  height: 2.5px;
-  border-radius: 999px;
-  transform: translateX(-50%);
+  width: var(--lens-w);
+  max-width: calc(100% - 4px);
+  height: 46px;
+  border-radius: 18px;
+  transform: translate(-50%, -50%) scale(0.96);
   pointer-events: none;
   z-index: 1;
   opacity: 0;
-  background: var(--evea-spot-core);
+  background: var(--evea-lens-bg);
+  border: 1px solid var(--evea-lens-stroke);
   box-shadow:
-    0 0 10px var(--evea-spot-core),
-    0 2px 14px var(--evea-spot-beam);
+    var(--evea-lens-outer-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 4px color-mix(in srgb, var(--primary) 24%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   transition:
-    opacity 450ms cubic-bezier(0.16, 1, 0.3, 1),
-    width 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Ocultar el ::after extra para evitar doble contorno en palabras largas */
+.bottom-nav .nav-item::after {
+  display: none !important;
+  content: none !important;
 }
 
 .bottom-nav .nav-item:hover::before {
   opacity: 1;
-}
-
-.bottom-nav .nav-item:hover::after {
-  opacity: 1;
-  width: 54%;
+  transform: translate(-50%, -50%) scale(1);
 }
 
 .bottom-nav .nav-item.is-spot-2s::before {
-  animation: eveaNavConeFade2s 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.bottom-nav .nav-item.is-spot-2s::after {
-  animation: eveaNavLineFade2s 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: eveaLensPillFade2s 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Transición moderna tipo Spring Bottom Sheet para "Más" (#toolsSheetBackdrop) */
@@ -4087,8 +4077,7 @@ html[data-theme="dark"],
   #toolsSheetBackdrop.tools-sheet-backdrop,
   #toolsSheetBackdrop .tools-sheet,
   #toolsSheetBackdrop .tools-menu-item,
-  .bottom-nav .nav-item::before,
-  .bottom-nav .nav-item::after {
+  .bottom-nav .nav-item::before {
     transition: none !important;
     animation: none !important;
     transform: none !important;
