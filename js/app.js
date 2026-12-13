@@ -3740,10 +3740,10 @@ if (elReloadCatalogBtn) {
 }
 
 
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(function(regs) {
-    regs.forEach(function(reg) { reg.unregister(); });
-  }).catch(function() {});
+if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function() {});
+  });
 }
 if (typeof caches !== 'undefined' && caches.keys) {
   caches.keys().then(function(keys) {
