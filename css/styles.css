@@ -3767,29 +3767,163 @@ html[data-theme="light"] .info-total-spec-link {
 }
 
 
+
 /* ==========================================================================
-   EVEA v12.0.0.1 — Estética Premium (inspirada en ui-main tokens & superficies)
-   Sin modificar lógica JS ni estructura del DOM
+   EVEA v12.1.1.0 — Neumorphism / Soft UI (Claro y Oscuro) sin Spotlight
+   (Sin tocar js/app.js ni incluir favicon_io)
    ========================================================================== */
 
-:root {
-  --evea-glass-bg: color-mix(in srgb, var(--surface-container-low) 82%, transparent);
-  --evea-glass-border: color-mix(in srgb, var(--on-surface) 11%, transparent);
-  --evea-card-elev: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -12px rgb(15 23 42 / 0.12);
-  --evea-card-elev-hover: 0 4px 10px rgb(0 0 0 / 0.06), 0 18px 36px -14px rgb(0 107 214 / 0.18);
-  --evea-ring-subtle: inset 0 1px 0 0 color-mix(in srgb, #ffffff 65%, transparent);
+:root,
+html[data-theme="light"],
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #E9ECEF;
+  --surface-container-low: #E9ECEF;
+  --surface-container: #e2e6ea;
+  --surface-container-high: #d6dce2;
+  --on-surface: #1E2226;
+  --on-surface-variant: #4b525a;
+  --outline: #cfd6dd;
+  --outline-variant: #dce1e6;
+
+  /* 10% Destaque: Turquesa Cronômetro #14D9C4 */
+  --primary: #14D9C4;
+  --on-primary: #1E2226;
+  --primary-container: color-mix(in srgb, #14D9C4 20%, #E9ECEF);
+  --on-primary-container: #1E2226;
+  --secondary: #1E2226;
+  --tertiary: #1E2226;
+  --focus: #14D9C4;
+
+  --data-1: #14D9C4;
+  --data-2: #1E2226;
+  --data-3: #0e9e8e;
+  --data-4: #4b525a;
+  --data-context: #9aa2aa;
+
+  --scrim: rgba(30, 34, 38, 0.48);
+  --nav-bg: rgba(233, 236, 239, 0.94);
+
+  /* Sombras Neumórficas en Modo Claro (#E9ECEF) */
+  --neu-extrude:
+    7px 7px 15px rgba(30, 34, 38, 0.13),
+    -7px -7px 15px rgba(255, 255, 255, 0.85);
+  --neu-extrude-sm:
+    4px 4px 10px rgba(30, 34, 38, 0.12),
+    -4px -4px 10px rgba(255, 255, 255, 0.88);
+  --neu-extrude-hover:
+    9px 9px 18px rgba(30, 34, 38, 0.16),
+    -9px -9px 18px rgba(255, 255, 255, 0.92);
+  --neu-inset:
+    inset 4px 4px 9px rgba(30, 34, 38, 0.14),
+    inset -4px -4px 9px rgba(255, 255, 255, 0.85);
+  --neu-border: 1px solid rgba(255, 255, 255, 0.45);
 }
 
 html[data-theme="dark"],
 [data-theme="dark"] {
-  --evea-glass-bg: color-mix(in srgb, var(--surface-container-low) 78%, transparent);
-  --evea-glass-border: color-mix(in srgb, #ffffff 10%, transparent);
-  --evea-card-elev: 0 1px 0 0 inset rgb(255 255 255 / 0.05), 0 14px 32px -14px rgb(0 0 0 / 0.65);
-  --evea-card-elev-hover: 0 1px 0 0 inset rgb(255 255 255 / 0.09), 0 20px 42px -14px rgb(0 0 0 / 0.78);
-  --evea-ring-subtle: inset 0 1px 0 0 rgb(255 255 255 / 0.06);
+  color-scheme: dark;
+  --background: #1E2226;
+  --surface-container-low: #1E2226;
+  --surface-container: #23282d;
+  --surface-container-high: #292f35;
+  --on-surface: #E9ECEF;
+  --on-surface-variant: #b8c0c8;
+  --outline: #2f353c;
+  --outline-variant: #282e34;
+
+  /* 10% Destaque: Turquesa Cronômetro #14D9C4 */
+  --primary: #14D9C4;
+  --on-primary: #1E2226;
+  --primary-container: color-mix(in srgb, #14D9C4 18%, #1E2226);
+  --on-primary-container: #14D9C4;
+  --secondary: #E9ECEF;
+  --tertiary: #E9ECEF;
+  --focus: #14D9C4;
+
+  --data-1: #14D9C4;
+  --data-2: #E9ECEF;
+  --data-3: #3ae5d3;
+  --data-4: #8d969e;
+  --data-context: #59626b;
+
+  --scrim: rgba(12, 15, 18, 0.68);
+  --nav-bg: rgba(30, 34, 38, 0.94);
+
+  /* Sombras Neumórficas en Modo Oscuro (#1E2226, inspirado en Soft UI #303234) */
+  --neu-extrude:
+    7px 7px 15px rgba(10, 12, 14, 0.62),
+    -6px -6px 14px rgba(255, 255, 255, 0.045);
+  --neu-extrude-sm:
+    4px 4px 10px rgba(10, 12, 14, 0.58),
+    -3px -3px 8px rgba(255, 255, 255, 0.045);
+  --neu-extrude-hover:
+    9px 9px 19px rgba(8, 10, 12, 0.72),
+    -7px -7px 16px rgba(255, 255, 255, 0.06);
+  --neu-inset:
+    inset 4px 4px 9px rgba(10, 12, 14, 0.66),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.04);
+  --neu-border: 1px solid rgba(255, 255, 255, 0.04);
 }
 
-/* Tipografía tabular para cifras, autonomía, kWh y precios */
+/* Desactivar por completo cualquier efecto spotlight residual */
+:is(
+  button,
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-outline-primary,
+  .chip,
+  .amp-option,
+  .assistant-topic-chip,
+  .bms-ctrl-btn,
+  .bms-deg-info-btn,
+  .bms-info-trigger,
+  .calc-vehicle-plus-btn,
+  .epe-bill-btn,
+  .evea-picker-back-btn,
+  .reload-catalog-btn,
+  .saving-info-btn,
+  .theme-toggle,
+  .tools-close-btn,
+  .tools-menu-item,
+  .info-total-thumb-btn,
+  .duda-action-pill,
+  .epe-rate-chip,
+  .nav-item
+)::before,
+:is(
+  button,
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-outline-primary,
+  .chip,
+  .amp-option,
+  .assistant-topic-chip,
+  .bms-ctrl-btn,
+  .bms-deg-info-btn,
+  .bms-info-trigger,
+  .calc-vehicle-plus-btn,
+  .epe-bill-btn,
+  .evea-picker-back-btn,
+  .reload-catalog-btn,
+  .saving-info-btn,
+  .theme-toggle,
+  .tools-close-btn,
+  .tools-menu-item,
+  .info-total-thumb-btn,
+  .duda-action-pill,
+  .epe-rate-chip,
+  .nav-item
+)::after {
+  display: none !important;
+  content: none !important;
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+/* Tipografía numérica tabular */
 .kpi-val,
 .kpi-tile .kpi-value,
 .bms-kpi-val,
@@ -3797,12 +3931,11 @@ html[data-theme="dark"],
 .info-total-kpi-val,
 .info-total-bar-val,
 .info-total-spec-val,
-[class*="tabular"],
 input[type="number"] {
   font-variant-numeric: tabular-nums;
 }
 
-/* Superficies tipo card / tile / kpi con profundidad limpia y borde sutil */
+/* Superficies Neumórficas extruidas (tarjetas, paneles, KPIs, celdas) */
 .tile,
 .kpi-tile,
 .bms-sim-card,
@@ -3813,198 +3946,126 @@ input[type="number"] {
 .info-total-cycle-box,
 .info-total-spec-cell,
 .info-total-notes-box {
-  border-color: var(--evea-glass-border);
-  box-shadow: var(--evea-card-elev), var(--evea-ring-subtle);
-  transition: transform var(--dur-short) var(--ease-out),
-              box-shadow var(--dur-short) var(--ease-out),
-              border-color var(--dur-short) var(--ease-out),
-              background-color var(--dur-short) var(--ease-out);
+  background: var(--background);
+  border: var(--neu-border);
+  box-shadow: var(--neu-extrude);
+  transition:
+    transform var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-in-out);
 }
 
 .kpi-tile:hover,
 .bms-deg-cycle-card:hover,
 .info-total-spec-cell:hover {
   transform: translateY(-2px);
-  box-shadow: var(--evea-card-elev-hover);
-  border-color: color-mix(in srgb, var(--primary) 42%, var(--outline-variant));
+  box-shadow: var(--neu-extrude-hover);
 }
 
-/* KPI destacado con acento luminoso sutil */
+/* KPI destacado con acento sutil en Turquesa Cronômetro #14D9C4 */
 .kpi-tile.is-highlight {
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--primary-container) 78%, var(--surface-container-low)),
-    var(--surface-container-low)
-  );
-  border-color: color-mix(in srgb, var(--primary) 35%, var(--outline-variant));
+  box-shadow:
+    var(--neu-extrude),
+    0 0 0 1px color-mix(in srgb, #14D9C4 38%, transparent);
 }
 
-/* Barra inferior y modales con efecto cristal translúcido */
-.bottom-nav {
-  background: var(--evea-glass-bg);
-  backdrop-filter: blur(18px) saturate(155%);
-  -webkit-backdrop-filter: blur(18px) saturate(155%);
-  border-top: 1px solid var(--evea-glass-border);
-}
-
-.saving-modal-card,
-.tools-sheet {
-  border: 1px solid var(--evea-glass-border);
-  box-shadow: 0 24px 64px -18px rgb(0 0 0 / 0.45), var(--evea-ring-subtle);
-}
-
-.evea-lightbox-dialog {
-  box-shadow: 0 28px 80px -16px rgb(0 0 0 / 0.72);
-}
-
-/* Botones y pills con transiciones finas */
+/* Botones, chips, selectores y controles neumórficos (relieve -> hundido al presionar) */
+button,
+.btn,
+.btn-secondary,
+.btn-outline-primary,
+.chip,
+.amp-option,
+.assistant-topic-chip,
+.bms-ctrl-btn,
+.bms-deg-info-btn,
+.bms-info-trigger,
+.calc-vehicle-plus-btn,
+.epe-bill-btn,
+.evea-picker-back-btn,
+.reload-catalog-btn,
+.saving-info-btn,
 .theme-toggle,
 .tools-close-btn,
-.info-total-thumb-btn {
-  transition: transform var(--dur-micro) var(--ease-out),
-              background-color var(--dur-micro) var(--ease-out),
-              border-color var(--dur-micro) var(--ease-out),
-              box-shadow var(--dur-micro) var(--ease-out);
+.tools-menu-item,
+.info-total-thumb-btn,
+.duda-action-pill,
+.epe-rate-chip {
+  box-shadow: var(--neu-extrude-sm);
+  border: var(--neu-border);
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
 }
 
+button:active,
+.btn:active,
+.btn-secondary:active,
+.btn-outline-primary:active,
+.chip:active,
+.chip.is-selected,
+.amp-option.is-selected,
+.epe-rate-chip.is-selected,
 .theme-toggle:active,
 .tools-close-btn:active,
-.info-total-thumb-btn:active {
-  transform: scale(0.98);
+.tools-menu-item:active {
+  box-shadow: var(--neu-inset);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tile,
-  .kpi-tile,
-  .bms-sim-card,
-  .bms-kpi,
-  .bms-deg-chart-card,
-  .bms-deg-cycle-card,
-  .info-total-kpi-box,
-  .info-total-cycle-box,
-  .info-total-spec-cell,
-  .info-total-notes-box,
-  .theme-toggle,
-  .tools-close-btn,
-  .info-total-thumb-btn {
-    transition: none;
-    transform: none;
-  }
+/* Botón primario y píldora activa en Turquesa Cronômetro #14D9C4 */
+.btn-primary,
+.info-total-pill,
+.nav-item.is-active .nav-icon-pill {
+  background: #14D9C4 !important;
+  color: #1E2226 !important;
+  border-color: #14D9C4 !important;
+  box-shadow:
+    4px 4px 12px rgba(20, 217, 196, 0.24),
+    -3px -3px 8px rgba(255, 255, 255, 0.16);
 }
 
-
-/* ==========================================================================
-   EVEA v12.0.0.9 — Lente Neón Oscura refinada (ajustada al texto y limpia)
-   + Transición moderna en "Más" (sin tocar js/app.js)
-   ========================================================================== */
-
-:root {
-  --evea-lens-bg: radial-gradient(
-    ellipse 85% 75% at 50% 25%,
-    rgba(255, 255, 255, 0.28) 0%,
-    color-mix(in srgb, var(--primary) 14%, rgba(255, 255, 255, 0.12)) 65%,
-    color-mix(in srgb, var(--primary) 8%, transparent) 100%
-  );
-  --evea-lens-stroke: color-mix(in srgb, var(--primary) 72%, #ffffff 28%);
-  --evea-lens-outer-glow: 0 0 14px color-mix(in srgb, var(--primary) 38%, transparent);
+.btn-primary:active {
+  box-shadow:
+    inset 3px 3px 7px rgba(14, 24, 28, 0.35),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.35);
 }
 
-html[data-theme="dark"],
-[data-theme="dark"] {
-  --evea-lens-bg: radial-gradient(
-    ellipse 85% 75% at 50% 22%,
-    rgba(255, 255, 255, 0.18) 0%,
-    color-mix(in srgb, var(--primary) 18%, rgba(12, 22, 34, 0.52)) 65%,
-    color-mix(in srgb, var(--primary) 10%, rgba(8, 14, 22, 0.65)) 100%
-  );
-  --evea-lens-stroke: color-mix(in srgb, var(--primary) 80%, #ffffff 20%);
-  --evea-lens-outer-glow: 0 0 16px color-mix(in srgb, var(--primary) 45%, transparent);
+/* Inputs numéricos / campos hundidos sutiles (inset) */
+input[type="number"],
+input[type="text"],
+input[type="search"],
+select {
+  background: var(--background);
+  box-shadow: var(--neu-inset);
+  border: var(--neu-border);
 }
 
-@keyframes eveaLensPillFade2s {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.95);
-  }
-  12% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.01);
-  }
-  80% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.97);
-  }
-}
-
-/* Nunca mostrar efectos en el menú "Más" */
-#toolsSheetBackdrop button::before,
-#toolsSheetBackdrop button::after,
-#toolsSheetBackdrop .tools-menu-item::before,
-#toolsSheetBackdrop .tools-menu-item::after,
-#toolsSheetBackdrop .tools-close-btn::before,
-#toolsSheetBackdrop .tools-close-btn::after {
-  display: none !important;
-  content: none !important;
-  opacity: 0 !important;
-  animation: none !important;
+/* Barra inferior neumórfica */
+.bottom-nav {
+  background: var(--nav-bg);
+  box-shadow:
+    0 -6px 18px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border-top: var(--neu-border);
 }
 
 .bottom-nav .nav-item {
-  --lens-w: 56px;
-  position: relative;
-  overflow: visible;
+  box-shadow: none !important;
+  border: 0 !important;
 }
 
-.bottom-nav .nav-item > * {
-  position: relative;
-  z-index: 2;
+.scroll-top-fab {
+  position: fixed !important;
 }
 
-/* Lente cristalina limpia, proporcionada al ancho de la palabra y con borde neón sutil */
-.bottom-nav .nav-item::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--lens-w);
-  max-width: calc(100% - 4px);
-  height: 46px;
-  border-radius: 18px;
-  transform: translate(-50%, -50%) scale(0.96);
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0;
-  background: var(--evea-lens-bg);
-  border: 1px solid var(--evea-lens-stroke);
-  box-shadow:
-    var(--evea-lens-outer-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.36),
-    inset 0 -1px 4px color-mix(in srgb, var(--primary) 24%, transparent);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition:
-    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Ocultar el ::after extra para evitar doble contorno en palabras largas */
-.bottom-nav .nav-item::after {
-  display: none !important;
-  content: none !important;
-}
-
-.bottom-nav .nav-item:hover::before {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
-}
-
-.bottom-nav .nav-item.is-spot-2s::before {
-  animation: eveaLensPillFade2s 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+/* Modales y hojas con relieve neumórfico */
+.saving-modal-card,
+.tools-sheet {
+  background: var(--background);
+  border: var(--neu-border);
+  box-shadow: var(--neu-extrude-hover);
 }
 
 /* Transición moderna tipo Spring Bottom Sheet para "Más" (#toolsSheetBackdrop) */
@@ -4050,15 +4111,13 @@ html[data-theme="dark"],
   opacity: 1;
 }
 
-/* Entrada escalonada sutil de cada ítem dentro de "Herramientas EVEA" */
 #toolsSheetBackdrop .tools-menu-item {
   opacity: 0;
   transform: translate3d(0, 14px, 0);
   transition:
     transform 380ms cubic-bezier(0.16, 1, 0.3, 1),
     opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out);
+    box-shadow var(--dur-short) var(--ease-out);
 }
 
 #toolsSheetBackdrop.is-open .tools-menu-item {
@@ -4066,20 +4125,21 @@ html[data-theme="dark"],
   transform: translate3d(0, 0, 0);
 }
 
-#toolsSheetBackdrop.is-open .tools-menu-item:nth-child(1) { transition-delay: 45ms, 45ms, 0ms, 0ms; }
-#toolsSheetBackdrop.is-open .tools-menu-item:nth-child(2) { transition-delay: 85ms, 85ms, 0ms, 0ms; }
-#toolsSheetBackdrop.is-open .tools-menu-item:nth-child(3) { transition-delay: 125ms, 125ms, 0ms, 0ms; }
-#toolsSheetBackdrop.is-open .tools-menu-item:nth-child(4) { transition-delay: 165ms, 165ms, 0ms, 0ms; }
-#toolsSheetBackdrop.is-open .tools-menu-item:nth-child(5) { transition-delay: 205ms, 205ms, 0ms, 0ms; }
-#toolsSheetBackdrop.is-open .tools-menu-item:nth-child(6) { transition-delay: 245ms, 245ms, 0ms, 0ms; }
+#toolsSheetBackdrop.is-open .tools-menu-item:nth-child(1) { transition-delay: 45ms, 45ms, 0ms; }
+#toolsSheetBackdrop.is-open .tools-menu-item:nth-child(2) { transition-delay: 85ms, 85ms, 0ms; }
+#toolsSheetBackdrop.is-open .tools-menu-item:nth-child(3) { transition-delay: 125ms, 125ms, 0ms; }
+#toolsSheetBackdrop.is-open .tools-menu-item:nth-child(4) { transition-delay: 165ms, 165ms, 0ms; }
+#toolsSheetBackdrop.is-open .tools-menu-item:nth-child(5) { transition-delay: 205ms, 205ms, 0ms; }
+#toolsSheetBackdrop.is-open .tools-menu-item:nth-child(6) { transition-delay: 245ms, 245ms, 0ms; }
 
 @media (prefers-reduced-motion: reduce) {
   #toolsSheetBackdrop.tools-sheet-backdrop,
   #toolsSheetBackdrop .tools-sheet,
   #toolsSheetBackdrop .tools-menu-item,
-  .bottom-nav .nav-item::before {
+  .tile,
+  .kpi-tile,
+  button {
     transition: none !important;
-    animation: none !important;
     transform: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
