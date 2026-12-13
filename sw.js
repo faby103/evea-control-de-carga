@@ -1,16 +1,16 @@
-const EVEA_SW_CACHE = 'evea-pwa-shell-v11.1.0.3';
+const EVEA_SW_CACHE = 'evea-pwa-shell-v11.1.0.7';
 const SHELL_ASSETS = [
-  './',
-  './index.html',
-  './css/styles.css',
-  './js/app.js',
-  './favicon_io/site.webmanifest',
-  './favicon_io/favicon.ico',
-  './favicon_io/favicon-16x16.png',
-  './favicon_io/favicon-32x32.png',
-  './favicon_io/apple-touch-icon.png',
-  './favicon_io/android-chrome-192x192.png',
-  './favicon_io/android-chrome-512x512.png'
+  '/',
+  '/index.html',
+  '/css/styles.css',
+  '/js/app.js',
+  '/favicon_io/site.webmanifest',
+  '/favicon_io/favicon.ico',
+  '/favicon_io/favicon-16x16.png',
+  '/favicon_io/favicon-32x32.png',
+  '/favicon_io/apple-touch-icon.png',
+  '/favicon_io/android-chrome-192x192.png',
+  '/favicon_io/android-chrome-512x512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -51,6 +51,6 @@ self.addEventListener('fetch', (event) => {
         }
         return networkRes;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+      .catch(() => caches.match(req).then((cached) => cached || caches.match('/index.html')))
   );
 });
