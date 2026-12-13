@@ -958,9 +958,13 @@ async function loadBrandsUrlsFromGoogleSheet() {
 
 function syncCalcVehicleReadonlyInput() {
   const dispInp = document.getElementById('calcVehicleDisplayInput');
+  const degVehInp = document.getElementById('bmsDegVehicleDisplayInput');
   const v = getSelectedVehicle();
   if (dispInp && v) {
     dispInp.value = `${v.name} (${fmtNum(v.cap, 1)} kWh • ~${v.autonomy} km)`;
+  }
+  if (degVehInp && v) {
+    degVehInp.value = `${v.name} (${fmtNum(v.cap, 1)} kWh)`;
   }
   syncEcoVehicleReadonlyInput();
 }
@@ -1686,6 +1690,8 @@ function mapSheetRowToVehicle(obj) {
   const garantiaBateria = String(obj.garantiabateria || obj.garantia_bateria || obj.garantía_batería || obj.garantia || obj.col_18 || 'Consultar garantía oficial').trim();
   const sheetId = String(obj.id || obj.col_0 || name.toLowerCase().replace(/[^a-z0-9]+/g, '-')).trim();
   const plugInLabel = (plugStr === 'FALSE' || plugStr === 'NO' || plugStr === '0' || plugVal === false) ? 'No (FALSE)' : 'Sí (TRUE)';
+  const degFactorRaw = parseNum(obj.deg_factor || obj.degfactor || obj.factor_degradacion || obj.degradacion_factor);
+  const chemistry = String(obj.quimica || obj.química || obj.chemistry || obj.celda || '').trim();
   return {
     id: sheetId,
     brand,
@@ -1706,6 +1712,8 @@ function mapSheetRowToVehicle(obj) {
     cicloBase,
     autonomyWltp,
     garantiaBateria,
+    degFactor: degFactorRaw > 0 ? degFactorRaw : null,
+    chemistry,
     notes,
     imageUrl
   };
@@ -4307,6 +4315,7 @@ if (typeof caches !== 'undefined' && caches.keys) {
   // Sección Degradación (line chart mes a mes hasta 10 años en vivo)
   const DEG_PROFILES = {
     casa_siempre: {
+      shortLabel: '100 % CARGA LENTA / DOMICILIARIA',
       title: '100 % CARGA LENTA / DOMICILIARIA (CASA)',
       initDrop: 1.55,
       annualRate: 0.42,
@@ -4315,6 +4324,7 @@ if (typeof caches !== 'undefined' && caches.keys) {
       tip: 'Carga lenta / domiciliaria en casa (CA): menor temperatura y menor estrés en celdas. Si usás química LFP, hacé una carga al 100 % periódica para calibrar el BMS.'
     },
     '80_20': {
+      shortLabel: '80 % CARGA LENTA / DOMICILIARIA · 20 % CARGA RÁPIDA',
       title: '80 % CARGA LENTA / DOMICILIARIA · 20 % CARGA RÁPIDA',
       initDrop: 1.85,
       annualRate: 0.52,
@@ -4323,6 +4333,7 @@ if (typeof caches !== 'undefined' && caches.keys) {
       tip: 'Predomina la carga lenta / domiciliaria en casa (80 %) con un 20 % de carga rápida ocasional en ruta o ciudad, manteniendo un desgaste contenido.'
     },
     '50_50': {
+      shortLabel: '50 % CARGA LENTA / DOMICILIARIA · 50 % CARGA RÁPIDA',
       title: '50 % CARGA LENTA / DOMICILIARIA · 50 % CARGA RÁPIDA',
       initDrop: 2.30,
       annualRate: 0.68,
@@ -4331,6 +4342,7 @@ if (typeof caches !== 'undefined' && caches.keys) {
       tip: 'Mitad de cargas lentas / domiciliarias y mitad de cargas rápidas: mayor temperatura acumulada que en casa, conviene evitar dejar el auto al 100 % con calor.'
     },
     '20_80': {
+      shortLabel: '20 % CARGA LENTA / DOMICILIARIA · 80 % CARGA RÁPIDA',
       title: '20 % CARGA LENTA / DOMICILIARIA · 80 % CARGA RÁPIDA',
       initDrop: 2.85,
       annualRate: 0.86,
@@ -4339,6 +4351,7 @@ if (typeof caches !== 'undefined' && caches.keys) {
       tip: 'Predominio marcado de carga rápida (80 %, con puntos de 50 kW, 100 kW o más) frente a carga lenta / domiciliaria (20 %): mayor exigencia térmica y de corriente en el pack.'
     },
     '100_pct': {
+      shortLabel: '100 % (CARGA RÁPIDA / MÁXIMA)',
       title: 'CARGA AL 100 % HABITUAL (ALTA TENSIÓN / RÁPIDA)',
       initDrop: 3.40,
       annualRate: 1.05,
@@ -4369,16 +4382,86 @@ if (typeof caches !== 'undefined' && caches.keys) {
     return 0.0;
   }
 
-  // Calcula el deterioro (pérdida de SOH) en función de la potencia rápida (50 / 100 / 150 kW) y el perfil
+  function getVehicleDegradationProfile(vOverride) {
+    const v = vOverride || (typeof getSelectedVehicle === 'function' ? getSelectedVehicle() : (vehicles[0] || FALLBACK_VEHICLES[0]));
+    const vehName = v && v.name ? v.name : 'Vehículo seleccionado';
+    const type = String((v && v.type) || 'BEV').toUpperCase();
+    const cap = Math.max(8, Number(v && v.cap) || (type === 'PHEV' ? 18.3 : 45));
+    const cycles = Math.max(1000, Number(v && v.chargeCycles) || (type === 'PHEV' ? 3000 : 3500));
+    const maxDc = Math.max(3.7, Number(v && v.maxBattKw) || Number(v && v.maxAcKw) || 50);
+
+    // Si la planilla define deg_factor explícito, se respeta directamente
+    if (v && Number(v.degFactor) > 0) {
+      const customMult = Math.max(0.65, Math.min(1.55, Number(v.degFactor)));
+      return {
+        vehName,
+        type,
+        cap,
+        cycles,
+        maxDc,
+        chemistryLabel: v.chemistry || 'Definido en planilla',
+        modelMult: Number(customMult.toFixed(2)),
+        reason: `Factor planilla (${customMult.toFixed(2)}x)`
+      };
+    }
+
+    // 1. Factor por vida útil en ciclos (referencia 3.500 ciclos = 1.00; más ciclos => menor degradación)
+    const cycleFactor = Math.max(0.84, Math.min(1.18, Math.pow(3500 / cycles, 0.42)));
+
+    // 2. Factor por tamaño de pack y estrés C-rate (packs chicos ciclan más veces para los mismos km)
+    const capFactor = type === 'PHEV'
+      ? 1.12
+      : (cap <= 32 ? 1.08 : (cap <= 46 ? 1.02 : (cap >= 60 ? 0.94 : 0.98)));
+
+    // 3. Relación potencia máxima de carga / capacidad (tasa C máxima)
+    const cRate = maxDc / cap;
+    const cRateFactor = cRate > 2.2 ? 1.05 : (cRate < 1.2 ? 0.97 : 1.00);
+
+    const rawMult = cycleFactor * capFactor * cRateFactor;
+    const modelMult = Number(Math.max(0.78, Math.min(1.35, rawMult)).toFixed(2));
+
+    const chemGuess = v && v.chemistry
+      ? v.chemistry
+      : (cycles >= 3500 ? 'LFP / Alta durabilidad' : 'NCM / Estándar');
+
+    return {
+      vehName,
+      type,
+      cap,
+      cycles,
+      maxDc,
+      chemistryLabel: chemGuess,
+      modelMult,
+      reason: `${fmtNum(cap, 1)} kWh · ${Math.round(cycles).toLocaleString('es-AR')} ciclos (${modelMult.toFixed(2)}x)`
+    };
+  }
+
+  window.getVehicleDegradationProfile = getVehicleDegradationProfile;
+
+  // Calcula el deterioro (pérdida de SOH) en función del modelo de vehículo, potencia rápida y perfil
   function getMonthlySohSeries(prof, fastPowerKey = getSelectedFastPowerKey()) {
     const spec = FAST_CHARGE_POWER_SPECS[fastPowerKey] || FAST_CHARGE_POWER_SPECS['100kw'];
     const dcShare = getFastDcShare(activeDegKey);
     const powerFactor = dcShare > 0 ? (1 + dcShare * (spec.deteriorationMult - 1)) : 1.0;
+    const vehDeg = getVehicleDegradationProfile();
+    const totalFactor = powerFactor * vehDeg.modelMult;
+    const vSel = typeof getSelectedVehicle === 'function' ? getSelectedVehicle() : (vehicles[0] || FALLBACK_VEHICLES[0]);
+    const autonomyKm = Math.max(40, Number(vSel && vSel.autonomy) || 300);
+    const totalCycles = Math.max(500, Math.round(Number(vSel && vSel.chargeCycles) || 3500));
+    const kmInput = document.getElementById('bmsDegKmMonthInput');
+    const kmPerMonth = kmInput ? Math.max(50, Math.min(30000, Number(kmInput.value) || 1200)) : 1200;
+    const cyclesPerMonth = kmPerMonth / autonomyKm;
     const series = [];
+    let cumOverCyclePenalty = 0;
     for (let m = 0; m <= 120; m++) {
-      const knee = (prof.initDrop * powerFactor) * (1 - Math.exp(-m / 14));
-      const linear = (prof.annualRate * powerFactor) * (m / 12);
-      const val = Math.max(50, Math.min(100, 100 - knee - linear));
+      const cyclesAtM = m * cyclesPerMonth;
+      if (m > 0 && cyclesAtM > totalCycles) {
+        const overRatio = Math.min(2.5, (cyclesAtM - totalCycles) / totalCycles);
+        cumOverCyclePenalty += 0.045 * (1 + overRatio * 1.4) * vehDeg.modelMult;
+      }
+      const knee = (prof.initDrop * totalFactor) * (1 - Math.exp(-m / 14));
+      const linear = (prof.annualRate * totalFactor) * (m / 12);
+      const val = Math.max(50, Math.min(100, 100 - knee - linear - cumOverCyclePenalty));
       series.push(Number(val.toFixed(2)));
     }
     return series;
@@ -4486,12 +4569,37 @@ if (typeof caches !== 'undefined' && caches.keys) {
     ctx.stroke();
   }
 
+  function getDegCycleStats(clampedMonth) {
+    const v = typeof getSelectedVehicle === 'function' ? getSelectedVehicle() : (vehicles[0] || FALLBACK_VEHICLES[0]);
+    const vehName = v && v.name ? v.name : 'Vehículo';
+    const autonomyKm = Math.max(40, Number(v && v.autonomy) || 300);
+    const totalCycles = Math.max(500, Math.round(Number(v && v.chargeCycles) || 3500));
+    const kmInput = document.getElementById('bmsDegKmMonthInput');
+    const kmPerMonth = kmInput ? Math.max(50, Math.min(30000, Number(kmInput.value) || 1200)) : 1200;
+    const cyclesPerMonth = kmPerMonth / autonomyKm;
+    const cyclesDone = Math.round(clampedMonth * cyclesPerMonth);
+    const cyclesPct = Math.min(999, (cyclesDone / totalCycles) * 100);
+    const kmAccum = Math.round(clampedMonth * kmPerMonth);
+    return {
+      vehName,
+      autonomyKm,
+      totalCycles,
+      kmPerMonth,
+      cyclesPerMonth,
+      cyclesDone,
+      cyclesPct,
+      kmAccum
+    };
+  }
+
   function updateDegReadout(prof, series, monthVal, isLiveRunning = false) {
     const clampedMonth = Math.max(0, Math.min(120, Number(monthVal) || 0));
     const valNow = series[clampedMonth].toFixed(2);
     const lostNow = (100 - series[clampedMonth]).toFixed(2);
     const yrNow = Math.floor(clampedMonth / 12);
     const moInYr = clampedMonth % 12;
+    const cStats = getDegCycleStats(clampedMonth);
+
     const readoutEl = document.getElementById('bmsDegTimelineReadout');
     const badgeEl = document.getElementById('bmsDegMonthBadge');
     const statusTag = isLiveRunning
@@ -4499,12 +4607,77 @@ if (typeof caches !== 'undefined' && caches.keys) {
       : (clampedMonth === 120 ? ' · FINAL A 10 AÑOS' : '');
     const fastSpec = FAST_CHARGE_POWER_SPECS[getSelectedFastPowerKey()] || FAST_CHARGE_POWER_SPECS['100kw'];
     const fastTag = getFastDcShare(activeDegKey) > 0 ? ` · ${fastSpec.label}` : '';
+    const cyclesFmt = cStats.cyclesDone.toLocaleString('es-AR');
+    const totalCyclesFmt = cStats.totalCycles.toLocaleString('es-AR');
+
     if (readoutEl) {
-      readoutEl.textContent = `Mes ${clampedMonth} / 120 (Año ${yrNow}, Mes ${moInYr}) · Salud: ${valNow} % (-${lostNow} %)${fastTag}${statusTag}`;
+      readoutEl.textContent = `Mes ${clampedMonth} / 120 (Año ${yrNow}, Mes ${moInYr}) · Salud: ${valNow} % (-${lostNow} %) · Ciclos: ${cyclesFmt} / ${totalCyclesFmt}${fastTag}${statusTag}`;
     }
     if (badgeEl) {
-      badgeEl.textContent = `${valNow}% · ${clampedMonth}m`;
+      badgeEl.textContent = `${valNow}% · ${clampedMonth}m · ${cyclesFmt} ciclos`;
     }
+
+    const vehRefSubEl = document.getElementById('bmsDegVehRefSub');
+    if (vehRefSubEl) {
+      vehRefSubEl.textContent = `${cStats.vehName} (~${cStats.autonomyKm} km/ciclo)`;
+    }
+    const isExceeded = cStats.cyclesDone >= cStats.totalCycles || cStats.cyclesPct >= 100;
+    const isNear = !isExceeded && cStats.cyclesPct >= 80;
+    const stateClass = isExceeded ? 'is-exceeded' : (isNear ? 'is-near' : 'is-ok');
+    const excessCycles = Math.max(0, cStats.cyclesDone - cStats.totalCycles);
+    const remainingCycles = Math.max(0, cStats.totalCycles - cStats.cyclesDone);
+
+    const cyclesCardEl = document.getElementById('bmsDegCyclesCard');
+    if (cyclesCardEl) {
+      cyclesCardEl.classList.remove('is-ok', 'is-near', 'is-exceeded');
+      cyclesCardEl.classList.add(stateClass);
+    }
+    const cyclesBadgeEl = document.getElementById('bmsDegCyclesStatusBadge');
+    if (cyclesBadgeEl) {
+      cyclesBadgeEl.classList.remove('is-ok', 'is-near', 'is-exceeded');
+      cyclesBadgeEl.classList.add(stateClass);
+      cyclesBadgeEl.textContent = isExceeded
+        ? 'EXCEDIDO'
+        : (isNear ? 'CERCA DEL LÍMITE' : 'EN RANGO');
+    }
+    const cyclesCounterEl = document.getElementById('bmsDegCyclesCounter');
+    if (cyclesCounterEl) {
+      cyclesCounterEl.classList.remove('is-ok', 'is-near', 'is-exceeded');
+      cyclesCounterEl.classList.add(stateClass);
+      cyclesCounterEl.textContent = `${cyclesFmt} / ${totalCyclesFmt} ciclos`;
+    }
+    const cyclesFillEl = document.getElementById('bmsDegCyclesProgressFill');
+    if (cyclesFillEl) {
+      cyclesFillEl.classList.remove('is-ok', 'is-near', 'is-exceeded');
+      cyclesFillEl.classList.add(stateClass);
+      cyclesFillEl.style.width = `${Math.min(100, cStats.cyclesPct).toFixed(1)}%`;
+    }
+    const cyclesPctSubEl = document.getElementById('bmsDegCyclesPctSub');
+    if (cyclesPctSubEl) {
+      cyclesPctSubEl.classList.remove('is-ok', 'is-near', 'is-exceeded');
+      cyclesPctSubEl.classList.add(stateClass);
+      if (isExceeded) {
+        cyclesPctSubEl.textContent = `${fmtNum(cStats.cyclesPct, 1)} % · +${excessCycles.toLocaleString('es-AR')} ciclos sobre nominal`;
+      } else if (isNear) {
+        cyclesPctSubEl.textContent = `${fmtNum(cStats.cyclesPct, 1)} % · Restan ${remainingCycles.toLocaleString('es-AR')} ciclos`;
+      } else {
+        cyclesPctSubEl.textContent = `${fmtNum(cStats.cyclesPct, 1)} % de vida útil en ciclos`;
+      }
+    }
+    if (badgeEl) {
+      badgeEl.classList.remove('is-near', 'is-exceeded');
+      if (isExceeded) badgeEl.classList.add('is-exceeded');
+      else if (isNear) badgeEl.classList.add('is-near');
+    }
+    const kmAccumEl = document.getElementById('bmsDegKmAccumVal');
+    if (kmAccumEl) {
+      kmAccumEl.textContent = `${cStats.kmAccum.toLocaleString('es-AR')} km`;
+    }
+    const cyclesRateSubEl = document.getElementById('bmsDegCyclesRateSub');
+    if (cyclesRateSubEl) {
+      cyclesRateSubEl.textContent = `~${fmtNum(cStats.cyclesPerMonth, 1)} ciclos/mes · SOH ${valNow} %`;
+    }
+
     drawDegLineChart(prof, series, clampedMonth);
   }
 
@@ -4517,6 +4690,25 @@ if (typeof caches !== 'undefined' && caches.keys) {
     document.querySelectorAll('[data-deg-profile]').forEach((tab) => {
       tab.classList.toggle('is-active', tab.getAttribute('data-deg-profile') === activeDegKey);
     });
+
+    const degDispInput = document.getElementById('bmsDegProfileDisplayInput');
+    if (degDispInput) {
+      degDispInput.value = prof.shortLabel || prof.title;
+    }
+    const degStressHint = document.getElementById('bmsDegProfileStressHint');
+    if (degStressHint) {
+      degStressHint.textContent = prof.stress || '';
+    }
+
+    const vehDegInfo = getVehicleDegradationProfile();
+    const degVehInput = document.getElementById('bmsDegVehicleDisplayInput');
+    if (degVehInput) {
+      degVehInput.value = `${vehDegInfo.vehName} (${fmtNum(vehDegInfo.cap, 1)} kWh)`;
+    }
+    const degVehHint = document.getElementById('bmsDegVehicleModelHint');
+    if (degVehHint) {
+      degVehHint.textContent = `Factor modelo: ${fmtNum(vehDegInfo.modelMult, 2)}x · ${Math.round(vehDegInfo.cycles).toLocaleString('es-AR')} ciclos`;
+    }
 
     window.__eveaLastDegInfo = {
       title: prof.title,
@@ -4559,10 +4751,81 @@ if (typeof caches !== 'undefined' && caches.keys) {
     }
   }
 
-  document.querySelectorAll('[data-deg-profile]').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      renderDegProfile(tab.getAttribute('data-deg-profile'), true);
+  function openDegProfilePickerModal() {
+    const modal = document.getElementById('degProfilePickerModal');
+    const listEl = document.getElementById('degProfilePickerList');
+    if (!modal || !listEl) return;
+
+    listEl.innerHTML = '';
+    Object.keys(DEG_PROFILES).forEach((key) => {
+      const p = DEG_PROFILES[key];
+      const isSelected = key === activeDegKey;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'evea-picker-item' + (isSelected ? ' is-selected' : '');
+      btn.setAttribute('role', 'listitem');
+      btn.setAttribute('data-deg-profile', key);
+      btn.innerHTML = `
+        <span class="deg-profile-option-dot" style="background:${p.color || '#38bdf8'};" aria-hidden="true"></span>
+        <span class="evea-picker-info">
+          <span class="evea-picker-name">${escapeHtml(p.shortLabel || p.title)}</span>
+          <span class="evea-picker-meta">${escapeHtml(p.stress)} · ${escapeHtml(p.tip)}</span>
+        </span>
+        <span class="evea-picker-badge">${isSelected ? '<i class="bi bi-check-circle-fill" aria-hidden="true"></i>' : '<i class="bi bi-chevron-right" aria-hidden="true"></i>'}</span>
+      `;
+      btn.addEventListener('click', () => {
+        renderDegProfile(key, true);
+        closeDegProfilePickerModal();
+      });
+      listEl.appendChild(btn);
     });
+
+    modal.classList.add('is-open');
+  }
+
+  function closeDegProfilePickerModal() {
+    const modal = document.getElementById('degProfilePickerModal');
+    if (modal) modal.classList.remove('is-open');
+  }
+
+  function triggerVehiclePickerFromDeg() {
+    const mainOpenBtn = document.getElementById('openVehiclePickerBtn');
+    if (mainOpenBtn) {
+      mainOpenBtn.click();
+    }
+  }
+  const openDegVehBtn = document.getElementById('openDegVehiclePickerBtn');
+  if (openDegVehBtn) {
+    openDegVehBtn.addEventListener('click', triggerVehiclePickerFromDeg);
+  }
+  const degVehInputClick = document.getElementById('bmsDegVehicleDisplayInput');
+  if (degVehInputClick) {
+    degVehInputClick.addEventListener('click', triggerVehiclePickerFromDeg);
+  }
+
+  const openDegPickerBtn = document.getElementById('openDegProfilePickerBtn');
+  if (openDegPickerBtn) {
+    openDegPickerBtn.addEventListener('click', openDegProfilePickerModal);
+  }
+  const degDispInputClick = document.getElementById('bmsDegProfileDisplayInput');
+  if (degDispInputClick) {
+    degDispInputClick.addEventListener('click', openDegProfilePickerModal);
+  }
+  const closeDegPickerBtn = document.getElementById('closeDegProfilePickerModalBtn');
+  if (closeDegPickerBtn) {
+    closeDegPickerBtn.addEventListener('click', closeDegProfilePickerModal);
+  }
+  const degPickerModalEl = document.getElementById('degProfilePickerModal');
+  if (degPickerModalEl) {
+    degPickerModalEl.addEventListener('click', (ev) => {
+      if (ev.target === degPickerModalEl) closeDegProfilePickerModal();
+    });
+  }
+  document.addEventListener('keydown', (ev) => {
+    const m = document.getElementById('degProfilePickerModal');
+    if (ev.key === 'Escape' && m && m.classList.contains('is-open')) {
+      closeDegProfilePickerModal();
+    }
   });
 
   const degReplayBtn = document.getElementById('bmsDegReplayBtn');
@@ -4584,6 +4847,20 @@ if (typeof caches !== 'undefined' && caches.keys) {
   if (fastChargeSelectEl) {
     fastChargeSelectEl.addEventListener('change', () => {
       renderDegProfile(activeDegKey, true);
+    });
+  }
+
+  const degKmMonthInputEl = document.getElementById('bmsDegKmMonthInput');
+  if (degKmMonthInputEl) {
+    degKmMonthInputEl.addEventListener('input', () => {
+      renderDegProfile(activeDegKey, false);
+    });
+  }
+
+  const mainVehSelForDeg = document.getElementById('calcVehicleSelect');
+  if (mainVehSelForDeg) {
+    mainVehSelForDeg.addEventListener('change', () => {
+      renderDegProfile(activeDegKey, false);
     });
   }
 
@@ -4747,7 +5024,20 @@ if (typeof caches !== 'undefined' && caches.keys) {
           </tbody>
         </table>
       </div>
-      <p class="kpi-caption" style="margin:0;">El Estado de Salud (SOH) proyectado a Año 5 y Año 10 es una estimación orientativa basada en curvas típicas de packs refrigerados.</p>
+      ${(() => {
+        const vehDeg = typeof window.getVehicleDegradationProfile === 'function'
+          ? window.getVehicleDegradationProfile()
+          : { vehName: 'Vehículo seleccionado', cap: 45, cycles: 3500, modelMult: 1.0 };
+        return `<div class="info-total-notes-box" style="margin-top:0.2rem;">
+        <strong>Modelo activo (${escapeHtml(vehDeg.vehName)}):</strong>
+        capacidad <strong>${fmtNum(vehDeg.cap, 1)} kWh</strong>,
+        vida útil nominal <strong>${Math.round(vehDeg.cycles).toLocaleString('es-AR')} ciclos</strong>
+        y factor de desgaste por modelo <strong>${fmtNum(vehDeg.modelMult, 2)}x</strong>
+        (SOH estimado: <strong>${escapeHtml(info.soh5)} %</strong> a Año 5 · <strong>${escapeHtml(info.soh10)} %</strong> a Año 10).
+        Podés personalizar un factor exacto desde Google Sheets agregando la columna opcional <code>deg_factor</code>.
+      </div>`;
+      })()}
+      <p class="kpi-caption" style="margin:0;">El Estado de Salud (SOH) proyectado a Año 5 y Año 10 es una estimación orientativa que combina perfil de carga, potencia rápida y características del pack del vehículo.</p>
     `;
   }
 

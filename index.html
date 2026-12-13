@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 11.0.0.2)</title>
+  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 11.0.0.8)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="css/styles.css?v=11.0.0.2">
+  <link rel="stylesheet" href="css/styles.css?v=11.0.0.8">
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; frame-src 'self' https:; connect-src 'self' https: data: blob:; font-src 'self' https: data:;" />
@@ -39,7 +39,7 @@
             <span class="brand-title">EVEA Movilidad</span>
             <span class="brand-meta">
               <span>Control de Carga y Puntos en Ruta</span>
-              <span class="mono">v 11.0.0.2</span>
+              <span class="mono">v 11.0.0.8</span>
             </span>
           </div>
         </div>
@@ -577,16 +577,36 @@
 
         <div class="tile bms-sim-card">
           <div class="bms-deg-card-top">
-            <div class="bms-deg-tabs" role="tablist" aria-label="Perfiles de carga">
-            <button type="button" class="bms-deg-tab is-active" data-deg-profile="casa_siempre">100 % CARGA LENTA / DOMICILIARIA</button>
-            <button type="button" class="bms-deg-tab" data-deg-profile="80_20">80 % CARGA LENTA / DOMICILIARIA · 20 % CARGA RÁPIDA</button>
-            <button type="button" class="bms-deg-tab" data-deg-profile="50_50">50 % CARGA LENTA / DOMICILIARIA · 50 % CARGA RÁPIDA</button>
-            <button type="button" class="bms-deg-tab" data-deg-profile="20_80">20 % CARGA LENTA / DOMICILIARIA · 80 % CARGA RÁPIDA</button>
-            <button type="button" class="bms-deg-tab" data-deg-profile="100_pct">100 % (CARGA RÁPIDA / MÁXIMA)</button>
-          </div>
-            <button type="button" class="bms-deg-info-btn" id="openDegInfoModalBtn" aria-label="Información sobre degradación y perfiles de carga" title="Información sobre degradación y perfiles de carga">
-              <i class="bi bi-info-circle" aria-hidden="true"></i>
-            </button>
+            <div class="bms-deg-selectors-grid">
+              <div class="bms-deg-profile-picker-wrap">
+                <label class="field-label" for="bmsDegVehicleDisplayInput" style="margin-bottom:0.35rem;">
+                  <span>Vehículo simulado</span>
+                  <span class="field-hint" id="bmsDegVehicleModelHint">Factor modelo: 1,00x</span>
+                </label>
+                <div class="calc-vehicle-picker-row">
+                  <input type="text" id="bmsDegVehicleDisplayInput" class="input-control calc-vehicle-readonly" value="Vehículo seleccionado" readonly aria-label="Vehículo seleccionado para degradación" title="Tocá el botón + para cambiar el modelo del auto">
+                  <button type="button" id="openDegVehiclePickerBtn" class="btn btn-outline-primary calc-vehicle-plus-btn" aria-label="Seleccionar modelo de vehículo" title="Elegir modelo de vehículo">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="bms-deg-profile-picker-wrap">
+                <label class="field-label" for="bmsDegProfileDisplayInput" style="margin-bottom:0.35rem;">
+                  <span>Perfil de carga habitual</span>
+                  <span class="field-hint" id="bmsDegProfileStressHint">Bajo · Carga lenta / domiciliaria</span>
+                </label>
+                <div class="calc-vehicle-picker-row">
+                  <input type="text" id="bmsDegProfileDisplayInput" class="input-control calc-vehicle-readonly" value="100 % CARGA LENTA / DOMICILIARIA" readonly aria-label="Perfil de carga seleccionado" title="Tocá el botón + para elegir el perfil de carga">
+                  <button type="button" id="openDegProfilePickerBtn" class="btn btn-outline-primary calc-vehicle-plus-btn" aria-label="Seleccionar perfil de carga" title="Elegir perfil de carga">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="bms-deg-info-btn" id="openDegInfoModalBtn" aria-label="Información sobre degradación y perfiles de carga" title="Información sobre degradación y perfiles de carga">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="bms-deg-chart-card">
@@ -611,7 +631,36 @@
             <div class="bms-deg-slider-row">
               <label for="bmsDegMonthRange" class="bms-deg-slider-label">Mes:</label>
               <input type="range" id="bmsDegMonthRange" class="range-slider bms-deg-slider" min="0" max="120" step="1" value="0">
-              <span class="bms-deg-month-pill tabular" id="bmsDegMonthBadge">100.00% · 0m</span>
+              <span class="bms-deg-month-pill tabular" id="bmsDegMonthBadge">100.00% · 0m · 0 ciclos</span>
+            </div>
+
+            <div class="bms-deg-cycles-bar" aria-label="Ciclos de carga cumplidos">
+              <div class="bms-deg-cycle-card">
+                <span class="bms-deg-cycle-label">Uso mensual estimado</span>
+                <div class="bms-deg-km-input-wrap">
+                  <input type="number" id="bmsDegKmMonthInput" class="input-control bms-deg-km-input" min="100" max="15000" step="50" value="1200" aria-label="Kilómetros recorridos por mes">
+                  <span class="bms-deg-km-unit">km/mes</span>
+                </div>
+                <span class="bms-deg-cycle-sub" id="bmsDegVehRefSub">Vehículo: ref. planilla</span>
+              </div>
+
+              <div class="bms-deg-cycle-card" id="bmsDegCyclesCard">
+                <div class="bms-deg-cycle-head">
+                  <span class="bms-deg-cycle-label">Ciclos cumplidos / Totales</span>
+                  <span class="bms-deg-cycle-badge is-ok" id="bmsDegCyclesStatusBadge">OK</span>
+                </div>
+                <strong class="bms-deg-cycle-val tabular" id="bmsDegCyclesCounter">0 / 3.500 ciclos</strong>
+                <div class="bms-deg-cycle-track" aria-hidden="true">
+                  <div class="bms-deg-cycle-fill is-ok" id="bmsDegCyclesProgressFill" style="width: 0%;"></div>
+                </div>
+                <span class="bms-deg-cycle-sub" id="bmsDegCyclesPctSub">0,0 % de vida útil en ciclos</span>
+              </div>
+
+              <div class="bms-deg-cycle-card">
+                <span class="bms-deg-cycle-label">Recorrido y ritmo de carga</span>
+                <strong class="bms-deg-cycle-val tabular" id="bmsDegKmAccumVal">0 km</strong>
+                <span class="bms-deg-cycle-sub" id="bmsDegCyclesRateSub">~0,0 ciclos/mes · SOH 100.00 %</span>
+              </div>
             </div>
 
             <div class="bms-deg-canvas-wrap">
@@ -867,7 +916,7 @@
     </div>
   </div>
 
-  <script src="js/app.js?v=11.0.0.2"></script>
+  <script src="js/app.js?v=11.0.0.8"></script>
 
   <!-- Modal 1: Seleccionar Marca -->
   <div class="saving-modal-backdrop" id="brandPickerModal" role="dialog" aria-modal="true" aria-labelledby="brandPickerModalTitle">
@@ -882,6 +931,22 @@
         </button>
       </div>
       <div class="evea-picker-list" id="brandPickerList" role="list"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Seleccionar Perfil de Carga (Degradación) -->
+  <div class="saving-modal-backdrop" id="degProfilePickerModal" role="dialog" aria-modal="true" aria-labelledby="degProfilePickerModalTitle">
+    <div class="saving-modal-card evea-picker-modal-card">
+      <div class="saving-modal-head">
+        <div>
+          <h3 class="saving-modal-title" id="degProfilePickerModalTitle">Elegí el perfil de carga</h3>
+          <span class="kpi-caption">Seleccioná la proporción entre carga lenta domiciliaria (CA) y carga rápida (CC)</span>
+        </div>
+        <button type="button" class="tools-close-btn" id="closeDegProfilePickerModalBtn">
+          <i class="bi bi-x-lg" aria-hidden="true"></i> Cerrar
+        </button>
+      </div>
+      <div class="evea-picker-list" id="degProfilePickerList" role="list"></div>
     </div>
   </div>
 
