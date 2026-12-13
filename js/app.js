@@ -2043,7 +2043,7 @@ async function fetchVisitasFromSheetCandidates() {
 
 async function fetchOptionalTxtSeed() {
   try {
-    if (typeof isFileOrNullOrigin === 'function' && !isFileOrNullOrigin()) return null;
+    if (window.location.protocol !== 'file:') return null;
     const res = await fetch(`./visitas.txt?_cb=${Date.now()}`, { cache: 'no-store' });
     if (!res || !res.ok) return null;
     const txt = await res.text();
