@@ -3796,6 +3796,10 @@ if (typeof caches !== 'undefined' && caches.keys) {
 
   const openLightbox = (src, modelName) => {
     if (!src) return;
+    if (lightbox.parentElement !== document.body) {
+      document.body.appendChild(lightbox);
+    }
+    lightbox.style.zIndex = '20000';
     lightboxImg.src = src;
     lightboxImg.alt = modelName || 'Imagen del modelo';
     lightboxModel.textContent = modelName || '';
@@ -3809,6 +3813,17 @@ if (typeof caches !== 'undefined' && caches.keys) {
 
     if (target.closest('[data-lightbox-close="true"]') || target.closest('#eveaImageLightboxClose')) {
       closeLightbox();
+      return;
+    }
+
+    const thumbTrigger = target.closest('[data-lightbox-src]');
+    if (thumbTrigger) {
+      e.preventDefault();
+      e.stopPropagation();
+      openLightbox(
+        thumbTrigger.getAttribute('data-lightbox-src') || '',
+        thumbTrigger.getAttribute('data-lightbox-model') || ''
+      );
       return;
     }
 
@@ -5315,7 +5330,11 @@ if (typeof caches !== 'undefined' && caches.keys) {
     const notesText = escapeHtml(v.notes || 'Disponible en planilla EVEA.');
 
     const rawImg = String(v.imageUrl || '').trim();
-    const safeImgHref = sanitizeSafeUrl(rawImg, false) || sanitizeSafeUrl(rawImg, true);
+    const driveMatch = rawImg.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || rawImg.match(/[?&]id=([a-zA-Z0-9_-]+)/) || rawImg.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    const normalizedImg = driveMatch && driveMatch[1]
+      ? `https://lh3.googleusercontent.com/d/${driveMatch[1]}`
+      : rawImg;
+    const safeImgSrc = sanitizeSafeUrl(normalizedImg, true);
 
     bodyEl.innerHTML = `
       <div class="info-total-top">
@@ -5402,7 +5421,7 @@ if (typeof caches !== 'undefined' && caches.keys) {
         </div>
         <div class="info-total-spec-cell">
           <span class="info-total-spec-key">IMAGEN (IMAGEURL)</span>
-          ${safeImgHref ? `<a href="${escapeHtml(safeImgHref)}" target="_blank" rel="noopener noreferrer" class="info-total-spec-link">Abrir enlace en Drive</a>` : '<span class="info-total-spec-val">Sin enlace</span>'}
+          ${safeImgSrc ? `<button type="button" class="info-total-thumb-btn" data-lightbox-src="${escapeHtml(safeImgSrc)}" data-lightbox-model="${nameText}" title="Tocar para agrandar"><img src="${escapeHtml(safeImgSrc)}" alt="${nameText}" class="info-total-thumb" loading="lazy" /><span class="info-total-thumb-hint">Tocar para ampliar</span></button>` : '<span class="info-total-spec-val">Sin imagen</span>'}
         </div>
       </div>
 
@@ -5457,4 +5476,33 @@ if (typeof caches !== 'undefined' && caches.keys) {
       closeModal();
     }
   });
+})();
+
+
+(function bindEveaLightboxCapture() {
+  document.addEventListener('click', function(e) {
+    const target = e.target;
+    if (!target || !(target instanceof Element)) return;
+    const trigger = target.closest('[data-lightbox-src]');
+    if (!trigger) return;
+    const src = trigger.getAttribute('data-lightbox-src') || '';
+    const model = trigger.getAttribute('data-lightbox-model') || '';
+    if (!src) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const lb = document.getElementById('eveaImageLightbox');
+    const lbImg = document.getElementById('eveaImageLightboxImg');
+    const lbModel = document.getElementById('eveaImageLightboxModel');
+    if (lb && lbImg && lbModel) {
+      if (lb.parentElement !== document.body) {
+        document.body.appendChild(lb);
+      }
+      lb.style.zIndex = '20000';
+      lbImg.src = src;
+      lbImg.alt = model || 'Imagen del modelo';
+      lbModel.textContent = model || '';
+      lb.removeAttribute('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+  }, true);
 })();

@@ -1401,7 +1401,7 @@ textarea:focus-visible {
 .evea-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 1200;
+  z-index: 20000;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3727,4 +3727,41 @@ html[data-theme="light"] .info-total-spec-link {
   #sec-degradacion .bms-deg-canvas-wrap {
     height: clamp(130px, 21vh, 170px);
   }
+}
+
+/* Miniatura clicable en modal de detalle de vehículo */
+.info-total-thumb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.25rem;
+  margin-top: 0.15rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: 10px;
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  cursor: pointer;
+  text-align: left;
+  width: fit-content;
+}
+
+.info-total-thumb-btn:hover,
+.info-total-thumb-btn:focus-visible {
+  border-color: var(--primary);
+  outline: none;
+}
+
+.info-total-thumb {
+  width: 68px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 7px;
+  display: block;
+}
+
+.info-total-thumb-hint {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--primary);
+  padding-right: 0.35rem;
 }
