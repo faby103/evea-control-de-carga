@@ -5420,7 +5420,6 @@ if (typeof caches !== 'undefined' && caches.keys) {
           <span class="info-total-spec-val">${Math.round(cyclesNum).toLocaleString('es-AR')} ciclos</span>
         </div>
         <div class="info-total-spec-cell">
-          <span class="info-total-spec-key">IMAGEN (IMAGEURL)</span>
           ${safeImgSrc ? `<button type="button" class="info-total-thumb-btn" data-lightbox-src="${escapeHtml(safeImgSrc)}" data-lightbox-model="${nameText}" title="Tocar para agrandar"><img src="${escapeHtml(safeImgSrc)}" alt="${nameText}" class="info-total-thumb" loading="lazy" /><span class="info-total-thumb-hint">Tocar para ampliar</span></button>` : '<span class="info-total-spec-val">Sin imagen</span>'}
         </div>
       </div>
