@@ -3456,7 +3456,6 @@ const FLYER_GVIZ_GID_ONLY_URL = 'https://docs.google.com/spreadsheets/d/' + SHEE
 const FLYER_CACHE_KEY = 'evea_flyers_cache_v90168';
 
 const FALLBACK_EVEA_FLYERS = [
-  { id: 'ad-sponsor', img: 'images/0001.jpeg', url: 'https://www.instagram.com/evea.movilidad/?hl=es-la', title: 'Publicidad EVEA - Flyer 0001' },
   { id: 'ig-promo', img: 'images/0002.jpeg', url: 'https://www.instagram.com/cadcomputacion/', title: 'Instagram @cadcomputacion' },
   { id: 'ad-chargers', img: 'images/0003.jpeg', url: 'https://www.instagram.com/evea.movilidad/?hl=es-la', title: 'Wallboxes y cargadores domiciliarios' },
   { id: 'ad-publicidad', img: 'images/0004.jpeg', url: 'https://www.instagram.com/evea.movilidad/?hl=es-la', title: 'Wallboxes y cargadores domiciliarios' },
@@ -3596,7 +3595,7 @@ function renderEveaFlyersGrid() {
   if (!grid) return;
 
   const validItems = eveaFlyerItems.filter(function(item) {
-    return item && item.img;
+    return item && item.img && !/0001\.jpe?g$/i.test(String(item.img).trim());
   });
 
   grid.innerHTML = validItems.map(function(item) {
@@ -5544,4 +5543,170 @@ if (typeof caches !== 'undefined' && caches.keys) {
       document.body.style.overflow = 'hidden';
     }
   }, true);
+})();
+
+(function initEveaSponsor3dShowcase() {
+  const showcase = document.getElementById('eveaSponsor3dShowcase');
+  const replayBtn = document.getElementById('eveaReplaySponsor3dBtn');
+  if (!showcase) return;
+
+  let timers = [];
+
+  function clearShowcaseTimers() {
+    timers.forEach((id) => clearTimeout(id));
+    timers = [];
+  }
+
+  function runSponsorSequenceWithDelay() {
+    clearShowcaseTimers();
+    showcase.classList.remove('is-stage-cutout', 'is-stage-full');
+    void showcase.offsetWidth;
+
+    // Arranca exactamente a los 0.5 segundos (500 ms) de tocar Sponsors
+    timers.push(setTimeout(() => {
+      showcase.classList.add('is-stage-cutout');
+    }, 500));
+
+    // Expansión lenta en 3D hacia la imagen completa (images/0005.jpeg)
+    timers.push(setTimeout(() => {
+      showcase.classList.add('is-stage-full');
+    }, 1850));
+  }
+
+  // Lógica 3D estilo Atropos para CAD Computación (images/0002.jpeg) con inicio a los 0.5s
+  const cadShowcase = document.getElementById('eveaCadAtroposShowcase');
+  const cadRoot = document.getElementById('eveaCadAtroposRoot');
+  const cadRotate = document.getElementById('eveaCadAtroposRotate');
+  const cadHighlight = document.getElementById('eveaCadAtroposHighlight');
+  const cadBgImg = cadShowcase ? cadShowcase.querySelector('.evea-atropos-bg-img') : null;
+  const cadHud = cadShowcase ? cadShowcase.querySelector('.evea-atropos-floating-hud') : null;
+
+  let cadTimers = [];
+  function clearCadTimers() {
+    cadTimers.forEach((id) => clearTimeout(id));
+    cadTimers = [];
+  }
+
+  function applyAtroposTilt(normX, normY) {
+    if (!cadRotate) return;
+    // normX, normY en rango [-1, 1]
+    const maxRotX = 11;
+    const maxRotY = 13;
+    const rotX = (-normY * maxRotX).toFixed(2);
+    const rotY = (normX * maxRotY).toFixed(2);
+
+    cadRotate.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+
+    if (cadBgImg) {
+      const bgX = (-normX * 10).toFixed(1);
+      const bgY = (-normY * 8).toFixed(1);
+      cadBgImg.style.transform = `translate3d(${bgX}px, ${bgY}px, -10px) scale(1.04)`;
+    }
+    if (cadHud) {
+      const hudX = (normX * 14).toFixed(1);
+      const hudY = (normY * 10).toFixed(1);
+      cadHud.style.transform = `translate3d(${hudX}px, ${hudY}px, 42px)`;
+    }
+    if (cadHighlight) {
+      const hlX = (normX * 26).toFixed(1);
+      const hlY = (normY * 22).toFixed(1);
+      cadHighlight.style.transform = `translate3d(${hlX}%, ${hlY}%, 0)`;
+    }
+  }
+
+  function resetAtroposTilt() {
+    if (cadShowcase) cadShowcase.classList.remove('is-atropos-hovered', 'is-atropos-demo');
+    if (cadRotate) cadRotate.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    if (cadBgImg) cadBgImg.style.transform = 'translate3d(0px, 0px, 0px) scale(1.02)';
+    if (cadHud) cadHud.style.transform = 'translate3d(0px, 0px, 38px)';
+    if (cadHighlight) cadHighlight.style.transform = 'translate3d(0%, 0%, 0)';
+  }
+
+  function runCadAtroposSequence() {
+    if (!cadShowcase) return;
+    clearCadTimers();
+    cadShowcase.classList.remove('is-atropos-ready', 'is-atropos-hovered', 'is-atropos-demo');
+    resetAtroposTilt();
+    void cadShowcase.offsetWidth;
+
+    // Arranca exactamente a los 0.5 segundos (500 ms) de tocar Sponsors
+    cadTimers.push(setTimeout(() => {
+      cadShowcase.classList.add('is-atropos-ready', 'is-atropos-demo');
+      applyAtroposTilt(-0.55, -0.35);
+    }, 500));
+
+    cadTimers.push(setTimeout(() => {
+      if (!cadShowcase.classList.contains('is-atropos-hovered')) {
+        applyAtroposTilt(0.55, 0.25);
+      }
+    }, 1250));
+
+    cadTimers.push(setTimeout(() => {
+      if (!cadShowcase.classList.contains('is-atropos-hovered')) {
+        resetAtroposTilt();
+      }
+    }, 2100));
+  }
+
+  if (cadRoot && cadShowcase) {
+    const handlePointerMove = (clientX, clientY) => {
+      const rect = cadRoot.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const relX = (clientX - rect.left) / rect.width;
+      const relY = (clientY - rect.top) / rect.height;
+      const normX = Math.max(-1, Math.min(1, (relX - 0.5) * 2));
+      const normY = Math.max(-1, Math.min(1, (relY - 0.5) * 2));
+      cadShowcase.classList.remove('is-atropos-demo');
+      cadShowcase.classList.add('is-atropos-hovered');
+      applyAtroposTilt(normX, normY);
+    };
+
+    cadRoot.addEventListener('pointerenter', () => {
+      clearCadTimers();
+      cadShowcase.classList.add('is-atropos-ready', 'is-atropos-hovered');
+    });
+
+    cadRoot.addEventListener('pointermove', (ev) => {
+      handlePointerMove(ev.clientX, ev.clientY);
+    });
+
+    cadRoot.addEventListener('pointerleave', resetAtroposTilt);
+
+    cadRoot.addEventListener('touchmove', (ev) => {
+      if (ev.touches && ev.touches[0]) {
+        handlePointerMove(ev.touches[0].clientX, ev.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    cadRoot.addEventListener('touchend', resetAtroposTilt);
+  }
+
+  function triggerAllSponsors() {
+    runSponsorSequenceWithDelay();
+    runCadAtroposSequence();
+  }
+
+  document.addEventListener('click', (ev) => {
+    const trigger = ev.target && ev.target.closest('[data-target="sec-patrocinadores"], [onclick*="sec-patrocinadores"]');
+    if (trigger) {
+      triggerAllSponsors();
+    }
+  }, true);
+
+  if (replayBtn) {
+    replayBtn.addEventListener('click', triggerAllSponsors);
+  }
+
+  const section = document.getElementById('sec-patrocinadores');
+  if (section && 'MutationObserver' in window) {
+    let wasVisible = !section.hidden && section.offsetParent !== null;
+    const obs = new MutationObserver(() => {
+      const isVisible = !section.hidden && section.offsetParent !== null;
+      if (isVisible && !wasVisible) {
+        triggerAllSponsors();
+      }
+      wasVisible = isVisible;
+    });
+    obs.observe(section, { attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+  }
 })();
