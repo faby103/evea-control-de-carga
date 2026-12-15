@@ -5099,28 +5099,68 @@ if (typeof caches !== 'undefined' && caches.keys) {
     if (!stage || !w1 || !w2 || !w3 || !logoCol) return;
     clearTimers();
 
-    // Arranca con la imagen de luces apagadas (citycar_off.jpg)
+    // Carga letra por letra tipo Wallbox: arranca con todas las letras ocultas (opacity: 0)
+    const wbCol = document.getElementById('eveaWordsCol');
+    const wbMeter = document.getElementById('eveaWallboxMeter');
+    const wbFill = document.getElementById('eveaWallboxFill');
+    const wbStatus = document.getElementById('eveaWallboxStatus');
+
+    if (wbCol) wbCol.classList.remove('is-wb-ready');
     stage.classList.remove('is-lights-on');
     stage.classList.remove('is-guinio-active');
-    w1.classList.remove('is-visible');
-    w2.classList.remove('is-visible');
-    w3.classList.remove('is-visible');
+    stage.classList.remove('is-voltage-sweeping');
     logoCol.classList.remove('is-visible');
     logoCol.classList.remove('is-led-ready');
 
-    timers.push(setTimeout(() => {
-      w1.classList.add('is-visible');
-    }, 350));
+    const lines = [w1, w2, w3];
+    const allChars = [];
 
-    timers.push(setTimeout(() => {
-      w2.classList.add('is-visible');
-    }, 850));
+    lines.forEach((lineEl) => {
+      const raw = lineEl.getAttribute('data-text') || lineEl.textContent || '';
+      lineEl.innerHTML = '';
+      Array.from(raw).forEach((ch) => {
+        const span = document.createElement('span');
+        span.className = 'evea-wb-char';
+        span.textContent = ch === ' ' ? '\u00A0' : ch;
+        lineEl.appendChild(span);
+        allChars.push(span);
+      });
+    });
 
-    // Al caer la última palabra ("DIFERENTE") hace el cambio a luces prendidas (citycar_on.jpg)
-    timers.push(setTimeout(() => {
-      w3.classList.add('is-visible');
-      stage.classList.add('is-lights-on');
-    }, 1350));
+    if (wbCol) {
+      void wbCol.offsetWidth;
+      wbCol.classList.add('is-wb-ready');
+    }
+    if (wbMeter) wbMeter.classList.add('is-active');
+    if (wbFill) wbFill.style.width = '0%';
+    if (wbStatus) {
+      wbStatus.classList.remove('is-complete');
+      wbStatus.textContent = 'CARGANDO 0%';
+    }
+
+    const startDelay = 240;
+    const stepMs = 56;
+    const totalChars = allChars.length;
+
+    allChars.forEach((charSpan, idx) => {
+      timers.push(setTimeout(() => {
+        charSpan.classList.add('is-loaded');
+        const pct = Math.round(((idx + 1) / totalChars) * 100);
+        if (wbFill) wbFill.style.width = `${pct}%`;
+        if (wbStatus) {
+          if (pct >= 100) {
+            wbStatus.classList.add('is-complete');
+            wbStatus.textContent = '100% LISTO';
+          } else {
+            wbStatus.textContent = `CARGANDO ${pct}%`;
+          }
+        }
+        // Al completar el 100% de la carga de letras enciende las luces del vehículo
+        if (idx === totalChars - 1) {
+          stage.classList.add('is-lights-on');
+        }
+      }, startDelay + idx * stepMs));
+    });
 
     timers.push(setTimeout(() => {
       logoCol.classList.add('is-visible');
