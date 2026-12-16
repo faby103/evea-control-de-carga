@@ -4148,7 +4148,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.2.6 — Selección de Marca en Cards Responsive (3 col móvil / 6 col PC)
+   EVEA v12.1.3.5 — Selección de Marca en Cards Responsive (3 col móvil / 6 col PC)
    (Sin tocar js/app.js ni incluir favicon_io)
    ========================================================================== */
 
@@ -4283,7 +4283,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.2.6 — Barrido de Voltaje / Pulso de Carga en Inicio
+   EVEA v12.1.3.5 — Barrido de Voltaje / Pulso de Carga en Inicio
    ========================================================================== */
 
 #eveaCinemaStage {
@@ -4381,7 +4381,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.2.6 — Revelado por Máscara de Luz (Nueva Versión Refinada)
+   EVEA v12.1.3.5 — Revelado por Máscara de Luz (Nueva Versión Refinada)
    ========================================================================== */
 
 .evea-mask-reveal-wrap {
@@ -4473,7 +4473,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.2.6 — Transición de Letras Más Suave y Premium en Inicio
+   EVEA v12.1.3.5 — Transición de Letras Más Suave y Premium en Inicio
    ========================================================================== */
 
 .evea-mask-scan-bar {
@@ -4556,7 +4556,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.2.6 — Aparición Uno a Uno Tipo Cargador (Sin Destellos)
+   EVEA v12.1.3.5 — Aparición Uno a Uno Tipo Cargador (Sin Destellos)
    ========================================================================== */
 
 .evea-voltage-sweep-layer,
@@ -4610,7 +4610,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.2.6 — Entrada Letra por Letra + Barra de Carga Tipo Wallbox
+   EVEA v12.1.3.5 — Entrada Letra por Letra + Barra de Carga Tipo Wallbox
    ========================================================================== */
 
 .evea-wallbox-col {
@@ -4727,7 +4727,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.2.6 — Letras Ocultas al Arrancar + Carga Letra por Letra Wallbox
+   EVEA v12.1.3.5 — Letras Ocultas al Arrancar + Carga Letra por Letra Wallbox
    ========================================================================== */
 
 .evea-wallbox-col:not(.is-wb-ready) .evea-wallbox-line {
@@ -4754,7 +4754,7 @@ select {
 }
 
 /* ==========================================================================
-   EVEA v12.1.2.6 — Sección Patrocinadores (Transición Lenta Estilo Video Ref.)
+   EVEA v12.1.3.5 — Sección Patrocinadores (Transición Lenta Estilo Video Ref.)
    ========================================================================== */
 
 .evea-sponsors-head {
@@ -5000,7 +5000,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.2.6 — CAD Computación (images/0002.jpeg) Efecto 3D Estilo Atropos
+   EVEA v12.1.3.5 — CAD Computación (images/0002.jpeg) Efecto 3D Estilo Atropos
    ========================================================================== */
 
 .evea-atropos-root {
@@ -5181,5 +5181,348 @@ select {
   }
   .evea-atropos-highlight {
     display: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   EVEA v12.1.3.5 — Transparencia Alfa en Miniaturas PNG de Vehículos (Drive)
+   ========================================================================== */
+
+.catalog-card-thumb {
+  object-fit: contain !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  padding: 2px;
+}
+
+.info-total-thumb,
+.vehicle-modal-img,
+.v-detail-thumb,
+.preset-vehicle-thumb {
+  object-fit: contain !important;
+  background: transparent !important;
+}
+
+
+/* ==========================================================================
+   EVEA v12.1.3.5 — Lightbox & Miniaturas con PNG Transparente Real (Drive)
+   ========================================================================== */
+
+.evea-lightbox-stage {
+  background: var(--background) !important;
+  box-shadow: var(--neu-inset) !important;
+}
+
+.evea-lightbox-img {
+  background: transparent !important;
+}
+
+
+/* ==========================================================================
+   EVEA v12.1.3.5 — Banners Destacados en Catálogo y Calculadora (Neumorphism)
+   ========================================================================== */
+
+.evea-featured-sponsor-banner {
+  display: grid;
+  grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+  gap: 1.35rem;
+  align-items: center;
+  margin: 0.95rem 0 1.25rem;
+  padding: 1.2rem 1.35rem;
+  border-radius: var(--rounded-xl, 20px);
+  background: var(--surface-container-low);
+  box-shadow: var(--neu-extrude-sm);
+  border: 1px solid var(--outline-variant);
+  position: relative;
+}
+
+.evea-sponsor-visual-box {
+  min-height: 136px;
+  padding: 1rem 1.1rem;
+  border-radius: var(--rounded-lg, 14px);
+  background: var(--background);
+  box-shadow: var(--neu-inset);
+  border: 1px dashed color-mix(in srgb, var(--primary) 35%, var(--outline));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.25rem;
+}
+
+.evea-sponsor-visual-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.evea-sponsor-visual-headline {
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.08;
+  color: var(--primary);
+}
+
+.evea-sponsor-visual-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.evea-sponsor-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.evea-sponsor-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.evea-sponsor-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.evea-sponsor-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.evea-sponsor-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--on-surface);
+}
+
+.evea-sponsor-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--on-surface-variant);
+  max-width: 68ch;
+}
+
+.evea-sponsor-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-top: 0.35rem;
+}
+
+.evea-sponsor-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1.05rem;
+  border-radius: var(--rounded-pill, 999px);
+  border: 1px solid var(--outline-variant);
+  background: var(--background);
+  box-shadow: var(--neu-extrude-sm);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.evea-sponsor-cta-btn:hover {
+  transform: translateY(-1px);
+}
+
+.evea-sponsor-cta-btn:active {
+  box-shadow: var(--neu-inset);
+  transform: translateY(0);
+}
+
+@media (max-width: 760px) {
+  .evea-featured-sponsor-banner {
+    grid-template-columns: 1fr;
+    gap: 0.95rem;
+    padding: 1rem;
+  }
+
+  .evea-sponsor-visual-box {
+    min-height: 104px;
+  }
+}
+
+
+/* ==========================================================================
+   EVEA v12.1.3.5 — Imagen de Referencia GAC Aion UT en Banner de Catálogo
+   ========================================================================== */
+
+.evea-sponsor-visual-box.evea-sponsor-visual-media {
+  padding: 0;
+  border-style: solid;
+  border-color: var(--outline-variant);
+  overflow: hidden;
+}
+
+.evea-sponsor-vehicle-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 136px;
+  max-height: 170px;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+a.evea-sponsor-cta-btn {
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .evea-sponsor-vehicle-img {
+    min-height: 120px;
+    max-height: 185px;
+  }
+}
+
+
+/* ==========================================================================
+   EVEA v12.1.3.5 — Ampliación en Lightbox de Imagen GAC Aion UT en Catálogo
+   ========================================================================== */
+
+.evea-sponsor-visual-box.evea-sponsor-visual-media {
+  position: relative;
+}
+
+.evea-sponsor-vehicle-img {
+  cursor: zoom-in;
+  transition: transform 0.25s ease;
+}
+
+.evea-sponsor-visual-media:hover .evea-sponsor-vehicle-img {
+  transform: scale(1.03);
+}
+
+.evea-sponsor-zoom-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.32rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 16, 22, 0.78);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.evea-sponsor-zoom-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(12, 16, 22, 0.92);
+}
+
+
+/* ==========================================================================
+   EVEA v12.1.3.5 — Video Wallbox 7.4 kW y Modal Ampliado en Calculadora
+   ========================================================================== */
+
+.evea-sponsor-video-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  max-height: 185px;
+  border: 0;
+  border-radius: inherit;
+  background: var(--background);
+}
+
+.evea-video-modal-dialog {
+  max-width: min(94vw, 920px);
+}
+
+.evea-video-modal-stage {
+  aspect-ratio: 16 / 9;
+  max-height: 68vh;
+  padding: 0;
+}
+
+.evea-video-modal-iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  border: 0;
+  border-radius: 10px;
+}
+
+@media (max-width: 760px) {
+  .evea-sponsor-video-frame {
+    min-height: 165px;
+    max-height: 210px;
+  }
+
+  .evea-video-modal-iframe {
+    min-height: 220px;
+  }
+}
+
+
+/* ==========================================================================
+   EVEA v12.1.3.5 — Reproductor Local videos/chargebox.mp4 en Calculadora
+   ========================================================================== */
+
+.evea-sponsor-video-player {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  max-height: 190px;
+  object-fit: cover;
+  border-radius: inherit;
+  background: var(--background);
+}
+
+.evea-video-modal-stage {
+  aspect-ratio: auto;
+  max-height: 72vh;
+  padding: 6px;
+}
+
+.evea-video-modal-player {
+  display: block;
+  width: 100%;
+  max-height: 68vh;
+  border-radius: 10px;
+  background: #000000;
+  outline: none;
+}
+
+@media (max-width: 760px) {
+  .evea-sponsor-video-player {
+    min-height: 165px;
+    max-height: 215px;
   }
 }

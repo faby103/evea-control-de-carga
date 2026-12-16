@@ -1445,17 +1445,26 @@ function updateEcoPanel() {
   }
 }
 
+function extractDriveFileId(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!s) return '';
+  const mFile = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (mFile && mFile[1]) return mFile[1];
+  const mId = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (mId && mId[1]) return mId[1];
+  const mLh3 = s.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+  if (mLh3 && mLh3[1]) return mLh3[1];
+  const mThumb = s.match(/drive\.google\.com\/thumbnail\?id=([a-zA-Z0-9_-]+)/);
+  if (mThumb && mThumb[1]) return mThumb[1];
+  return '';
+}
+
 function resolveDriveImageUrl(rawUrl) {
   const s = String(rawUrl || '').trim();
   if (!s) return '';
-  // Match Google Drive /file/d/<ID>/... or open?id=<ID> or uc?export=view&id=<ID>
-  const mFile = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-  if (mFile && mFile[1]) {
-    return `https://lh3.googleusercontent.com/d/${mFile[1]}=w800`;
-  }
-  const mId = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (mId && mId[1]) {
-    return `https://lh3.googleusercontent.com/d/${mId[1]}=w800`;
+  const id = extractDriveFileId(s);
+  if (id) {
+    return `https://drive.google.com/thumbnail?id=${id}&sz=w1200`;
   }
   return s;
 }
@@ -3477,17 +3486,9 @@ function resolveFlyerImageSrc(rawImg) {
 
   // Normalizar enlaces de Google Drive a URL directa de imagen
   if (/drive\.google\.com|docs\.google\.com\/uc/i.test(s)) {
-    const mFile = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-    if (mFile && mFile[1]) {
-      return 'https://lh3.googleusercontent.com/d/' + mFile[1];
-    }
-    const mId = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-    if (mId && mId[1]) {
-      return 'https://lh3.googleusercontent.com/d/' + mId[1];
-    }
-    const mD = s.match(/\/d\/([a-zA-Z0-9_-]+)/);
-    if (mD && mD[1]) {
-      return 'https://lh3.googleusercontent.com/d/' + mD[1];
+    const id = extractDriveFileId(s) || (s.match(/\/d\/([a-zA-Z0-9_-]+)/) || [])[1];
+    if (id) {
+      return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1200';
     }
   }
 
@@ -5371,7 +5372,7 @@ if (typeof caches !== 'undefined' && caches.keys) {
     const rawImg = String(v.imageUrl || '').trim();
     const driveMatch = rawImg.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || rawImg.match(/[?&]id=([a-zA-Z0-9_-]+)/) || rawImg.match(/\/d\/([a-zA-Z0-9_-]+)/);
     const normalizedImg = driveMatch && driveMatch[1]
-      ? `https://lh3.googleusercontent.com/d/${driveMatch[1]}`
+      ? `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1200`
       : rawImg;
     const safeImgSrc = sanitizeSafeUrl(normalizedImg, true);
 
@@ -5708,5 +5709,113 @@ if (typeof caches !== 'undefined' && caches.keys) {
       wasVisible = isVisible;
     });
     obs.observe(section, { attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+  }
+})();
+
+
+(function initDrivePngFallbackGuard() {
+  document.addEventListener('error', function(ev) {
+    const img = ev.target;
+    if (!img || img.tagName !== 'IMG') return;
+    const src = img.getAttribute('src') || '';
+    const step = Number(img.dataset.driveFallbackStep || '0');
+    const id = extractDriveFileId(src);
+    if (!id) return;
+    if (step === 0) {
+      img.dataset.driveFallbackStep = '1';
+      img.src = 'https://lh3.googleusercontent.com/d/' + id + '=s1200';
+    } else if (step === 1) {
+      img.dataset.driveFallbackStep = '2';
+      img.src = 'https://drive.google.com/uc?export=view&id=' + id;
+    }
+  }, true);
+})();
+
+
+(function initEveaSectionSponsorBanners() {
+  const catalogBtn = document.getElementById('eveaCatalogSponsorFilterBtn');
+  if (catalogBtn) {
+    catalogBtn.addEventListener('click', () => {
+      const searchInput = document.getElementById('catalogSearchInput');
+      if (searchInput) {
+        searchInput.value = 'Aion UT';
+        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+        searchInput.dispatchEvent(new Event('change', { bubbles: true }));
+        searchInput.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  }
+
+  const calcBtn = document.getElementById('eveaCalcSponsorApplyBtn');
+  if (calcBtn) {
+    calcBtn.addEventListener('click', () => {
+      const candidates = [
+        'chargerKwInput',
+        'calcChargerKw',
+        'acPowerInput',
+        'calcAcKw',
+        'wallboxKwInput'
+      ];
+      let applied = false;
+      for (const id of candidates) {
+        const el = document.getElementById(id);
+        if (el && ('value' in el)) {
+          el.value = '7.4';
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+          applied = true;
+        }
+      }
+      if (!applied) {
+        const calcBox = document.getElementById('view-calculadora');
+        if (calcBox) {
+          calcBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+      if (typeof showToast === 'function') {
+        showToast('Cargador patrocinado: Wallbox 7.4 kW seleccionado');
+      }
+    });
+  }
+})();
+
+
+(function initEveaCatalogSponsorZoom() {
+  const mediaBox = document.getElementById('eveaCatalogSponsorMediaBox');
+  const zoomBtn = document.getElementById('eveaCatalogSponsorZoomBtn');
+  function openSponsorImgLightbox(ev) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+    const lb = document.getElementById('eveaImageLightbox');
+    const lbImg = document.getElementById('eveaImageLightboxImg');
+    const lbModel = document.getElementById('eveaImageLightboxModel');
+    if (lb && lbImg && lbModel) {
+      if (lb.parentElement !== document.body) {
+        document.body.appendChild(lb);
+      }
+      lb.style.zIndex = '20000';
+      lbImg.src = 'images/aion_ut.jpg';
+      lbImg.alt = 'GAC Aion UT';
+      lbModel.textContent = 'GAC Aion UT';
+      lb.removeAttribute('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+  if (zoomBtn) zoomBtn.addEventListener('click', openSponsorImgLightbox);
+  if (mediaBox) {
+    mediaBox.addEventListener('click', function(e) {
+      if (e.target && e.target.closest('button, a')) return;
+      openSponsorImgLightbox(e);
+    });
+  }
+})();
+
+
+(function initEveaCalcVideoInline() {
+  const thumbVideo = document.getElementById('eveaCalcSponsorVideo');
+  if (thumbVideo) {
+    thumbVideo.play().catch(function() {});
   }
 })();

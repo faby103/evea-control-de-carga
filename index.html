@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 12.1.2.6)</title>
+  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 12.1.3.5)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<link rel="stylesheet" href="css/styles.css?v=12.1.2.6">
+<link rel="stylesheet" href="css/styles.css?v=12.1.3.5">
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta name="application-name" content="EVEA" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -45,7 +45,7 @@
             <span class="brand-title">EVEA Movilidad</span>
             <span class="brand-meta">
               <span>Control de Carga y Puntos en Ruta</span>
-              <span class="mono">v 12.1.2.6</span>
+              <span class="mono">v 12.1.3.5</span>
             </span>
           </div>
         </div>
@@ -149,6 +149,42 @@
           </span>
           <h1 class="page-title" id="calcHeading">Calculadora de carga y ahorro eléctrico</h1>
         </div>
+
+        <aside class="evea-featured-sponsor-banner evea-sponsor-calc" id="eveaCalcSponsorBanner" aria-label="Cargador patrocinado: Wallbox 7.4 kW">
+          <div class="evea-sponsor-visual-box evea-sponsor-visual-media evea-calc-video-box" id="eveaCalcSponsorMediaBox">
+            <video
+              id="eveaCalcSponsorVideo"
+              src="videos/chargebox.mp4"
+              class="evea-sponsor-video-player"
+              playsinline
+              muted
+              loop
+              autoplay
+              preload="metadata"
+              aria-label="Video Wallbox 7.4 kW"
+            ></video>
+          </div>
+          <div class="evea-sponsor-content">
+            <div class="evea-sponsor-meta-row">
+              <span class="evea-sponsor-eyebrow">CARGADOR PATROCINADO</span>
+              <span class="evea-sponsor-tag">CONTENIDO PATROCINADO</span>
+            </div>
+            <h3 class="evea-sponsor-title">Wallbox 7.4 kW</h3>
+            <p class="evea-sponsor-desc">
+              Solución de carga en corriente alterna (AC) hasta 7,4 kW para optimizar tiempos de carga doméstica y proyección de costos en la calculadora EVEA.
+            </p>
+            <div class="evea-sponsor-actions">
+              <a
+                class="evea-sponsor-cta-btn"
+                href="https://chargeboxnet.com/productos/#wallboxpulsarmax"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Ver Wallbox Pulsar Max <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+        </aside>
 
         <div class="calculator-box" id="view-calculadora">
           <div class="kpi-grid">
@@ -379,6 +415,51 @@
               <input type="search" id="catalogSearchInput" class="input-control" placeholder="Buscar modelo o batería...">
             </div>
           </div>
+          <aside class="evea-featured-sponsor-banner evea-sponsor-catalog" id="eveaCatalogSponsorBanner" aria-label="Vehículo patrocinado: GAC Aion UT">
+            <div class="evea-sponsor-visual-box evea-sponsor-visual-media" id="eveaCatalogSponsorMediaBox">
+              <img
+                src="images/aion_ut.jpg"
+                alt="GAC Aion UT"
+                class="evea-sponsor-vehicle-img"
+                data-lightbox-src="images/aion_ut.jpg"
+                data-lightbox-model="GAC Aion UT"
+                loading="lazy"
+              />
+              <button
+                type="button"
+                class="evea-sponsor-zoom-btn"
+                id="eveaCatalogSponsorZoomBtn"
+                data-lightbox-src="images/aion_ut.jpg"
+                data-lightbox-model="GAC Aion UT"
+                aria-label="Ampliar imagen de GAC Aion UT"
+                title="Ampliar imagen"
+              >
+                <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
+                <span>Ampliar</span>
+              </button>
+            </div>
+            <div class="evea-sponsor-content">
+              <div class="evea-sponsor-meta-row">
+                <span class="evea-sponsor-eyebrow">VEHÍCULO PATROCINADO</span>
+                <span class="evea-sponsor-tag">CONTENIDO PATROCINADO</span>
+              </div>
+              <h3 class="evea-sponsor-title">GAC Aion UT</h3>
+              <p class="evea-sponsor-desc">
+                Modelo destacado en el catálogo de EVEA Movilidad. Consultá su ficha técnica, autonomía y eficiencia energética o aplicá sus valores en la calculadora.
+              </p>
+              <div class="evea-sponsor-actions">
+                <a
+                  class="evea-sponsor-cta-btn"
+                  href="https://www.gacrosario.com.ar/modelos/aion-ut"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Ver GAC Aion UT <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
+          </aside>
+
           <div class="card-grid" id="catalogGrid"></div>
         </div>
       </section>
@@ -1004,7 +1085,7 @@
     </div>
   </div>
 
-  <script src="js/app.js?v=12.1.2.6"></script>
+  <script src="js/app.js?v=12.1.3.5"></script>
 
   <!-- Modal 1: Seleccionar Marca -->
   <div class="saving-modal-backdrop" id="brandPickerModal" role="dialog" aria-modal="true" aria-labelledby="brandPickerModalTitle">
@@ -1075,6 +1156,9 @@
       <div id="infoTotalModalBody"></div>
     </div>
   </div>
+
+
+
 
 </body>
 </html>
