@@ -4346,7 +4346,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Selección de Marca en Cards Responsive (3 col móvil / 6 col PC)
+   EVEA v12.1.4.8 — Selección de Marca en Cards Responsive (3 col móvil / 6 col PC)
    (Sin tocar js/app.js ni incluir favicon_io)
    ========================================================================== */
 
@@ -4481,7 +4481,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Barrido de Voltaje / Pulso de Carga en Inicio
+   EVEA v12.1.4.8 — Barrido de Voltaje / Pulso de Carga en Inicio
    ========================================================================== */
 
 #eveaCinemaStage {
@@ -4579,7 +4579,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Revelado por Máscara de Luz (Nueva Versión Refinada)
+   EVEA v12.1.4.8 — Revelado por Máscara de Luz (Nueva Versión Refinada)
    ========================================================================== */
 
 .evea-mask-reveal-wrap {
@@ -4671,7 +4671,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Transición de Letras Más Suave y Premium en Inicio
+   EVEA v12.1.4.8 — Transición de Letras Más Suave y Premium en Inicio
    ========================================================================== */
 
 .evea-mask-scan-bar {
@@ -4754,7 +4754,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Aparición Uno a Uno Tipo Cargador (Sin Destellos)
+   EVEA v12.1.4.8 — Aparición Uno a Uno Tipo Cargador (Sin Destellos)
    ========================================================================== */
 
 .evea-voltage-sweep-layer,
@@ -4808,7 +4808,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Entrada Letra por Letra + Barra de Carga Tipo Wallbox
+   EVEA v12.1.4.8 — Entrada Letra por Letra + Barra de Carga Tipo Wallbox
    ========================================================================== */
 
 .evea-wallbox-col {
@@ -4925,7 +4925,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Letras Ocultas al Arrancar + Carga Letra por Letra Wallbox
+   EVEA v12.1.4.8 — Letras Ocultas al Arrancar + Carga Letra por Letra Wallbox
    ========================================================================== */
 
 .evea-wallbox-col:not(.is-wb-ready) .evea-wallbox-line {
@@ -4952,7 +4952,7 @@ select {
 }
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Sección Patrocinadores (Transición Lenta Estilo Video Ref.)
+   EVEA v12.1.4.8 — Sección Patrocinadores (Transición Lenta Estilo Video Ref.)
    ========================================================================== */
 
 .evea-sponsors-head {
@@ -5198,7 +5198,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — CAD Computación (images/0002.jpeg) Efecto 3D Estilo Atropos
+   EVEA v12.1.4.8 — CAD Computación (images/0002.jpeg) Efecto 3D Estilo Atropos
    ========================================================================== */
 
 .evea-atropos-root {
@@ -5384,7 +5384,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Transparencia Alfa en Miniaturas PNG de Vehículos (Drive)
+   EVEA v12.1.4.8 — Transparencia Alfa en Miniaturas PNG de Vehículos (Drive)
    ========================================================================== */
 
 .catalog-card-thumb {
@@ -5404,7 +5404,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Lightbox & Miniaturas con PNG Transparente Real (Drive)
+   EVEA v12.1.4.8 — Lightbox & Miniaturas con PNG Transparente Real (Drive)
    ========================================================================== */
 
 .evea-lightbox-stage {
@@ -5418,7 +5418,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Banners Destacados en Catálogo y Calculadora (Neumorphism)
+   EVEA v12.1.4.8 — Banners Destacados en Catálogo y Calculadora (Neumorphism)
    ========================================================================== */
 
 .evea-featured-sponsor-banner {
@@ -5568,7 +5568,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Imagen de Referencia GAC Aion UT en Banner de Catálogo
+   EVEA v12.1.4.8 — Imagen de Referencia GAC Aion UT en Banner de Catálogo
    ========================================================================== */
 
 .evea-sponsor-visual-box.evea-sponsor-visual-media {
@@ -5601,7 +5601,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Ampliación en Lightbox de Imagen GAC Aion UT en Catálogo
+   EVEA v12.1.4.8 — Ampliación en Lightbox de Imagen GAC Aion UT en Catálogo
    ========================================================================== */
 
 .evea-sponsor-visual-box.evea-sponsor-visual-media {
@@ -5644,7 +5644,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Video Wallbox 7.4 kW y Modal Ampliado en Calculadora
+   EVEA v12.1.4.8 — Video Wallbox 7.4 kW y Modal Ampliado en Calculadora
    ========================================================================== */
 
 .evea-sponsor-video-frame {
@@ -5689,7 +5689,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Reproductor Local videos/chargebox.mp4 en Calculadora
+   EVEA v12.1.4.8 — Reproductor Local videos/chargebox.mp4 en Calculadora
    ========================================================================== */
 
 .evea-sponsor-video-player {
@@ -5727,7 +5727,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.4 — Efecto DRL con Encendido Blanco + Guiño Ámbar (Estilo Muestra)
+   EVEA v12.1.4.8 — Efecto DRL con Encendido Blanco + Guiño Ámbar (Estilo Muestra)
    ========================================================================== */
 
 .evea-drl-overlay {
@@ -5855,4 +5855,51 @@ a.evea-sponsor-cta-btn {
   max-height: 520px;
   object-fit: cover;
   cursor: zoom-in;
+}
+
+
+@property --evea-led-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes eveaLedSpin {
+  to {
+    --evea-led-angle: 360deg;
+  }
+}
+
+.evea-cinema-led-frame {
+  position: relative;
+  width: 100%;
+  padding: 1.5px;
+  border-radius: 19.5px;
+  overflow: hidden;
+  background: conic-gradient(
+    from var(--evea-led-angle),
+    rgba(255, 255, 255, 0.06) 0deg,
+    rgba(255, 255, 255, 0.06) 275deg,
+    rgba(0, 212, 138, 0.35) 300deg,
+    #00d48a 318deg,
+    #7dd3fc 334deg,
+    #ffffff 345deg,
+    #00d48a 354deg,
+    rgba(255, 255, 255, 0.06) 360deg
+  );
+  animation: eveaLedSpin 5.5s linear infinite;
+  isolation: isolate;
+}
+
+.evea-cinema-led-frame .evea-cinema-stage {
+  position: relative;
+  z-index: 1;
+  border-radius: 18px;
+  background: #000000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evea-cinema-led-frame {
+    animation: none;
+  }
 }
