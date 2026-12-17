@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 12.1.4.8)</title>
+  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 12.1.4.15)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<link rel="stylesheet" href="css/styles.css?v=12.1.4.8">
+<link rel="stylesheet" href="css/styles.css?v=12.1.4.15">
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta name="application-name" content="EVEA" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -45,7 +45,7 @@
             <span class="brand-title">EVEA Movilidad</span>
             <span class="brand-meta">
               <span>Control de Carga y Puntos en Ruta</span>
-              <span class="mono">v 12.1.4.8</span>
+              <span class="mono">v 12.1.4.15</span>
             </span>
           </div>
         </div>
@@ -190,26 +190,49 @@
         </aside>
 
         <div class="calculator-box" id="view-calculadora">
-          <div class="kpi-grid">
-            <div class="kpi-tile">
-              <span class="kpi-label">Energía desde red</span>
-              <span class="kpi-value" id="resGridEnergy">40,0 kWh</span>
-              <span class="kpi-caption" id="resNetEnergy">36,0 kWh netos a batería (90 %)</span>
-            </div>
-            <div class="kpi-tile is-highlight">
-              <span class="kpi-label">Costo estimado de carga</span>
-              <span class="kpi-value" id="resTotalCost">$ 7.200</span>
-              <span class="kpi-caption" id="resCostPerKm">~$ 24,0 por km cargado</span>
-            </div>
-            <div class="kpi-tile">
-              <span class="kpi-label">Tiempo estimado</span>
-              <span class="kpi-value" id="resTime">5 h 9 min</span>
-              <span class="kpi-caption" id="resEffPower">Potencia efectiva: 7,0 kW</span>
-            </div>
-            <div class="kpi-tile">
-              <span class="kpi-label">Autonomía recuperada</span>
-              <span class="kpi-value" id="resKmAdded">+300 km</span>
-              <span class="kpi-caption" id="resFullRange">Ref. 100 %: 500 km (BEV)</span>
+          <div class="calc-mobile-guide" aria-label="Cómo usar la calculadora en 3 pasos">
+            <span class="calc-mobile-guide-step"><strong>1.</strong> Elegí el auto (+)</span>
+            <span class="calc-mobile-guide-sep" aria-hidden="true">•</span>
+            <span class="calc-mobile-guide-step"><strong>2.</strong> Ajustá % de carga y enchufe</span>
+            <span class="calc-mobile-guide-sep" aria-hidden="true">•</span>
+            <span class="calc-mobile-guide-step"><strong>3.</strong> Mirá costo, tiempo y ahorro</span>
+          </div>
+          <div class="kpi-grid calc-kpi-compact-row">
+            <div class="kpi-tile is-highlight calc-cost-hero-tile">
+              <div class="calc-hero-top">
+                <div class="calc-hero-saving-col">
+                  <span class="kpi-label">Ahorro</span>
+                  <span class="kpi-value" id="calcHeroSavingAmount">$ 8.225</span>
+                </div>
+                <button type="button" class="calc-plus-modal-btn" id="openCalcMetricsModalBtn" aria-label="Ver los 4 indicadores de carga" title="Ver los 4 indicadores">
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="sr-only" aria-hidden="true">
+                <span id="resTotalCost">$ 7.200</span>
+                <span id="resCostPerKm">~$ 24,0 por km cargado</span>
+                <span id="resGridEnergy">40,0 kWh</span>
+                <span id="resNetEnergy">36,0 kWh netos (90 %)</span>
+                <span id="resTime">5 h 9 min</span>
+                <span id="resKmAdded">+300 km</span>
+                <span id="resFullRange">Ref. 100 %: 500 km</span>
+              </div>
+                            <div class="calc-secondary-kpis-desktop">
+                <div class="calc-mini-kpi">
+                  <span>Energía red</span>
+                  <strong id="resGridEnergy">40,0 kWh</strong>
+                  <small id="resNetEnergy">36,0 kWh netos (90 %)</small>
+                </div>
+                <div class="calc-mini-kpi">
+                  <span>Tiempo</span>
+                  <strong id="resTime">5 h 9 min</strong>
+                </div>
+                <div class="calc-mini-kpi">
+                  <span>Autonomía</span>
+                  <strong id="resKmAdded">+300 km</strong>
+                  <small id="resFullRange">Ref. 100 %: 500 km</small>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -238,7 +261,7 @@
 
               <div class="form-row-2">
                 <div class="field-group">
-                  <label class="field-label" for="socStartNum">Carga inicial (%)</label>
+                  <label class="field-label" for="socStartNum"><span>Carga inicial (%)</span><span class="field-hint">De dónde arrancás</span></label>
                   <div class="slider-pair">
                     <input type="range" id="socStartRange" class="range-slider" min="0" max="95" step="1" value="20">
                     <input type="number" id="socStartNum" class="input-control tabular" min="0" max="95" value="20">
@@ -246,7 +269,7 @@
                 </div>
 
                 <div class="field-group">
-                  <label class="field-label" for="socEndNum">Carga objetivo (%)</label>
+                  <label class="field-label" for="socEndNum"><span>Carga objetivo (%)</span><span class="field-hint">Hasta dónde cargás</span></label>
                   <div class="slider-pair">
                     <input type="range" id="socEndRange" class="range-slider" min="5" max="100" step="1" value="80">
                     <input type="number" id="socEndNum" class="input-control tabular" min="5" max="100" value="80">
@@ -283,11 +306,21 @@
               <div class="epe-bill-status" id="epeBillStatus" role="status" aria-live="polite" hidden></div>
 
               <div class="field-group">
-                <span class="field-label">
-                  <span>Corriente / Enchufe (220 V)</span>
-                  <span class="field-hint">Límite mínimo entre toma, OBC y batería</span>
-                </span>
-                <div class="amp-grid" id="ampSelector">
+                <div class="calc-amp-head">
+                  <span class="field-label">
+                    <span>Corriente / Enchufe (220 V)</span>
+                    <span class="field-hint">Límite mínimo entre toma, OBC y batería</span>
+                  </span>
+                  <button type="button" class="calc-plus-modal-btn calc-plus-modal-btn--sm" id="openAmpPickerModalBtn" aria-label="Elegir corriente o enchufe" title="Ver opciones de carga (10A a 32A)">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="calc-amp-selected-pill" id="calcAmpSelectedSummary">
+                  <span>Actual:</span>
+                  <strong id="calcAmpSelectedTitle">32 A (~7,0–7,4 kW)</strong>
+                  <small id="calcAmpSelectedSub">Wallbox / Steck 32 A</small>
+                </div>
+                <div class="amp-grid calc-amp-desktop-grid" id="ampSelector">
                   <button type="button" class="amp-option" data-amps="10">
                     <span class="amp-title">10 A (~2,2 kW)</span>
                     <span class="amp-sub">Toma común domiciliaria</span>
@@ -357,11 +390,11 @@
 
                 <div class="form-row-2">
                   <div class="field-group">
-                    <label class="field-label" for="petrolPriceInput">Nafta súper ($ / L)</label>
+                    <label class="field-label" for="petrolPriceInput"><span>Nafta súper ($/L)</span><span class="field-hint">Precio litro</span></label>
                     <input type="number" id="petrolPriceInput" class="input-control tabular" value="2450">
                   </div>
                   <div class="field-group">
-                    <label class="field-label" for="petrolConsInput">Consumo naftero (L/100 km)</label>
+                    <label class="field-label" for="petrolConsInput"><span>Nafta cada 100 km (L)</span><span class="field-hint">Ej. 8,5 L</span></label>
                     <input type="number" id="petrolConsInput" class="input-control tabular" step="0.1" value="8.5">
                   </div>
                 </div>
@@ -388,8 +421,12 @@
                 </div>
 
                 <div class="inline-note is-positive">
-                  <div class="saving-note-row">
-                    <span id="petrolSavingNote">Ahorrás $ 8.225 cada 100 km (~$ 1.233.750 al año en 15.000 km).</span>
+                  <div class="saving-note-row calc-saving-clean-row">
+                    <div class="calc-saving-amounts">
+                      <span class="calc-saving-pill"><strong id="petrolSaving100Val">$ 8.225</strong> / 100 km</span>
+                      <span class="calc-saving-pill is-highlight"><strong id="petrolSavingAnnualVal">$ 1.233.750</strong> / año</span>
+                    </div>
+                    <span id="petrolSavingNote" class="sr-only">Ahorrás $ 8.225 cada 100 km (~$ 1.233.750 al año en 15.000 km).</span>
                     <button type="button" class="saving-info-btn" id="openSavingModalBtn" aria-label="Ver detalle de ahorro cada 100, 1.000, 10.000 y 100.000 km" title="Ver ahorro cada 100, 1.000, 10.000 y 100.000 km">
                       <i class="bi bi-info-circle" aria-hidden="true"></i>
                     </button>
@@ -465,15 +502,7 @@
                 >
                   Ver GAC Aion UT <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                 </a>
-                <button
-                  type="button"
-                  class="evea-sponsor-cta-btn evea-drl-toggle-btn"
-                  id="eveaDrlSignalToggleBtn"
-                  aria-pressed="false"
-                >
-                  <i class="bi bi-brightness-high" aria-hidden="true"></i>
-                  <span>Guiño DRL</span>
-                </button>
+
               </div>
             </div>
           </aside>
@@ -1103,7 +1132,7 @@
     </div>
   </div>
 
-  <script src="js/app.js?v=12.1.4.8"></script>
+  <script src="js/app.js?v=12.1.4.15"></script>
 
   <!-- Modal 1: Seleccionar Marca -->
   <div class="saving-modal-backdrop" id="brandPickerModal" role="dialog" aria-modal="true" aria-labelledby="brandPickerModalTitle">
@@ -1197,6 +1226,39 @@
       <div class="evea-duda-modal-footer">
         <button type="button" class="evea-duda-modal-done-btn" data-duda-close="true">Cerrar</button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- Modal: Los 4 indicadores de carga -->
+  <div class="saving-modal-backdrop" id="calcMetricsModal" role="dialog" aria-modal="true" aria-labelledby="calcMetricsModalTitle" style="z-index: 20120;">
+    <div class="saving-modal-card calc-detail-modal-card">
+      <div class="saving-modal-head">
+        <div>
+          <h3 class="saving-modal-title" id="calcMetricsModalTitle">Detalle de carga (4 indicadores)</h3>
+          <span class="kpi-caption" id="calcMetricsModalSubtitle">Resumen completo de la sesión configurada</span>
+        </div>
+        <button type="button" class="tools-close-btn" id="closeCalcMetricsModalBtn">
+          <i class="bi bi-x-lg" aria-hidden="true"></i> Cerrar
+        </button>
+      </div>
+      <div class="calc-modal-kpi-grid" id="calcMetricsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Selección de corriente / enchufe (220 V) -->
+  <div class="saving-modal-backdrop" id="ampPickerModal" role="dialog" aria-modal="true" aria-labelledby="ampPickerModalTitle" style="z-index: 20120;">
+    <div class="saving-modal-card calc-detail-modal-card">
+      <div class="saving-modal-head">
+        <div>
+          <h3 class="saving-modal-title" id="ampPickerModalTitle">Seleccionar corriente / enchufe</h3>
+          <span class="kpi-caption">Elegí el amperaje disponible en tu instalación (220 V)</span>
+        </div>
+        <button type="button" class="tools-close-btn" id="closeAmpPickerModalBtn">
+          <i class="bi bi-x-lg" aria-hidden="true"></i> Cerrar
+        </button>
+      </div>
+      <div class="calc-modal-amp-list" id="ampPickerModalBody"></div>
     </div>
   </div>
 

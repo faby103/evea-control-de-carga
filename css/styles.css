@@ -4346,7 +4346,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Selección de Marca en Cards Responsive (3 col móvil / 6 col PC)
+   EVEA v12.1.4.15 — Selección de Marca en Cards Responsive (3 col móvil / 6 col PC)
    (Sin tocar js/app.js ni incluir favicon_io)
    ========================================================================== */
 
@@ -4481,7 +4481,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Barrido de Voltaje / Pulso de Carga en Inicio
+   EVEA v12.1.4.15 — Barrido de Voltaje / Pulso de Carga en Inicio
    ========================================================================== */
 
 #eveaCinemaStage {
@@ -4579,7 +4579,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Revelado por Máscara de Luz (Nueva Versión Refinada)
+   EVEA v12.1.4.15 — Revelado por Máscara de Luz (Nueva Versión Refinada)
    ========================================================================== */
 
 .evea-mask-reveal-wrap {
@@ -4671,7 +4671,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Transición de Letras Más Suave y Premium en Inicio
+   EVEA v12.1.4.15 — Transición de Letras Más Suave y Premium en Inicio
    ========================================================================== */
 
 .evea-mask-scan-bar {
@@ -4754,7 +4754,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Aparición Uno a Uno Tipo Cargador (Sin Destellos)
+   EVEA v12.1.4.15 — Aparición Uno a Uno Tipo Cargador (Sin Destellos)
    ========================================================================== */
 
 .evea-voltage-sweep-layer,
@@ -4808,7 +4808,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Entrada Letra por Letra + Barra de Carga Tipo Wallbox
+   EVEA v12.1.4.15 — Entrada Letra por Letra + Barra de Carga Tipo Wallbox
    ========================================================================== */
 
 .evea-wallbox-col {
@@ -4925,7 +4925,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Letras Ocultas al Arrancar + Carga Letra por Letra Wallbox
+   EVEA v12.1.4.15 — Letras Ocultas al Arrancar + Carga Letra por Letra Wallbox
    ========================================================================== */
 
 .evea-wallbox-col:not(.is-wb-ready) .evea-wallbox-line {
@@ -4952,7 +4952,7 @@ select {
 }
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Sección Patrocinadores (Transición Lenta Estilo Video Ref.)
+   EVEA v12.1.4.15 — Sección Patrocinadores (Transición Lenta Estilo Video Ref.)
    ========================================================================== */
 
 .evea-sponsors-head {
@@ -5198,7 +5198,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — CAD Computación (images/0002.jpeg) Efecto 3D Estilo Atropos
+   EVEA v12.1.4.15 — CAD Computación (images/0002.jpeg) Efecto 3D Estilo Atropos
    ========================================================================== */
 
 .evea-atropos-root {
@@ -5384,7 +5384,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Transparencia Alfa en Miniaturas PNG de Vehículos (Drive)
+   EVEA v12.1.4.15 — Transparencia Alfa en Miniaturas PNG de Vehículos (Drive)
    ========================================================================== */
 
 .catalog-card-thumb {
@@ -5404,7 +5404,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Lightbox & Miniaturas con PNG Transparente Real (Drive)
+   EVEA v12.1.4.15 — Lightbox & Miniaturas con PNG Transparente Real (Drive)
    ========================================================================== */
 
 .evea-lightbox-stage {
@@ -5418,7 +5418,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Banners Destacados en Catálogo y Calculadora (Neumorphism)
+   EVEA v12.1.4.15 — Banners Destacados en Catálogo y Calculadora (Neumorphism)
    ========================================================================== */
 
 .evea-featured-sponsor-banner {
@@ -5568,7 +5568,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Imagen de Referencia GAC Aion UT en Banner de Catálogo
+   EVEA v12.1.4.15 — Imagen de Referencia GAC Aion UT en Banner de Catálogo
    ========================================================================== */
 
 .evea-sponsor-visual-box.evea-sponsor-visual-media {
@@ -5601,7 +5601,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Ampliación en Lightbox de Imagen GAC Aion UT en Catálogo
+   EVEA v12.1.4.15 — Ampliación en Lightbox de Imagen GAC Aion UT en Catálogo
    ========================================================================== */
 
 .evea-sponsor-visual-box.evea-sponsor-visual-media {
@@ -5644,7 +5644,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Video Wallbox 7.4 kW y Modal Ampliado en Calculadora
+   EVEA v12.1.4.15 — Video Wallbox 7.4 kW y Modal Ampliado en Calculadora
    ========================================================================== */
 
 .evea-sponsor-video-frame {
@@ -5689,7 +5689,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Reproductor Local videos/chargebox.mp4 en Calculadora
+   EVEA v12.1.4.15 — Reproductor Local videos/chargebox.mp4 en Calculadora
    ========================================================================== */
 
 .evea-sponsor-video-player {
@@ -5727,7 +5727,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.8 — Efecto DRL con Encendido Blanco + Guiño Ámbar (Estilo Muestra)
+   EVEA v12.1.4.15 — Efecto DRL con Encendido Blanco + Guiño Ámbar (Estilo Muestra)
    ========================================================================== */
 
 .evea-drl-overlay {
@@ -5902,4 +5902,706 @@ a.evea-sponsor-cta-btn {
   .evea-cinema-led-frame {
     animation: none;
   }
+}
+
+
+/* Guía rápida y vista ágil de Calculadora en móvil */
+.calc-mobile-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--rounded-md);
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface-container-low));
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--outline-variant));
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+}
+
+.calc-mobile-guide strong {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.calc-mobile-guide-sep {
+  opacity: 0.45;
+}
+
+@media (max-width: 720px) {
+  #sec-calculadora .sector-header {
+    gap: 0.25rem;
+    margin-bottom: 0.5rem;
+  }
+
+  #sec-calculadora .page-title {
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  #sec-calculadora .evea-featured-sponsor-banner {
+    display: none;
+  }
+
+  #sec-calculadora .calculator-box {
+    padding: 0.65rem;
+    gap: 0.65rem;
+    border-radius: 14px;
+  }
+
+  .calc-mobile-guide {
+    padding: 0.42rem 0.65rem;
+    font-size: 0.72rem;
+    gap: 0.2rem 0.45rem;
+  }
+
+  #sec-calculadora .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  #sec-calculadora .kpi-tile {
+    padding: 0.55rem 0.5rem;
+    border-radius: 12px;
+    gap: 0.12rem;
+  }
+
+  #sec-calculadora .kpi-label {
+    font-size: 0.68rem;
+    line-height: 1.15;
+  }
+
+  #sec-calculadora .kpi-value {
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+
+  #sec-calculadora .kpi-caption {
+    font-size: 0.66rem;
+    line-height: 1.15;
+  }
+
+  #sec-calculadora .workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+
+  #sec-calculadora .tile {
+    padding: 0.75rem;
+    border-radius: 14px;
+  }
+
+  #sec-calculadora .form-stack {
+    gap: 0.6rem;
+  }
+
+  #sec-calculadora .form-row-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  #sec-calculadora .slider-pair {
+    grid-template-columns: minmax(0, 1fr) 3.4rem;
+    gap: 0.35rem;
+  }
+
+  #sec-calculadora .slider-pair .input-control {
+    padding: 0.3rem 0.35rem;
+    font-size: 0.82rem;
+    text-align: center;
+  }
+
+  #sec-calculadora .range-slider {
+    height: 1.75rem;
+  }
+
+  #sec-calculadora .amp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.38rem;
+  }
+
+  #sec-calculadora .amp-option {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.55rem;
+    border-radius: 10px;
+  }
+
+  #sec-calculadora .amp-title {
+    font-size: 0.78rem;
+  }
+
+  #sec-calculadora .amp-sub {
+    font-size: 0.66rem;
+    line-height: 1.15;
+  }
+
+  #sec-calculadora .epe-bill-actions {
+    gap: 0.4rem;
+    margin-top: 0;
+  }
+
+  #sec-calculadora .epe-bill-btn {
+    flex: 1 1 calc(50% - 0.25rem);
+    justify-content: center;
+    padding: 0.42rem 0.55rem;
+    font-size: 0.74rem;
+  }
+
+  #sec-calculadora .spec-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    padding: 0.55rem;
+  }
+
+  #sec-calculadora .spec-val {
+    font-size: 0.82rem;
+  }
+
+  #sec-calculadora .inline-note {
+    padding: 0.5rem 0.65rem;
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+}
+
+
+/* Vista simplificada con botón "+" para los 4 indicadores y selección de carga */
+.calc-kpi-compact-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.calc-cost-hero-tile {
+  text-align: left;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+
+.calc-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.calc-hero-top > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.calc-plus-modal-btn {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 55%, var(--outline));
+  background: color-mix(in srgb, var(--primary) 18%, var(--background));
+  color: var(--on-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.calc-plus-modal-btn:hover,
+.calc-plus-modal-btn:focus-visible {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+  transform: scale(1.05);
+  outline: none;
+}
+
+.calc-plus-modal-btn--sm {
+  width: 32px;
+  height: 32px;
+  font-size: 0.95rem;
+}
+
+.calc-secondary-kpis-desktop {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid color-mix(in srgb, var(--on-primary-container) 18%, transparent);
+}
+
+.calc-mini-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0.45rem 0.55rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+}
+
+.calc-mini-kpi span {
+  font-size: 0.7rem;
+  color: var(--on-surface-variant);
+}
+
+.calc-mini-kpi strong {
+  font-size: 0.92rem;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-mini-kpi small {
+  font-size: 0.66rem;
+  color: var(--on-surface-variant);
+}
+
+.calc-amp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.calc-amp-selected-pill {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface-container-low));
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--outline-variant));
+  font-size: 0.78rem;
+}
+
+.calc-amp-selected-pill span {
+  color: var(--on-surface-variant);
+  font-size: 0.72rem;
+}
+
+.calc-amp-selected-pill strong {
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-amp-selected-pill small {
+  color: var(--on-surface-variant);
+  font-size: 0.7rem;
+  text-align: right;
+}
+
+.calc-modal-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  padding-top: 0.5rem;
+}
+
+.calc-modal-kpi-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-low);
+}
+
+.calc-modal-kpi-item.is-accent {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface-container-low));
+}
+
+.calc-modal-kpi-label {
+  font-size: 0.74rem;
+  color: var(--on-surface-variant);
+}
+
+.calc-modal-kpi-val {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-modal-kpi-sub {
+  font-size: 0.7rem;
+  color: var(--on-surface-variant);
+}
+
+.calc-modal-amp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+.calc-modal-amp-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--outline-variant);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.calc-modal-amp-choice.is-selected {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 16%, var(--surface-container-low));
+}
+
+@media (max-width: 720px) {
+  #sec-calculadora .calc-secondary-kpis-desktop,
+  #sec-calculadora .calc-amp-desktop-grid {
+    display: none;
+  }
+
+  #sec-calculadora .calc-amp-selected-pill {
+    display: flex;
+  }
+
+  #sec-calculadora .calc-cost-hero-tile {
+    padding: 0.65rem 0.75rem;
+    gap: 0.35rem;
+  }
+
+  #sec-calculadora #resTotalCost {
+    font-size: 1.45rem;
+    line-height: 1.15;
+  }
+
+  .calc-modal-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Garantizar apertura visible de modales de calculadora en móvil y escritorio */
+.saving-modal-backdrop.is-open,
+#calcMetricsModal.is-open,
+#ampPickerModal.is-open {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+
+/* Vista limpia lado a lado: Costo + Corriente seleccionada, y referencia directa de ahorro/tiempo */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.calc-saving-clean-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.calc-saving-amounts {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.calc-saving-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-saving-pill strong {
+  color: var(--on-surface);
+  font-weight: 700;
+}
+
+.calc-saving-pill.is-highlight {
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface-container-low));
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--outline-variant));
+}
+
+.calc-saving-pill.is-highlight strong {
+  color: var(--primary);
+}
+
+@media (max-width: 900px) {
+  #sec-calculadora .calculator-box .calc-kpi-compact-row {
+    display: block;
+  }
+
+  #sec-calculadora .calculator-box .calc-secondary-kpis-desktop,
+  #sec-calculadora .calculator-box .calc-amp-desktop-grid {
+    display: none !important;
+  }
+
+  #sec-calculadora .calculator-box .calc-amp-selected-pill {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.12rem;
+    padding: 0.45rem 0.6rem;
+    margin: 0;
+  }
+
+  #sec-calculadora .calculator-box .calc-amp-selected-pill small {
+    display: none;
+  }
+
+  /* Colocar Costo y Corriente/Enchufe lado a lado en la parte superior de la calculadora */
+  #sec-calculadora .calculator-box {
+    position: relative;
+  }
+
+  #sec-calculadora .calculator-box .calc-kpi-compact-row {
+    width: calc(50% - 0.3rem);
+    float: left;
+    margin: 0;
+  }
+
+  #sec-calculadora .calculator-box .calc-cost-hero-tile {
+    padding: 0.55rem 0.65rem;
+    min-height: 98px;
+    justify-content: space-between;
+  }
+
+  #sec-calculadora .calculator-box #resTotalCost {
+    font-size: 1.25rem;
+    line-height: 1.15;
+  }
+
+  #sec-calculadora .calculator-box #resCostPerKm {
+    display: none;
+  }
+
+  /* Mover el bloque de Corriente / Enchufe al lado derecho de Costo en móvil */
+  #sec-calculadora .calculator-box .workspace-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    clear: none;
+  }
+
+  #sec-calculadora .calculator-box .calc-amp-head {
+    gap: 0.3rem;
+  }
+
+  #sec-calculadora .calculator-box .calc-amp-head .field-hint {
+    display: none;
+  }
+
+  #sec-calculadora .calculator-box .calc-amp-head .field-label {
+    font-size: 0.72rem;
+  }
+
+  #sec-calculadora .calculator-box .calc-saving-pill {
+    font-size: 0.7rem;
+    padding: 0.22rem 0.48rem;
+  }
+}
+
+
+.calc-hero-label-mobile,
+.calc-hero-val-mobile {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .calc-hero-label-desktop,
+  .calc-hero-val-desktop,
+  #sec-calculadora .calculator-box #resCostPerKm,
+  #sec-calculadora .calculator-box .calc-amp-head .field-hint,
+  #sec-calculadora .calculator-box .calc-amp-selected-pill span,
+  #sec-calculadora .calculator-box .calc-amp-selected-pill small {
+    display: none !important;
+  }
+
+  .calc-hero-label-mobile {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--on-primary-container);
+  }
+
+  .calc-hero-val-mobile {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--on-surface);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Fila única de 2 columnas iguales en móvil: [Ahorro + "+"] | [Amperaje seleccionado] */
+  #sec-calculadora .calculator-box .calc-kpi-compact-row,
+  #sec-calculadora .calculator-box #calcSideAmpCard {
+    float: none !important;
+    width: auto !important;
+    min-height: 76px !important;
+    margin: 0 !important;
+  }
+
+  #sec-calculadora .calculator-box .calc-kpi-compact-row {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #sec-calculadora .calculator-box #calcSideAmpCard {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex !important;
+    padding: 0.55rem 0.65rem !important;
+    justify-content: center !important;
+  }
+
+  #sec-calculadora .calculator-box #calcSideClearFix {
+    display: none !important;
+  }
+
+  #sec-calculadora .calculator-box {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+
+  #sec-calculadora .calculator-box > .calc-mobile-guide,
+  #sec-calculadora .calculator-box > .workspace-grid {
+    grid-column: 1 / -1;
+  }
+
+  #sec-calculadora .calculator-box .calc-cost-hero-tile {
+    padding: 0.55rem 0.65rem;
+    min-height: 76px;
+    justify-content: center;
+  }
+
+  #sec-calculadora .calculator-box .calc-hero-top {
+    gap: 0.35rem;
+  }
+
+  #sec-calculadora .calculator-box .calc-plus-modal-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 0.92rem;
+  }
+
+  #sec-calculadora .calculator-box .calc-amp-head {
+    justify-content: flex-start;
+  }
+
+  #sec-calculadora .calculator-box .calc-amp-head .field-label {
+    font-size: 0.7rem;
+  }
+
+  #sec-calculadora .calculator-box .calc-amp-selected-pill {
+    display: flex !important;
+    padding: 0.25rem 0.45rem;
+    border-radius: 8px;
+    background: transparent;
+    border: 0;
+  }
+
+  #sec-calculadora .calculator-box .calc-amp-selected-pill strong {
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+}
+
+
+/* Misma vista limpia en PC y notebook: 1 fila de 2 columnas -> [Ahorro + "+"] | [Amperaje seleccionado] */
+#sec-calculadora .calculator-box .calc-secondary-kpis-desktop,
+#sec-calculadora .calculator-box .calc-amp-desktop-grid,
+#sec-calculadora .calculator-box .calc-amp-head .field-hint,
+#sec-calculadora .calculator-box .calc-amp-selected-pill span,
+#sec-calculadora .calculator-box .calc-amp-selected-pill small {
+  display: none !important;
+}
+
+#sec-calculadora .calculator-box {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  align-items: stretch;
+}
+
+#sec-calculadora .calculator-box > .calc-mobile-guide,
+#sec-calculadora .calculator-box > .workspace-grid {
+  grid-column: 1 / -1;
+}
+
+#sec-calculadora .calculator-box .calc-kpi-compact-row,
+#sec-calculadora .calculator-box #calcSideAmpCard {
+  float: none !important;
+  width: auto !important;
+  min-height: 82px !important;
+  margin: 0 !important;
+}
+
+#sec-calculadora .calculator-box .calc-kpi-compact-row {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+#sec-calculadora .calculator-box #calcSideAmpCard {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex !important;
+  padding: 0.65rem 0.8rem !important;
+  justify-content: center !important;
+}
+
+#sec-calculadora .calculator-box #calcSideClearFix {
+  display: none !important;
+}
+
+#sec-calculadora .calculator-box .calc-cost-hero-tile {
+  padding: 0.65rem 0.8rem;
+  min-height: 82px;
+  justify-content: center;
+}
+
+#sec-calculadora .calculator-box .calc-hero-saving-col {
+  gap: 0.12rem;
+}
+
+#sec-calculadora .calculator-box #calcHeroSavingAmount {
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+#sec-calculadora .calculator-box .calc-amp-selected-pill {
+  display: flex !important;
+  padding: 0.2rem 0.35rem;
+  background: transparent;
+  border: 0;
+}
+
+#sec-calculadora .calculator-box .calc-amp-selected-pill strong {
+  font-size: clamp(0.92rem, 1.5vw, 1.1rem);
+  font-weight: 800;
 }

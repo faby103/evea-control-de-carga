@@ -1621,6 +1621,9 @@ function calculate() {
   setText('evCost100Text', `${fmtMoney(evCost100)} / 100 km`);
   setText('gasCost100Text', `${fmtMoney(gasCost100)} / 100 km`);
   setText('petrolSavingNote', `Ahorrás ${fmtMoney(diff100)} cada 100 km (~${fmtMoney(annualSaved)} al año en 15.000 km).`);
+  setText('petrolSaving100Val', fmtMoney(diff100));
+  setText('petrolSavingAnnualVal', fmtMoney(annualSaved));
+  setText('calcHeroSavingAmount', fmtMoney(diff100));
 
   const maxBar = Math.max(evCost100, gasCost100, 1);
   const evBar = document.getElementById('evCostBar');
@@ -2945,6 +2948,7 @@ document.querySelectorAll('#ampSelector .amp-option').forEach(opt => {
   opt.addEventListener('click', () => {
     selectedAmps = Number(opt.getAttribute('data-amps')) || 32;
     document.querySelectorAll('#ampSelector .amp-option').forEach(o => o.classList.toggle('is-selected', o === opt));
+    syncCalcAmpSummaryAndModals();
     calculate();
   });
 });
@@ -2959,6 +2963,7 @@ try { applyTheme(savedTheme); } catch (_) {}
 try { populateVehicleSelect(); } catch (_) {}
 try { syncVehiclePetrolConsDefault(); } catch (_) {}
 try { calculate(); } catch (_) {}
+try { syncCalcAmpSummaryAndModals(); } catch (_) {}
 try { updateEcoPanel(); } catch (_) {}
 try { loadPricesFromGoogleSheet(); } catch (_) {}
 try { loadVehiclesFromGoogleSheet().then(() => { syncVehiclePetrolConsDefault(); calculate(); updateEcoPanel(); }); } catch (_) {}
@@ -5859,17 +5864,7 @@ if (typeof caches !== 'undefined' && caches.keys) {
 })();
 
 
-(function initEveaDrlTurnSignal() {
-  const toggleBtn = document.getElementById('eveaDrlSignalToggleBtn');
-  const mediaBox = document.getElementById('eveaCatalogSponsorMediaBox');
-  if (!toggleBtn || !mediaBox) return;
 
-  toggleBtn.addEventListener('click', function() {
-    const active = mediaBox.classList.toggle('is-drl-active');
-    toggleBtn.classList.toggle('is-active', active);
-    toggleBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-  });
-})();
 
 
 function openEveaDudaModal(duda) {
@@ -5931,4 +5926,167 @@ function closeEveaDudaModal() {
       }
     }
   });
+})();
+
+
+function syncCalcAmpSummaryAndModals() {
+  const activeOpt = document.querySelector('#ampSelector .amp-option.is-selected') || document.querySelector('#ampSelector .amp-option');
+  const titleEl = document.getElementById('calcAmpSelectedTitle');
+  const subEl = document.getElementById('calcAmpSelectedSub');
+  if (activeOpt) {
+    const t = activeOpt.querySelector('.amp-title')?.textContent?.trim() || '';
+    const s = activeOpt.querySelector('.amp-sub')?.textContent?.trim() || '';
+    if (titleEl) titleEl.textContent = t;
+    if (subEl) subEl.textContent = s;
+  }
+}
+
+(function initCalcModals() {
+  function openModalById(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.removeAttribute('hidden');
+    el.hidden = false;
+    el.classList.add('is-open');
+  }
+
+  function closeModalById(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('is-open');
+  }
+
+  function renderMetricsModal() {
+    const metricsBody = document.getElementById('calcMetricsModalBody');
+    if (!metricsBody) return;
+    const costVal = document.getElementById('resTotalCost')?.textContent || '$ 0';
+    const costSub = document.getElementById('resCostPerKm')?.textContent || '';
+    const gridVal = document.getElementById('resGridEnergy')?.textContent || '0,0 kWh';
+    const gridSub = document.getElementById('resNetEnergy')?.textContent || '';
+    const timeVal = document.getElementById('resTime')?.textContent || '0 h 0 min';
+    const timeSub = document.getElementById('resEffPower')?.textContent || '';
+    const kmVal = document.getElementById('resKmAdded')?.textContent || '+0 km';
+    const kmSub = document.getElementById('resFullRange')?.textContent || '';
+
+    metricsBody.innerHTML = `
+      <div class="calc-modal-kpi-item is-accent">
+        <span class="calc-modal-kpi-label">1. Costo estimado de carga</span>
+        <span class="calc-modal-kpi-val">${costVal}</span>
+        <span class="calc-modal-kpi-sub">${costSub}</span>
+      </div>
+      <div class="calc-modal-kpi-item">
+        <span class="calc-modal-kpi-label">2. Energía desde red</span>
+        <span class="calc-modal-kpi-val">${gridVal}</span>
+        <span class="calc-modal-kpi-sub">${gridSub}</span>
+      </div>
+      <div class="calc-modal-kpi-item">
+        <span class="calc-modal-kpi-label">3. Tiempo estimado</span>
+        <span class="calc-modal-kpi-val">${timeVal}</span>
+        <span class="calc-modal-kpi-sub">${timeSub}</span>
+      </div>
+      <div class="calc-modal-kpi-item">
+        <span class="calc-modal-kpi-label">4. Autonomía recuperada</span>
+        <span class="calc-modal-kpi-val">${kmVal}</span>
+        <span class="calc-modal-kpi-sub">${kmSub}</span>
+      </div>
+    `;
+  }
+
+  function renderAmpModal() {
+    const ampBody = document.getElementById('ampPickerModalBody');
+    const ampModal = document.getElementById('ampPickerModal');
+    if (!ampBody) return;
+    const opts = Array.from(document.querySelectorAll('#ampSelector .amp-option'));
+    ampBody.innerHTML = opts.map((opt) => {
+      const amps = opt.getAttribute('data-amps') || '32';
+      const title = opt.querySelector('.amp-title')?.textContent?.trim() || '';
+      const sub = opt.querySelector('.amp-sub')?.textContent?.trim() || '';
+      const isSel = opt.classList.contains('is-selected');
+      return `
+        <button type="button" class="calc-modal-amp-choice ${isSel ? 'is-selected' : ''}" data-modal-amps="${amps}">
+          <div>
+            <div class="amp-title">${title}</div>
+            <div class="amp-sub">${sub}</div>
+          </div>
+          <span>${isSel ? 'Seleccionado' : 'Elegir'}</span>
+        </button>
+      `;
+    }).join('');
+
+    ampBody.querySelectorAll('[data-modal-amps]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = Number(btn.getAttribute('data-modal-amps')) || 32;
+        selectedAmps = chosen;
+        document.querySelectorAll('#ampSelector .amp-option').forEach((o) => {
+          o.classList.toggle('is-selected', Number(o.getAttribute('data-amps')) === chosen);
+        });
+        if (typeof syncCalcAmpSummaryAndModals === 'function') syncCalcAmpSummaryAndModals();
+        if (typeof calculate === 'function') calculate();
+        if (ampModal) ampModal.classList.remove('is-open');
+      });
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+
+    if (target.closest('#openCalcMetricsModalBtn')) {
+      e.preventDefault();
+      renderMetricsModal();
+      openModalById('calcMetricsModal');
+      return;
+    }
+
+    if (target.closest('#closeCalcMetricsModalBtn') || target.id === 'calcMetricsModal') {
+      closeModalById('calcMetricsModal');
+      return;
+    }
+
+    if (target.closest('#openAmpPickerModalBtn')) {
+      e.preventDefault();
+      renderAmpModal();
+      openModalById('ampPickerModal');
+      return;
+    }
+
+    if (target.closest('#closeAmpPickerModalBtn') || target.id === 'ampPickerModal') {
+      closeModalById('ampPickerModal');
+      return;
+    }
+  });
+})();
+
+
+(function initSideBySideCalcMobile() {
+  const kpiRow = document.querySelector('#sec-calculadora .calc-kpi-compact-row');
+  const ampHead = document.querySelector('#sec-calculadora .calc-amp-head');
+  const ampFieldGroup = ampHead ? ampHead.closest('.field-group') : null;
+  const ampPill = document.getElementById('calcAmpSelectedSummary');
+  const workspaceGrid = document.querySelector('#sec-calculadora .workspace-grid');
+  if (!kpiRow || !ampFieldGroup || !ampPill || !workspaceGrid) return;
+
+  let sideCard = document.getElementById('calcSideAmpCard');
+  if (!sideCard) {
+    sideCard = document.createElement('div');
+    sideCard.id = 'calcSideAmpCard';
+    sideCard.className = 'calc-side-amp-card';
+    sideCard.style.cssText = 'min-height: 76px; padding: 0.55rem 0.65rem; border-radius: 12px; border: 1px solid var(--outline-variant); background: var(--background); display: none; flex-direction: column; justify-content: center; gap: 0.25rem;';
+    kpiRow.parentNode.insertBefore(sideCard, workspaceGrid);
+  }
+
+  const originalParent = ampFieldGroup.parentNode;
+  const originalNext = ampFieldGroup.nextSibling;
+
+  function syncLayout() {
+    const clearDiv = document.getElementById('calcSideClearFix');
+    if (ampFieldGroup.parentNode !== sideCard) {
+      sideCard.appendChild(ampFieldGroup);
+    }
+    sideCard.style.display = 'flex';
+    if (clearDiv) clearDiv.style.display = 'none';
+  }
+
+  syncLayout();
+  window.addEventListener('resize', syncLayout);
 })();
