@@ -1076,6 +1076,204 @@ textarea:focus-visible {
   color: var(--on-surface-variant);
   line-height: 1.45;
   word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.assistant-qa-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.45rem;
+}
+
+.assistant-qa-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--outline));
+  background: var(--background);
+  box-shadow: var(--neu-extrude-sm);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.assistant-qa-more-btn:hover {
+  transform: translateY(-1px);
+}
+
+.assistant-qa-more-btn:active {
+  box-shadow: var(--neu-inset);
+  transform: translateY(0);
+}
+
+@keyframes eveaDudaModalIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.evea-duda-modal-dialog {
+  max-width: min(94vw, 720px);
+  width: 100%;
+  max-height: 86vh;
+  padding: 0;
+  gap: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  align-items: stretch;
+  justify-content: flex-start;
+  background: color-mix(in srgb, var(--surface-container-low) 96%, #020617);
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--outline-variant));
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  animation: eveaDudaModalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.evea-duda-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem 1.5rem 1.1rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 8%, transparent) 0%, transparent 100%);
+  border-bottom: 1px solid color-mix(in srgb, var(--outline-variant) 70%, transparent);
+  flex-shrink: 0;
+}
+
+.evea-duda-modal-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  text-align: left;
+}
+
+.evea-duda-modal-tag {
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+}
+
+.evea-duda-modal-title {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.3vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--on-surface);
+  letter-spacing: -0.01em;
+}
+
+.evea-duda-modal-close {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--outline-variant) 85%, transparent);
+  background: color-mix(in srgb, var(--surface-container-high) 85%, transparent);
+  color: var(--on-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+
+.evea-duda-modal-close:hover,
+.evea-duda-modal-close:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface-container-high));
+  transform: rotate(90deg);
+  outline: none;
+}
+
+.evea-duda-modal-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem 1.4rem;
+  text-align: left;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--primary) 45%, transparent) transparent;
+}
+
+.evea-duda-modal-body::-webkit-scrollbar {
+  width: 7px;
+}
+
+.evea-duda-modal-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.evea-duda-modal-body::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--primary) 38%, rgba(148, 163, 184, 0.35));
+  border-radius: 999px;
+}
+
+.evea-duda-modal-body::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--primary) 65%, rgba(148, 163, 184, 0.55));
+}
+
+.evea-duda-modal-content {
+  font-size: 0.96rem;
+  line-height: 1.72;
+  color: color-mix(in srgb, var(--on-surface) 88%, var(--on-surface-variant));
+  word-break: break-word;
+}
+
+.evea-duda-modal-content p {
+  margin: 0 0 0.85rem;
+}
+
+.evea-duda-modal-content p:last-child {
+  margin-bottom: 0;
+}
+
+.evea-duda-modal-content .evea-duda-step-card {
+  margin: 0.65rem 0;
+  padding: 0.78rem 0.95rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-container) 75%, transparent);
+  border-left: 3px solid var(--primary);
+}
+
+.evea-duda-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.85rem 1.5rem 1.15rem;
+  border-top: 1px solid color-mix(in srgb, var(--outline-variant) 60%, transparent);
+  background: color-mix(in srgb, var(--surface-container-lowest) 45%, transparent);
+  flex-shrink: 0;
+}
+
+.evea-duda-modal-done-btn {
+  padding: 0.52rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--outline));
+  background: color-mix(in srgb, var(--primary) 16%, var(--background));
+  color: var(--on-surface);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.evea-duda-modal-done-btn:hover {
+  background: color-mix(in srgb, var(--primary) 28%, var(--background));
+  border-color: var(--primary);
+  transform: translateY(-1px);
 }
 
 .duda-inline-link {
@@ -1409,7 +1607,7 @@ textarea:focus-visible {
 }
 
 .evea-lightbox[hidden] {
-  display: none;
+  display: none !important;
 }
 
 .evea-lightbox-backdrop {
@@ -4148,7 +4346,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Selección de Marca en Cards Responsive (3 col móvil / 6 col PC)
+   EVEA v12.1.4.4 — Selección de Marca en Cards Responsive (3 col móvil / 6 col PC)
    (Sin tocar js/app.js ni incluir favicon_io)
    ========================================================================== */
 
@@ -4283,7 +4481,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Barrido de Voltaje / Pulso de Carga en Inicio
+   EVEA v12.1.4.4 — Barrido de Voltaje / Pulso de Carga en Inicio
    ========================================================================== */
 
 #eveaCinemaStage {
@@ -4381,7 +4579,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Revelado por Máscara de Luz (Nueva Versión Refinada)
+   EVEA v12.1.4.4 — Revelado por Máscara de Luz (Nueva Versión Refinada)
    ========================================================================== */
 
 .evea-mask-reveal-wrap {
@@ -4473,7 +4671,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Transición de Letras Más Suave y Premium en Inicio
+   EVEA v12.1.4.4 — Transición de Letras Más Suave y Premium en Inicio
    ========================================================================== */
 
 .evea-mask-scan-bar {
@@ -4556,7 +4754,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Aparición Uno a Uno Tipo Cargador (Sin Destellos)
+   EVEA v12.1.4.4 — Aparición Uno a Uno Tipo Cargador (Sin Destellos)
    ========================================================================== */
 
 .evea-voltage-sweep-layer,
@@ -4610,7 +4808,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Entrada Letra por Letra + Barra de Carga Tipo Wallbox
+   EVEA v12.1.4.4 — Entrada Letra por Letra + Barra de Carga Tipo Wallbox
    ========================================================================== */
 
 .evea-wallbox-col {
@@ -4727,7 +4925,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Letras Ocultas al Arrancar + Carga Letra por Letra Wallbox
+   EVEA v12.1.4.4 — Letras Ocultas al Arrancar + Carga Letra por Letra Wallbox
    ========================================================================== */
 
 .evea-wallbox-col:not(.is-wb-ready) .evea-wallbox-line {
@@ -4754,7 +4952,7 @@ select {
 }
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Sección Patrocinadores (Transición Lenta Estilo Video Ref.)
+   EVEA v12.1.4.4 — Sección Patrocinadores (Transición Lenta Estilo Video Ref.)
    ========================================================================== */
 
 .evea-sponsors-head {
@@ -5000,7 +5198,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — CAD Computación (images/0002.jpeg) Efecto 3D Estilo Atropos
+   EVEA v12.1.4.4 — CAD Computación (images/0002.jpeg) Efecto 3D Estilo Atropos
    ========================================================================== */
 
 .evea-atropos-root {
@@ -5186,7 +5384,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Transparencia Alfa en Miniaturas PNG de Vehículos (Drive)
+   EVEA v12.1.4.4 — Transparencia Alfa en Miniaturas PNG de Vehículos (Drive)
    ========================================================================== */
 
 .catalog-card-thumb {
@@ -5206,7 +5404,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Lightbox & Miniaturas con PNG Transparente Real (Drive)
+   EVEA v12.1.4.4 — Lightbox & Miniaturas con PNG Transparente Real (Drive)
    ========================================================================== */
 
 .evea-lightbox-stage {
@@ -5220,7 +5418,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Banners Destacados en Catálogo y Calculadora (Neumorphism)
+   EVEA v12.1.4.4 — Banners Destacados en Catálogo y Calculadora (Neumorphism)
    ========================================================================== */
 
 .evea-featured-sponsor-banner {
@@ -5370,7 +5568,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Imagen de Referencia GAC Aion UT en Banner de Catálogo
+   EVEA v12.1.4.4 — Imagen de Referencia GAC Aion UT en Banner de Catálogo
    ========================================================================== */
 
 .evea-sponsor-visual-box.evea-sponsor-visual-media {
@@ -5403,7 +5601,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Ampliación en Lightbox de Imagen GAC Aion UT en Catálogo
+   EVEA v12.1.4.4 — Ampliación en Lightbox de Imagen GAC Aion UT en Catálogo
    ========================================================================== */
 
 .evea-sponsor-visual-box.evea-sponsor-visual-media {
@@ -5446,7 +5644,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Video Wallbox 7.4 kW y Modal Ampliado en Calculadora
+   EVEA v12.1.4.4 — Video Wallbox 7.4 kW y Modal Ampliado en Calculadora
    ========================================================================== */
 
 .evea-sponsor-video-frame {
@@ -5491,7 +5689,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.3.5 — Reproductor Local videos/chargebox.mp4 en Calculadora
+   EVEA v12.1.4.4 — Reproductor Local videos/chargebox.mp4 en Calculadora
    ========================================================================== */
 
 .evea-sponsor-video-player {
@@ -5525,4 +5723,136 @@ a.evea-sponsor-cta-btn {
     min-height: 165px;
     max-height: 215px;
   }
+}
+
+
+/* ==========================================================================
+   EVEA v12.1.4.4 — Efecto DRL con Encendido Blanco + Guiño Ámbar (Estilo Muestra)
+   ========================================================================== */
+
+.evea-drl-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 2;
+}
+
+.evea-sponsor-visual-box.is-drl-active .evea-drl-overlay {
+  opacity: 1;
+}
+
+/* Luz diurna DRL blanca */
+.evea-drl-blade {
+  position: absolute;
+  top: 48.5%;
+  width: 24%;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.98) 0%, rgba(220, 246, 255, 0.85) 68%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.95), 0 0 24px rgba(170, 225, 255, 0.6);
+  filter: blur(0.35px);
+}
+
+.evea-drl-blade.is-left {
+  left: 22.5%;
+  transform: rotate(8deg);
+}
+
+.evea-drl-blade.is-right {
+  right: 22.5%;
+  transform: rotate(-8deg) scaleX(-1);
+}
+
+/* Guiño naranja con estética DRL LED + halo ámbar y reflejo inferior como en video_1.mp4 */
+.evea-drl-turn-tip {
+  position: absolute;
+  top: 47.2%;
+  width: 11.5%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 136, 0, 0.25) 0%,
+    rgba(255, 168, 12, 0.98) 55%,
+    rgba(255, 220, 110, 1) 100%
+  );
+  box-shadow:
+    0 0 10px rgba(255, 165, 15, 0.98),
+    0 0 22px rgba(255, 130, 0, 0.82),
+    0 18px 28px rgba(255, 125, 0, 0.36);
+  opacity: 0;
+  filter: blur(0.25px);
+}
+
+.evea-drl-turn-tip.is-left {
+  left: 17.5%;
+  transform: rotate(10deg);
+}
+
+.evea-drl-turn-tip.is-right {
+  right: 17.5%;
+  transform: rotate(-10deg) scaleX(-1);
+}
+
+.evea-sponsor-visual-box.is-drl-active .evea-drl-blade {
+  animation: eveaDrlLedIgnite 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.evea-sponsor-visual-box.is-drl-active .evea-drl-turn-tip {
+  animation: eveaDrlLedAmberSignal 4.2s ease-in-out infinite;
+}
+
+@keyframes eveaDrlLedIgnite {
+  0% {
+    opacity: 0.08;
+  }
+  16% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes eveaDrlLedAmberSignal {
+  0%, 30% {
+    opacity: 0;
+  }
+  36%, 48% {
+    opacity: 1;
+  }
+  53%, 62% {
+    opacity: 0.08;
+  }
+  67%, 79% {
+    opacity: 1;
+  }
+  84%, 100% {
+    opacity: 0;
+  }
+}
+
+.evea-drl-toggle-btn.is-active {
+  border-color: #ff9f1c;
+  color: #ff9f1c;
+  box-shadow: var(--neu-inset);
+}
+
+
+.evea-news-embedded-img-wrap {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+}
+
+.evea-news-embedded-img {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+  cursor: zoom-in;
 }

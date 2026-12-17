@@ -2646,31 +2646,38 @@ function renderDudasCards() {
   quickListEl.innerHTML = matches
     .map(
       (d) => `
-      <div role="button" tabindex="0" class="assistant-qa-card" data-duda-id="${escapeHtml(d.id)}" title="Ver respuesta en el chat">
+      <div role="button" tabindex="0" class="assistant-qa-card" data-duda-id="${escapeHtml(d.id)}" title="Ver respuesta completa">
         <span class="assistant-qa-tag">${escapeHtml(String(d.tematica || '').toUpperCase())}</span>
         <span class="assistant-qa-q">${escapeHtml(d.pregunta)}</span>
         <span class="assistant-qa-a">${formatDudaRichHtml(d.respuesta)}</span>
+        <div class="assistant-qa-footer">
+          <button type="button" class="assistant-qa-more-btn" data-duda-more="${escapeHtml(d.id)}">
+            <span>Ver más</span> <i class="bi bi-arrows-angle-expand" aria-hidden="true"></i>
+          </button>
+        </div>
       </div>`
     )
     .join('');
 
   const allPool = [...dudasData, ...sheetGlobalRecords];
   quickListEl.querySelectorAll('.assistant-qa-card').forEach((cardEl) => {
-    const openInChat = () => {
+    const openModalForCard = () => {
       const id = cardEl.getAttribute('data-duda-id');
       const selected = allPool.find((x) => x.id === id);
       if (!selected) return;
-      appendAssistantExchange(selected.pregunta, `[${selected.tematica}] ${selected.respuesta}`);
+      if (typeof openEveaDudaModal === 'function') {
+        openEveaDudaModal(selected);
+      }
     };
     cardEl.addEventListener('click', (e) => {
-      if (e.target && e.target.closest && e.target.closest('a')) return;
-      openInChat();
+      if (e.target && e.target.closest && e.target.closest('a, .duda-action-pill')) return;
+      openModalForCard();
     });
     cardEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
-        if (e.target && e.target.closest && e.target.closest('a')) return;
+        if (e.target && e.target.closest && e.target.closest('a, .duda-action-pill')) return;
         e.preventDefault();
-        openInChat();
+        openModalForCard();
       }
     });
   });
@@ -2789,10 +2796,9 @@ if (elChatForm && elChatInput && elChatBox) {
     const matches = matchDudas(q, activeDudasTopic);
     if (matches.length > 0) {
       const top = matches[0];
-      const extraNote = matches.length > 1
-        ? ` (Mostrando las ${matches.length} coincidencias principales arriba: ${matches.map((m) => `"${m.pregunta}"`).join(' • ')})`
-        : '';
-      appendAssistantExchange(q, `[${top.tematica}] ${top.pregunta} — ${top.respuesta}${extraNote}`);
+      if (typeof openEveaDudaModal === 'function') {
+        openEveaDudaModal(top);
+      }
     } else {
       const v = getSelectedVehicle();
       appendAssistantExchange(
@@ -3257,7 +3263,21 @@ function getInstagramEmbedUrl(rawUrl) {
 
 function isDirectVideoFileUrl(url) {
   const clean = String(url || '').toLowerCase().split('?')[0];
-  return clean.endsWith('.mp4') || clean.endsWith('.webm') || clean.endsWith('.ogg') || clean.endsWith('.mov') || url.indexOf('export=download') !== -1 || url.indexOf('export=stream') !== -1;
+  return clean.endsWith('.mp4') || clean.endsWith('.webm') || clean.endsWith('.ogg') || clean.endsWith('.mov');
+}
+
+function normalizeDriveImageUrl(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!s) return '';
+  if (/drive\.google\.com|docs\.google\.com\/uc/i.test(s)) {
+    const mFile = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    const mId = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    const id = (mFile && mFile[1]) || (mId && mId[1]);
+    if (id) {
+      return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1200';
+    }
+  }
+  return s;
 }
 
 function parseNewsFromGvizText(text) {
@@ -3305,9 +3325,11 @@ function parseNewsFromGvizText(text) {
 
     const rawUrlCol = String(rowMap.url || rowMap.link || rowMap.instagram || rowMap.ig || '').trim();
     const isIgReelUrl = /instagram\.com\/(reel|reels|p)\//i.test(rawUrlCol) || /instagram\.com\/(reel|reels|p)\//i.test(rawVideo);
-    const reelUrl = isIgReelUrl ? '' : extractDriveDirectUrl(rawVideo || (!rawPoster ? rawUrlCol : ''));
-    const posterCandidate = rawPoster || (!isIgReelUrl ? rawUrlCol : '');
-    const posterUrl = extractDriveDirectUrl(posterCandidate) || '';
+    const isExplicitVideo = Boolean(rawVideo) && !isIgReelUrl && isDirectVideoFileUrl(rawVideo);
+    const isUrlColVideo = !isIgReelUrl && isDirectVideoFileUrl(rawUrlCol);
+    const reelUrl = isExplicitVideo ? extractDriveDirectUrl(rawVideo) : (isUrlColVideo ? extractDriveDirectUrl(rawUrlCol) : '');
+    const posterCandidate = rawPoster || (!isIgReelUrl && !isUrlColVideo ? rawUrlCol : '');
+    const posterUrl = normalizeDriveImageUrl(posterCandidate) || '';
     const igUrl = rawLink || rawUrlCol || rawVideo || 'https://www.instagram.com/evea.movilidad/';
 
     parsed.push({
@@ -3336,34 +3358,52 @@ function renderEveaNewsAccordion() {
     subEl.textContent = items.length + ' noticias cargadas (de mayor a menor) · Tocá el título para desplegar y reproducir el reel';
   }
 
+  function isNewsImageUrl(u) {
+    const raw = String(u || '').trim();
+    if (!raw) return false;
+    const clean = raw.toLowerCase().split('?')[0];
+    return /\.(?:jpe?g|png|webp|gif|avif|svg)$/i.test(clean) ||
+      /lh3\.googleusercontent\.com\//i.test(raw) ||
+      /drive\.google\.com\/thumbnail/i.test(raw) ||
+      /infobae\.com\/resizer\//i.test(raw);
+  }
+
   container.innerHTML = items.map(function(item) {
     const isOpen = activeExpandedNewsId === item.id;
     const hasDirectVideo = item.reelUrl && isDirectVideoFileUrl(item.reelUrl);
     const igEmbedUrl = getInstagramEmbedUrl(item.igUrl);
+    const isIgReel = Boolean(igEmbedUrl) || /instagram\.com\/(?:reel|reels|p)\//i.test(String(item.igUrl || ''));
+    const imgCandidate = item.posterUrl || (isNewsImageUrl(item.igUrl) ? item.igUrl : '');
 
     let mediaHtml = '';
+    let actionsHtml = '';
     if (hasDirectVideo) {
       mediaHtml =
         '<div class="evea-reel-box">' +
           '<video class="evea-reel-video" controls playsinline preload="metadata"' + (item.posterUrl ? ' poster="' + escapeHtml(item.posterUrl) + '"' : '') + ' src="' + escapeHtml(item.reelUrl) + '"></video>' +
         '</div>';
-    } else if (igEmbedUrl) {
+      actionsHtml =
+        '<div class="evea-news-actions">' +
+          '<a class="evea-reel-link" href="' + escapeHtml(item.igUrl) + '" target="_blank" rel="noopener noreferrer"><i class="bi bi-play-circle" aria-hidden="true"></i> Ver reel</a>' +
+        '</div>';
+    } else if (isIgReel && igEmbedUrl) {
       mediaHtml =
         '<div class="evea-reel-box evea-reel-box--embed">' +
           '<iframe class="evea-reel-iframe" src="' + escapeHtml(igEmbedUrl) + '" title="' + escapeHtml(item.titulo) + '" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen scrolling="no"></iframe>' +
         '</div>';
-    } else if (item.posterUrl) {
-      mediaHtml =
-        '<div class="evea-reel-box">' +
-          '<div class="evea-reel-poster-wrap" data-reel-play="1" data-reel-href="' + escapeHtml(item.igUrl) + '">' +
-            '<img src="' + escapeHtml(item.posterUrl) + '" alt="' + escapeHtml(item.titulo) + '" class="evea-reel-poster" loading="lazy" />' +
-            '<button type="button" class="evea-reel-play-btn" aria-label="Reproducir reel"><i class="bi bi-play-fill" aria-hidden="true"></i></button>' +
-          '</div>' +
+      actionsHtml =
+        '<div class="evea-news-actions">' +
+          '<a class="evea-reel-link" href="' + escapeHtml(item.igUrl) + '" target="_blank" rel="noopener noreferrer"><i class="bi bi-play-circle" aria-hidden="true"></i> Ver reel</a>' +
         '</div>';
-    } else {
+    } else if (imgCandidate) {
       mediaHtml =
-        '<div class="evea-reel-box evea-reel-box--empty">' +
-          '<button type="button" class="evea-reel-play-btn evea-reel-play-btn--inline" data-reel-href="' + escapeHtml(item.igUrl) + '" aria-label="Reproducir reel"><i class="bi bi-play-fill" aria-hidden="true"></i></button>' +
+        '<div class="evea-news-embedded-img-wrap">' +
+          '<img src="' + escapeHtml(imgCandidate) + '" alt="' + escapeHtml(item.titulo) + '" class="evea-news-embedded-img" data-lightbox-src="' + escapeHtml(imgCandidate) + '" data-lightbox-model="' + escapeHtml(item.titulo) + '" loading="lazy" />' +
+        '</div>';
+    } else if (isIgReel) {
+      actionsHtml =
+        '<div class="evea-news-actions">' +
+          '<a class="evea-reel-link" href="' + escapeHtml(item.igUrl) + '" target="_blank" rel="noopener noreferrer"><i class="bi bi-play-circle" aria-hidden="true"></i> Ver reel</a>' +
         '</div>';
     }
 
@@ -3379,9 +3419,7 @@ function renderEveaNewsAccordion() {
         '<div class="evea-news-panel">' +
           (item.descripcion ? '<p class="evea-news-desc">' + escapeHtml(item.descripcion) + '</p>' : '') +
           mediaHtml +
-          '<div class="evea-news-actions">' +
-            '<a class="evea-reel-link" href="' + escapeHtml(item.igUrl) + '" target="_blank" rel="noopener noreferrer"><i class="bi bi-play-circle" aria-hidden="true"></i> Ver reel</a>' +
-          '</div>' +
+          actionsHtml +
         '</div>' +
       '</article>'
     );
@@ -5818,4 +5856,79 @@ if (typeof caches !== 'undefined' && caches.keys) {
   if (thumbVideo) {
     thumbVideo.play().catch(function() {});
   }
+})();
+
+
+(function initEveaDrlTurnSignal() {
+  const toggleBtn = document.getElementById('eveaDrlSignalToggleBtn');
+  const mediaBox = document.getElementById('eveaCatalogSponsorMediaBox');
+  if (!toggleBtn || !mediaBox) return;
+
+  toggleBtn.addEventListener('click', function() {
+    const active = mediaBox.classList.toggle('is-drl-active');
+    toggleBtn.classList.toggle('is-active', active);
+    toggleBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+})();
+
+
+function openEveaDudaModal(duda) {
+  if (!duda) return;
+  const modal = document.getElementById('eveaDudaModal');
+  const tagEl = document.getElementById('eveaDudaModalTag');
+  const titleEl = document.getElementById('eveaDudaModalTitle');
+  const contentEl = document.getElementById('eveaDudaModalContent');
+  if (!modal || !titleEl || !contentEl) return;
+
+  if (modal.parentElement !== document.body) {
+    document.body.appendChild(modal);
+  }
+  modal.style.zIndex = '20100';
+  if (tagEl) tagEl.textContent = String(duda.tematica || 'ASISTENTE EVEA').toUpperCase();
+  titleEl.textContent = duda.pregunta || 'Consulta';
+  const rawResp = String(duda.respuesta || '').trim();
+  const formattedBlocks = rawResp
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      if (/^\d+[.)]\s+/.test(line)) {
+        return '<div class="evea-duda-step-card">' + formatDudaRichHtml(line) + '</div>';
+      }
+      return '<p>' + formatDudaRichHtml(line) + '</p>';
+    })
+    .join('');
+  contentEl.innerHTML = formattedBlocks || formatDudaRichHtml(rawResp);
+  modal.style.display = 'flex';
+  modal.removeAttribute('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeEveaDudaModal() {
+  const modal = document.getElementById('eveaDudaModal');
+  if (!modal) return;
+  modal.setAttribute('hidden', '');
+  modal.style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+(function initEveaDudaModalListeners() {
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || !(t instanceof Element)) return;
+    if (t.closest('#eveaDudaModalClose') || t.closest('[data-duda-close="true"]')) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeEveaDudaModal();
+    }
+  }, true);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('eveaDudaModal');
+      if (modal && !modal.hasAttribute('hidden')) {
+        closeEveaDudaModal();
+      }
+    }
+  });
 })();
