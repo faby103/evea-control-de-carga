@@ -3166,7 +3166,7 @@ function bindEcoControls() {
         triggerEcoSearchAction();
       } else if (btn.id === 'ecoLoadMoreBtn') {
         e.preventDefault();
-        ecoVisibleCount += 6;
+        ecoVisibleCount += 2;
         updateEcoPanel();
       }
     });
@@ -6188,6 +6188,133 @@ function syncCalcAmpSummaryAndModals() {
       const openSavingBtn = document.getElementById('openSavingModalBtn');
       if (openSavingBtn) openSavingBtn.click();
       openModal('savingBreakdownModal');
+      return;
+    }
+  });
+})();
+
+
+(function initEveaPuntosModals() {
+  function openM(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.removeAttribute('hidden');
+    el.hidden = false;
+    el.classList.add('is-open');
+  }
+  function closeM(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('is-open');
+  }
+
+  function syncPuntosListModal() {
+    const src = document.getElementById('ecoPointsList');
+    const dst = document.getElementById('puntosListModalBody');
+    const sub = document.getElementById('puntosListModalSub');
+    const status = document.getElementById('ecoStatusText');
+    const moreWrap = document.getElementById('ecoMoreWrap');
+    const footer = document.getElementById('puntosListModalFooter');
+    if (sub && status) sub.textContent = status.textContent || 'Puntos de carga';
+    if (src && dst) {
+      dst.innerHTML = src.innerHTML || '<p class="kpi-caption">Tocá Evaluar para calcular llegada a los puntos.</p>';
+    }
+    if (footer && moreWrap) {
+      footer.style.display = moreWrap.hidden ? 'none' : 'flex';
+    }
+  }
+
+  function syncPuntosInfoModal(focusText) {
+    const cap = document.getElementById('puntosModalVehCaption');
+    const srcCap = document.getElementById('ecoVehicleCaption');
+    if (cap && srcCap) cap.textContent = (focusText ? focusText + ' • ' : '') + (srcCap.textContent || '');
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!(t instanceof Element)) return;
+
+    if (t.closest('#openPuntosCoordsModalBtn')) {
+      e.preventDefault();
+      const lat = document.getElementById('ecoLatInput')?.value ?? '-32.9167';
+      const lng = document.getElementById('ecoLngInput')?.value ?? '-60.8150';
+      const mLat = document.getElementById('puntosModalLatInput');
+      const mLng = document.getElementById('puntosModalLngInput');
+      if (mLat) mLat.value = lat;
+      if (mLng) mLng.value = lng;
+      openM('puntosCoordsModal');
+      return;
+    }
+
+    if (t.closest('#applyPuntosCoordsModalBtn')) {
+      e.preventDefault();
+      const mLat = document.getElementById('puntosModalLatInput')?.value;
+      const mLng = document.getElementById('puntosModalLngInput')?.value;
+      const latEl = document.getElementById('ecoLatInput');
+      const lngEl = document.getElementById('ecoLngInput');
+      if (latEl && mLat !== undefined) latEl.value = mLat;
+      if (lngEl && mLng !== undefined) lngEl.value = mLng;
+      closeM('puntosCoordsModal');
+      document.getElementById('ecoEvaluateBtn')?.click();
+      setTimeout(syncPuntosListModal, 250);
+      return;
+    }
+
+    if (t.closest('#closePuntosCoordsModalBtn') || t.id === 'puntosCoordsModal') {
+      closeM('puntosCoordsModal');
+      return;
+    }
+
+    if (t.closest('#openPuntosListModalBtn')) {
+      e.preventDefault();
+      if (typeof ecoVisibleCount === 'number') ecoVisibleCount = 3;
+      if (typeof updateEcoPanel === 'function') updateEcoPanel();
+      syncPuntosListModal();
+      openM('puntosListModal');
+      return;
+    }
+
+    if (t.closest('#puntosModalLoadMoreBtn')) {
+      e.preventDefault();
+      if (typeof ecoVisibleCount === 'number') ecoVisibleCount += 2;
+      if (typeof updateEcoPanel === 'function') updateEcoPanel();
+      syncPuntosListModal();
+      const dst = document.getElementById('puntosListModalBody');
+      if (dst) dst.scrollTop = dst.scrollHeight;
+      return;
+    }
+
+    if (t.closest('#closePuntosListModalBtn') || t.id === 'puntosListModal') {
+      closeM('puntosListModal');
+      return;
+    }
+
+    if (t.closest('#openPuntosInfoModalBtn')) {
+      e.preventDefault();
+      syncPuntosInfoModal('Modo Eco (+15 %)');
+      openM('puntosInfoModal');
+      return;
+    }
+    if (t.closest('#openPuntosBaseModalBtn')) {
+      e.preventDefault();
+      syncPuntosInfoModal('Autonomía base');
+      openM('puntosInfoModal');
+      return;
+    }
+    if (t.closest('#openPuntosSafeModalBtn')) {
+      e.preventDefault();
+      syncPuntosInfoModal('Llegada holgada (-15 km)');
+      openM('puntosInfoModal');
+      return;
+    }
+    if (t.closest('#openPuntosRadiusModalBtn')) {
+      e.preventDefault();
+      syncPuntosInfoModal('Radio GPS (x1,20)');
+      openM('puntosInfoModal');
+      return;
+    }
+    if (t.closest('#closePuntosInfoModalBtn') || t.id === 'puntosInfoModal') {
+      closeM('puntosInfoModal');
       return;
     }
   });
