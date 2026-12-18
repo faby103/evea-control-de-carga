@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 12.1.4.15)</title>
+  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 12.2.0.4)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<link rel="stylesheet" href="css/styles.css?v=12.1.4.15">
+<link rel="stylesheet" href="css/styles.css?v=12.2.0.4">
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta name="application-name" content="EVEA" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -45,7 +45,7 @@
             <span class="brand-title">EVEA Movilidad</span>
             <span class="brand-meta">
               <span>Control de Carga y Puntos en Ruta</span>
-              <span class="mono">v 12.1.4.15</span>
+              <span class="mono">v 12.2.0.4</span>
             </span>
           </div>
         </div>
@@ -188,26 +188,50 @@
             </div>
           </div>
         </aside>
+        <div class="evea-mobile-sponsor-link-row" aria-label="Patrocinador Wallbox 7.4 kW">
+          <a
+            class="evea-mobile-sponsor-link-btn"
+            href="https://chargeboxnet.com/productos/#wallboxpulsarmax"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
+            <span>Patrocinador: Wallbox 7.4 kW</span>
+            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+          </a>
+        </div>
 
-        <div class="calculator-box" id="view-calculadora">
-          <div class="calc-mobile-guide" aria-label="Cómo usar la calculadora en 3 pasos">
-            <span class="calc-mobile-guide-step"><strong>1.</strong> Elegí el auto (+)</span>
-            <span class="calc-mobile-guide-sep" aria-hidden="true">•</span>
-            <span class="calc-mobile-guide-step"><strong>2.</strong> Ajustá % de carga y enchufe</span>
-            <span class="calc-mobile-guide-sep" aria-hidden="true">•</span>
-            <span class="calc-mobile-guide-step"><strong>3.</strong> Mirá costo, tiempo y ahorro</span>
-          </div>
-          <div class="kpi-grid calc-kpi-compact-row">
-            <div class="kpi-tile is-highlight calc-cost-hero-tile">
-              <div class="calc-hero-top">
-                <div class="calc-hero-saving-col">
-                  <span class="kpi-label">Ahorro</span>
-                  <span class="kpi-value" id="calcHeroSavingAmount">$ 8.225</span>
-                </div>
-                <button type="button" class="calc-plus-modal-btn" id="openCalcMetricsModalBtn" aria-label="Ver los 4 indicadores de carga" title="Ver los 4 indicadores">
+
+        <div class="calculator-box evea-bento-calculator" id="view-calculadora">
+          <!-- Bento 4 tarjetas con "+": PC 1 fila x 4 cols | Móvil 2 filas x 2 cols -->
+          <div class="evea-bento-summary-4" id="eveaBentoSummary4" aria-label="Resumen rápido de calculadora">
+            <div class="evea-bento-cell evea-bento-summary-card is-highlight" id="eveaBentoAmpCell">
+              <div class="evea-bento-summary-head">
+                <span class="kpi-label">Enchufe</span>
+                <button type="button" class="calc-plus-modal-btn calc-plus-modal-btn--sm" id="openAmpPickerModalBtn" aria-label="Elegir corriente o enchufe" title="Ver opciones de carga (10A a 32A)">
                   <i class="bi bi-plus-lg" aria-hidden="true"></i>
                 </button>
               </div>
+              <strong class="evea-bento-summary-val" id="calcAmpSelectedTitle">32 A (~7,0–7,4 kW)</strong>
+              <div class="sr-only" aria-hidden="true">
+                <span id="calcAmpSelectedSub">Wallbox / Steck 32 A</span>
+              </div>
+              <div class="amp-grid calc-amp-desktop-grid" id="ampSelector" style="display:none;">
+                <button type="button" class="amp-option" data-amps="10"><span class="amp-title">10 A (~2,2 kW)</span><span class="amp-sub">Toma común domiciliaria</span></button>
+                <button type="button" class="amp-option" data-amps="16"><span class="amp-title">16 A (~3,5 kW)</span><span class="amp-sub">Toma reforzada 20A/16A</span></button>
+                <button type="button" class="amp-option" data-amps="20"><span class="amp-title">20 A (~4,4 kW)</span><span class="amp-sub">Circuito dedicado 20 A</span></button>
+                <button type="button" class="amp-option is-selected" data-amps="32"><span class="amp-title">32 A (~7,0–7,4 kW)</span><span class="amp-sub">Wallbox / Steck 32 A</span></button>
+              </div>
+            </div>
+
+            <div class="evea-bento-cell evea-bento-summary-card">
+              <div class="evea-bento-summary-head">
+                <span class="kpi-label">Ahorro</span>
+                <button type="button" class="calc-plus-modal-btn calc-plus-modal-btn--sm evea-info-icon-btn" id="openCalcMetricsModalBtn" aria-label="Ver los 4 indicadores de carga" title="Ver los 4 indicadores">
+                  <i class="bi bi-info-lg" aria-hidden="true"></i>
+                </button>
+              </div>
+              <span class="kpi-value" id="calcHeroSavingAmount">$ 8.225</span>
               <div class="sr-only" aria-hidden="true">
                 <span id="resTotalCost">$ 7.200</span>
                 <span id="resCostPerKm">~$ 24,0 por km cargado</span>
@@ -217,136 +241,87 @@
                 <span id="resKmAdded">+300 km</span>
                 <span id="resFullRange">Ref. 100 %: 500 km</span>
               </div>
-                            <div class="calc-secondary-kpis-desktop">
-                <div class="calc-mini-kpi">
-                  <span>Energía red</span>
-                  <strong id="resGridEnergy">40,0 kWh</strong>
-                  <small id="resNetEnergy">36,0 kWh netos (90 %)</small>
-                </div>
-                <div class="calc-mini-kpi">
-                  <span>Tiempo</span>
-                  <strong id="resTime">5 h 9 min</strong>
-                </div>
-                <div class="calc-mini-kpi">
-                  <span>Autonomía</span>
-                  <strong id="resKmAdded">+300 km</strong>
-                  <small id="resFullRange">Ref. 100 %: 500 km</small>
-                </div>
-              </div>
             </div>
+
+            <div class="evea-bento-cell evea-bento-summary-card">
+              <div class="evea-bento-summary-head">
+                <span class="kpi-label">Vehículo</span>
+                <button type="button" class="calc-plus-modal-btn calc-plus-modal-btn--sm evea-info-icon-btn" id="openCalcVehicleSpecModalBtn" aria-label="Ver detalles del vehículo" title="Ver detalles">
+                  <i class="bi bi-info-lg" aria-hidden="true"></i>
+                </button>
+              </div>
+              <strong class="evea-bento-summary-val" id="bentoVehicleTitleSummary">GAC Aion UT Premium</strong>
+            </div>
+
+            <div class="evea-bento-cell evea-bento-summary-card">
+              <div class="evea-bento-summary-head">
+                <span class="kpi-label">Vs. naftero</span>
+                <button type="button" class="calc-plus-modal-btn calc-plus-modal-btn--sm evea-info-icon-btn" id="openCalcPetrolModalBtn" aria-label="Ver detalles de ahorro vs. naftero" title="Ver detalles">
+                  <i class="bi bi-info-lg" aria-hidden="true"></i>
+                </button>
+              </div>
+              <strong class="evea-bento-summary-val" id="bentoPetrolSummaryVal">77 % ahorro</strong>
           </div>
 
-          <div class="workspace-grid">
-            <div class="tile form-stack">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap;">
-                <h2 class="section-title" style="font-size:var(--subhead-size);">Parámetros de carga domiciliaria</h2>
-                <div class="chip-row">
-                  <button type="button" class="chip" data-soc-preset="20-80">20% → 80% Diaria</button>
-                  <button type="button" class="chip" data-soc-preset="10-100">10% → 100% Viaje</button>
+                    <!-- Tarjeta principal: Vehículo y carga domiciliaria -->
+          <div class="tile form-stack evea-bento-cell evea-bento-main-card">
+            <h2 class="section-title" style="font-size:var(--subhead-size);">Vehículo y carga domiciliaria</h2>
+
+            <div class="field-group">
+              <label class="field-label" for="calcVehicleDisplayInput">
+                <span>Vehículo (BEV / PHEV)</span>
+                <span class="field-hint" id="calcModelCountHint">modelos en planilla</span>
+              </label>
+              <div class="calc-vehicle-picker-row">
+                <input type="text" id="calcVehicleDisplayInput" class="input-control calc-vehicle-readonly" readonly aria-label="Vehículo seleccionado" title="Tocá el botón + para elegir marca y modelo">
+                <button type="button" id="openVehiclePickerBtn" class="btn btn-outline-primary calc-vehicle-plus-btn" aria-label="Seleccionar marca y vehículo" title="Elegir marca y modelo"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+              </div>
+              <select id="calcVehicleSelect" class="select-control" style="display:none;" aria-hidden="true"></select>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label class="field-label" for="socStartNum"><span>Carga inicial (%)</span><span class="field-hint">De dónde arrancás</span></label>
+                <div class="slider-pair">
+                  <input type="range" id="socStartRange" class="range-slider" min="0" max="95" step="1" value="20">
+                  <input type="number" id="socStartNum" class="input-control tabular" min="0" max="95" value="20">
                 </div>
               </div>
 
               <div class="field-group">
-                <label class="field-label" for="calcVehicleDisplayInput">
-                  <span>Vehículo (BEV / PHEV)</span>
-                  <span class="field-hint" id="calcModelCountHint">modelos en planilla</span>
-                </label>
-                <div class="calc-vehicle-picker-row">
-                  <input type="text" id="calcVehicleDisplayInput" class="input-control calc-vehicle-readonly" readonly aria-label="Vehículo seleccionado" title="Tocá el botón + para elegir marca y modelo">
-                  <button type="button" id="openVehiclePickerBtn" class="btn btn-outline-primary calc-vehicle-plus-btn" aria-label="Seleccionar marca y vehículo" title="Elegir marca y modelo"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                <label class="field-label" for="socEndNum"><span>Carga objetivo (%)</span><span class="field-hint">Hasta dónde cargás</span></label>
+                <div class="slider-pair">
+                  <input type="range" id="socEndRange" class="range-slider" min="5" max="100" step="1" value="80">
+                  <input type="number" id="socEndNum" class="input-control tabular" min="5" max="100" value="80">
                 </div>
-                <select id="calcVehicleSelect" class="select-control" style="display:none;" aria-hidden="true"></select>
-                <div class="chip-row" id="quickModelChips"></div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="field-group">
-                  <label class="field-label" for="socStartNum"><span>Carga inicial (%)</span><span class="field-hint">De dónde arrancás</span></label>
-                  <div class="slider-pair">
-                    <input type="range" id="socStartRange" class="range-slider" min="0" max="95" step="1" value="20">
-                    <input type="number" id="socStartNum" class="input-control tabular" min="0" max="95" value="20">
-                  </div>
-                </div>
-
-                <div class="field-group">
-                  <label class="field-label" for="socEndNum"><span>Carga objetivo (%)</span><span class="field-hint">Hasta dónde cargás</span></label>
-                  <div class="slider-pair">
-                    <input type="range" id="socEndRange" class="range-slider" min="5" max="100" step="1" value="80">
-                    <input type="number" id="socEndNum" class="input-control tabular" min="5" max="100" value="80">
-                  </div>
-                </div>
-              </div>
-
-              <div class="field-group">
-                <label class="field-label" for="tariffInput">
-                  <span>Tarifa eléctrica ($ / kWh)</span>
-                  <span class="field-hint">Ref. precios: $ 480 / kWh</span>
-                </label>
-                <div class="form-row-2">
-                  <input type="number" id="tariffInput" class="input-control tabular" min="1" max="5000" step="5" value="480">
-                  <div class="chip-row">
-                    <button type="button" class="chip" data-tariff-preset="120">$120</button>
-                    <button type="button" class="chip is-selected" data-tariff-preset="180">$180</button>
-                    <button type="button" class="chip" data-tariff-preset="260">$260</button>
-                  </div>
-                </div>
-              </div>
-              <div class="epe-bill-actions" aria-label="Lectura de facturas EPE">
-                <button type="button" class="btn-secondary epe-bill-btn" id="epeReadPdfBtn">
-                  <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
-                  <span>Factura EPE (PDF)</span>
-                </button>
-                <button type="button" class="btn-secondary epe-bill-btn" id="epeReadOcrBtn">
-                  <i class="bi bi-camera" aria-hidden="true"></i>
-                  <span>Factura EPE (Foto / OCR)</span>
-                </button>
-                <input type="file" id="epePdfFileInput" accept="application/pdf,.pdf" hidden>
-                <input type="file" id="epeImgFileInput" accept="image/*" capture="environment" hidden>
-              </div>
-              <div class="epe-bill-status" id="epeBillStatus" role="status" aria-live="polite" hidden></div>
-
-              <div class="field-group">
-                <div class="calc-amp-head">
-                  <span class="field-label">
-                    <span>Corriente / Enchufe (220 V)</span>
-                    <span class="field-hint">Límite mínimo entre toma, OBC y batería</span>
-                  </span>
-                  <button type="button" class="calc-plus-modal-btn calc-plus-modal-btn--sm" id="openAmpPickerModalBtn" aria-label="Elegir corriente o enchufe" title="Ver opciones de carga (10A a 32A)">
-                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                  </button>
-                </div>
-                <div class="calc-amp-selected-pill" id="calcAmpSelectedSummary">
-                  <span>Actual:</span>
-                  <strong id="calcAmpSelectedTitle">32 A (~7,0–7,4 kW)</strong>
-                  <small id="calcAmpSelectedSub">Wallbox / Steck 32 A</small>
-                </div>
-                <div class="amp-grid calc-amp-desktop-grid" id="ampSelector">
-                  <button type="button" class="amp-option" data-amps="10">
-                    <span class="amp-title">10 A (~2,2 kW)</span>
-                    <span class="amp-sub">Toma común domiciliaria</span>
-                  </button>
-                  <button type="button" class="amp-option" data-amps="16">
-                    <span class="amp-title">16 A (~3,5 kW)</span>
-                    <span class="amp-sub">Toma reforzada 20A/16A</span>
-                  </button>
-                  <button type="button" class="amp-option" data-amps="20">
-                    <span class="amp-title">20 A (~4,4 kW)</span>
-                    <span class="amp-sub">Circuito dedicado 20 A</span>
-                  </button>
-                  <button type="button" class="amp-option is-selected" data-amps="32">
-                    <span class="amp-title">32 A (~7,0–7,4 kW)</span>
-                    <span class="amp-sub">Wallbox / Steck 32 A</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="inline-note">
-                <span>Calcula energía de red asumiendo ~90 % de eficiencia de carga y limitando la potencia al mínimo entre el cargador (220 V), el cargador a bordo (AC) y el límite de batería.</span>
               </div>
             </div>
 
-            <div class="form-stack">
-              <div class="tile form-stack spec-card-compact">
+            <div class="field-group">
+              <label class="field-label" for="tariffInput">
+                <span>Tarifa eléctrica ($ / kWh)</span>
+                <span class="field-hint">Ref. precios: $ 480 / kWh</span>
+              </label>
+              <input type="number" id="tariffInput" class="input-control tabular" min="1" max="5000" step="5" value="480">
+            </div>
+
+            <div class="epe-bill-actions" aria-label="Lectura de facturas EPE">
+              <button type="button" class="btn-secondary epe-bill-btn" id="epeReadPdfBtn">
+                <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                <span>Factura EPE (PDF)</span>
+              </button>
+              <button type="button" class="btn-secondary epe-bill-btn" id="epeReadOcrBtn">
+                <i class="bi bi-camera" aria-hidden="true"></i>
+                <span>Factura EPE (Foto / OCR)</span>
+              </button>
+              <input type="file" id="epePdfFileInput" accept="application/pdf,.pdf" hidden>
+              <input type="file" id="epeImgFileInput" accept="image/*" capture="environment" hidden>
+            </div>
+            <div class="epe-bill-status" id="epeBillStatus" role="status" aria-live="polite" hidden></div>
+          </div>
+
+          <div class="sr-only" id="eveaCalcDetailSource" aria-hidden="true">
+            <div class="tile form-stack spec-card-compact">
                 <div class="spec-vehicle-header">
                   <div class="spec-vehicle-meta">
                     <span class="badge badge-bev" id="specTypeBadge">100 % Eléctrico (BEV)</span>
@@ -378,8 +353,7 @@
 
                 <p class="vehicle-note" id="specNotes">Batería 60 kWh; aprovecha carga monofásica hasta ~7,0 kW (32 A)</p>
               </div>
-
-              <div class="tile form-stack">
+            <div class="tile form-stack">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap;">
                   <div>
                     <h3 class="tile-title">Ahorro estimado vs. naftero</h3>
@@ -433,9 +407,9 @@
                   </div>
                 </div>
               </div>
-            </div>
           </div>
-              </section>
+        </div>
+      </section>
 
       <section id="sec-catalogo" class="sector-panel" aria-labelledby="catalogHeading">
         <div class="view-header">
@@ -1132,7 +1106,7 @@
     </div>
   </div>
 
-  <script src="js/app.js?v=12.1.4.15"></script>
+  <script src="js/app.js?v=12.2.0.4"></script>
 
   <!-- Modal 1: Seleccionar Marca -->
   <div class="saving-modal-backdrop" id="brandPickerModal" role="dialog" aria-modal="true" aria-labelledby="brandPickerModalTitle">
@@ -1259,6 +1233,23 @@
         </button>
       </div>
       <div class="calc-modal-amp-list" id="ampPickerModalBody"></div>
+    </div>
+  </div>
+
+
+  <!-- Modal: Detalles del vehículo seleccionado -->
+  <div class="saving-modal-backdrop" id="calcVehicleSpecModal" role="dialog" aria-modal="true" aria-labelledby="calcVehicleSpecModalTitle" style="z-index: 20120;">
+    <div class="saving-modal-card calc-detail-modal-card">
+      <div class="saving-modal-head">
+        <div>
+          <h3 class="saving-modal-title" id="calcVehicleSpecModalTitle">Detalles del vehículo</h3>
+          <span class="kpi-caption">Ficha técnica y autonomía de referencia</span>
+        </div>
+        <button type="button" class="tools-close-btn" id="closeCalcVehicleSpecModalBtn">
+          <i class="bi bi-x-lg" aria-hidden="true"></i> Cerrar
+        </button>
+      </div>
+      <div id="calcVehicleSpecModalBody" style="padding-top:0.5rem;"></div>
     </div>
   </div>
 

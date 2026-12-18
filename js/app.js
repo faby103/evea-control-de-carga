@@ -6090,3 +6090,105 @@ function syncCalcAmpSummaryAndModals() {
   syncLayout();
   window.addEventListener('resize', syncLayout);
 })();
+
+
+
+(function initEveaV1220BentoModals() {
+  let syncScheduled = false;
+
+  function syncSummariesNow() {
+    syncScheduled = false;
+    const vName = document.getElementById('specVehicleName')?.textContent?.trim();
+    const vEl = document.getElementById('bentoVehicleTitleSummary');
+    if (vEl && vName && vEl.textContent !== vName) vEl.textContent = vName;
+
+    const badge = document.getElementById('petrolSavingBadge')?.textContent?.trim();
+    const pEl = document.getElementById('bentoPetrolSummaryVal');
+    if (pEl && badge && pEl.textContent !== badge) pEl.textContent = badge;
+  }
+
+  function scheduleSync() {
+    if (syncScheduled) return;
+    syncScheduled = true;
+    requestAnimationFrame(syncSummariesNow);
+  }
+
+  syncSummariesNow();
+  window.addEventListener('load', scheduleSync);
+  document.addEventListener('input', (e) => {
+    if (e.target instanceof Element && e.target.closest('#sec-calculadora')) scheduleSync();
+  });
+  document.addEventListener('change', (e) => {
+    if (e.target instanceof Element && e.target.closest('#sec-calculadora')) scheduleSync();
+  });
+  setInterval(syncSummariesNow, 1500);
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.removeAttribute('hidden');
+    el.hidden = false;
+    el.classList.add('is-open');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('is-open');
+  }
+
+  function renderVehicleSpecModal() {
+    const body = document.getElementById('calcVehicleSpecModalBody');
+    if (!body) return;
+    const name = document.getElementById('specVehicleName')?.textContent?.trim() || 'Vehículo';
+    const type = document.getElementById('specTypeBadge')?.textContent?.trim() || 'BEV';
+    const cap = document.getElementById('specCap')?.textContent?.trim() || '-';
+    const auto = document.getElementById('specAutonomy')?.textContent?.trim() || '-';
+    const limits = document.getElementById('specLimits')?.textContent?.trim() || '-';
+    const cycles = document.getElementById('specCycles')?.textContent?.trim() || '-';
+    const notes = document.getElementById('specNotes')?.textContent?.trim() || '';
+    const imgSrc = document.getElementById('specVehicleImg')?.getAttribute('src') || '';
+
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.75rem;">
+        <div>
+          <span class="badge badge-bev">${type}</span>
+          <h4 style="margin:0.3rem 0 0;font-size:1.05rem;">${name}</h4>
+        </div>
+        ${imgSrc ? `<img src="${imgSrc}" alt="${name}" style="width:86px;height:54px;object-fit:contain;border-radius:10px;background:var(--background);padding:4px;">` : ''}
+      </div>
+      <div class="calc-modal-kpi-grid">
+        <div class="calc-modal-kpi-item"><span class="calc-modal-kpi-label">Batería</span><span class="calc-modal-kpi-val">${cap}</span></div>
+        <div class="calc-modal-kpi-item"><span class="calc-modal-kpi-label">Autonomía ref.</span><span class="calc-modal-kpi-val">${auto}</span></div>
+        <div class="calc-modal-kpi-item"><span class="calc-modal-kpi-label">Tope AC / Bat.</span><span class="calc-modal-kpi-val">${limits}</span></div>
+        <div class="calc-modal-kpi-item"><span class="calc-modal-kpi-label">Ciclos estimados</span><span class="calc-modal-kpi-val">${cycles}</span></div>
+      </div>
+      ${notes ? `<p class="vehicle-note" style="margin-top:0.75rem;">${notes}</p>` : ''}
+    `;
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+
+    if (target.closest('#openCalcVehicleSpecModalBtn')) {
+      e.preventDefault();
+      renderVehicleSpecModal();
+      openModal('calcVehicleSpecModal');
+      return;
+    }
+
+    if (target.closest('#closeCalcVehicleSpecModalBtn') || target.id === 'calcVehicleSpecModal') {
+      closeModal('calcVehicleSpecModal');
+      return;
+    }
+
+    if (target.closest('#openCalcPetrolModalBtn')) {
+      e.preventDefault();
+      const openSavingBtn = document.getElementById('openSavingModalBtn');
+      if (openSavingBtn) openSavingBtn.click();
+      openModal('savingBreakdownModal');
+      return;
+    }
+  });
+})();

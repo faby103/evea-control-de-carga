@@ -4346,7 +4346,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Selección de Marca en Cards Responsive (3 col móvil / 6 col PC)
+   EVEA v12.2.0.4 — Selección de Marca en Cards Responsive (3 col móvil / 6 col PC)
    (Sin tocar js/app.js ni incluir favicon_io)
    ========================================================================== */
 
@@ -4481,7 +4481,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Barrido de Voltaje / Pulso de Carga en Inicio
+   EVEA v12.2.0.4 — Barrido de Voltaje / Pulso de Carga en Inicio
    ========================================================================== */
 
 #eveaCinemaStage {
@@ -4579,7 +4579,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Revelado por Máscara de Luz (Nueva Versión Refinada)
+   EVEA v12.2.0.4 — Revelado por Máscara de Luz (Nueva Versión Refinada)
    ========================================================================== */
 
 .evea-mask-reveal-wrap {
@@ -4671,7 +4671,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Transición de Letras Más Suave y Premium en Inicio
+   EVEA v12.2.0.4 — Transición de Letras Más Suave y Premium en Inicio
    ========================================================================== */
 
 .evea-mask-scan-bar {
@@ -4754,7 +4754,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Aparición Uno a Uno Tipo Cargador (Sin Destellos)
+   EVEA v12.2.0.4 — Aparición Uno a Uno Tipo Cargador (Sin Destellos)
    ========================================================================== */
 
 .evea-voltage-sweep-layer,
@@ -4808,7 +4808,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Entrada Letra por Letra + Barra de Carga Tipo Wallbox
+   EVEA v12.2.0.4 — Entrada Letra por Letra + Barra de Carga Tipo Wallbox
    ========================================================================== */
 
 .evea-wallbox-col {
@@ -4925,7 +4925,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Letras Ocultas al Arrancar + Carga Letra por Letra Wallbox
+   EVEA v12.2.0.4 — Letras Ocultas al Arrancar + Carga Letra por Letra Wallbox
    ========================================================================== */
 
 .evea-wallbox-col:not(.is-wb-ready) .evea-wallbox-line {
@@ -4952,7 +4952,7 @@ select {
 }
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Sección Patrocinadores (Transición Lenta Estilo Video Ref.)
+   EVEA v12.2.0.4 — Sección Patrocinadores (Transición Lenta Estilo Video Ref.)
    ========================================================================== */
 
 .evea-sponsors-head {
@@ -5198,7 +5198,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — CAD Computación (images/0002.jpeg) Efecto 3D Estilo Atropos
+   EVEA v12.2.0.4 — CAD Computación (images/0002.jpeg) Efecto 3D Estilo Atropos
    ========================================================================== */
 
 .evea-atropos-root {
@@ -5384,7 +5384,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Transparencia Alfa en Miniaturas PNG de Vehículos (Drive)
+   EVEA v12.2.0.4 — Transparencia Alfa en Miniaturas PNG de Vehículos (Drive)
    ========================================================================== */
 
 .catalog-card-thumb {
@@ -5404,7 +5404,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Lightbox & Miniaturas con PNG Transparente Real (Drive)
+   EVEA v12.2.0.4 — Lightbox & Miniaturas con PNG Transparente Real (Drive)
    ========================================================================== */
 
 .evea-lightbox-stage {
@@ -5418,7 +5418,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Banners Destacados en Catálogo y Calculadora (Neumorphism)
+   EVEA v12.2.0.4 — Banners Destacados en Catálogo y Calculadora (Neumorphism)
    ========================================================================== */
 
 .evea-featured-sponsor-banner {
@@ -5568,7 +5568,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Imagen de Referencia GAC Aion UT en Banner de Catálogo
+   EVEA v12.2.0.4 — Imagen de Referencia GAC Aion UT en Banner de Catálogo
    ========================================================================== */
 
 .evea-sponsor-visual-box.evea-sponsor-visual-media {
@@ -5601,7 +5601,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Ampliación en Lightbox de Imagen GAC Aion UT en Catálogo
+   EVEA v12.2.0.4 — Ampliación en Lightbox de Imagen GAC Aion UT en Catálogo
    ========================================================================== */
 
 .evea-sponsor-visual-box.evea-sponsor-visual-media {
@@ -5644,7 +5644,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Video Wallbox 7.4 kW y Modal Ampliado en Calculadora
+   EVEA v12.2.0.4 — Video Wallbox 7.4 kW y Modal Ampliado en Calculadora
    ========================================================================== */
 
 .evea-sponsor-video-frame {
@@ -5689,7 +5689,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Reproductor Local videos/chargebox.mp4 en Calculadora
+   EVEA v12.2.0.4 — Reproductor Local videos/chargebox.mp4 en Calculadora
    ========================================================================== */
 
 .evea-sponsor-video-player {
@@ -5727,7 +5727,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.1.4.15 — Efecto DRL con Encendido Blanco + Guiño Ámbar (Estilo Muestra)
+   EVEA v12.2.0.4 — Efecto DRL con Encendido Blanco + Guiño Ámbar (Estilo Muestra)
    ========================================================================== */
 
 .evea-drl-overlay {
@@ -6604,4 +6604,147 @@ a.evea-sponsor-cta-btn {
 #sec-calculadora .calculator-box .calc-amp-selected-pill strong {
   font-size: clamp(0.92rem, 1.5vw, 1.1rem);
   font-weight: 800;
+}
+
+
+
+/* EVEA v12.2.0.4: 4 tarjetas Bento arriba (100% ancho) + Vehículo y carga domiciliaria debajo */
+#sec-calculadora,
+#sec-calculadora .sector-header,
+#sec-calculadora .calculator-box,
+.evea-bento-calculator,
+.evea-bento-summary-4,
+.evea-bento-main-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+.evea-bento-calculator {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.75rem;
+}
+
+/* PC / Notebook: 1 fila x 4 columnas al 100% del ancho */
+#sec-calculadora .calculator-box .evea-bento-summary-4,
+#eveaBentoSummary4 {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  gap: 0.65rem;
+  align-items: stretch;
+  order: 1;
+}
+
+/* Tarjeta principal debajo al 100% del ancho */
+#sec-calculadora .calculator-box .evea-bento-main-card {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  order: 2;
+}
+
+.evea-bento-cell {
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, var(--outline-variant));
+  background: color-mix(in srgb, var(--background) 88%, var(--surface-container-low));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.evea-bento-summary-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.75rem 0.9rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+.evea-bento-summary-card.is-highlight {
+  background: var(--primary-container);
+  border-color: transparent;
+}
+
+.evea-bento-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.evea-bento-summary-head .kpi-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.evea-bento-summary-card .kpi-value,
+.evea-bento-summary-val {
+  font-size: clamp(0.95rem, 1.25vw, 1.16rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Móvil: 2 filas x 2 columnas al 100% del ancho */
+@media (max-width: 820px) {
+  #sec-calculadora .calculator-box .evea-bento-summary-4,
+  #eveaBentoSummary4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.55rem;
+  }
+
+  .evea-bento-summary-card {
+    padding: 0.68rem 0.78rem;
+    border-radius: 14px;
+    gap: 0.35rem;
+  }
+
+  .evea-bento-summary-card .kpi-value,
+  .evea-bento-summary-val {
+    font-size: 0.94rem;
+  }
+}
+
+
+/* Patrocinador en calculadora: banner completo en PC, botón link compacto en móvil */
+.evea-mobile-sponsor-link-row {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  #eveaCalcSponsorBanner {
+    display: none !important;
+  }
+
+  .evea-mobile-sponsor-link-row {
+    display: flex;
+    width: 100%;
+    margin-bottom: 0.15rem;
+  }
+
+  .evea-mobile-sponsor-link-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.62rem 0.9rem;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--outline-variant));
+    background: color-mix(in srgb, var(--primary) 12%, var(--surface-container-low));
+    color: var(--on-surface);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
 }
