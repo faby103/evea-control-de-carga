@@ -1,4 +1,4 @@
-const EVEA_SW_CACHE = 'evea-pwa-shell-v12.2.0.14';
+const EVEA_SW_CACHE = 'evea-pwa-shell-v12.3.1.1';
 const SHELL_ASSETS = [
   '/',
   '/index.html',

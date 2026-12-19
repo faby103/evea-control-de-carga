@@ -1,57 +1,104 @@
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
+- **Modo claro corregido:** se agregaron overrides específicos para `[data-theme="light"]` en `.evea-modal-top-cap-banner`, `.evea-modal-kpi-grid-4` y el lightbox, garantizando contraste AA sin alterar el modo oscuro.
+
+## Novedades en v12.3.1.1
+- **Tope real en batería arriba:** banner destacado al inicio del modal con el tope real en batería (`~3,0 kW` en JMEV Easy 3 o el valor correspondiente del modelo).
+- **Grilla 4 columnas en PC / 2 en móvil:** `.evea-modal-kpi-grid-4` con ajuste tipográfico para evitar desbordes o cortes bruscos.
+
+## Novedades en v12.3.1.1
+- **11 columnas expandidas en la info del auto:** se integraron `conectorAc`, `conectorDc`, `cargaRapidaDcKw`, `tiempoDc10_80Min`, `potenciaCv`, `torqueNm`, `traccion`, `quimicaBateria`, `v2lSoporte`, `segmento` y `origenImportacion` (sin precios) tanto en la ficha técnica como en el modal **Detalles del vehículo**, priorizando los datos del Sheet/catálogo y con fallback embebido para los 49 modelos.
+
+## Novedades en v12.3.1.1
+- **Click en imagen para agrandar:** se agregó lightbox (`#eveaImgLightboxModal`) al hacer clic en la imagen del vehículo en el modal de detalles o en la ficha técnica.
+- **Columna `pantallaMultimedia` (T):** se incorporó el campo **Pantalla multimedia** en el modal de detalles y en la ficha técnica, con soporte directo para el Google Sheet y valores verificados en web.
+
+## Novedades en v12.3.1.1
+- **Columnas Q, R y S del Google Sheet integradas:** se agregaron `cicloBase` (Ciclo base), `autonomyWltp` (Autonomía WLTP) y `garantiaBateria` (Garantía batería) tanto en el modal **Detalles del vehículo** como en la ficha técnica, sincronizando automáticamente con el vehículo seleccionado.
+
+## Novedades en v12.3.1.1
+- **Ajuste móvil en la escena de entrada:** se compactó y alivianó `.evea-cinema-purpose` en pantallas `<= 768px` (y `<= 480px`) para que no tape las luces del auto ni choque con el logo oficial de EVEA.
+
+## Novedades en v12.3.1.1
+- **Video de Chargebox restaurado:** se volvió a mostrar `videos/chargebox.mp4` (`#eveaCalcSponsorMediaBox`) a la izquierda del card patrocinado **Wallbox 7.4 kW**, tal como en la captura de referencia.
+- **Frase Hero más premium:** se rediseñó `#eveaCinemaPurpose` (*«Calculá tu ahorro en kWh, cuidá la batería y ubicá cargadores.»*) con tipografía `Inter Tight`, tarjeta glassmorphism sutil, borde luminoso izquierdo en `#14D9C4` y mayor presencia visual.
+
+## Novedades en v12.3.1.1
+- **Propósito de la web en la entrada:** se sumó una línea breve y profesional (*«Calculá tu ahorro en kWh, cuidá la batería y ubicá cargadores.»*) dentro de `.evea-wallbox-col` en la escena de entrada, manteniendo todos los efectos visuales.
+
+## Novedades en v12.3.1.1
+- **Inicio limpio (solo el segundo bloque animado):** se quitó el hero con mockup (`#eveaHeroMockupBlock`) y se dejó únicamente la escena animada del auto (`.evea-cinema-led-frame`) con todos sus efectos intactos.
+- **Acabado premium:** marco refinado con borde sutil, halo en `#14D9C4` y sombra profunda, preservando el resto de `v12.3.0.2` (grilla 2×2 en PC, botones 48px, WCAG AA, sin video en la calculadora y box de marcas `#292828` en modo oscuro).
+
+## Novedades en v12.3.1.1
+- **Hero reescrito (claridad en 5 segundos):** deja claro qué es EVEA, para quién es (conductores de eléctricos en Argentina) y por qué es mejor (datos reales en kWh y tarifas locales), con un solo CTA primario (`Abrir calculadora`, 48px) y una acción secundaria ghost link (`Ver puntos de carga`).
+- **Video de calculadora removido:** se quitó `#eveaCalcSponsorMediaBox` / `chargebox.mp4` de la calculadora; el video del auto queda únicamente en **Inicio**.
+- **Grilla 2×2 en PC:** tanto las 4 tarjetas de **Calculadora** (`#eveaBentoSummary4`) como las 4 de **Puntos de Carga** (`#eveaPuntosBento4`) quedan en **2 filas × 2 columnas** en desktop y móvil.
+- **Accesibilidad y performance:** tap targets mínimos de `44×44px` en móvil con `8px` de separación, botones de `48px`, texto base `16px` con contraste WCAG AA, `loading="lazy"` en imágenes debajo del pliegue y estilos `.evea-skeleton` para estados de carga.
+
+## Novedades en v12.3.1.1
+- **Hero con mockup del producto + Parallax:** se reemplazó el bloque de video del hero por un mockup interactivo estilo app móvil (`#eveaHeroMockupBlock`) con titular de 6 palabras (*«Ahorrá cada kilómetro con tu eléctrico»*), un único CTA (`Abrir calculadora`) y capas parallax suaves al hacer scroll.
+- **Desktop 1920 px y Mobile 390 px:** grilla de 12 columnas, espaciados múltiplos de `8 px`, máximo 2 tipografías (`Inter Tight` + `Inter`), un solo color de acento (`#14D9C4`) y estados hover/active en todos los botones.
+
+## Novedades en v12.3.1.1
+- **Hero con video + CTA único:** se agregó el hero con `videos/chargebox.mp4`, titular de 6 palabras (*«Calculá cuánto ahorrás con tu eléctrico»*) y un solo botón principal (`Abrir calculadora`).
+- **Sistema de diseño oscuro premium (desktop 1920px):** grilla Bento de 12 columnas, espaciados en múltiplos de `8px` (`8/16/24/32/48/64px`), máximo 2 tipografías (`Inter Tight` + `Inter`) y un solo color de acento (`#14D9C4`).
+- **Estados hover y presionado (`:active`)** en todos los botones y **animaciones de aparición al hacer scroll** vía `IntersectionObserver`.
+- **Sin cambios en funciones:** calculadora, Google Sheets, Puntos de Carga (3 iniciales + 2 con «Cargar más»), modales, BMS/degradación y box de marcas `#292828` en modo oscuro se mantienen intactos.
+
+## Novedades en v12.3.1.1
 - **Fondo `#292828` en el box de marcas (modo oscuro):** se actualizó el fondo y borde del contenedor del logo a `#292828` en modo oscuro, sin modificar el modo claro.
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **Fondo `#4d4d4d` en el box de marcas (modo oscuro):** se aplicó `#4d4d4d` con mayor especificidad sobre `#brandPickerModal .evea-picker-thumb` para pisar la regla previa que lo dejaba oscuro, sin tocar el modo claro.
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **Fondo del logo en modo oscuro:** se aclaró el `background` interior del box del logo (`#464c54`) manteniendo el borde definido de la captura, sin modificar el modo claro.
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **Box de logo de marcas uniforme:** se igualó el color de fondo y el borde del contenedor del logo (`.evea-picker-thumb` / `.evea-picker-item img`) en `#555a60` (modo oscuro) y `#cbd2d9` (modo claro).
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **Fondo gris oscuro más claro en el logo de marcas:** se aclaró únicamente el box del logo (`.evea-picker-thumb` / `.evea-picker-item img`) en modo oscuro (`#3a4046`) y claro (`#e2e6ea`), sin tocar la tarjeta de la marca.
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **Puntos de Carga (3 iniciales + 2 por «Cargar más»):** al abrir el modal de Puntos se muestran siempre los primeros 3 puntos, y cada toque en `Cargar más` suma 2 puntos más.
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **Más puntos al abrir «Puntos»:** se subió `ecoVisibleCount` inicial de 3 a 12 y el incremento de `Cargar más` a 12 puntos (tanto en el panel como en el modal).
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **Botón «Cargar más» en modal de Puntos de carga:** se agregó un pie fijo en `puntosListModal` con el botón `Cargar más` conectado a `ecoLoadMoreBtn`, sincronizando su visibilidad y desplazando la lista al cargar más puntos.
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **Ocultación de texto de estado en Puntos de Carga:** se ocultó `#ecoStatusText` (`Mostrando ... puntos más cercanos • Referencia inicial...`) y el subtítulo de estado del modal de puntos.
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **Puntos de Carga estilo Bento en una sola pantalla:** se rediseñó `#sec-puntos` con las 4 tarjetas Bento (Modo Eco destacado a la izquierda + íconos `i`), controles compactos sin scroll y modales para **Coords**, **Puntos** cercanos e **Info**.
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **Patrocinador en móvil dentro de Calculadora:** en PC se mantiene el banner completo de **Wallbox 7.4 kW**; en móvil se muestra un botón link compacto (`Patrocinador: Wallbox 7.4 kW`) directamente en la pantalla de la calculadora.
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **Orden y destacado en Bento:** se movió **Enchufe** a la primera posición (izquierda) con el estilo destacado (`is-highlight`), pasando **Ahorro** al segundo lugar.
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **Ícono de información (`i`) en Bento:** se cambió el ícono de las tarjetas **Ahorro**, **Vehículo** y **Vs. naftero** a `bi-info-lg` (`i`), manteniendo **Enchufe** con `+` para elegir amperaje.
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **4 tarjetas Bento arriba al 100 % del ancho:** en PC/notebook quedan en **1 fila x 4 columnas** y en móvil en **2 filas x 2 columnas**, con `Vehículo y carga domiciliaria` debajo al 100 % del ancho, sin borrar nada del resto.
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - **Generado desde `EVEA_v12.1.4.15.zip`:** se conservó la navegación y estabilidad base sin botones extra en el encabezado, y se aplicó la calculadora Bento al 100 % del ancho en PC (1 fila x 4 columnas) y móvil (2 filas x 2 columnas) con tarjeta principal limpia.
 
-# EVEA — Control de Carga en Batería (v12.2.0.14)
+# EVEA — Control de Carga en Batería (v12.3.1.1)
 
 Paquete completo listo para subir a GitHub o abrir en el navegador.
 
-## Novedades en v12.2.0.14
+## Novedades en v12.3.1.1
 - Integración de la carpeta `favicon_io/` y enlaces de favicon / `site.webmanifest` en `index.html`.
-- Actualización de versión del paquete a `12.2.0.14`.
+- Actualización de versión del paquete a `12.3.1.1`.
 
-## Historial anterior (v12.2.0.14)
+## Historial anterior (v12.3.1.1)
 - Etiquetas explícitas de **carga lenta / domiciliaria** y **carga rápida** en los botones de perfil de Degradación.
 - Ícono Bootstrap outline (`bi-sliders`) actualizado en el botón de acceso a Balanceo.
 - Paquete completo (`index.html`, `css/styles.css`, `js/app.js`, `images/asistente.jfif`, `README.md`) con estructura de carpetas intacta.
@@ -77,7 +124,7 @@ Paquete completo listo para subir a GitHub o abrir en el navegador.
 - Sentido de cable animado del cargador hacia el logo EVEA.
 - Pestaña PuntosCarga integrada con GPS, selector de vehículo y porcentaje de batería, evaluación de llegada (Llega bien / Llega justo / No llega), 3 puntos más cercanos iniciales, scroll fantasma y botón Cargar más.
 
-- Versión 12.2.0.14 empaquetada en ZIP completo.
+- Versión 12.3.1.1 empaquetada en ZIP completo.
 - Corregido bucle infinito en populateVehicleSelect() que congelaba el navegador.
 - Corregidos: no cambia de auto al editar km, sincronización de barra/porcentaje de batería, botones de GPS y Buscar, y contador de visitas inmediato sin quedar en '...'.
 - Reforzados controles de Batería actual (%) y botones GPS / Buscar con eventos directos y delegación en #sec-puntos.
@@ -93,8 +140,8 @@ Paquete completo listo para subir a GitHub o abrir en el navegador.
 - Asistente EVEA configurado para mostrar las últimas 4 consultas de Dudas por defecto y buscar en todo el Google Sheet (máx. 4 resultados).
 - Eliminado el botón 'Consultar' del formulario del Asistente EVEA y agregado el ícono en images/asistente.jfif arriba a la derecha.
 - Eliminado el badge/label del encabezado del Asistente EVEA y quitado el borde alrededor de images/asistente.jfif.
-- Eliminados operadores (?.) y (??) y corregidas secuencias de escape en js/app.js (v12.2.0.14).
-- Corregido bloque condicional huérfano en renderDudasCards() de js/app.js que provocaba SyntaxError: Unexpected token '?' (v12.2.0.14).
+- Eliminados operadores (?.) y (??) y corregidas secuencias de escape en js/app.js (v12.3.1.1).
+- Corregido bloque condicional huérfano en renderDudasCards() de js/app.js que provocaba SyntaxError: Unexpected token '?' (v12.3.1.1).
 - Noticias EVEA cargadas desde pestaña news del Google Sheet (últimas 6 ordenadas de la última hacia atrás) en formato acordeón desplegable con reproducción de reel.
 - Vinculadas las URLs reales de reels e imágenes de la pestaña news del Google Sheet y fallback actualizado con las últimas 6 noticias.
 - Reproducción del reel en el mismo lugar al tocar play (embed de Instagram cuando aplica) conservando el botón 'Ver reel'.
@@ -116,7 +163,7 @@ Paquete completo listo para subir a GitHub o abrir en el navegador.
 - Configurada la lectura de vehículos siempre desde la pestaña 'Untitled' (`sheet=Untitled`) con respaldo a `gid=2079314614`.
 - Ordenamiento del catálogo configurado alfabéticamente (A-Z) pero comenzando siempre por 'Aion UT'.
 - Ajustado el criterio para que 'GAC Aion UT Premium' (y cualquier variante 'Aion UT') siempre quede primero, seguido del resto en orden alfabético.
-- Corregida caché de assets en index.html (?v=12.2.0.14), limpieza de Service Worker/CacheStorage y modo forzado sin caché en loadVehiclesFromGoogleSheet(true) para que F5 y 'Recargar catálogo' actualicen y recalculen todo.
+- Corregida caché de assets en index.html (?v=12.3.1.1), limpieza de Service Worker/CacheStorage y modo forzado sin caché en loadVehiclesFromGoogleSheet(true) para que F5 y 'Recargar catálogo' actualicen y recalculen todo.
 - Corregida la lectura de la pestaña 'Untitled' comparando respuestas JSON y CSV de Google Sheets y combinando todos los vehículos sin perder filas (41 modelos en planilla).
 - Agregado soporte JSONP (`fetchSheetGvizJsonp` / `fetchSheetTextSmart`) para evitar bloqueos CORS cuando se abre la app desde origen `null` (`file://`) o entorno local.
 - Agregado el Forthing V9 (PHEV, 50 kWh, 160 km de autonomía eléctrica, 31,25 kWh/100 km) con imagen por defecto 'images/citycar.png'.

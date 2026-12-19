@@ -1,0 +1,398 @@
+
+/* =========================================================
+   EVEA PREMIUM EXPERIENCE v12.3.0.0
+   Capa visual independiente: no modifica lógica ni selectores funcionales.
+   ========================================================= */
+:root {
+  --evea-accent: #b8f34a;
+  --evea-accent-strong: #a4df35;
+  --evea-ink: #090d0c;
+  --evea-glass: rgba(18, 24, 22, .78);
+  --evea-line: rgba(255,255,255,.09);
+  --evea-glow: 0 0 34px rgba(184,243,74,.12);
+  --evea-radius: 22px;
+}
+html { scroll-padding-top: 1rem; }
+body {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(184,243,74,.055), transparent 32rem),
+    radial-gradient(ellipse at 92% 22%, rgba(45,110,83,.10), transparent 36rem),
+    var(--background);
+  letter-spacing: -.012em;
+}
+body::before { opacity: .12; }
+.app-shell { min-height: 100dvh; }
+.top-app-bar {
+  position: sticky !important;
+  top: 0;
+  z-index: 35;
+  background: color-mix(in srgb, var(--background) 82%, transparent) !important;
+  border-bottom: 1px solid var(--evea-line);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+.top-bar-inner {
+  max-width: 1480px;
+  min-height: 76px;
+  padding: 12px clamp(16px, 3vw, 42px);
+  gap: 18px;
+}
+.evea-header-logo { max-height: 48px; width: auto; object-fit: contain; }
+.brand-group { gap: 13px; }
+.brand-title { font-size: clamp(1.05rem, 1.6vw, 1.3rem); letter-spacing: -.045em; }
+.brand-meta { gap: 9px; font-size: .68rem; }
+.visit-badge, .theme-toggle {
+  min-height: 42px;
+  border-radius: 13px;
+  border: 1px solid var(--evea-line);
+  background: color-mix(in srgb, var(--surface-container-low) 78%, transparent);
+  transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+.theme-toggle { padding-inline: 14px; }
+.visit-badge { min-width: auto; padding-inline: 13px; }
+.theme-toggle:hover, .visit-badge:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--evea-accent) 42%, var(--outline)); }
+.main-container {
+  width: min(100% - 48px, 1440px);
+  max-width: 1440px;
+  padding: clamp(18px, 2.5vw, 36px) 0 calc(var(--bottom-nav-h) + 42px);
+  gap: clamp(22px, 3vw, 42px);
+}
+.sector-panel { gap: clamp(18px, 2.2vw, 30px); min-width: 0; }
+.sector-header { gap: 10px; }
+.eyebrow {
+  color: var(--evea-accent);
+  font-size: .69rem;
+  font-weight: 750;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+h1.page-title, h2.section-title {
+  letter-spacing: -.055em;
+  line-height: 1.02;
+}
+h1.page-title { font-size: clamp(1.8rem, 4vw, 3.45rem); white-space: normal; max-width: 22ch; }
+h2.section-title { font-size: clamp(1.35rem, 2.5vw, 2.1rem); }
+h3.tile-title { letter-spacing: -.035em; }
+.lede { font-size: clamp(.94rem, 1.2vw, 1.08rem); line-height: 1.7; }
+.tile, .calculator-box, .sub-section, .vehicle-card,
+.evea-featured-sponsor-banner, .tools-sheet, .modal-card,
+[class*="card"], [class*="panel"] {
+  border-radius: var(--evea-radius);
+}
+.tile, .calculator-box, .sub-section, .vehicle-card {
+  border-color: color-mix(in srgb, var(--outline-variant) 76%, transparent);
+  box-shadow: 0 12px 34px rgba(0,0,0,.055);
+  transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+.tile:hover, .vehicle-card:hover {
+  border-color: color-mix(in srgb, var(--evea-accent) 34%, var(--outline));
+  box-shadow: var(--evea-glow), 0 16px 42px rgba(0,0,0,.10);
+}
+button, input, select, textarea { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--evea-accent) !important;
+  outline-offset: 3px;
+}
+button:not(:disabled) { transition: transform .18s ease, filter .18s ease, box-shadow .18s ease; }
+button:not(:disabled):active { transform: scale(.985); }
+input, select, textarea {
+  border-radius: 12px !important;
+}
+.evea-intro-section { gap: 0; }
+.evea-cinema-led-frame {
+  border-radius: 28px;
+  overflow: hidden;
+  border: 1px solid rgba(184,243,74,.18);
+  box-shadow: 0 26px 80px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.06);
+}
+.evea-cinema-stage { min-height: clamp(420px, 55vw, 720px); }
+.evea-intro-marquees { margin-top: 18px; border-radius: 16px; overflow: hidden; }
+.evea-marquee-bar { min-height: 38px; }
+.evea-marquee-item { letter-spacing: .1em; font-weight: 750; font-size: .68rem; }
+.evea-marquee-bar--top { background: var(--evea-accent) !important; color: #10150a !important; }
+.evea-marquee-bar--bottom { border: 1px solid var(--evea-line); background: var(--surface-container-low); }
+.evea-sponsor-content { padding: clamp(16px, 2vw, 28px); }
+.evea-featured-sponsor-banner { overflow: hidden; border: 1px solid var(--evea-line); box-shadow: 0 18px 48px rgba(0,0,0,.12); }
+.bottom-nav {
+  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: color-mix(in srgb, var(--background) 82%, transparent);
+  border-top: 1px solid var(--evea-line);
+  box-shadow: 0 -12px 36px rgba(0,0,0,.10);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+.bottom-nav-inner { max-width: 720px; padding-inline: 10px; gap: 6px; }
+.nav-item { border-radius: 16px; gap: 5px; }
+.nav-icon-pill { width: 54px; height: 30px; border-radius: 11px; transition: background .2s ease, color .2s ease; }
+.nav-item.is-active .nav-icon-pill {
+  background: var(--evea-accent);
+  color: #11170b;
+  box-shadow: 0 4px 18px rgba(184,243,74,.18);
+}
+.nav-item.is-active .nav-label { color: var(--on-surface); }
+.nav-label { font-size: .7rem; letter-spacing: .015em; }
+.tools-sheet {
+  border: 1px solid var(--evea-line);
+  box-shadow: 0 -24px 80px rgba(0,0,0,.28);
+  backdrop-filter: blur(24px);
+}
+.sheet-grabber { background: color-mix(in srgb, var(--on-surface-variant) 55%, transparent); }
+[data-theme="dark"] {
+  --background: #0b100e;
+  --surface-container-low: #121916;
+  --surface-container: #19221d;
+  --surface-container-high: #222d26;
+  --on-surface: #f1f5ef;
+  --on-surface-variant: #a2afa5;
+  --outline: #344239;
+  --outline-variant: #26332b;
+  --primary: #b8f34a;
+  --on-primary: #10160a;
+  --primary-container: #25351b;
+  --on-primary-container: #d5f99b;
+  --secondary: #b8f34a;
+  --focus: #b8f34a;
+  --nav-bg: rgba(11,16,14,.86);
+}
+[data-theme="light"] {
+  --background: #f4f7f2;
+  --surface-container-low: #ffffff;
+  --surface-container: #edf2eb;
+  --surface-container-high: #e2e9df;
+  --on-surface: #182019;
+  --on-surface-variant: #68756b;
+  --outline: #cbd6ca;
+  --outline-variant: #e0e8de;
+  --primary: #5b8d18;
+  --on-primary: #ffffff;
+  --primary-container: #e7f4d6;
+  --on-primary-container: #35580b;
+  --secondary: #5b8d18;
+  --focus: #5b8d18;
+  --nav-bg: rgba(244,247,242,.88);
+}
+@media (min-width: 1200px) {
+  .top-bar-inner { padding-inline: 42px; }
+  .main-container { width: min(100% - 84px, 1440px); }
+}
+@media (max-width: 900px) {
+  .top-bar-inner { min-height: 68px; }
+  .main-container { width: min(100% - 32px, 900px); }
+  .evea-cinema-stage { min-height: clamp(380px, 62vw, 580px); }
+}
+@media (max-width: 640px) {
+  .top-bar-inner { padding: 10px 14px; gap: 9px; }
+  .brand-group { gap: 8px; flex: 1 1 auto; }
+  .evea-header-logo { max-height: 36px; max-width: 42px; }
+  .brand-title { font-size: .98rem; }
+  .brand-meta { font-size: .59rem; gap: 5px; }
+  .top-actions { gap: 6px; }
+  .visit-badge { min-height: 34px; padding: 5px 9px; font-size: .63rem; }
+  .theme-toggle { min-height: 36px; padding: 0 10px; font-size: .72rem; }
+  .theme-toggle span { display: none; }
+  .main-container { width: calc(100% - 24px); padding-top: 18px; padding-bottom: calc(var(--bottom-nav-h) + 34px); }
+  .sector-panel { gap: 17px; }
+  h1.page-title { font-size: clamp(1.7rem, 8vw, 2.35rem); line-height: 1.04; }
+  .evea-cinema-led-frame { border-radius: 19px; }
+  .evea-cinema-stage { min-height: 460px; }
+  .evea-marquee-bar { min-height: 34px; }
+  .bottom-nav-inner { padding-inline: 5px; gap: 2px; }
+  .nav-item { padding: 4px 2px; }
+  .nav-icon-pill { width: 48px; height: 28px; }
+  .nav-label { font-size: .65rem; }
+  .tools-sheet-backdrop { padding: 8px; }
+  .tools-sheet { border-radius: 22px 22px 14px 14px; max-height: 90dvh; padding: 18px; }
+}
+@media (max-width: 380px) {
+  .brand-meta span:first-child { max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .visit-badge { min-width: 0; }
+  .evea-cinema-stage { min-height: 410px; }
+  .nav-label { font-size: .6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+/* =========================================================
+   EVEA ULTRA PREMIUM v12.4.0.0
+   Motion, depth, editorial layout and responsive refinement.
+   Independent visual layer; application logic remains untouched.
+   ========================================================= */
+:root {
+  --evea-lime: #c4ff54;
+  --evea-lime-soft: rgba(196,255,84,.14);
+  --evea-cyan: #83e8dc;
+  --evea-shadow-deep: 0 28px 90px rgba(0,0,0,.24);
+  --evea-ease: cubic-bezier(.2,.75,.25,1);
+}
+::selection { background: rgba(196,255,84,.28); color: var(--on-surface); }
+html { scroll-behavior: smooth; }
+body {
+  background-image:
+    radial-gradient(ellipse at 50% -15%, rgba(196,255,84,.105), transparent 38rem),
+    radial-gradient(ellipse at 100% 48%, rgba(80,190,164,.075), transparent 32rem),
+    linear-gradient(180deg, transparent 0%, rgba(0,0,0,.018) 100%);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .13;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+}
+.top-app-bar { transition: background .3s ease, box-shadow .3s ease; }
+.top-app-bar:has(+ main) { box-shadow: 0 8px 30px rgba(0,0,0,.035); }
+.brand-title { font-weight: 800; }
+.main-container { isolation: isolate; }
+.sector-panel, .sub-section { position: relative; }
+.sector-header { position: relative; }
+.sector-header .eyebrow::before, .evea-sponsors-head .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 2px;
+  margin: 0 9px 3px 0;
+  background: var(--evea-lime);
+  box-shadow: 0 0 12px rgba(196,255,84,.65);
+}
+.evea-cinema-led-frame {
+  position: relative;
+  isolation: isolate;
+  background: #070b09;
+  box-shadow: 0 35px 110px rgba(0,0,0,.28), 0 0 0 1px rgba(196,255,84,.08), inset 0 1px rgba(255,255,255,.08);
+}
+.evea-cinema-led-frame::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,.12), transparent 18%, transparent 72%, rgba(196,255,84,.08));
+  mix-blend-mode: screen;
+}
+.evea-cinema-led-frame::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 12px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 20px;
+  pointer-events: none;
+}
+.evea-cinema-stage { transform: translateZ(0); }
+.evea-car-center-img { will-change: transform, filter; }
+.evea-cinema-layout { filter: drop-shadow(0 10px 24px rgba(0,0,0,.28)); }
+.evea-drop-word {
+  text-shadow: 0 3px 24px rgba(0,0,0,.45), 0 0 28px rgba(196,255,84,.10);
+}
+.evea-wallbox-meter { filter: drop-shadow(0 0 12px rgba(196,255,84,.22)); }
+.evea-intro-marquees {
+  border: 1px solid var(--evea-line);
+  box-shadow: 0 14px 40px rgba(0,0,0,.08);
+}
+.evea-marquee-bar--top { box-shadow: 0 0 30px rgba(196,255,84,.10); }
+.calculator-box, .tile, .sub-section, .evea-featured-sponsor-banner,
+.evea-sponsor-3d-showcase, .evea-bento-cell, .faq-item, .card-grid > *,
+.vehicle-card, .tools-sheet {
+  position: relative;
+  overflow: clip;
+}
+.tile::before, .calculator-box::before, .sub-section::before,
+.evea-bento-cell::before, .faq-item::before, .evea-sponsor-3d-showcase::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+  opacity: .75;
+}
+.evea-bento-summary-card.is-highlight {
+  background-image: linear-gradient(145deg, rgba(196,255,84,.15), transparent 70%);
+}
+.btn, .btn-primary, .evea-sponsor-cta-btn, .btn-secondary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.btn-primary::after, .evea-sponsor-cta-btn::after {
+  content: "";
+  position: absolute;
+  inset: -80% auto -80% -35%;
+  width: 24%;
+  transform: rotate(22deg) translateX(-180%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.24), transparent);
+  transition: transform .75s var(--evea-ease);
+  z-index: -1;
+}
+.btn-primary:hover::after, .evea-sponsor-cta-btn:hover::after { transform: rotate(22deg) translateX(650%); }
+.card-grid > *, .tile, .calculator-box, .sub-section, .faq-item,
+.evea-sponsor-3d-showcase, .evea-featured-sponsor-banner {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+.evea-sponsor-3d-showcase {
+  border: 1px solid var(--evea-line);
+  box-shadow: var(--evea-shadow-deep);
+}
+.evea-sponsor-3d-frame { transform-style: preserve-3d; }
+.bottom-nav { border-top-color: color-mix(in srgb, var(--evea-lime) 16%, var(--evea-line)); }
+.nav-item.is-active .nav-icon-pill {
+  box-shadow: 0 0 0 4px rgba(196,255,84,.075), 0 7px 24px rgba(196,255,84,.18);
+}
+.tools-sheet-backdrop { backdrop-filter: blur(9px); }
+.tools-sheet { box-shadow: 0 -28px 100px rgba(0,0,0,.36); }
+.evea-premium-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity .72s var(--evea-ease), transform .72s var(--evea-ease);
+  transition-delay: var(--evea-reveal-delay, 0ms);
+}
+.evea-premium-reveal.is-visible { opacity: 1; transform: translate3d(0,0,0); }
+.evea-premium-tilt {
+  transform: perspective(1000px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)) translateY(var(--lift, 0));
+  transform-style: preserve-3d;
+  transition: transform .35s var(--evea-ease), box-shadow .35s ease, border-color .35s ease;
+}
+.evea-premium-tilt:hover { --lift: -3px; }
+.evea-premium-glow {
+  position: relative;
+}
+.evea-premium-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(360px circle at var(--pointer-x,50%) var(--pointer-y,50%), rgba(196,255,84,.11), transparent 68%);
+  transition: opacity .3s ease;
+}
+.evea-premium-glow:hover::after { opacity: 1; }
+@media (hover: none), (pointer: coarse) {
+  .evea-premium-tilt { transform: none !important; }
+  .evea-premium-glow::after { display: none; }
+}
+@media (min-width: 1100px) {
+  .main-container { gap: 48px; }
+  .evea-cinema-led-frame { border-radius: 32px; }
+  .calculator-box { padding: clamp(22px, 2.2vw, 34px); }
+}
+@media (max-width: 640px) {
+  .evea-cinema-led-frame::after { inset: 7px; border-radius: 13px; }
+  .evea-premium-reveal { transform: translate3d(0,14px,0); transition-duration: .5s; }
+  .tile, .calculator-box, .sub-section, .evea-bento-cell { border-radius: 17px; }
+  .evea-sponsor-3d-showcase { border-radius: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .evea-premium-reveal { opacity: 1; transform: none; transition: none; }
+  .evea-premium-tilt { transform: none !important; }
+}

@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 12.2.0.14)</title>
+  <title>EVEA Movilidad — Control de Carga, Catálogo y Puntos en Ruta (v 12.3.1.1)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<link rel="stylesheet" href="css/styles.css?v=12.2.0.14">
+<link rel="stylesheet" href="css/styles.css?v=12.3.1.1">
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta name="application-name" content="EVEA" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -45,7 +45,7 @@
             <span class="brand-title">EVEA Movilidad</span>
             <span class="brand-meta">
               <span>Control de Carga y Puntos en Ruta</span>
-              <span class="mono">v 12.2.0.14</span>
+              <span class="mono">v 12.3.1.1</span>
             </span>
           </div>
         </div>
@@ -87,6 +87,7 @@
             <span class="evea-drop-word evea-word-1 evea-wallbox-line" id="eveaWord1" data-text="EL FUTURO">EL FUTURO</span>
             <span class="evea-drop-word evea-word-2 evea-wallbox-line" id="eveaWord2" data-text="SE MUEVE">SE MUEVE</span>
             <span class="evea-drop-word evea-word-3 evea-wallbox-line" id="eveaWord3" data-text="DIFERENTE">DIFERENTE</span>
+            <p class="evea-cinema-purpose" id="eveaCinemaPurpose">Calculá tu ahorro en kWh, cuidá la batería y ubicá cargadores.</p>
             <div class="evea-wallbox-meter" id="eveaWallboxMeter" aria-hidden="true">
               <div class="evea-wallbox-track">
                 <div class="evea-wallbox-fill" id="eveaWallboxFill"></div>
@@ -96,7 +97,7 @@
           </div>
 
           <div class="evea-logo-right-col" id="eveaLogoRightCol">
-            <img src="images/logooficialevea.jpg" alt="Logo oficial EVEA" class="evea-logo-right-img">
+            <img src="images/logooficialevea.jpg" alt="Logo oficial EVEA" class="evea-logo-right-img" loading="lazy" decoding="async">
           </div>
         </div>
       </div>
@@ -348,6 +349,66 @@
                   <div class="spec-item">
                     <span class="spec-key">Ciclos estimados</span>
                     <span class="spec-val" id="specCycles">~3.500 ciclos</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Ciclo base</span>
+                    <span class="spec-val" id="specCicloBase">NEDC</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Autonomía WLTP</span>
+                    <span class="spec-val" id="specAutonomyWltp">NO POSEE DATOS oficiales</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Garantía batería</span>
+                    <span class="spec-val" id="specGarantiaBateria">8 años / 200.000 km</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Pantalla multimedia</span>
+                    <span class="spec-val" id="specPantallaMultimedia">15,6"</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Conector AC</span>
+                    <span class="spec-val" id="specConectorAc">-</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Conector DC</span>
+                    <span class="spec-val" id="specConectorDc">-</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Carga rápida DC</span>
+                    <span class="spec-val" id="specCargaRapidaDc">-</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Tiempo DC 10–80%</span>
+                    <span class="spec-val" id="specTiempoDc">-</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Potencia</span>
+                    <span class="spec-val" id="specPotenciaCv">-</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Torque</span>
+                    <span class="spec-val" id="specTorqueNm">-</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Tracción</span>
+                    <span class="spec-val" id="specTraccion">-</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Química batería</span>
+                    <span class="spec-val" id="specQuimicaBat">-</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Soporte V2L</span>
+                    <span class="spec-val" id="specV2l">-</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Segmento</span>
+                    <span class="spec-val" id="specSegmento">-</span>
+                  </div>
+                  <div class="spec-item">
+                    <span class="spec-key">Origen</span>
+                    <span class="spec-val" id="specOrigen">-</span>
                   </div>
                 </div>
 
@@ -610,7 +671,7 @@
             <p class="assistant-subtitle">Carga las <strong>últimas 4</strong> consultas de <strong>Dudas</strong> por defecto y busca en <strong>todo el Google Sheet</strong> (máx. 4 resultados).</p>
           </div>
           <div class="assistant-header-right">
-            <img src="images/asistente.jfif" alt="Asistente EVEA" class="assistant-avatar" width="60" height="60">
+            <img src="images/asistente.jfif" alt="Asistente EVEA" class="assistant-avatar" width="60" height="60" loading="lazy" decoding="async">
           </div>
         </div>
 
@@ -671,7 +732,7 @@
         <article class="evea-sponsor-3d-showcase" id="eveaSponsor3dShowcase" aria-label="Sponsor destacado GAC Rosario">
           <div class="evea-sponsor-3d-stage" id="eveaSponsor3dStage">
             <div class="evea-sponsor-3d-frame">
-              <img src="images/0005.jpeg" alt="GAC Rosario — Línea 100% eléctrica e híbrida de última generación" class="evea-sponsor-3d-base-img" id="eveaSponsor3dBaseImg">
+              <img src="images/0005.jpeg" alt="GAC Rosario — Línea 100% eléctrica e híbrida de última generación" class="evea-sponsor-3d-base-img" id="eveaSponsor3dBaseImg" loading="lazy" decoding="async">
               <div class="evea-sponsor-letter-mask-layer" id="eveaSponsorLetterMaskLayer" aria-hidden="true">
                 <span class="evea-sponsor-letter-cutout">GAC</span>
               </div>
@@ -701,7 +762,7 @@
             <div class="evea-atropos-scale" id="eveaCadAtroposScale">
               <div class="evea-atropos-rotate" id="eveaCadAtroposRotate">
                 <div class="evea-atropos-inner">
-                  <img src="images/0002.jpeg" alt="CAD Computación — Venta de componentes, PC, notebooks, impresoras y servicio técnico especializado" class="evea-atropos-bg-img" data-atropos-offset="-2">
+                  <img src="images/0002.jpeg" alt="CAD Computación — Venta de componentes, PC, notebooks, impresoras y servicio técnico especializado" class="evea-atropos-bg-img" data-atropos-offset="-2" loading="lazy" decoding="async">
                   <div class="evea-atropos-depth-vignette" data-atropos-offset="2" aria-hidden="true"></div>
                   <div class="evea-atropos-floating-hud" data-atropos-offset="6" aria-hidden="true">
                     <span class="evea-atropos-chip"><i class="bi bi-cpu" aria-hidden="true"></i> Componentes &amp; PC</span>
@@ -1074,7 +1135,7 @@
         <i class="bi bi-x-lg" aria-hidden="true"></i>
       </button>
       <div class="evea-lightbox-stage">
-        <img id="eveaImageLightboxImg" class="evea-lightbox-img" src="" alt="" />
+        <img id="eveaImageLightboxImg" class="evea-lightbox-img" src="" alt="" / loading="lazy" decoding="async">
       </div>
       <div id="eveaImageLightboxModel" class="evea-lightbox-model"></div>
     </div>
@@ -1145,7 +1206,7 @@
     </div>
   </div>
 
-  <script src="js/app.js?v=12.2.0.14"></script>
+  <script src="js/app.js?v=12.3.1.1"></script>
 
   <!-- Modal 1: Seleccionar Marca -->
   <div class="saving-modal-backdrop" id="brandPickerModal" role="dialog" aria-modal="true" aria-labelledby="brandPickerModalTitle">
