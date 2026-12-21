@@ -4346,7 +4346,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Selección de Marca en Cards Responsive (3 col móvil / 6 col PC)
+   EVEA v12.3.1.21 — Selección de Marca en Cards Responsive (3 col móvil / 6 col PC)
    (Sin tocar js/app.js ni incluir favicon_io)
    ========================================================================== */
 
@@ -4481,7 +4481,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Barrido de Voltaje / Pulso de Carga en Inicio
+   EVEA v12.3.1.21 — Barrido de Voltaje / Pulso de Carga en Inicio
    ========================================================================== */
 
 #eveaCinemaStage {
@@ -4579,7 +4579,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Revelado por Máscara de Luz (Nueva Versión Refinada)
+   EVEA v12.3.1.21 — Revelado por Máscara de Luz (Nueva Versión Refinada)
    ========================================================================== */
 
 .evea-mask-reveal-wrap {
@@ -4671,7 +4671,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Transición de Letras Más Suave y Premium en Inicio
+   EVEA v12.3.1.21 — Transición de Letras Más Suave y Premium en Inicio
    ========================================================================== */
 
 .evea-mask-scan-bar {
@@ -4754,7 +4754,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Aparición Uno a Uno Tipo Cargador (Sin Destellos)
+   EVEA v12.3.1.21 — Aparición Uno a Uno Tipo Cargador (Sin Destellos)
    ========================================================================== */
 
 .evea-voltage-sweep-layer,
@@ -4808,7 +4808,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Entrada Letra por Letra + Barra de Carga Tipo Wallbox
+   EVEA v12.3.1.21 — Entrada Letra por Letra + Barra de Carga Tipo Wallbox
    ========================================================================== */
 
 .evea-wallbox-col {
@@ -4925,7 +4925,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Letras Ocultas al Arrancar + Carga Letra por Letra Wallbox
+   EVEA v12.3.1.21 — Letras Ocultas al Arrancar + Carga Letra por Letra Wallbox
    ========================================================================== */
 
 .evea-wallbox-col:not(.is-wb-ready) .evea-wallbox-line {
@@ -4952,7 +4952,7 @@ select {
 }
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Sección Patrocinadores (Transición Lenta Estilo Video Ref.)
+   EVEA v12.3.1.21 — Sección Patrocinadores (Transición Lenta Estilo Video Ref.)
    ========================================================================== */
 
 .evea-sponsors-head {
@@ -5198,7 +5198,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — CAD Computación (images/0002.jpeg) Efecto 3D Estilo Atropos
+   EVEA v12.3.1.21 — CAD Computación (images/0002.jpeg) Efecto 3D Estilo Atropos
    ========================================================================== */
 
 .evea-atropos-root {
@@ -5384,7 +5384,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Transparencia Alfa en Miniaturas PNG de Vehículos (Drive)
+   EVEA v12.3.1.21 — Transparencia Alfa en Miniaturas PNG de Vehículos (Drive)
    ========================================================================== */
 
 .catalog-card-thumb {
@@ -5404,7 +5404,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Lightbox & Miniaturas con PNG Transparente Real (Drive)
+   EVEA v12.3.1.21 — Lightbox & Miniaturas con PNG Transparente Real (Drive)
    ========================================================================== */
 
 .evea-lightbox-stage {
@@ -5418,7 +5418,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Banners Destacados en Catálogo y Calculadora (Neumorphism)
+   EVEA v12.3.1.21 — Banners Destacados en Catálogo y Calculadora (Neumorphism)
    ========================================================================== */
 
 .evea-featured-sponsor-banner {
@@ -5568,7 +5568,7 @@ select {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Imagen de Referencia GAC Aion UT en Banner de Catálogo
+   EVEA v12.3.1.21 — Imagen de Referencia GAC Aion UT en Banner de Catálogo
    ========================================================================== */
 
 .evea-sponsor-visual-box.evea-sponsor-visual-media {
@@ -5601,7 +5601,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Ampliación en Lightbox de Imagen GAC Aion UT en Catálogo
+   EVEA v12.3.1.21 — Ampliación en Lightbox de Imagen GAC Aion UT en Catálogo
    ========================================================================== */
 
 .evea-sponsor-visual-box.evea-sponsor-visual-media {
@@ -5644,7 +5644,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Video Wallbox 7.4 kW y Modal Ampliado en Calculadora
+   EVEA v12.3.1.21 — Video Wallbox 7.4 kW y Modal Ampliado en Calculadora
    ========================================================================== */
 
 .evea-sponsor-video-frame {
@@ -5689,7 +5689,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Reproductor Local videos/chargebox.mp4 en Calculadora
+   EVEA v12.3.1.21 — Reproductor Local videos/chargebox.mp4 en Calculadora
    ========================================================================== */
 
 .evea-sponsor-video-player {
@@ -5727,7 +5727,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Efecto DRL con Encendido Blanco + Guiño Ámbar (Estilo Muestra)
+   EVEA v12.3.1.21 — Efecto DRL con Encendido Blanco + Guiño Ámbar (Estilo Muestra)
    ========================================================================== */
 
 .evea-drl-overlay {
@@ -6608,7 +6608,7 @@ a.evea-sponsor-cta-btn {
 
 
 
-/* EVEA v12.3.1.12: 4 tarjetas Bento arriba (100% ancho) + Vehículo y carga domiciliaria debajo */
+/* EVEA v12.3.1.21: 4 tarjetas Bento arriba (100% ancho) + Vehículo y carga domiciliaria debajo */
 #sec-calculadora,
 #sec-calculadora .sector-header,
 #sec-calculadora .calculator-box,
@@ -6750,7 +6750,7 @@ a.evea-sponsor-cta-btn {
 }
 
 
-/* Puntos de Carga v12.3.1.12: estilo Bento sin scroll, modales para lista y coords */
+/* Puntos de Carga v12.3.1.21: estilo Bento sin scroll, modales para lista y coords */
 #sec-puntos .evea-puntos-bento {
   gap: 0.65rem;
 }
@@ -6795,7 +6795,7 @@ a.evea-sponsor-cta-btn {
 }
 
 
-/* EVEA v12.3.1.12: Fondo del box de marca en #292828 (solo modo oscuro, sin tocar modo claro) */
+/* EVEA v12.3.1.21: Fondo del box de marca en #292828 (solo modo oscuro, sin tocar modo claro) */
 :root:not([data-theme="light"]) #brandPickerModal .evea-picker-thumb,
 :root:not([data-theme="light"]) .evea-picker-thumb,
 :root:not([data-theme="light"]) .evea-picker-item img {
@@ -6808,7 +6808,7 @@ a.evea-sponsor-cta-btn {
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Sistema de Diseño Oscuro Premium (Bento 12 cols / 1920px)
+   EVEA v12.3.1.21 — Sistema de Diseño Oscuro Premium (Bento 12 cols / 1920px)
    - Máx. 2 tipografías: Inter Tight (titulares) + Inter (UI/cuerpo)
    - Un solo color de acento: #14D9C4
    - Espaciados múltiplos de 8px (8 / 16 / 24 / 32 / 48 / 64px)
@@ -7051,7 +7051,7 @@ button:active:not(:disabled),
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Hero con Mockup de Producto + Parallax (1920px / 390px)
+   EVEA v12.3.1.21 — Hero con Mockup de Producto + Parallax (1920px / 390px)
    - Grilla 12 columnas, espaciados múltiplos de 8px
    - Máximo 2 tipografías (Inter Tight + Inter), 1 solo color de acento (#14D9C4)
    - Hover y active en todos los botones
@@ -7242,10 +7242,10 @@ button:active:not(:disabled),
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — 2x2 Desktop Bento, Tap Targets 44/48px, WCAG AA & Speed
+   EVEA v12.3.1.21 — 2x2 Desktop Bento, Tap Targets 44/48px, WCAG AA & Speed
    ========================================================================== */
 
-/* Video de Wallbox 7.4 kW restaurado en v12.3.1.12 */
+/* Video de Wallbox 7.4 kW restaurado en v12.3.1.21 */
 
 /* Botones de las 2 secciones (Calculadora y Puntos de Carga): 2x2 en PC */
 #eveaBentoSummary4,
@@ -7401,7 +7401,7 @@ p,
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Solo segundo bloque animado (cinema LED) con acabado premium
+   EVEA v12.3.1.21 — Solo segundo bloque animado (cinema LED) con acabado premium
    ========================================================================== */
 .evea-cinema-led-frame {
   border-radius: 24px !important;
@@ -7419,7 +7419,7 @@ p,
 }
 
 
-/* EVEA v12.3.1.12 — Línea breve y profesional del propósito en la escena de entrada */
+/* EVEA v12.3.1.21 — Línea breve y profesional del propósito en la escena de entrada */
 .evea-cinema-purpose {
   margin: 10px 0 6px;
   max-width: 34ch;
@@ -7441,7 +7441,7 @@ p,
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Video Chargebox restaurado + Frase Hero Premium
+   EVEA v12.3.1.21 — Video Chargebox restaurado + Frase Hero Premium
    ========================================================================== */
 #eveaCalcSponsorMediaBox {
   display: block !important;
@@ -7489,7 +7489,7 @@ p,
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Ajuste móvil para la frase hero (.evea-cinema-purpose)
+   EVEA v12.3.1.21 — Ajuste móvil para la frase hero (.evea-cinema-purpose)
    - En pantallas <= 768px evita tapar el auto ni chocar con el logo derecho
    - Más compacta, aireada y centrada abajo dentro de .evea-wallbox-col
    ========================================================================== */
@@ -7532,7 +7532,7 @@ p,
 }
 
 
-/* EVEA v12.3.1.12 — Click en imagen para agrandar (Lightbox) */
+/* EVEA v12.3.1.21 — Click en imagen para agrandar (Lightbox) */
 #specVehicleImg,
 .evea-zoomable-img-btn {
   cursor: zoom-in;
@@ -7601,7 +7601,7 @@ p,
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Modal Detalles: Tope real arriba + 4 cols PC / 2 cols móvil
+   EVEA v12.3.1.21 — Modal Detalles: Tope real arriba + 4 cols PC / 2 cols móvil
    ========================================================================== */
 .evea-modal-top-cap-banner {
   display: flex;
@@ -7671,7 +7671,7 @@ p,
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Corrección de Modo Claro (sin tocar Modo Oscuro)
+   EVEA v12.3.1.21 — Corrección de Modo Claro (sin tocar Modo Oscuro)
    ========================================================================== */
 :root[data-theme="light"] .evea-modal-top-cap-banner,
 body[data-theme="light"] .evea-modal-top-cap-banner,
@@ -7718,7 +7718,7 @@ body[data-theme="light"] .evea-modal-top-cap-banner,
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Fix Asistente EVEA / Modales superpuestos
+   EVEA v12.3.1.21 — Fix Asistente EVEA / Modales superpuestos
    - Oscurece el backdrop de modales para que no se encime el texto de atrás
    - Eleva z-index del modal por encima de tarjetas, simuladores y barras
    - Asegura fondo sólido/opaco en cards de modales (oscuro y claro)
@@ -7766,7 +7766,7 @@ body[data-theme="light"] .evea-modal-top-cap-banner,
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Fix definitivo #eveaDudaModal (Asistente EVEA)
+   EVEA v12.3.1.21 — Fix definitivo #eveaDudaModal (Asistente EVEA)
    - Restaura el backdrop de .evea-lightbox (que quedó en display:none por colisión de clase)
    - Da fondo 100% sólido/opaco a .evea-duda-modal-dialog (oscuro y claro)
    - Mantiene #eveaImgLightboxModal funcionando con .is-open
@@ -7847,7 +7847,7 @@ body[data-theme="light"] .evea-modal-top-cap-banner,
 }
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Logos oscuros SOLO en modo oscuro y en marcas (#brandPickerModal)
+   EVEA v12.3.1.21 — Logos oscuros SOLO en modo oscuro y en marcas (#brandPickerModal)
    Causa raíz corregida: el fondo oscuro (#292828 / #171a1f) estaba aplicado al
    mismo <img>, por lo que filter: brightness(0) invert(1) convertía la caja en
    un rectángulo blanco sólido. Al dejar background: transparent en el <img>,
@@ -7863,7 +7863,7 @@ body[data-theme="light"] .evea-modal-top-cap-banner,
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Ficha editorial breve (perfilIdeal / tipsUso)
+   EVEA v12.3.1.21 — Ficha editorial breve (perfilIdeal / tipsUso)
    ========================================================================== */
 .evea-editorial-box {
   margin-top: 0.75rem;
@@ -7889,7 +7889,7 @@ body[data-theme="light"] .evea-modal-top-cap-banner,
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Skeleton Loader global (modo oscuro y claro)
+   EVEA v12.3.1.21 — Skeleton Loader global (modo oscuro y claro)
    ========================================================================== */
 @keyframes eveaSkeletonShimmer {
   0% {
@@ -8011,7 +8011,7 @@ body[data-theme="light"] .evea-modal-top-cap-banner,
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Skeleton Loader visible con hold mínimo y fade-out
+   EVEA v12.3.1.21 — Skeleton Loader visible con hold mínimo y fade-out
    ========================================================================== */
 .evea-skeleton-grid {
   transition: opacity 0.25s ease;
@@ -8052,7 +8052,7 @@ body[data-theme="light"] .evea-modal-top-cap-banner,
 
 
 /* ==========================================================================
-   EVEA v12.3.1.12 — Contraste en modo claro para botones de catálogo
+   EVEA v12.3.1.21 — Contraste en modo claro para botones de catálogo
    ("Usar en calculadora" e "Info total")
    ========================================================================== */
 :root[data-theme="light"] .vehicle-actions .btn,
@@ -8071,4 +8071,503 @@ body[data-theme="light"] .evea-modal-top-cap-banner,
   color: #0f172a !important;
   background: #cbd5e1 !important;
   border-color: #0b7a6e !important;
+}
+
+
+/* ==========================================================================
+   EVEA v12.3.1.21 — Efecto Parallax interactivo (scroll + pointer/gyro)
+   Base restaurada desde v12.3.1.12
+   ========================================================================== */
+.evea-cinema-stage {
+  perspective: 1100px;
+}
+
+.evea-car-center-layer {
+  --px: 0px;
+  --py: 0px;
+  --ps: 0px;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  transform:
+    translate3d(var(--px), calc(var(--py) + var(--ps)), 0)
+    rotateX(var(--tilt-x))
+    rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.evea-voltage-sweep-layer {
+  transform: translate3d(calc(var(--px, 0px) * -0.45), calc(var(--py, 0px) * -0.35), 0);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.evea-cinema-layout {
+  transform: translate3d(calc(var(--px, 0px) * 0.25), calc(var(--py, 0px) * 0.18), 0);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evea-car-center-layer,
+  .evea-voltage-sweep-layer,
+  .evea-cinema-layout {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   EVEA v12.3.1.21 — Crossfade limpio + Shared Element (inspirado en video_2)
+   ========================================================================== */
+@keyframes eveaCleanFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes eveaCleanFadeOut {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.sector-panel.evea-xfade-in {
+  animation: eveaCleanFadeIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sector-panel.evea-xfade-out {
+  position: relative;
+  pointer-events: none;
+  animation: eveaCleanFadeOut 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.evea-shared-title-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  font-weight: 700;
+  color: var(--on-surface, #f8fafc);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translate3d(0, 0, 0);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+}
+
+:root[data-theme="light"] .evea-shared-title-ghost {
+  color: #0f172a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sector-panel.evea-xfade-in,
+  .sector-panel.evea-xfade-out {
+    animation: none !important;
+  }
+  .evea-shared-title-ghost {
+    display: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   EVEA v12.3.1.21 — Breathing Skeleton (Wave • lift • light) 0.5s al navegar
+   ========================================================================== */
+@keyframes eveaBreathWave {
+  0% {
+    background-position: 180% 0;
+  }
+  100% {
+    background-position: -180% 0;
+  }
+}
+
+@keyframes eveaBreathLift {
+  0%, 100% {
+    transform: translateY(0);
+    border-color: rgba(255, 255, 255, 0.07);
+  }
+  50% {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+}
+
+@keyframes eveaBreathReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sector-panel.evea-breath-waiting > *:not([data-evea-breath-overlay]) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.sector-panel.evea-breath-reveal > *:not([data-evea-breath-overlay]) {
+  animation: eveaBreathReveal 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.evea-breath-overlay {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  width: 100%;
+  padding: 0.5rem 0 1rem;
+  transition: opacity 200ms ease;
+}
+
+.evea-breath-overlay.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.evea-breath-card {
+  background: #14171d;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 18px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  animation: eveaBreathLift 1.2s ease-in-out infinite;
+}
+
+:root[data-theme="light"] .evea-breath-card {
+  background: #eef2f6;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.evea-breath-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.evea-breath-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.evea-breath-bone {
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #1f232c 0%,
+    #1f232c 32%,
+    #353b48 50%,
+    #1f232c 68%,
+    #1f232c 100%
+  );
+  background-size: 240% 100%;
+  animation: eveaBreathWave 1.15s ease-in-out infinite;
+}
+
+:root[data-theme="light"] .evea-breath-bone {
+  background: linear-gradient(
+    90deg,
+    #d7dee8 0%,
+    #d7dee8 32%,
+    #f1f5f9 50%,
+    #d7dee8 68%,
+    #d7dee8 100%
+  );
+  background-size: 240% 100%;
+}
+
+.evea-breath-avatar {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.evea-breath-badge {
+  width: 58px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.evea-breath-media {
+  width: 100%;
+  height: 155px;
+  border-radius: 14px;
+}
+
+.evea-breath-line {
+  height: 10px;
+}
+.evea-breath-line.w-90 { width: 90%; }
+.evea-breath-line.w-75 { width: 75%; }
+.evea-breath-line.w-60 { width: 60%; }
+.evea-breath-line.w-50 { width: 50%; }
+.evea-breath-line.w-40 { width: 40%; }
+
+.evea-breath-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+}
+
+.evea-breath-chip {
+  height: 22px;
+  width: 44px;
+}
+
+.evea-breath-cta {
+  height: 26px;
+  width: 68px;
+  margin-left: auto;
+  border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evea-breath-card,
+  .evea-breath-bone,
+  .sector-panel.evea-breath-reveal > *:not([data-evea-breath-overlay]) {
+    animation: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   EVEA v12.3.1.21 — Skeleton exacto por sección (Catálogo, Calculadora, Inicio)
+   ========================================================================== */
+.evea-breath-overlay.evea-breath-exact {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.25rem 0 1rem;
+}
+
+.evea-skel-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.evea-skel-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 240px;
+  flex: 1;
+}
+
+.evea-skel-title {
+  height: 28px;
+  width: min(360px, 85%);
+  border-radius: 10px;
+}
+
+.evea-skel-filter-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+}
+
+.evea-skel-chip-sm { width: 64px; height: 28px; border-radius: 999px; }
+.evea-skel-chip-md { width: 150px; height: 28px; border-radius: 999px; }
+
+.evea-skel-search {
+  width: min(260px, 100%);
+  height: 40px;
+  border-radius: 12px;
+}
+
+/* Banner patrocinado del catálogo */
+.evea-skel-sponsor {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem;
+  flex-wrap: wrap;
+}
+
+.evea-skel-sponsor-img {
+  width: 220px;
+  height: 124px;
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+
+.evea-skel-sponsor-body {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.evea-skel-sponsor-title {
+  height: 24px;
+  width: 190px;
+  border-radius: 8px;
+}
+
+.evea-skel-sponsor-btn {
+  height: 32px;
+  width: 150px;
+  border-radius: 999px;
+  margin-top: 0.2rem;
+}
+
+/* Grilla exacta de 6 tarjetas de vehículo */
+.evea-skel-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.9rem;
+  width: 100%;
+}
+
+.evea-skel-cat-card {
+  gap: 0.65rem;
+}
+
+.evea-skel-cat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.evea-skel-cat-badge {
+  width: 92px;
+  height: 24px;
+  border-radius: 999px;
+}
+
+.evea-skel-cat-thumb {
+  width: 64px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.evea-skel-cat-kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.evea-skel-cat-kpi {
+  height: 32px;
+  border-radius: 8px;
+}
+
+.evea-skel-cat-btns {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+}
+
+.evea-skel-cat-btn-main {
+  flex: 1;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.evea-skel-cat-btn-sec {
+  width: 82px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+/* Calculadora / Puntos de carga */
+.evea-skel-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.9rem;
+}
+
+.evea-skel-kpi-card {
+  padding: 1rem;
+  gap: 0.6rem;
+}
+
+.evea-skel-kpi-val {
+  height: 28px;
+  width: 65%;
+  border-radius: 8px;
+}
+
+.evea-skel-form-card {
+  padding: 1.2rem;
+  gap: 0.9rem;
+}
+
+.evea-skel-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.evea-skel-input {
+  flex: 1;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.evea-skel-plus {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.evea-skel-slider {
+  width: 100%;
+  height: 16px;
+  border-radius: 999px;
+}
+
+.evea-skel-tab-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.65rem;
+}
+
+.evea-skel-tab {
+  height: 42px;
+  border-radius: 12px;
+}
+
+/* Presentación / Inicio */
+.evea-skel-hero {
+  padding: 1rem;
+  gap: 0.85rem;
+}
+
+.evea-skel-hero-stage {
+  width: 100%;
+  height: 320px;
+  border-radius: 16px;
+}
+
+.evea-skel-hero-marquee {
+  width: 100%;
+  height: 34px;
+  border-radius: 999px;
+}
+
+
+/* ==========================================================================
+   EVEA v12.3.1.21 — Breathing Skeleton (0.5 s) en subsecciones de Herramientas EVEA
+   ========================================================================== */
+.sub-section.evea-breath-waiting > *:not([data-evea-breath-overlay]) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.sub-section.evea-breath-reveal > *:not([data-evea-breath-overlay]) {
+  animation: eveaBreathReveal 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
