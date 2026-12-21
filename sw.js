@@ -1,9 +1,10 @@
-const EVEA_SW_CACHE = 'evea-pwa-shell-v12.3.1.31';
+const EVEA_SW_CACHE = 'evea-pwa-shell-v12.3.1.32';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './css/styles.css',
-  './js/app.js'
+  './js/app.js',
+  './manifest.webmanifest'
 ];
 
 self.addEventListener('install', (event) => {
@@ -29,10 +30,12 @@ self.addEventListener('fetch', (event) => {
   if (!req || req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  const sameOrigin = url.origin === self.location.origin;
+  if (url.origin !== self.location.origin) return;
 
-  // Nunca interceptar llamadas externas (Google Sheets, CSV/GVIZ, fuentes, CDNs, etc.)
-  if (!sameOrigin) return;
+  // Nunca interceptar videos/audio ni peticiones parciales (Range) en móvil
+  if (req.headers.has('range') || /\.(mp4|webm|mov|m4v|mp3|wav)$/i.test(url.pathname)) {
+    return;
+  }
 
   // Network-first para que siempre se tomen los últimos cambios de código/datos
   event.respondWith(
