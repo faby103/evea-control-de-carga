@@ -1,4 +1,4 @@
-const EVEA_SW_CACHE = 'evea-pwa-shell-v12.3.1.39';
+const EVEA_SW_CACHE = 'evea-pwa-shell-v12.4.0.0';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,12 @@ const SHELL_ASSETS = [
   './manifest.webmanifest',
   './favicon_io/android-chrome-192x192.png',
   './favicon_io/android-chrome-512x512.png',
-  './favicon_io/apple-touch-icon.png'
+  './favicon_io/apple-touch-icon.png',
+  './images/citycar_off.jpg',
+  './images/citycar_on.jpg',
+  './images/citycar_guinio.jpg',
+  './images/abre_auto.png',
+  './images/cierre_auto.png'
 ];
 
 self.addEventListener('install', (event) => {
