@@ -1,13 +1,13 @@
-const EVEA_SW_CACHE = 'evea-pwa-shell-v12.3.1.38';
+const EVEA_SW_CACHE = 'evea-pwa-shell-v12.3.1.39';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './css/styles.css',
   './js/app.js',
   './manifest.webmanifest',
-  './android-chrome-192x192.png',
-  './android-chrome-512x512.png',
-  './apple-touch-icon.png'
+  './favicon_io/android-chrome-192x192.png',
+  './favicon_io/android-chrome-512x512.png',
+  './favicon_io/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
