@@ -2,7 +2,7 @@
   "name": "EVEA Movilidad",
   "short_name": "EVEA",
   "description": "Calculadora, catálogo, puntos de carga y asistencia de movilidad eléctrica EVEA.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
@@ -20,7 +20,8 @@
       "src": "images/asistente.jfif",
       "sizes": "512x512",
       "type": "image/jpeg",
-      "purpose": "any maskable"
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "./"
 }

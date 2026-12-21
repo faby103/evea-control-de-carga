@@ -1,196 +1,199 @@
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
+- **Refuerzo PWA instalable:** se añadió `id: "./"` en `manifest.webmanifest`, rutas `./manifest.webmanifest` y `./images/asistente.jfif` en `index.html`, precaché de `./manifest.webmanifest` en `sw.js` y captura de `beforeinstallprompt` en `js/app.js`.
+
+## Novedades en v12.3.1.34
 - **Controlador único de video sin duplicados:** se eliminaron los listeners `timeupdate` duplicados en `js/app.js` y en móvil (`<= 768px`) se usa `loop` nativo con reset automático de overlays al volver a `0`, evitando trabas del decodificador.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Estabilidad de video en móvil:** `sw.js` ahora excluye peticiones `Range` y archivos multimedia (`.mp4`, `.webm`, `.mov`, `.m4v`, `.mp3`, `.wav`) para que el celular reproduzca `videos/video_1.mp4` en streaming nativo sin tirones ni cortes al reiniciar el bucle.
 - **Optimización GPU y texto protegido en `<= 768px`:** se desactivó `mix-blend-mode: lighten` y el gradiente radial pesado sobre las manos en móvil, y se fijó `z-index: 6` en `.evea-cinema-layout` para que la mano nunca pise ni corte `DIFERENTE`.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Apertura adelantada unas milésimas:** se adelantó la ventana de `images/abre_auto.png` a `0.22 s–1.95 s` con pulsación a los `180 ms` y entrada más ágil (`280 ms` / `340 ms`) para anticipar el encendido de las luces del video.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Apertura con mano y control remoto (`images/abre_auto.png`):** al encender las luces del video (entre ~0,85 s y 2,6 s) aparece la mano presionando apertura con pulso celeste/turquesa y destello suave, manteniendo el cierre con `images/cierre_auto.png` antes del fundido final.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Extensión PNG en cierre de auto:** se actualizó la referencia de la mano con el control remoto a `images/cierre_auto.png`.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Animación de cierre con mano y control remoto (`images/cierre_auto.png`):** ~2,1 s antes de que termine `videos/video_1.mp4` aparece la mano con la llave desde abajo a la derecha (integrada con `mix-blend-mode: lighten`), simula el clic en el botón de cierre con un pulso ámbar y dispara un doble destello sutil en el marco justo antes del fundido a negro y reinicio del bucle.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Crossfade con apagado al final y encendido al principio:** en `js/app.js` y `css/styles.css` se agregó un fundido a negro (`opacity: 0`) unos 0,55 s antes del final del video, reinicio a `currentTime = 0` y fundido de entrada suave al arrancar cada ciclo.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Cierre de loop sin salto/flash en `video_1.mp4`:** se reemplazó el reinicio nativo de `<video loop>` por un control limpio en `js/app.js` que re-dispara `currentTime = 0; play()` en `ended` (y mantiene el `poster` limpio / `preload="auto"`), eliminando el parpadeo al terminar el clip.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Solo video sin imagen de fondo ni efecto al entrar:** se eliminó `poster="images/citycar_on.jpg"` de `#eveaHeroVideo`, se quitó el velo/fade del loop (`is-loop-softening` / `evea-video-loop-veil`) y se dejó fondo negro sólido (`#000000`) para que el video arranque y se repita limpio.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **PWA restaurada para instalar en móvil:** se agregó `manifest.webmanifest`, etiquetas `apple-mobile-web-app-*` / `theme-color` en `index.html`, registro relativo de `./sw.js` en `js/app.js` y rutas relativas en `sw.js`.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Fix video al 100 % en móvil:** se forzó `position: absolute; inset: 0; width: 100%; height: 100%` en `.evea-video-hero-layer` dentro de `#eveaCinemaStage` (en móvil y PC) para eliminar la franja angosta vertical y mantener intacto el hero.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Base v12.3.1.21 con solo video al 100 %:** se reemplazaron las 4 imágenes estáticas de `#eveaCarLightsLayer` por `videos/video_1.mp4` al 100 % del ancho con loop suave, manteniendo intacto el hero de "EL FUTURO SE MUEVE DIFERENTE", el logo, las transiciones, el esqueleto y los cálculos.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Fix cierre del menú Herramientas EVEA:** se reemplazó la llamada `closeToolsMenu()` por la función real `closeToolsSheet()` en `[data-open-section]` para que el submenú se cierre automáticamente al tocar cualquiera de los 5 botones.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Fix SyntaxError en `js/app.js`:** se eliminó el cierre duplicado `});` en el listener de `[data-open-section]` que provocaba `Uncaught SyntaxError: Unexpected token '}'` en consola.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Breathing Skeleton (0.5 s) en Herramientas EVEA:** los 5 botones del menú (`Puntos de Carga`, `Asistente EVEA`, `Noticias`, `Balanceo y Degradación` y `Sponsors EVEA`) ahora muestran el esqueleto animado durante **500 ms** antes de revelar su subsección.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Breathing Skeleton exacto por sección (0.5 s):** en vez de 3 tarjetas genéricas, cada sección muestra ahora su propio esqueleto fiel al layout real (`sec-catalogo`: encabezado + filtros + buscador + banner patrocinado + 6 tarjetas de auto con badge, miniatura, grilla 2x2 y 2 botones; `sec-calculadora`: 4 tarjetas KPI + formulario + tabs; `sec-inicio`: marco hero + marquesina).
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Breathing Skeleton Loader (0.5 s) al cambiar de sección:** se incorporó la tarjeta esqueleto con efecto *Wave • lift • light* (avatar, badge, bloque media, 3 líneas, 3 chips y botón) que se muestra durante **500 ms** y luego hace fade-out revelando la sección real.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Crossfade real + Shared Element (sin velo encima):** se quitó el overlay/shimmer que tapaba las secciones y se implementó un cruce real de opacidad (`evea-xfade-out` / `evea-xfade-in`) junto con el viaje FLIP del título de sección (`evea-shared-title-ghost`) inspirado en el segundo video.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Rollback a base v12.3.1.12 + Efecto Parallax:** se restauró la estructura original de `#sec-inicio` / `#eveaCarLightsLayer` de `v12.3.1.12` (sin el zoom/recorte de `v12.3.1.13`) y se sumó un parallax suave por puntero, scroll y giroscopio con `requestAnimationFrame` y soporte para `prefers-reduced-motion`.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Sincronización completa al usar 'Usar en calculadora':** al seleccionar un vehículo desde el catálogo, ahora se dispara `change` en el selector, se sincronizan los inputs readonly (`calcVehicleDisplayInput` / `bmsDegVehicleDisplayInput` / `ecoVehicleDisplayInput`) y se recalculan las tarjetas KPI (`Enchufe`, `Ahorro`, `Vehículo`, `Vs. naftero`) además del panel eco.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Fix contraste en modo claro (`.vehicle-actions`):** los botones `Usar en calculadora` e `Info total` ahora usan texto oscuro (`#0f172a`) sobre fondo claro (`#e2e8f0` / `#cbd5e1`) en `:root[data-theme="light"]` para evitar texto blanco ilegible.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Retardo mínimo visible en Skeleton Loader:** se añadió un hold de ~650 ms en carga inicial y ~750 ms en recargas/consultas a Google Sheets (`gviz`), con fade-out suave y mayor contraste en el shimmer para que el efecto se note sin bloquear la app.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Skeleton Loader global:** efecto shimmer adaptado a modo oscuro y claro (con soporte para `prefers-reduced-motion`) en grillas de catálogo, novedades, flyers, puntos de carga, dudas, selectores de marca/modelo y recargas desde Google Sheets.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Lectura directa desde Google Sheets (`U` / `V`):** se agregó `fetchEveaSheetEditorial()` en `js/app.js` para leer `perfilIdeal` (columna `U`) y `tipsUso` (columna `V`) desde la pestaña `Untitled` (`gid=2079314614`) con fallback local si no hay conexión.
-- **Cache busting / SW:** versión actualizada a `12.3.1.33` en `index.html`, `css/styles.css`, `js/app.js`, `sw.js` y `README.md`.
+- **Cache busting / SW:** versión actualizada a `12.3.1.34` en `index.html`, `css/styles.css`, `js/app.js`, `sw.js` y `README.md`.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Ficha editorial breve (`perfilIdeal` / `tipsUso`):** se incorporó un mapa editorial por vehículo en `js/app.js` (listo para sincronizar con las columnas `perfilIdeal` y `tipsUso` de Google Sheets sin alterar cálculos) y estilos `.evea-editorial-box` en `css/styles.css`.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Fix definitivo logos oscuros (solo modo oscuro y en marcas):** se descubrió que `background: #292828` / `#171a1f` estaba puesto directamente en el `<img>`, haciendo que `filter: brightness(0) invert(1)` invirtiera toda la caja en un rectángulo blanco. Ahora `#brandPickerModal .evea-picker-thumb.logo-negro` usa `background: transparent !important; border: none !important; box-shadow: none !important;` con `filter: brightness(0) invert(1) !important; opacity: 0.9 !important;` y el helper JS se aplica únicamente dentro de `#brandPickerModal`.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Fix logos en modo oscuro:** se retiró `.logo-negro` (que invertía imágenes con fondo blanco sólido en rectángulos claros) y se restauró la presentación limpia de los emblemas en el selector de marcas y modelos.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Visibilidad de logos oscuros (`.logo-negro`):** se agregó la regla CSS solicitada (`filter: brightness(0) invert(1); opacity: 0.9;`) con compatibilidad para el selector de tema actual de EVEA y marcado automático de marcas con logos oscuros (Audi, BYD, JAC, Smart, Volvo, Arcfox, Renault, JMEV, Jetour, Maxus, ORA, Geely y Forthing).
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Fix definitivo en Asistente EVEA (`#eveaDudaModal`):** se corrigió la colisión de clase `.evea-lightbox-backdrop` (que ocultaba el fondo oscuro del modal de dudas) y se aplicó fondo 100% opaco en `#eveaDudaModal` tanto en modo oscuro como en modo claro, manteniendo intacto el lightbox de imágenes (`#eveaImgLightboxModal`).
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Fix Asistente EVEA (superposición de modales):** se elevó el `z-index` de `.saving-modal-backdrop`, `.bms-info-backdrop` y sus tarjetas a `9990` / `9995`, con fondo opaco (`#14191f` en oscuro, `#ffffff` en claro) y scrim oscuro `rgba(4, 7, 11, 0.84)` para evitar que el texto de las tarjetas de Dudas se encime con el modal abierto.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Modo claro corregido:** se agregaron overrides específicos para `[data-theme="light"]` en `.evea-modal-top-cap-banner`, `.evea-modal-kpi-grid-4` y el lightbox, garantizando contraste AA sin alterar el modo oscuro.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Tope real en batería arriba:** banner destacado al inicio del modal con el tope real en batería (`~3,0 kW` en JMEV Easy 3 o el valor correspondiente del modelo).
 - **Grilla 4 columnas en PC / 2 en móvil:** `.evea-modal-kpi-grid-4` con ajuste tipográfico para evitar desbordes o cortes bruscos.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **11 columnas expandidas en la info del auto:** se integraron `conectorAc`, `conectorDc`, `cargaRapidaDcKw`, `tiempoDc10_80Min`, `potenciaCv`, `torqueNm`, `traccion`, `quimicaBateria`, `v2lSoporte`, `segmento` y `origenImportacion` (sin precios) tanto en la ficha técnica como en el modal **Detalles del vehículo**, priorizando los datos del Sheet/catálogo y con fallback embebido para los 49 modelos.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Click en imagen para agrandar:** se agregó lightbox (`#eveaImgLightboxModal`) al hacer clic en la imagen del vehículo en el modal de detalles o en la ficha técnica.
 - **Columna `pantallaMultimedia` (T):** se incorporó el campo **Pantalla multimedia** en el modal de detalles y en la ficha técnica, con soporte directo para el Google Sheet y valores verificados en web.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Columnas Q, R y S del Google Sheet integradas:** se agregaron `cicloBase` (Ciclo base), `autonomyWltp` (Autonomía WLTP) y `garantiaBateria` (Garantía batería) tanto en el modal **Detalles del vehículo** como en la ficha técnica, sincronizando automáticamente con el vehículo seleccionado.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Ajuste móvil en la escena de entrada:** se compactó y alivianó `.evea-cinema-purpose` en pantallas `<= 768px` (y `<= 480px`) para que no tape las luces del auto ni choque con el logo oficial de EVEA.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Video de Chargebox restaurado:** se volvió a mostrar `videos/chargebox.mp4` (`#eveaCalcSponsorMediaBox`) a la izquierda del card patrocinado **Wallbox 7.4 kW**, tal como en la captura de referencia.
 - **Frase Hero más premium:** se rediseñó `#eveaCinemaPurpose` (*«Calculá tu ahorro en kWh, cuidá la batería y ubicá cargadores.»*) con tipografía `Inter Tight`, tarjeta glassmorphism sutil, borde luminoso izquierdo en `#14D9C4` y mayor presencia visual.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Propósito de la web en la entrada:** se sumó una línea breve y profesional (*«Calculá tu ahorro en kWh, cuidá la batería y ubicá cargadores.»*) dentro de `.evea-wallbox-col` en la escena de entrada, manteniendo todos los efectos visuales.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Inicio limpio (solo el segundo bloque animado):** se quitó el hero con mockup (`#eveaHeroMockupBlock`) y se dejó únicamente la escena animada del auto (`.evea-cinema-led-frame`) con todos sus efectos intactos.
 - **Acabado premium:** marco refinado con borde sutil, halo en `#14D9C4` y sombra profunda, preservando el resto de `v12.3.0.2` (grilla 2×2 en PC, botones 48px, WCAG AA, sin video en la calculadora y box de marcas `#292828` en modo oscuro).
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Hero reescrito (claridad en 5 segundos):** deja claro qué es EVEA, para quién es (conductores de eléctricos en Argentina) y por qué es mejor (datos reales en kWh y tarifas locales), con un solo CTA primario (`Abrir calculadora`, 48px) y una acción secundaria ghost link (`Ver puntos de carga`).
 - **Video de calculadora removido:** se quitó `#eveaCalcSponsorMediaBox` / `chargebox.mp4` de la calculadora; el video del auto queda únicamente en **Inicio**.
 - **Grilla 2×2 en PC:** tanto las 4 tarjetas de **Calculadora** (`#eveaBentoSummary4`) como las 4 de **Puntos de Carga** (`#eveaPuntosBento4`) quedan en **2 filas × 2 columnas** en desktop y móvil.
 - **Accesibilidad y performance:** tap targets mínimos de `44×44px` en móvil con `8px` de separación, botones de `48px`, texto base `16px` con contraste WCAG AA, `loading="lazy"` en imágenes debajo del pliegue y estilos `.evea-skeleton` para estados de carga.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Hero con mockup del producto + Parallax:** se reemplazó el bloque de video del hero por un mockup interactivo estilo app móvil (`#eveaHeroMockupBlock`) con titular de 6 palabras (*«Ahorrá cada kilómetro con tu eléctrico»*), un único CTA (`Abrir calculadora`) y capas parallax suaves al hacer scroll.
 - **Desktop 1920 px y Mobile 390 px:** grilla de 12 columnas, espaciados múltiplos de `8 px`, máximo 2 tipografías (`Inter Tight` + `Inter`), un solo color de acento (`#14D9C4`) y estados hover/active en todos los botones.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Hero con video + CTA único:** se agregó el hero con `videos/chargebox.mp4`, titular de 6 palabras (*«Calculá cuánto ahorrás con tu eléctrico»*) y un solo botón principal (`Abrir calculadora`).
 - **Sistema de diseño oscuro premium (desktop 1920px):** grilla Bento de 12 columnas, espaciados en múltiplos de `8px` (`8/16/24/32/48/64px`), máximo 2 tipografías (`Inter Tight` + `Inter`) y un solo color de acento (`#14D9C4`).
 - **Estados hover y presionado (`:active`)** en todos los botones y **animaciones de aparición al hacer scroll** vía `IntersectionObserver`.
 - **Sin cambios en funciones:** calculadora, Google Sheets, Puntos de Carga (3 iniciales + 2 con «Cargar más»), modales, BMS/degradación y box de marcas `#292828` en modo oscuro se mantienen intactos.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Fondo `#292828` en el box de marcas (modo oscuro):** se actualizó el fondo y borde del contenedor del logo a `#292828` en modo oscuro, sin modificar el modo claro.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Fondo `#4d4d4d` en el box de marcas (modo oscuro):** se aplicó `#4d4d4d` con mayor especificidad sobre `#brandPickerModal .evea-picker-thumb` para pisar la regla previa que lo dejaba oscuro, sin tocar el modo claro.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Fondo del logo en modo oscuro:** se aclaró el `background` interior del box del logo (`#464c54`) manteniendo el borde definido de la captura, sin modificar el modo claro.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Box de logo de marcas uniforme:** se igualó el color de fondo y el borde del contenedor del logo (`.evea-picker-thumb` / `.evea-picker-item img`) en `#555a60` (modo oscuro) y `#cbd2d9` (modo claro).
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Fondo gris oscuro más claro en el logo de marcas:** se aclaró únicamente el box del logo (`.evea-picker-thumb` / `.evea-picker-item img`) en modo oscuro (`#3a4046`) y claro (`#e2e6ea`), sin tocar la tarjeta de la marca.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Puntos de Carga (3 iniciales + 2 por «Cargar más»):** al abrir el modal de Puntos se muestran siempre los primeros 3 puntos, y cada toque en `Cargar más` suma 2 puntos más.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Más puntos al abrir «Puntos»:** se subió `ecoVisibleCount` inicial de 3 a 12 y el incremento de `Cargar más` a 12 puntos (tanto en el panel como en el modal).
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Botón «Cargar más» en modal de Puntos de carga:** se agregó un pie fijo en `puntosListModal` con el botón `Cargar más` conectado a `ecoLoadMoreBtn`, sincronizando su visibilidad y desplazando la lista al cargar más puntos.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Ocultación de texto de estado en Puntos de Carga:** se ocultó `#ecoStatusText` (`Mostrando ... puntos más cercanos • Referencia inicial...`) y el subtítulo de estado del modal de puntos.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Puntos de Carga estilo Bento en una sola pantalla:** se rediseñó `#sec-puntos` con las 4 tarjetas Bento (Modo Eco destacado a la izquierda + íconos `i`), controles compactos sin scroll y modales para **Coords**, **Puntos** cercanos e **Info**.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Patrocinador en móvil dentro de Calculadora:** en PC se mantiene el banner completo de **Wallbox 7.4 kW**; en móvil se muestra un botón link compacto (`Patrocinador: Wallbox 7.4 kW`) directamente en la pantalla de la calculadora.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Orden y destacado en Bento:** se movió **Enchufe** a la primera posición (izquierda) con el estilo destacado (`is-highlight`), pasando **Ahorro** al segundo lugar.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Ícono de información (`i`) en Bento:** se cambió el ícono de las tarjetas **Ahorro**, **Vehículo** y **Vs. naftero** a `bi-info-lg` (`i`), manteniendo **Enchufe** con `+` para elegir amperaje.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **4 tarjetas Bento arriba al 100 % del ancho:** en PC/notebook quedan en **1 fila x 4 columnas** y en móvil en **2 filas x 2 columnas**, con `Vehículo y carga domiciliaria` debajo al 100 % del ancho, sin borrar nada del resto.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - **Generado desde `EVEA_v12.1.4.15.zip`:** se conservó la navegación y estabilidad base sin botones extra en el encabezado, y se aplicó la calculadora Bento al 100 % del ancho en PC (1 fila x 4 columnas) y móvil (2 filas x 2 columnas) con tarjeta principal limpia.
 
-# EVEA — Control de Carga en Batería (v12.3.1.33)
+# EVEA — Control de Carga en Batería (v12.3.1.34)
 
 Paquete completo listo para subir a GitHub o abrir en el navegador.
 
-## Novedades en v12.3.1.33
+## Novedades en v12.3.1.34
 - Integración de la carpeta `favicon_io/` y enlaces de favicon / `site.webmanifest` en `index.html`.
-- Actualización de versión del paquete a `12.3.1.33`.
+- Actualización de versión del paquete a `12.3.1.34`.
 
-## Historial anterior (v12.3.1.33)
+## Historial anterior (v12.3.1.34)
 - Etiquetas explícitas de **carga lenta / domiciliaria** y **carga rápida** en los botones de perfil de Degradación.
 - Ícono Bootstrap outline (`bi-sliders`) actualizado en el botón de acceso a Balanceo.
 - Paquete completo (`index.html`, `css/styles.css`, `js/app.js`, `images/asistente.jfif`, `README.md`) con estructura de carpetas intacta.
@@ -216,7 +219,7 @@ Paquete completo listo para subir a GitHub o abrir en el navegador.
 - Sentido de cable animado del cargador hacia el logo EVEA.
 - Pestaña PuntosCarga integrada con GPS, selector de vehículo y porcentaje de batería, evaluación de llegada (Llega bien / Llega justo / No llega), 3 puntos más cercanos iniciales, scroll fantasma y botón Cargar más.
 
-- Versión 12.3.1.33 empaquetada en ZIP completo.
+- Versión 12.3.1.34 empaquetada en ZIP completo.
 - Corregido bucle infinito en populateVehicleSelect() que congelaba el navegador.
 - Corregidos: no cambia de auto al editar km, sincronización de barra/porcentaje de batería, botones de GPS y Buscar, y contador de visitas inmediato sin quedar en '...'.
 - Reforzados controles de Batería actual (%) y botones GPS / Buscar con eventos directos y delegación en #sec-puntos.
@@ -232,8 +235,8 @@ Paquete completo listo para subir a GitHub o abrir en el navegador.
 - Asistente EVEA configurado para mostrar las últimas 4 consultas de Dudas por defecto y buscar en todo el Google Sheet (máx. 4 resultados).
 - Eliminado el botón 'Consultar' del formulario del Asistente EVEA y agregado el ícono en images/asistente.jfif arriba a la derecha.
 - Eliminado el badge/label del encabezado del Asistente EVEA y quitado el borde alrededor de images/asistente.jfif.
-- Eliminados operadores (?.) y (??) y corregidas secuencias de escape en js/app.js (v12.3.1.33).
-- Corregido bloque condicional huérfano en renderDudasCards() de js/app.js que provocaba SyntaxError: Unexpected token '?' (v12.3.1.33).
+- Eliminados operadores (?.) y (??) y corregidas secuencias de escape en js/app.js (v12.3.1.34).
+- Corregido bloque condicional huérfano en renderDudasCards() de js/app.js que provocaba SyntaxError: Unexpected token '?' (v12.3.1.34).
 - Noticias EVEA cargadas desde pestaña news del Google Sheet (últimas 6 ordenadas de la última hacia atrás) en formato acordeón desplegable con reproducción de reel.
 - Vinculadas las URLs reales de reels e imágenes de la pestaña news del Google Sheet y fallback actualizado con las últimas 6 noticias.
 - Reproducción del reel en el mismo lugar al tocar play (embed de Instagram cuando aplica) conservando el botón 'Ver reel'.
@@ -255,7 +258,7 @@ Paquete completo listo para subir a GitHub o abrir en el navegador.
 - Configurada la lectura de vehículos siempre desde la pestaña 'Untitled' (`sheet=Untitled`) con respaldo a `gid=2079314614`.
 - Ordenamiento del catálogo configurado alfabéticamente (A-Z) pero comenzando siempre por 'Aion UT'.
 - Ajustado el criterio para que 'GAC Aion UT Premium' (y cualquier variante 'Aion UT') siempre quede primero, seguido del resto en orden alfabético.
-- Corregida caché de assets en index.html (?v=12.3.1.33), limpieza de Service Worker/CacheStorage y modo forzado sin caché en loadVehiclesFromGoogleSheet(true) para que F5 y 'Recargar catálogo' actualicen y recalculen todo.
+- Corregida caché de assets en index.html (?v=12.3.1.34), limpieza de Service Worker/CacheStorage y modo forzado sin caché en loadVehiclesFromGoogleSheet(true) para que F5 y 'Recargar catálogo' actualicen y recalculen todo.
 - Corregida la lectura de la pestaña 'Untitled' comparando respuestas JSON y CSV de Google Sheets y combinando todos los vehículos sin perder filas (41 modelos en planilla).
 - Agregado soporte JSONP (`fetchSheetGvizJsonp` / `fetchSheetTextSmart`) para evitar bloqueos CORS cuando se abre la app desde origen `null` (`file://`) o entorno local.
 - Agregado el Forthing V9 (PHEV, 50 kWh, 160 km de autonomía eléctrica, 31,25 kWh/100 km) con imagen por defecto 'images/citycar.png'.
