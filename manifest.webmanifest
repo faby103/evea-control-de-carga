@@ -1,8 +1,9 @@
 {
+  "id": "./",
   "name": "EVEA Movilidad",
   "short_name": "EVEA",
   "description": "Calculadora, catálogo, puntos de carga y asistencia de movilidad eléctrica EVEA.",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
@@ -11,17 +12,22 @@
   "lang": "es-AR",
   "icons": [
     {
-      "src": "images/asistente.jfif",
+      "src": "android-chrome-192x192.png",
       "sizes": "192x192",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "images/asistente.jfif",
+      "src": "android-chrome-512x512.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "id": "./"
+  ]
 }

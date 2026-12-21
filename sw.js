@@ -1,10 +1,13 @@
-const EVEA_SW_CACHE = 'evea-pwa-shell-v12.3.1.34';
+const EVEA_SW_CACHE = 'evea-pwa-shell-v12.3.1.37';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './css/styles.css',
   './js/app.js',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './android-chrome-192x192.png',
+  './android-chrome-512x512.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -32,12 +35,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Nunca interceptar videos/audio ni peticiones parciales (Range) en móvil
   if (req.headers.has('range') || /\.(mp4|webm|mov|m4v|mp3|wav)$/i.test(url.pathname)) {
     return;
   }
 
-  // Network-first para que siempre se tomen los últimos cambios de código/datos
   event.respondWith(
     fetch(req)
       .then((networkRes) => {
