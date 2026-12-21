@@ -1,4 +1,4 @@
-const EVEA_SW_CACHE = 'evea-pwa-shell-v12.3.1.37';
+const EVEA_SW_CACHE = 'evea-pwa-shell-v12.3.1.38';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -36,6 +36,21 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.headers.has('range') || /\.(mp4|webm|mov|m4v|mp3|wav)$/i.test(url.pathname)) {
+    return;
+  }
+
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(EVEA_SW_CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match('./index.html').then((cached) => cached || caches.match('./')))
+    );
     return;
   }
 
