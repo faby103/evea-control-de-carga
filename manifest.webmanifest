@@ -1,0 +1,26 @@
+{
+  "name": "EVEA Movilidad",
+  "short_name": "EVEA",
+  "description": "Calculadora, catálogo, puntos de carga y asistencia de movilidad eléctrica EVEA.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#05070c",
+  "theme_color": "#05070c",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "images/asistente.jfif",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "images/asistente.jfif",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

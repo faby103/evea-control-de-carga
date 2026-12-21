@@ -1,9 +1,9 @@
-const EVEA_SW_CACHE = 'evea-pwa-shell-v12.3.1.21';
+const EVEA_SW_CACHE = 'evea-pwa-shell-v12.3.1.31';
 const SHELL_ASSETS = [
-  '/',
-  '/index.html',
-  '/css/styles.css',
-  '/js/app.js'
+  './',
+  './index.html',
+  './css/styles.css',
+  './js/app.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -44,6 +44,6 @@ self.addEventListener('fetch', (event) => {
         }
         return networkRes;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('/index.html')))
+      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
   );
 });

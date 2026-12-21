@@ -6564,7 +6564,7 @@ body.innerHTML = `
 })();
 
 
-// EVEA v12.3.1.21 — Animaciones de aparición al hacer scroll (IntersectionObserver)
+// EVEA v12.3.1.31 — Animaciones de aparición al hacer scroll (IntersectionObserver)
 (function initEveaScrollReveal() {
   const targets = document.querySelectorAll(
     '.evea-reveal, .evea-bento-summary-card, .evea-bento-main-card, .evea-featured-sponsor-banner, .tile, .kpi-tile'
@@ -6600,7 +6600,7 @@ body.innerHTML = `
 })();
 
 
-// EVEA v12.3.1.21 — Parallax sutil en scroll para hero mockup y glow
+// EVEA v12.3.1.31 — Parallax sutil en scroll para hero mockup y glow
 (function initEveaParallax() {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const layers = Array.from(document.querySelectorAll('[data-parallax-speed]'));
@@ -6626,7 +6626,7 @@ body.innerHTML = `
 })();
 
 
-// EVEA v12.3.1.21 — Sincronizar columnas Q/R/S (cicloBase, autonomyWltp, garantiaBateria) del Google Sheet
+// EVEA v12.3.1.31 — Sincronizar columnas Q/R/S (cicloBase, autonomyWltp, garantiaBateria) del Google Sheet
 (function initEveaSheetColsQRS() {
   function syncSheetCols() {
     const list = (typeof VEHICLES !== 'undefined' && Array.isArray(VEHICLES) && VEHICLES.length)
@@ -6653,7 +6653,7 @@ body.innerHTML = `
 })();
 
 
-// EVEA v12.3.1.21 — Pantalla multimedia (columna T / pantallaMultimedia) + Click para agrandar imagen
+// EVEA v12.3.1.31 — Pantalla multimedia (columna T / pantallaMultimedia) + Click para agrandar imagen
 const EVEA_SCREEN_SIZES = {
   'chevrolet captiva phev': '15,6"',
   'gac aion ut': '14,6"',
@@ -6748,7 +6748,7 @@ function getEveaScreenSize(veh, fallbackName) {
 })();
 
 
-// EVEA v12.3.1.21 — 11 columnas expandidas (sin precios) integradas a la ficha y modal del auto
+// EVEA v12.3.1.31 — 11 columnas expandidas (sin precios) integradas a la ficha y modal del auto
 const EVEA_EXTRA_SPECS_BY_ID = {"byd-dolphin-mini": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "byd-yuan-pro": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "chevrolet-spark-euv": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "jmev-easy3": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "arcfox-t1": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "arcfox-s5": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "arcfox-t5": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "gac-aion-ut": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "dongfeng-box": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "geely-ex5": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "byd-atto-2": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "byd-song-pro": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "chevrolet-captiva-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "changan-cs55-plus-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "jetour-t1-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "byd-shark": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "Pickup", "origenImportacion": "China (verificar cupo/arancel)"}, "byd-seal-u-dmi": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "chery-tiggo-7-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "chery-arrizo-8-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "Sedán", "origenImportacion": "China (verificar cupo/arancel)"}, "jac-js6-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "leapmotor-b10-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "forthing-friday-reev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "163 CV", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "leapmotor-c10-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "baic-bj30-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "baic-bj40-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "smart-1-bev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "dfsk-e5-plus-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "ds7-e-tense-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "300 CV", "torqueNm": "Consultar ficha", "traccion": "AWD", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "Europa / Extrazona"}, "renault-megane-e-tech-bev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "130 kW", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "220 CV", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "Mercosur / Europa (según modelo)"}, "tesla-model-3-performance": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "250 kW", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "618 CV", "torqueNm": "Consultar ficha", "traccion": "AWD", "quimicaBateria": "NMC", "v2lSoporte": "Consultar ficha", "segmento": "Sedán", "origenImportacion": "EE. UU. / China (según lote)"}, "tesla-model-y-performance": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "250 kW", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "AWD", "quimicaBateria": "NMC", "v2lSoporte": "Consultar ficha", "segmento": "Sedán", "origenImportacion": "EE. UU. / China (según lote)"}, "jac-e30x": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "audi-etron-gt": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "270 kW", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "NMC", "v2lSoporte": "Consultar ficha", "segmento": "Sedán", "origenImportacion": "Europa / Extrazona"}, "maxus-edeliver-9": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "150+ kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Utilitario", "origenImportacion": "China (verificar cupo/arancel)"}, "geely-icon": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "181 CV", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "gac-s7": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "492 CV", "torqueNm": "Consultar ficha", "traccion": "AWD", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "Sedán", "origenImportacion": "China (verificar cupo/arancel)"}, "gac-aion-v": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "150+ kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "gac-aion-es": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "136 CV", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Sedán", "origenImportacion": "China (verificar cupo/arancel)"}, "ora-03": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "arcfox-kaola-s": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "~26 min", "potenciaCv": "163 CV", "torqueNm": "240 Nm", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "forthing-s7-reev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "~30 min", "potenciaCv": "209 CV", "torqueNm": "310 Nm", "traccion": "RWD", "quimicaBateria": "LFP", "v2lSoporte": "Sí", "segmento": "Sedán", "origenImportacion": "China (verificar cupo/arancel)"}, "forthing-v9": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "Monovolumen", "origenImportacion": "China (verificar cupo/arancel)"}, "changan-eado-plus-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "212 HP", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "Sedán", "origenImportacion": "China (verificar cupo/arancel)"}, "deepal-s05": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "218 CV", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "bmw-x1-phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "NMC", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "Europa / Extrazona"}, "renault-kangoo-e-tech": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80 kW", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "Utilitario", "origenImportacion": "Mercosur / Europa (según modelo)"}, "dfsk-ec35": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40 kW", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Utilitario", "origenImportacion": "China (verificar cupo/arancel)"}, "byd-song-pro-gs": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Sí", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}};
 const EVEA_EXTRA_SPECS_BY_NAME = {"byd dolphin mini": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "byd yuan pro": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "chevrolet spark euv": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "jmev easy 3": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "arcfox t1": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "arcfox s5": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "arcfox t5": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "gac aion ut premium": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "dongfeng box": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "geely ex5": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "byd atto 2 phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "byd song pro dm-i": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "chevrolet captiva phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "changan cs55 plus phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "jetour t1 phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "byd shark": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "Pickup", "origenImportacion": "China (verificar cupo/arancel)"}, "byd seal u dm-i": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "chery tiggo 7 phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "chery arrizo 8 phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "Sedán", "origenImportacion": "China (verificar cupo/arancel)"}, "jac js6 phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "leapmotor b10 reev (phev)": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "forthing friday reev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "163 CV", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "leapmotor c10 reev (phev)": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "baic bj30 híbrido / enchufable": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "baic bj40 enchufable": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "smart #1 eléctrico (bev)": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "dfsk e5 plus (phev)": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "ds 7 e-tense (phev)": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "300 CV", "torqueNm": "Consultar ficha", "traccion": "AWD", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "Europa / Extrazona"}, "renault megane e-tech (bev)": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "130 kW", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "220 CV", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "Mercosur / Europa (según modelo)"}, "tesla model 3 performance": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "250 kW", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "618 CV", "torqueNm": "Consultar ficha", "traccion": "AWD", "quimicaBateria": "NMC", "v2lSoporte": "Consultar ficha", "segmento": "Sedán", "origenImportacion": "EE. UU. / China (según lote)"}, "tesla model y performance": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "250 kW", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "AWD", "quimicaBateria": "NMC", "v2lSoporte": "Consultar ficha", "segmento": "Sedán", "origenImportacion": "EE. UU. / China (según lote)"}, "jac e30x (ev30x)": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "audi rs e-tron gt": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "270 kW", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "NMC", "v2lSoporte": "Consultar ficha", "segmento": "Sedán", "origenImportacion": "Europa / Extrazona"}, "maxus edeliver 9": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "150+ kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Utilitario", "origenImportacion": "China (verificar cupo/arancel)"}, "geely icon": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "181 CV", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "gac s7": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "492 CV", "torqueNm": "Consultar ficha", "traccion": "AWD", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "Sedán", "origenImportacion": "China (verificar cupo/arancel)"}, "gac aion v": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "150+ kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "gac aion es": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "136 CV", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Sedán", "origenImportacion": "China (verificar cupo/arancel)"}, "ora 03": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Citycar / Hatch", "origenImportacion": "China (verificar cupo/arancel)"}, "arcfox kaola s": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80-130 kW (verificar)", "tiempoDc10_80Min": "~26 min", "potenciaCv": "163 CV", "torqueNm": "240 Nm", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "forthing s7 reev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40-60 kW (verificar)", "tiempoDc10_80Min": "~30 min", "potenciaCv": "209 CV", "torqueNm": "310 Nm", "traccion": "RWD", "quimicaBateria": "LFP", "v2lSoporte": "Sí", "segmento": "Sedán", "origenImportacion": "China (verificar cupo/arancel)"}, "forthing v9": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "Monovolumen", "origenImportacion": "China (verificar cupo/arancel)"}, "changan eado plus phev": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "212 HP", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "Sedán", "origenImportacion": "China (verificar cupo/arancel)"}, "deepal s05": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "218 CV", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "bmw x1 híbrido enchufable": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "NMC", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "Europa / Extrazona"}, "chery tiggo 7 phev (csh)": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "No / Consultar", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}, "renault kangoo e-tech": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "80 kW", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "Consultar ficha", "v2lSoporte": "Consultar ficha", "segmento": "Utilitario", "origenImportacion": "Mercosur / Europa (según modelo)"}, "dfsk ec35": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "CCS2 (verificar)", "cargaRapidaDcKw": "40 kW", "tiempoDc10_80Min": "Consultar ficha", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Consultar ficha", "segmento": "Utilitario", "origenImportacion": "China (verificar cupo/arancel)"}, "byd song pro gs": {"conectorAc": "Tipo 2 (verificar)", "conectorDc": "No aplica / Verificar", "cargaRapidaDcKw": "", "tiempoDc10_80Min": "", "potenciaCv": "Consultar ficha", "torqueNm": "Consultar ficha", "traccion": "FWD (verificar)", "quimicaBateria": "LFP", "v2lSoporte": "Sí", "segmento": "SUV", "origenImportacion": "China (verificar cupo/arancel)"}};
 
@@ -6828,7 +6828,7 @@ function syncEveaExtraSpecsToDom(veh, fallbackName, precomputed) {
   setTimeout(runSync, 900);
 })();
 
-// EVEA v12.3.1.21 — Marcar logos negros con .logo-negro SOLO en el selector de marcas
+// EVEA v12.3.1.31 — Marcar logos negros con .logo-negro SOLO en el selector de marcas
 (function initEveaDarkBrandLogosHelper() {
   const DARK_LOGO_BRANDS = new Set([
     'arcfox',
@@ -6885,7 +6885,7 @@ function syncEveaExtraSpecsToDom(veh, fallbackName, precomputed) {
 })();
 
 
-// EVEA v12.3.1.21 — Ficha editorial breve (perfilIdeal / tipsUso) para modal y Asistente EVEA
+// EVEA v12.3.1.31 — Ficha editorial breve (perfilIdeal / tipsUso) para modal y Asistente EVEA
 (function initEveaEditorialBrief() {
   const EVEA_EDITORIAL_MAP = {"byd-dolphin-mini": {"name": "BYD Dolphin Mini", "perfilIdeal": "Ideal ciudad y trayectos diarios; carga ágil en wallbox hogareño", "tipsUso": "Aprovechá regeneración en ciudad y planificá carga rápida solo en ruta."}, "byd-yuan-pro": {"name": "BYD Yuan Pro", "perfilIdeal": "Equilibrio urbano y periurbano; buena base para uso diario + escapadas", "tipsUso": "Aprovechá regeneración en ciudad y planificá carga rápida solo en ruta."}, "chevrolet-spark-euv": {"name": "Chevrolet Spark EUV", "perfilIdeal": "Equilibrio urbano y periurbano; buena base para uso diario + escapadas", "tipsUso": "Aprovechá regeneración en ciudad y planificá carga rápida solo en ruta."}, "jmev-easy3": {"name": "JMEV Easy 3", "perfilIdeal": "Ideal ciudad + escapadas cortas; ojo con carga en monofásica (3,2 kW)", "tipsUso": "Priorizá carga nocturna programada y verificá protecciones en línea monofásica."}, "arcfox-t1": {"name": "Arcfox T1", "perfilIdeal": "Ideal ciudad y trayectos diarios; carga ágil en wallbox hogareño", "tipsUso": "Aprovechá regeneración en ciudad y planificá carga rápida solo en ruta."}, "arcfox-s5": {"name": "Arcfox S5", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}, "arcfox-t5": {"name": "Arcfox T5", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}, "gac-aion-ut": {"name": "GAC Aion UT Premium", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}, "dongfeng-box": {"name": "Dongfeng Box", "perfilIdeal": "Equilibrio urbano y periurbano; buena base para uso diario + escapadas", "tipsUso": "Aprovechá regeneración en ciudad y planificá carga rápida solo en ruta."}, "geely-ex5": {"name": "Geely EX5", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}, "byd-atto-2": {"name": "BYD Atto 2 PHEV", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "byd-song-pro": {"name": "BYD Song Pro DM-i", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "chevrolet-captiva-phev": {"name": "Chevrolet Captiva PHEV", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "changan-cs55-plus-phev": {"name": "Changan CS55 Plus PHEV", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "jetour-t1-phev": {"name": "Jetour T1 PHEV", "perfilIdeal": "PHEV de gran autonomía eléctrica; ideal ruta + uso diario sin estrés", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "byd-shark": {"name": "BYD Shark", "perfilIdeal": "PHEV de gran autonomía eléctrica; ideal ruta + uso diario sin estrés", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "byd-seal-u-dmi": {"name": "BYD Seal U DM-i", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "chery-tiggo-7-phev": {"name": "Chery Tiggo 7 PHEV (CSH)", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "chery-arrizo-8-phev": {"name": "Chery Arrizo 8 PHEV", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "jac-js6-phev": {"name": "JAC JS6 PHEV", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "leapmotor-b10-phev": {"name": "Leapmotor B10 REEV (PHEV)", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "forthing-friday-reev": {"name": "Forthing Friday REEV", "perfilIdeal": "PHEV de gran autonomía eléctrica; ideal ruta + uso diario sin estrés", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "leapmotor-c10-phev": {"name": "Leapmotor C10 REEV (PHEV)", "perfilIdeal": "PHEV de gran autonomía eléctrica; ideal ruta + uso diario sin estrés", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "baic-bj30-phev": {"name": "BAIC BJ30 Híbrido / Enchufable", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "baic-bj40-phev": {"name": "BAIC BJ40 Enchufable", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "smart-1-bev": {"name": "Smart #1 Eléctrico (BEV)", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}, "dfsk-e5-plus-phev": {"name": "DFSK E5 Plus (PHEV)", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "ds7-e-tense-phev": {"name": "DS 7 E-Tense (PHEV)", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "renault-megane-e-tech-bev": {"name": "Renault Megane E-Tech (BEV)", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}, "tesla-model-3-performance": {"name": "Tesla Model 3 Performance", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}, "tesla-model-y-performance": {"name": "Tesla Model Y Performance", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}, "jac-e30x": {"name": "JAC E30X (EV30X)", "perfilIdeal": "Equilibrio urbano y periurbano; buena base para uso diario + escapadas", "tipsUso": "Aprovechá regeneración en ciudad y planificá carga rápida solo en ruta."}, "audi-etron-gt": {"name": "Audi RS e-tron GT", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}, "maxus-edeliver-9": {"name": "Maxus eDeliver 9", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}, "geely-icon": {"name": "Geely Icon", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "gac-s7": {"name": "GAC S7", "perfilIdeal": "PHEV de gran autonomía eléctrica; ideal ruta + uso diario sin estrés", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "gac-aion-v": {"name": "GAC Aion V", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}, "gac-aion-es": {"name": "GAC Aion ES", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Aprovechá regeneración en ciudad y planificá carga rápida solo en ruta."}, "ora-03": {"name": "ORA 03", "perfilIdeal": "Equilibrio urbano y periurbano; buena base para uso diario + escapadas", "tipsUso": "Aprovechá regeneración en ciudad y planificá carga rápida solo en ruta."}, "arcfox-kaola-s": {"name": "Arcfox Kaola S", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Aprovechá regeneración en ciudad y planificá carga rápida solo en ruta."}, "forthing-s7-reev": {"name": "Forthing S7 REEV", "perfilIdeal": "PHEV de gran autonomía eléctrica; ideal ruta + uso diario sin estrés", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "forthing-v9": {"name": "Forthing V9", "perfilIdeal": "PHEV de gran autonomía eléctrica; ideal ruta + uso diario sin estrés", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "changan-eado-plus-phev": {"name": "Changan Eado Plus PHEV", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "deepal-s05": {"name": "Deepal S05", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "bmw-x1-phev": {"name": "BMW X1 Híbrido Enchufable", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "renault-kangoo-e-tech": {"name": "Renault Kangoo E-Tech", "perfilIdeal": "Equilibrio urbano y periurbano; buena base para uso diario + escapadas", "tipsUso": "Aprovechá regeneración en ciudad y planificá carga rápida solo en ruta."}, "dfsk-ec35": {"name": "DFSK EC35", "perfilIdeal": "Equilibrio urbano y periurbano; buena base para uso diario + escapadas", "tipsUso": "Aprovechá regeneración en ciudad y planificá carga rápida solo en ruta."}, "byd-song-pro-gs": {"name": "BYD Song Pro GS", "perfilIdeal": "Híbrido enchufable versátil; ideal uso diario eléctrico + viajes largos", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "volvo-ex30": {"name": "Volvo EX30", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}, "volvo-xc60-phev": {"name": "Volvo XC60 Plug-in Hybrid", "perfilIdeal": "PHEV de gran autonomía eléctrica; ideal ruta + uso diario sin estrés", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "volvo-xc90-phev": {"name": "Volvo XC90 Plug-in Hybrid", "perfilIdeal": "PHEV de gran autonomía eléctrica; ideal ruta + uso diario sin estrés", "tipsUso": "Enchufalo a diario para aprovechar el modo EV y hacé circular el motor térmico."}, "bmw-ix2": {"name": "BMW iX2", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}, "bmw-ix3": {"name": "BMW iX3", "perfilIdeal": "Ideal ruta y uso intensivo; gran respaldo de batería para viajes largos", "tipsUso": "Alterná carga diaria al 80% con cargas completas periódicas según manual."}};
 
@@ -6963,7 +6963,7 @@ function syncEveaExtraSpecsToDom(veh, fallbackName, precomputed) {
 })();
 
 
-// EVEA v12.3.1.21 — Sincronización de perfilIdeal (col U) y tipsUso (col V) desde Google Sheets
+// EVEA v12.3.1.31 — Sincronización de perfilIdeal (col U) y tipsUso (col V) desde Google Sheets
 (function initEveaSheetEditorialSync() {
   const SHEET_ID = '1C4vqotZtILTHRSFhQB8ledDFvYXwirq5uM9Y0QstVKc';
   const SHEET_GID = '2079314614';
@@ -7023,7 +7023,7 @@ function syncEveaExtraSpecsToDom(veh, fallbackName, precomputed) {
   }
 })();
 
-// EVEA v12.3.1.21 — Skeleton Loader con retardo mínimo visible (~650ms–750ms) en toda la web
+// EVEA v12.3.1.31 — Skeleton Loader con retardo mínimo visible (~650ms–750ms) en toda la web
 (function initEveaSkeletonGlobalV10() {
   const TARGET_GRIDS = [
     'catalogGrid',
@@ -7197,7 +7197,7 @@ function syncEveaExtraSpecsToDom(veh, fallbackName, precomputed) {
 })();
 
 
-// EVEA v12.3.1.21 — Parallax suave por puntero, scroll y orientación en #sec-inicio
+// EVEA v12.3.1.31 — Parallax suave por puntero, scroll y orientación en #sec-inicio
 (function initEveaParallaxHero() {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     return;
@@ -7266,4 +7266,335 @@ function syncEveaExtraSpecsToDom(veh, fallbackName, precomputed) {
     targetY = Math.max(-1, Math.min(1, (e.beta - 45) / 25));
     schedule();
   }, { passive: true });
+})();
+
+
+// EVEA v12.3.1.31 — Loop suave en video_1.mp4 + autoplay móvil
+(function initEveaHeroVideoLoop() {
+  const vid = document.getElementById('eveaHeroVideo');
+  const layer = document.getElementById('eveaCarLightsLayer');
+  if (!vid) return;
+
+  vid.muted = true;
+  vid.playsInline = true;
+  vid.loop = true;
+
+  let softening = false;
+  const triggerSoftEdge = () => {
+    if (softening) return;
+    softening = true;
+    vid.classList.add('is-loop-softening');
+    if (layer) layer.classList.add('is-loop-pulse');
+    setTimeout(() => {
+      vid.classList.remove('is-loop-softening');
+      if (layer) layer.classList.remove('is-loop-pulse');
+      softening = false;
+    }, 480);
+  };
+
+  vid.addEventListener('timeupdate', () => {
+    if (!vid.duration || Number.isNaN(vid.duration)) return;
+    if (vid.duration - vid.currentTime <= 0.42) triggerSoftEdge();
+  }, { passive: true });
+
+  vid.addEventListener('seeked', () => {
+    vid.classList.remove('is-loop-softening');
+    if (layer) layer.classList.remove('is-loop-pulse');
+    softening = false;
+  }, { passive: true });
+
+  const tryPlay = () => {
+    if (vid.paused) vid.play().catch(() => {});
+  };
+  tryPlay();
+  document.addEventListener('touchstart', tryPlay, { passive: true, once: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) tryPlay();
+  });
+})();
+
+
+// EVEA v12.3.1.31 — Registro PWA Service Worker (compatible con raíz y subcarpetas)
+(function initEveaPwaRegister() {
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  });
+})();
+
+
+
+
+
+
+
+
+// EVEA v12.3.1.31 — Crossfade con mano cerrando el auto antes del apagado final
+(function initEveaHeroVideoCrossfadeLoop() {
+  const vid = document.getElementById('eveaHeroVideo');
+  const layer = document.getElementById('eveaCarLightsLayer');
+  const keyfob = document.getElementById('eveaKeyfobOverlay');
+  if (!vid) return;
+
+  vid.muted = true;
+  vid.playsInline = true;
+  vid.loop = false;
+  vid.preload = 'auto';
+  vid.removeAttribute('poster');
+
+  const FADE_MS = 550;
+  let isTransitioning = false;
+  let lockStarted = false;
+  let fadeTimer = null;
+  let pressTimer = null;
+
+  const setFading = (state) => {
+    vid.classList.toggle('is-video-fading', state);
+    if (layer) layer.classList.toggle('is-video-fading', state);
+  };
+
+  const resetKeyfob = () => {
+    lockStarted = false;
+    clearTimeout(pressTimer);
+    if (keyfob) {
+      keyfob.classList.remove('is-visible', 'is-pressing');
+    }
+    if (layer) {
+      layer.classList.remove('is-lock-blink');
+    }
+  };
+
+  const playSafe = () => {
+    try {
+      const p = vid.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (_) {}
+  };
+
+  const triggerKeyfobSequence = () => {
+    if (lockStarted || !keyfob) return;
+    lockStarted = true;
+    keyfob.classList.add('is-visible');
+    pressTimer = setTimeout(() => {
+      keyfob.classList.add('is-pressing');
+      if (layer) {
+        layer.classList.remove('is-lock-blink');
+        void layer.offsetWidth;
+        layer.classList.add('is-lock-blink');
+      }
+    }, 620);
+  };
+
+  const startFromZeroWithFadeIn = () => {
+    clearTimeout(fadeTimer);
+    resetKeyfob();
+    setFading(true);
+    try { vid.currentTime = 0; } catch (_) {}
+    playSafe();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setFading(false);
+        fadeTimer = setTimeout(() => {
+          isTransitioning = false;
+        }, FADE_MS + 120);
+      });
+    });
+  };
+
+  const triggerFadeOutAndRestart = () => {
+    if (isTransitioning) return;
+    isTransitioning = true;
+    setFading(true);
+    if (keyfob) keyfob.classList.remove('is-visible', 'is-pressing');
+    clearTimeout(fadeTimer);
+    fadeTimer = setTimeout(() => {
+      startFromZeroWithFadeIn();
+    }, FADE_MS);
+  };
+
+  // Fade-in limpio al entrar
+  setFading(true);
+  const onReady = () => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setFading(false));
+    });
+  };
+  if (vid.readyState >= 2) {
+    onReady();
+  } else {
+    vid.addEventListener('loadeddata', onReady, { once: true });
+    vid.addEventListener('canplay', onReady, { once: true });
+  }
+
+  // Mano entrando ~2.1 s antes de terminar y apagado suave ~0.55 s antes
+  vid.addEventListener('timeupdate', () => {
+    if (!vid.duration || Number.isNaN(vid.duration) || vid.duration <= 2.4) return;
+    const remaining = vid.duration - vid.currentTime;
+    if (remaining <= 2.1) {
+      triggerKeyfobSequence();
+    }
+    if (remaining <= 0.55) {
+      triggerFadeOutAndRestart();
+    }
+  }, { passive: true });
+
+  vid.addEventListener('ended', () => {
+    if (!isTransitioning) {
+      triggerFadeOutAndRestart();
+    } else {
+      startFromZeroWithFadeIn();
+    }
+  });
+
+  document.addEventListener('touchstart', playSafe, { passive: true, once: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) playSafe();
+  });
+})();
+
+
+// EVEA v12.3.1.31 — Apertura al encender luces + cierre antes del final + crossfade loop
+(function initEveaHeroVideoCrossfadeLoop() {
+  const vid = document.getElementById('eveaHeroVideo');
+  const layer = document.getElementById('eveaCarLightsLayer');
+  const keyfob = document.getElementById('eveaKeyfobOverlay');
+  const unlock = document.getElementById('eveaUnlockOverlay');
+  if (!vid) return;
+
+  vid.muted = true;
+  vid.playsInline = true;
+  vid.loop = false;
+  vid.preload = 'auto';
+  vid.removeAttribute('poster');
+
+  const FADE_MS = 550;
+  let isTransitioning = false;
+  let unlockStarted = false;
+  let lockStarted = false;
+  let fadeTimer = null;
+  let lockPressTimer = null;
+  let unlockPressTimer = null;
+  let unlockHideTimer = null;
+
+  const setFading = (state) => {
+    vid.classList.toggle('is-video-fading', state);
+    if (layer) layer.classList.toggle('is-video-fading', state);
+  };
+
+  const resetOverlays = () => {
+    unlockStarted = false;
+    lockStarted = false;
+    clearTimeout(lockPressTimer);
+    clearTimeout(unlockPressTimer);
+    clearTimeout(unlockHideTimer);
+    if (keyfob) keyfob.classList.remove('is-visible', 'is-pressing');
+    if (unlock) unlock.classList.remove('is-visible', 'is-pressing');
+    if (layer) layer.classList.remove('is-lock-blink', 'is-unlock-blink');
+  };
+
+  const playSafe = () => {
+    try {
+      const p = vid.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (_) {}
+  };
+
+  const triggerUnlockSequence = () => {
+    if (unlockStarted || !unlock) return;
+    unlockStarted = true;
+    unlock.classList.add('is-visible');
+    unlockPressTimer = setTimeout(() => {
+      unlock.classList.add('is-pressing');
+      if (layer) {
+        layer.classList.remove('is-unlock-blink');
+        void layer.offsetWidth;
+        layer.classList.add('is-unlock-blink');
+      }
+    }, 180);
+    unlockHideTimer = setTimeout(() => {
+      unlock.classList.remove('is-visible', 'is-pressing');
+    }, 1350);
+  };
+
+  const triggerKeyfobSequence = () => {
+    if (lockStarted || !keyfob) return;
+    lockStarted = true;
+    keyfob.classList.add('is-visible');
+    lockPressTimer = setTimeout(() => {
+      keyfob.classList.add('is-pressing');
+      if (layer) {
+        layer.classList.remove('is-lock-blink');
+        void layer.offsetWidth;
+        layer.classList.add('is-lock-blink');
+      }
+    }, 620);
+  };
+
+  const startFromZeroWithFadeIn = () => {
+    clearTimeout(fadeTimer);
+    resetOverlays();
+    setFading(true);
+    try { vid.currentTime = 0; } catch (_) {}
+    playSafe();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setFading(false);
+        fadeTimer = setTimeout(() => {
+          isTransitioning = false;
+        }, FADE_MS + 120);
+      });
+    });
+  };
+
+  const triggerFadeOutAndRestart = () => {
+    if (isTransitioning) return;
+    isTransitioning = true;
+    setFading(true);
+    if (keyfob) keyfob.classList.remove('is-visible', 'is-pressing');
+    clearTimeout(fadeTimer);
+    fadeTimer = setTimeout(() => {
+      startFromZeroWithFadeIn();
+    }, FADE_MS);
+  };
+
+  setFading(true);
+  const onReady = () => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setFading(false));
+    });
+  };
+  if (vid.readyState >= 2) {
+    onReady();
+  } else {
+    vid.addEventListener('loadeddata', onReady, { once: true });
+    vid.addEventListener('canplay', onReady, { once: true });
+  }
+
+  vid.addEventListener('timeupdate', () => {
+    if (!vid.duration || Number.isNaN(vid.duration) || vid.duration <= 2.4) return;
+    // Apertura justo cuando empiezan las luces (~0.9 s - 2.6 s)
+    if (vid.currentTime >= 0.22 && vid.currentTime <= 1.95) {
+      triggerUnlockSequence();
+    }
+    const remaining = vid.duration - vid.currentTime;
+    if (remaining <= 2.1) {
+      triggerKeyfobSequence();
+    }
+    if (remaining <= 0.55) {
+      triggerFadeOutAndRestart();
+    }
+  }, { passive: true });
+
+  vid.addEventListener('ended', () => {
+    if (!isTransitioning) {
+      triggerFadeOutAndRestart();
+    } else {
+      startFromZeroWithFadeIn();
+    }
+  });
+
+  document.addEventListener('touchstart', playSafe, { passive: true, once: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) playSafe();
+  });
 })();
